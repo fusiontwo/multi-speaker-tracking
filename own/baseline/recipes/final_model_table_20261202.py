@@ -1,4 +1,10 @@
-"""Final 8-model table of the 2026-12-02 directive (one row per model, the 20 fields the directive lists).
+"""Final model/component table of the 2026-12-02 directives (8 models; PhaseCoder and SPATEX split by component).
+
+Rows: one per model, and for PhaseCoder (6M / 1.5M official / 1.5M independent retrain / LLM official / substitute LLM) and SPATEX
+(variable-array / fixed-4 official / fixed-4 independent retrain) one per component, as the 10-hour directive (11) asks.
+Fields: the 20 fields of the 05:00 directive plus the 10-hour directive's per-model fields (previous status, what is new, whether
+training / inference really ran in this directive, steps and data scale, GPU hours, resume command, remaining components).
+'result_origin' says whether the numbers are reused from before the 10-hour directive (commit dcfa171c6) or newly produced.
 
 Descriptive fields are written here from the records named in each row (RESEARCH_BASELINE_STATUS.md, evidence/inputs/*.json,
 PROTOCOL.md). The numeric difference fields are computed from the result tables, never typed:
@@ -13,10 +19,19 @@ from pathlib import Path
 base = Path(__file__).resolve().parents[1]
 PF = base / 'research_baseline/paper_faithful'
 OUT = PF / 'FINAL_MODEL_TABLE_20261202.csv'
-FIELDS = ['model', 'implementation_status', 'strict_status', 'paper_faithful_status', 'official_checkpoint',
+FIELDS = ['model', 'component', 'implementation_status', 'paper_faithful_status', 'strict_status', 'previous_status',
+          'result_origin', 'new_this_run', 'training_run', 'inference_run', 'steps_and_data_scale', 'official_checkpoint',
           'official_dataset', 'evaluation_conditions', 'paper_performance', 'our_performance', 'absolute_difference',
-          'relative_difference', 'deviations_from_official', 'latency', 'rtf', 'peak_vram', 'supported_speakers',
-          'input_output_format', 'rerun_command', 'independent_verification', 'limitations']
+          'relative_difference', 'deviations_from_official', 'independent_verification', 'gpu_hours_this_run', 'peak_vram',
+          'latency', 'rtf', 'supported_speakers', 'input_output_format', 'rerun_command', 'resume_command',
+          'remaining_components', 'limitations']
+REUSED = 'reused (results unchanged since dcfa171c6; not re-run in the 10-hour directive)'
+NEW = 'new (10-hour directive, 2026-12-02 10:00-20:00 KST)'
+READY_UNCHANGED = dict(
+    component='full system (Strict scope)', result_origin=REUSED,
+    new_this_run='nothing (protected by the directive: no change of code, checkpoint, scope, master, frozen manifest, binding, criteria or result; no re-inference, no re-audit)',
+    training_run='no', inference_run='no', steps_and_data_scale='n/a (official checkpoint)', gpu_hours_this_run='0',
+    resume_command='n/a', remaining_components='none in the approved scope')
 
 
 def num(x):
@@ -42,12 +57,24 @@ def master(model):
 
 
 def pf(name, keep, unit, paper='paper_value', ours='ours_A'):
+    if not (PF / name).is_file():
+        return 'PENDING (%s not written yet)' % name, ''
     rows = [r for r in csv.DictReader(open(PF / name)) if keep(r)]
     return summarise([(num(r[paper]), num(r[ours])) for r in rows], unit)
 
 
+def pending(model, component):
+    return dict(model=model, component=component, diff=None, absolute_difference='PENDING', relative_difference='PENDING',
+                implementation_status='PENDING')
+
+
+ROW_SPATEX_FIXED4_RETRAIN = pending('SPATEX', 'fixed-4 model, INDEPENDENT RETRAIN (reduced scale)')
+ROW_PHASECODER_1P5M_RETRAIN = pending('PhaseCoder', '1.5M encoder, INDEPENDENT RETRAIN (reduced scale)')
+ROW_PHASECODER_LLM_SUBSTITUTE = pending('PhaseCoder', 'spatial audio LLM, SUBSTITUTE LLM (Granite Speech 3.3 2B), reduced-scale retrain')
+
+
 ROWS = [
-    dict(model='pyannote Community-1', diff=lambda: master('community'),
+    dict(READY_UNCHANGED, model='pyannote Community-1', previous_status='C yes / B yes / A STRICT READY', diff=lambda: master('community'),
          implementation_status='IMPLEMENTATION COMPLETE',
          strict_status='STRICT READY (6 PASS; frozen, re-audited)',
          paper_faithful_status='yes (the Strict path is the paper-faithful path)',
@@ -63,7 +90,7 @@ ROWS = [
          rerun_command='python3 tools/reproduce.py community',
          independent_verification='independent re-audit VERIFIED; acceptance 0 approved-scope failures',
          limitations='RAMC withdrawn; MSDWild MISMATCH; Ego4D waits for the licence key'),
-    dict(model='DiariZen (s80-md, v2)', diff=lambda: master('diarizen'),
+    dict(READY_UNCHANGED, model='DiariZen (s80-md, v2)', previous_status='C yes / B yes / A STRICT READY', diff=lambda: master('diarizen'),
          implementation_status='IMPLEMENTATION COMPLETE',
          strict_status='STRICT READY (10 PASS; frozen, re-audited)',
          paper_faithful_status='yes',
@@ -79,7 +106,7 @@ ROWS = [
          rerun_command='python3 recipes/ami.py <model> <corpus> <out> --resume',
          independent_verification='independent re-audit VERIFIED',
          limitations='NOTSOFAR reference and MSDWild UEM registered post hoc; AISHELL-4 and others outside the approved scope MISMATCH/BLOCKED'),
-    dict(model='Dixtral (Dixtral_QA)', diff=lambda: master('dixtral'),
+    dict(READY_UNCHANGED, model='Dixtral (Dixtral_QA)', previous_status='C yes / B yes / A STRICT READY', diff=lambda: master('dixtral'),
          implementation_status='IMPLEMENTATION COMPLETE',
          strict_status='STRICT READY (3 PASS; frozen, re-audited)',
          paper_faithful_status='yes',
@@ -95,7 +122,7 @@ ROWS = [
          rerun_command='python3 -u tools/run_dixtral_asr.py --pinned-runtime lsmix-1 lsmix-2 lsmix-3',
          independent_verification='independent re-audit VERIFIED',
          limitations='always needs oracle diarization; NOTSOFAR and AMI rows MISMATCH'),
-    dict(model='DiCoW v3.3', diff=lambda: master('dicow'),
+    dict(READY_UNCHANGED, model='DiCoW v3.3', previous_status='C yes / B yes / A STRICT READY', diff=lambda: master('dicow'),
          implementation_status='IMPLEMENTATION COMPLETE',
          strict_status='STRICT READY (8 approved, 16 PASS in total; frozen, re-audited)',
          paper_faithful_status='yes',
@@ -111,34 +138,54 @@ ROWS = [
          rerun_command='python3 -u tools/dicow_official_full.py dicow-<split>-<...> --installation a',
          independent_verification='independent re-audit VERIFIED',
          limitations='AMI SDM DiariZen PASS uses the paper value 18.6 (the card says 18.7, outside 0.10); weak on fully overlapped 2+ speakers'),
-    dict(model='NVIDIA Nemotron-3-Diarization',
+    dict(model='NVIDIA Nemotron-3-Diarization', component='full system (streaming diarizer)',
          diff=lambda: pf('nemotron_20261202.csv', lambda r: r['metric'] == 'DER_percent' and r['ours_A'] != ''
                          and r['paper_value'] != '' and 'spk' not in r['paper_condition'], 'DER points'),
          implementation_status='IMPLEMENTATION COMPLETE (all 24 zero-cost card conditions, both stacks)',
-         strict_status='not READY (card command not runnable unmodified on 16 GB; 4 Track B MISMATCH rows unchanged; criteria unchanged)',
-         paper_faithful_status='yes (NOTSOFAR-1 card command literal; AMI/AliMeeting via a route proven bitwise equal to the card batch composition)',
+         strict_status='not READY (no Strict round: admitting the 16 GB patch needs a verdict-code change that voids the 4 READY re-audit bindings, '
+                       'and at most 4/8 approved-scope conditions would pass on DER+SCA; criteria unchanged; 4 Track B MISMATCH rows unchanged)',
+         paper_faithful_status='yes (NOTSOFAR-1 card command literal; AMI/AliMeeting via the 16 GB patch, now shown bitwise equal to the UNMODIFIED default path on every pair compared)',
+         previous_status='C yes / B yes / A not READY',
+         result_origin=REUSED + '; new evidence: patch-vs-default equivalence and joint DER+SCA counts',
+         new_this_run='patch vs UNMODIFIED card default path: 12/12 pairs EQUIVALENT (features valid+padded bitwise, posteriors and RTTMs identical, NeMo DER/SCA/MAE bitwise; '
+                      'a spy shows the patch ran: torch.stft 0 calls, lean featurizer bound); code diff classified (device placement / lifetime; torch.stft -> same ATen primitives; '
+                      '|X|^2 row by row); joint DER+SCA inside tolerance A 14/24, B 15/24, both 12/24; mismatch causes: CUDA/PyTorch stack (AMI SDM 1.04/0.64/0.32 DER, '
+                      'NOTSOFAR-1 SC) and input definitions (AliMeeting Near count, NOTSOFAR-1 MHM counts: local headset mix makes only even totals reachable)',
+         training_run='no', inference_run='yes: 24 equivalence runs (official checkpoint; NOTSOFAR-1 SC whole set 30.4/1.04 s, AMI/AliMeeting last card sub-batches, AMI 3000 route) in cu13 and cu12; no performance value replaced',
+         steps_and_data_scale='n/a (official checkpoint); full official test sets',
          official_checkpoint='yes: nvidia/Nemotron-3-Diarization @52a43267 (.nemo 867c53f5...), NeMo 9b3fd80 e2e_diarize_speech.py',
          official_dataset='yes: AMI Test SDM/MHM, AliMeeting Test Far, NOTSOFAR-1 SC; own headset sums for AliMeeting Near and NOTSOFAR-1 MHM (official mix unpublished); DIHARD III / CALLHOME paid',
          evaluation_conditions='DER % collar 0 (card scorer), SCA % and speaker-count MAE, 4 latencies 30.4 / 1.04 / 0.64 / 0.32 s, bf16, batch 32',
          paper_performance='e.g. AMI SDM 11.14 / 12.80 / 13.06 / 12.95; NOTSOFAR-1 MHM 6.77 / 7.70 / 7.99 / 8.65',
          our_performance='AMI SDM A 11.110 / 12.815 / 13.176 / 13.392 (B 11.128 / 12.697 / 13.080 / 13.089); NOTSOFAR-1 MHM A 6.757 / 7.790 / 8.027 / 8.575; '
-                         'DER within 0.10 in both stacks for 19/24 conditions; SCA/MAE equal to the card in 15/24',
-         deviations_from_official='16 GB tensor-lifetime patch (tools/nemotron_lean_frontend.py, same operations) or the equal max_batch_dur=3000 route for AMI/AliMeeting; '
+                         'DER within 0.10 in both stacks for 19/24 conditions; joint DER+SCA within tolerance A 14/24, B 15/24, both 12/24',
+         deviations_from_official='16 GB tensor-lifetime patch (tools/nemotron_lean_frontend.py; bitwise equal to the unmodified default path where compared) or the equal max_batch_dur=3000 route; '
                                   'AliMeeting Far channel 0; own headset sums; explicit default arguments; expandable_segments; RTX 5080 vs card RTX PRO 5000',
+         independent_verification='two official stacks (cu13 A, cu12 B); default-vs-patch 12/12 bitwise (this directive); feature-level checks bitwise on all 10 stack x channel pairs; 31/32 end-to-end runs bitwise equal to the stored runs',
+         gpu_hours_this_run='0.36 (21.8 GPU-min, EXCLUSIVE lease 10:14-10:49)',
+         peak_vram='unmodified NOTSOFAR-1 card path 9.06 GiB, patch <= 6.09 GiB (this directive); card batching on AMI/AliMeeting 13.84-13.89 GiB (patched); single stream ~1.5 GiB',
          latency='streaming; input buffer latency 30.4 / 1.04 / 0.64 / 0.32 s; step 9-12 ms (single stream)',
          rtf='RTFx batch 1 eager 303 / 52 / 39 / 24 (A); batch 32 eager 6780 / 422 / 285 / 144 (A)',
-         peak_vram='card batching on AMI/AliMeeting 13.84-13.89 GiB (patched); 3000 route 5.6 GiB; NOTSOFAR-1 9.07 GiB; single stream ~1.5 GiB',
          supported_speakers='up to 8 (8 fixed output tracks, multi-label); validated AMI 4, AliMeeting up to 4, NOTSOFAR-1 3-7',
          input_output_format='mono 16 kHz WAV manifest -> [T, 8] speaker probabilities (10 ms) + RTTM',
-         rerun_command='bash recipes/nemotron_paperfaithful_20261202_gpu.sh; python3 tools/nemotron_paperfaithful_summary_20261202.py',
-         independent_verification='two official stacks (cu13 A, cu12 B); feature-level checks bitwise on all 10 stack x channel pairs; 31/32 end-to-end runs bitwise equal to the stored runs',
-         limitations='AMI SDM low-latency and NOTSOFAR-1 SC rows outside 0.10 in one stack; SCA differs in 9/24; DIHARD III and CALLHOME need paid LDC audio; compiled-mode RTFx not measured'),
-    dict(model='LS-EEND (AMI checkpoint)',
+         rerun_command='bash recipes/nemotron_paperfaithful_20261202_gpu.sh; python3 tools/nemotron_paperfaithful_summary_20261202.py; '
+                       'equivalence: bash recipes/nemotron_equivalence_20261202_gpu.sh; python3 tools/nemotron_equivalence_diff_20261202.py; python3 tools/nemotron_equivalence_record_20261202.py',
+         resume_command='same (each run writes its own folder; finished pairs are skipped)',
+         remaining_components='first card sub-batch of AMI ([0,12)) and AliMeeting ([0,17)) has no unmodified-default reference in cu13 (needs ~21 GiB); DIHARD III / CALLHOME (paid LDC); compiled-mode RTFx',
+         limitations='AMI SDM low-latency and NOTSOFAR-1 SC rows outside 0.10 in one stack; SCA differs in 9/24; Strict would need a new criterion and verdict-code change (user decision)'),
+    dict(model='LS-EEND (AMI checkpoint)', component='full system (online EEND)',
          diff=lambda: pf('lseend_20261202.csv', lambda r: 'max_speakers 5' in r['component'] and 'raw' in r['paper_condition'],
                          'DER points'),
          implementation_status='IMPLEMENTATION COMPLETE',
          strict_status='MISMATCH (criteria unchanged)',
          paper_faithful_status='yes (registered 01:59: sox -R lineage resampling, max_speakers 5 by the paper rule)',
+         previous_status='C yes / B yes / A MISMATCH',
+         result_origin=REUSED + '; new: residual-gap analysis with two registered diagnostics (diagnostics never replace the result)',
+         new_this_run='13 hypotheses tested (SoX 14.4.1 / 14.4.2 / Ubuntu builds, Kaldi s5c chain, PCM, reco2dur and boundaries, 10 ms grid, librosa 0.9.2 vs 0.10.2, '
+                      'BUT reference history, pyannote metric versions, checkpoint hyper-parameters, MS/FA/SC decomposition); diagnostics D2 pipe reader eval 20.992 / dev 21.452, '
+                      'D1 SoX 14.4.1 eval 21.065 / dev 21.429; no officially grounded error, nothing fixed or re-run; excess lies in speaker assignment (oracle-SAD gap +0.65 / +1.10 > raw gap), IB4002 = 16 % of dev error',
+         training_run='no', inference_run='yes (CPU only): diagnostics D1 and D2 on eval 16 + dev 18 meetings; 100 ms preliminary_DER not used',
+         steps_and_data_scale='n/a (released ami.ckpt); full AMI Mix-Headset eval/dev',
          official_checkpoint='yes: released ami.ckpt (5b1df8f0...); not shown to be the Table VII model',
          official_dataset='yes: AMI Mix-Headset eval 16 / dev 18 meetings; BUT only_words RTTMs (authors\' files unpublished)',
          evaluation_conditions='DER %, official metrics.py at 10 ms, collar 0, overlap scored, threshold 0.5, median 1; raw and oracle SAD',
@@ -147,47 +194,108 @@ ROWS = [
                          'official config S=4: 21.130 / 21.287; S=8: 20.562 / 21.984 (A = B byte-identical)',
          deviations_from_official='decoder key rename (as streaming_infer_dia.py:128-129); oracle-SAD patch; metrics.py via gen_ref; '
                                   '8 kHz conversion from the code lineage; BUT reference; CPU 1 thread; max_speakers 5 vs YAML 4',
-         latency='frame-online model (~0.97 s look-ahead); scored offline', rtf='CPU 1 thread 0.015-0.025', peak_vram='none (CPU); peak RSS 4.7-7.3 GiB',
+         independent_verification='installations A and B byte-identical (PCM, predictions, DER components); dither diagnostic (3 draws); SoX source builds reproduce our PCM 34/34',
+         gpu_hours_this_run='0 (CPU; 148 MB disk)', peak_vram='none (CPU); peak RSS 4.7-7.3 GiB',
+         latency='frame-online model (~0.97 s look-ahead); scored offline', rtf='CPU 1 thread 0.015-0.025',
          supported_speakers='max_speakers 5 at test (4 in the release YAML; AMI checkpoint)',
          input_output_format='mono 8 kHz PCM16 (converted from 16 kHz) -> frame posteriors -> RTTM / DER',
-         rerun_command='bash recipes/lseend_paperfaithful_20261202.sh; lseend_paperfaithful_20261202.py collect; lseend_paperfaithful_20261202_record.py',
-         independent_verification='installations A and B byte-identical (PCM, predictions, DER components); dither diagnostic (3 draws)',
+         rerun_command='bash recipes/lseend_paperfaithful_20261202.sh; lseend_paperfaithful_20261202.py collect; lseend_paperfaithful_20261202_record.py; '
+                       'gap analysis: bash recipes/lseend_gap_20261202.sh; bash recipes/lseend_gap_20261202_d2.sh; .artifacts/env/lseend/bin/python -I recipes/lseend_gap_20261202_record.py',
+         resume_command='same (finished meeting outputs are kept)',
+         remaining_components='residual +0.233 / +0.481 attributed to undisclosed items (authors\' 8 kHz files: SoX family and dither draw; Table VII checkpoint identity; max_speakers conflict; GPU arithmetic)',
          limitations='CALLHOME, DIHARD II/III and simulated sets need paid LDC data; ablation checkpoints unreleased; dev unstable under dither (ES2011d 29-47 %)'),
-    dict(model='SPATEX (variable-array, epoch 85)',
+    dict(model='SPATEX', component='variable-array model (released spatex_variable.pt, epoch 85)',
          diff=lambda: pf('spatex_official_20261202.csv', lambda r: True, 'metric units', paper='paper', ours='A'),
-         implementation_status='IMPLEMENTATION COMPLETE (variable-array); fixed-array retraining HARDWARE-BLOCKED',
-         strict_status='not READY (untoleranced rows dIPD/dITD/dILD/PESQ/Pres@5; 2026-12-01 decision kept; master unchanged)',
-         paper_faithful_status='yes (authors\' released test sets, released checkpoint, official evaluators)',
-         official_checkpoint='yes: spatex_variable.pt epoch 85 (99d87335...); fixed-array 97.pt unreleased',
+         implementation_status='IMPLEMENTATION COMPLETE',
+         strict_status='not READY (master_evaluation.csv unchanged: 42 SPATEX rows BLOCKED_ASSET, Strict not re-run; on the released data all 19 registered-tolerance cells are inside, but 12 cells (dIPD/dITD/dILD/PESQ/Pres@5) have no registered Strict tolerance, so their conditions cannot pass under unchanged criteria; 2026-12-01 decision kept)',
+         paper_faithful_status='yes; separate PAPER-FAITHFUL tolerance protocol (registered 10:28 after the results were known, disclosed as post hoc): 30/31 cells inside, '
+                               '7/8 conditions PASS (4ch fixed and 2-8 matched only through judgment-dependent dITD tolerances 0.544 / 1.146), 9-10 unmatched NOT PASS (dITD |d| 0.464 vs T 0.166)',
+         previous_status='C yes / B yes / A not READY',
+         result_origin=REUSED + ' (3,500-scene A/B runs not repeated); new: cell audit, PF tolerance protocol, dITD analysis',
+         new_this_run='31-cell audit: 19 toleranced cells inside the Strict tolerance (max |d| 0.020 dB); other 12: PESQ <= 0.0035, dIPD <= 0.0038, dILD <= 0.0005, Pres@5 <= 0.4 pp, dITD 0.27-0.46; '
+                      'dITD analysis: FFT library, precision of the metric, tie rule (0 exact ties), interpolation and aggregation excluded; whole-lag flips between near-equal GCC-PHAT peaks; '
+                      'GPU fp32 batch 1 equals the authors on 500/500 1_4ch_fixed scenes, the release-default AMP batch 8 differs on 13; nothing changed (no setting chosen by agreement with the paper); '
+                      'audit findings SPX-M3 resolved, SPX-M4 resolved for the PF track, SPX-M1 partly, SPX-M2 unchanged for Strict',
+         training_run='no',
+         inference_run='no new result inference; dITD diagnostic only: GPU fp32 batch 1 on 1_4ch_fixed (500 scenes) and 3_var_match (290 scenes) in one 10-min S lease',
+         steps_and_data_scale='n/a (released checkpoint); 7 released test sets, 3,500 scenes',
+         official_checkpoint='yes: spatex_variable.pt epoch 85 (99d87335...)',
          official_dataset='yes: Heiheihaha17/SPATEX-testsets @e644e84, 7 sets, 3,500 scenes',
          evaluation_conditions='run_testsets --paper_metrics and eval_doa_preservation (offset 0; +-5/10/15 deg); 9-10 mic sets with loader budget 9/10',
-         paper_performance='Table 1-3, Figure 2 (31 cells): e.g. 4ch 12.9, 2-8 matched 14.23, 9-10 unmatched 15.98 SI-SNRi',
-         our_performance='12.898 / 14.231 / 15.970 SI-SNRi; all 19 toleranced values inside 0.10 (A = B byte-identical)',
+         paper_performance='Table 1-3, Figure 2 (31 variable-array cells): e.g. 4ch 12.9, 2-8 matched 14.23, 9-10 unmatched 15.98 SI-SNRi',
+         our_performance='12.898 / 14.231 / 15.970 SI-SNRi; all 19 toleranced values inside 0.10 (A = B byte-identical); PESQ 3.4116 / 3.6465; dITD 5.292 / 6.269 / 7.354 (paper 5.00 / 6.00 / 6.89)',
          deviations_from_official='9/10-mic loader budget (no official command); soundfile backend for 9-channel WAVs; n_workers 0; torch 2.8',
-         latency='offline (whole 2 s scene)', rtf='GPU RTF 0.04-0.16 (earlier measurement)', peak_vram='~12.4 GB (run_testsets batch 8), 4-5 GB (DOA runs)',
+         independent_verification='CPU torch 2.4.1 pact.infer + own numpy SI-SNR on 175 scenes (|d| mean 0.008-0.020 dB); per-scene match with the authors\' exports; dITD recomputed with numpy/scipy/torch (0 lag changes)',
+         gpu_hours_this_run='0.17 (dITD diagnostic, S lease, peak 1.19 GiB)',
+         peak_vram='~12.4 GB (run_testsets batch 8), 4-5 GB (DOA runs)',
+         latency='offline (whole 2 s scene)', rtf='GPU RTF 0.04-0.16 (earlier measurement)',
          supported_speakers='one target per call (trained with 1 target + 2 interferers); 2-10 microphones evaluated',
          input_output_format='multichannel 8 kHz WAV + microphone coordinates + oracle target DOA -> multichannel target estimate',
-         rerun_command='bash recipes/spatex_official_20261202_labels.sh; bash recipes/spatex_official_20261202_gpu.sh; python3 recipes/spatex_official_20261202_collect.py',
-         independent_verification='CPU torch 2.4.1 pact.infer + own numpy SI-SNR on 175 scenes (|d| mean 0.008-0.020 dB); per-scene match with the authors\' exports',
-         limitations='fixed-array model (Table 3 fixed-4, Figure 2 fixed curves) not reproduced: checkpoint unreleased, retraining OOM on 16 GB; dITD +0.27..+0.46 from GCC-PHAT lag ties'),
-    dict(model='PhaseCoder',
+         rerun_command='bash recipes/spatex_official_20261202_labels.sh; bash recipes/spatex_official_20261202_gpu.sh; python3 recipes/spatex_official_20261202_collect.py; '
+                       'python3 -I recipes/spatex_paperfaithful_20261202.py; dITD: bash recipes/spatex_ditd_gpu_20261202.sh; python3 recipes/spatex_ditd_20261202_evidence.py',
+         resume_command='same (finished subsets are skipped)',
+         remaining_components='Strict adoption of the PF protocol or of dITD tolerances is a user decision; 9-10 unmatched dITD',
+         limitations='dITD +0.27..+0.46 from whole-lag GCC-PHAT flips of near-equal peaks (execution numerics); PF tolerances for dITD set after the results were known'),
+    dict(model='SPATEX', component='fixed-4 model, authors\' checkpoint (Table 3 fixed-4 row, Figure 2 fixed curves; 11 cells)', diff=None,
+         absolute_difference='not measurable', relative_difference='',
+         implementation_status='BLOCKED (asset)', strict_status='BLOCKED (asset)', paper_faithful_status='BLOCKED (asset)',
+         previous_status='BLOCKED (checkpoint 97.pt unreleased); retraining HARDWARE-BLOCKED (OOM on 16 GB)',
+         result_origin='n/a', new_this_run='final asset search: no fixed-array checkpoint in any official channel',
+         training_run='no', inference_run='no', steps_and_data_scale='n/a',
+         official_checkpoint='no: 97.pt unreleased', official_dataset='yes (1_4ch_fixed released)',
+         evaluation_conditions='as the variable-array row', paper_performance='Table 3 fixed-4 row and Figure 2 fixed-array curve (11 cells)',
+         our_performance='none (no checkpoint)', deviations_from_official='n/a', independent_verification='n/a', gpu_hours_this_run='0',
+         peak_vram='n/a', latency='offline', rtf='n/a', supported_speakers='one target per call, 4 fixed microphones',
+         input_output_format='4-channel 8 kHz WAV + oracle DOA -> 4-channel estimate', rerun_command='n/a', resume_command='n/a',
+         remaining_components='authors\' fixed-4 checkpoint (97.pt)', limitations='never substitute the variable-array model or our retrain for this row'),
+    ROW_SPATEX_FIXED4_RETRAIN,
+    dict(model='PhaseCoder', component='6M encoder (released checkpoint)',
          diff=lambda: pf('phasecoder_20261202.csv', lambda r: r['track'] == 'PAPER_FAITHFUL_RAW' and r['model'] == 'PhaseCoder'
-                         and r['ours_A'] != '', 'deg / %'),
-         implementation_status='COMPONENT COMPLETE (6M encoder only); 1.5M encoder INCOMPLETE; Gemma LLM INCOMPLETE; system INCOMPLETE',
-         strict_status='BLOCKED (7 conditions; evaluation lists, speech-frame rule, 1.5M checkpoint unpublished)',
-         paper_faithful_status='6M RAW yes; 6M GAIN no (research condition); 1.5M and LLM no',
-         official_checkpoint='6M yes (google-deepmind/phasecoder 7db2e47c); 1.5M, projector, LoRA unreleased',
+                         and r['component'] == '6M encoder' and r['ours_A'] != '', 'deg / %'),
+         implementation_status='COMPONENT COMPLETE',
+         strict_status='BLOCKED (7 conditions; evaluation lists, speech-frame rule unpublished)',
+         paper_faithful_status='RAW yes; GAIN no (research condition)',
+         previous_status='C yes (component) / B RAW yes / A BLOCKED',
+         result_origin=REUSED,
+         new_this_run='used frozen as the spatial encoder of the substitute LLM (GPU); verified that every evaluation uses the pristine tree src/phasecoder-pristine-7db2e47c '
+                      '(the working copy src/phasecoder carries a local jnp.tile edit that moves posteriors by up to 0.67; never used); CPU vs GPU encoder outputs differ in speech windows (argmax agreement azimuth 95.5 %)',
+         training_run='no', inference_run='no new paper-faithful inference (A/B reused)',
+         steps_and_data_scale='n/a (released checkpoint)',
+         official_checkpoint='yes: google-deepmind/phasecoder 7db2e47c',
          official_dataset='yes: LOCATA Task 1/2/3 (all public, Task 2 = 15 vs paper 14), RSL2019 dev (25,920) / test (80)',
          evaluation_conditions='MAE deg / Acc@10 % on speech frames with a direction, per-recording mean; RAW and frozen causal GAIN separately',
          paper_performance='RSL dev 4.33 / 95.54, RSL test 11.63 / 82.31, LOCATA 7.44 / 86.96, Task 3 9.85',
          our_performance='RAW 4.61 / 97.99, 10.26 / 83.38, 3.82 / 92.59 (recall 12.2 %), 5.67; GAIN 4.61 / 98.05, 12.44 / 80.79, 5.87 / 87.04, 6.67 (A = B bitwise)',
          deviations_from_official='registered speech-frame rule and averaging (unpublished); full public populations; grid origin -180 deg; RSL axes; GAIN is a research addition',
-         latency='250 ms blocks (causal gain uses the past only)', rtf='CPU, 13-29 ms per 250 ms frame (earlier measurement)', peak_vram='none (CPU)',
-         supported_speakers='one direction per frame',
-         input_output_format='multichannel 16 kHz + microphone coordinates -> 38-way azimuth class per 250 ms (class 37 = no source)',
-         rerun_command='bash recipes/phasecoder_paperfaithful_fetch_20261202.sh; recipes/phasecoder_paperfaithful_20261202.py infer-locata|infer-rsl --label A|B, score, params; recipes/phasecoder_paperfaithful_record_20261202.py',
          independent_verification='installations A and B bit-identical on 245,299 frames; scorer equals the reviewed frame metric on LOCATA',
-         limitations='RAW localizes only 12.2 % of LOCATA speech frames; 1.5M needs unpublished training data and 6-12 GPU h; Gemma gated (licence) and needs an 80 GB GPU'),
+         gpu_hours_this_run='0 (paper-faithful track); GPU embedding for the LLM is counted in the LLM row',
+         peak_vram='none (CPU)', latency='250 ms blocks (causal gain uses the past only)', rtf='CPU, 13-29 ms per 250 ms frame (earlier measurement)',
+         supported_speakers='one direction per frame', input_output_format='multichannel 16 kHz + microphone coordinates -> 38-way azimuth class per 250 ms (class 37 = no source)',
+         rerun_command='bash recipes/phasecoder_paperfaithful_fetch_20261202.sh; recipes/phasecoder_paperfaithful_20261202.py infer-locata|infer-rsl --label A|B, score, params; recipes/phasecoder_paperfaithful_record_20261202.py',
+         resume_command='same', remaining_components='speech-frame rule and evaluation lists (unpublished) for Strict',
+         limitations='RAW localizes only 12.2 % of LOCATA speech frames'),
+    dict(model='PhaseCoder', component='1.5M encoder, authors\' checkpoint', diff=None, absolute_difference='not measurable', relative_difference='',
+         implementation_status='BLOCKED (asset)', strict_status='BLOCKED (asset)', paper_faithful_status='BLOCKED (asset)',
+         previous_status='INCOMPLETE (checkpoint unpublished)', result_origin='n/a',
+         new_this_run='final official-asset search (repository, releases, model cards, paper versions): no 1.5M checkpoint -> independent retrain row',
+         training_run='no', inference_run='no', steps_and_data_scale='n/a', official_checkpoint='no (unreleased)', official_dataset='yes (same evaluation sets as 6M)',
+         evaluation_conditions='as 6M', paper_performance='Table 1 PhaseCoder-1.5M Small: RSL dev 22.12 / 28.03, RSL test 27.77 / 45.73, LOCATA 12.87 / 40.00',
+         our_performance='none', deviations_from_official='n/a', independent_verification='n/a', gpu_hours_this_run='0', peak_vram='n/a',
+         latency='250 ms blocks', rtf='n/a', supported_speakers='one direction per frame', input_output_format='as 6M', rerun_command='n/a', resume_command='n/a',
+         remaining_components='authors\' 1.5M checkpoint', limitations='never substitute the retrain for this row'),
+    ROW_PHASECODER_1P5M_RETRAIN,
+    dict(model='PhaseCoder', component='spatial audio LLM, official system (Gemma 3n + projector + LoRA)', diff=None, absolute_difference='not measurable', relative_difference='',
+         implementation_status='BLOCKED (licence / asset)', strict_status='BLOCKED', paper_faithful_status='BLOCKED',
+         previous_status='INCOMPLETE (Gemma gated; projector, LoRA unreleased)', result_origin='n/a',
+         new_this_run='access re-checked 10:02 KST: google/gemma-3n-E4B-it, gemma-3n-E2B-it and gemma-3-4b-it config.json HTTP 403 with the user\'s token (licence not accepted; '
+                      'the same token reads pyannote gated repos = 200); not bypassed (no mirror, no other account); projector, LoRA, BSA/ESA ids and QA sets unreleased',
+         training_run='no', inference_run='no', steps_and_data_scale='n/a', official_checkpoint='no (Gemma licence not accepted; projector/LoRA unreleased)',
+         official_dataset='no (spatial QA sets unreleased)', evaluation_conditions='paper v2 Table 3 (Synthetic and RSL2019 x Tasks 1-4)',
+         paper_performance='v2 Table 3', our_performance='none', deviations_from_official='n/a', independent_verification='n/a', gpu_hours_this_run='0', peak_vram='n/a',
+         latency='n/a', rtf='n/a', supported_speakers='up to 2 speakers per scene (paper tasks)', input_output_format='multichannel audio -> text (JSON-like answers)',
+         rerun_command='n/a', resume_command='n/a',
+         remaining_components='user must accept the Gemma licence on Hugging Face; projector/LoRA weights and QA sets from the authors', limitations='paper system needs an 80 GB GPU for training'),
+    ROW_PHASECODER_LLM_SUBSTITUTE,
 ]
 
 
@@ -195,7 +303,7 @@ def main():
     out = []
     for r in ROWS:
         row = {k: r.get(k, '') for k in FIELDS}
-        if r['diff'] is not None:
+        if r.get('diff') is not None:
             row['absolute_difference'], row['relative_difference'] = r['diff']()
         out.append(row)
     with open(OUT, 'w', newline='') as stream:

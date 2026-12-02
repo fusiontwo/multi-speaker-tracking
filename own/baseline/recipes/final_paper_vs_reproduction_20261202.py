@@ -6,9 +6,14 @@ Inputs (read-only):
   research_baseline/paper_faithful/spatex_official_20261202.csv  SPATEX on the authors' released test sets
 Output: research_baseline/paper_faithful/PAPER_VS_REPRODUCTION_20261202.csv
   column 'baseline' = the directive's model key (a PhaseCoder paper table also lists comparator models in 'model')
+  abs_diff_A = ours_A - paper_value (signed, metric units) and rel_diff_A_percent, recomputed here for every row with two numbers
+  column 'result_origin' (10-hour directive, 2026-12-02 10:00 KST): 'reused' = source file unchanged since commit dcfa171c6
+  (start of the directive), 'new' = written or changed after it (determined with git, not typed)
+  a source row's own 'condition' field (e.g. PhaseCoder RAW / GAIN) is kept by appending it to paper_condition and track
 Usage: python3 recipes/final_paper_vs_reproduction_20261202.py
 """
 import csv
+import subprocess
 from pathlib import Path
 
 base = Path(__file__).resolve().parents[1]
@@ -17,7 +22,16 @@ OUT = PF / 'PAPER_VS_REPRODUCTION_20261202.csv'
 MODELS = ('community', 'diarizen', 'dixtral', 'dicow', 'nemotron', 'lseend', 'spatex', 'phasecoder')
 COLUMNS = ['baseline', 'model', 'component', 'paper_table', 'paper_condition', 'dataset', 'split', 'metric', 'paper_value', 'ours_A',
            'ours_B', 'abs_diff_A', 'rel_diff_A_percent', 'track', 'status', 'official_checkpoint', 'official_dataset',
-           'source_record']
+           'source_record', 'result_origin']
+START = 'dcfa171c6'
+
+
+def origin(path):
+    rel = str(path.relative_to(base))
+    tracked = subprocess.run(['git', '-C', str(base), 'cat-file', '-e', '%s:./%s' % (START, rel)], capture_output=True).returncode == 0
+    same = subprocess.run(['git', '-C', str(base), 'diff', '--quiet', START, '--', rel]).returncode == 0
+    return ('reused (unchanged since %s; not re-run in the 10-hour directive)' % START if tracked and same
+            else 'new (10-hour directive, after %s)' % START)
 
 
 def num(x):
@@ -45,7 +59,7 @@ def main():
                          paper_value=r['published_score'], ours_A=r['environment_a_score'], ours_B=r['environment_b_score'],
                          abs_diff_A=d, rel_diff_A_percent=rel, track='STRICT (master_evaluation.csv)', status=r['status'],
                          official_checkpoint='see master', official_dataset='see master',
-                         source_record='master_evaluation.csv:' + r['condition_id']))
+                         source_record='master_evaluation.csv:' + r['condition_id'], result_origin=origin(base / 'master_evaluation.csv')))
     spatex = PF / 'spatex_official_20261202.csv'
     if spatex.is_file():
         for r in csv.DictReader(open(spatex)):
@@ -55,18 +69,25 @@ def main():
                              split=r['subsets'], metric=r['metric'], paper_value=r['paper'], ours_A=r['A'], ours_B=r['B'],
                              abs_diff_A=d, rel_diff_A_percent=rel, track='PAPER_FAITHFUL', status='MEASURED',
                              official_checkpoint='yes', official_dataset='yes',
-                             source_record='evidence/inputs/spatex-official-20261202.json'))
+                             source_record='evidence/inputs/spatex-official-20261202.json', result_origin=origin(spatex)))
     for path in sorted(PF.glob('*_20261202.csv')):
         if path.name in (OUT.name, spatex.name, 'FINAL_MODEL_TABLE_20261202.csv'):
             continue
         key = path.name.split('_')[0]
         assert key in MODELS, path
         for r in csv.DictReader(open(path)):
-            rows.append(dict({k: r.get(k, '') for k in COLUMNS}, baseline=key))
+            row = dict({k: r.get(k, '') for k in COLUMNS}, baseline=key, result_origin=origin(path))
+            if r.get('condition'):
+                row['paper_condition'] = '%s [%s]' % (row['paper_condition'], r['condition'])
+                row['track'] = '%s [%s]' % (row['track'], r['condition'])
+            row['abs_diff_A'], row['rel_diff_A_percent'] = diffs(row['paper_value'], row['ours_A'])
+            rows.append(row)
     with open(OUT, 'w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
+    from collections import Counter
+    print(Counter((r['baseline'], r['result_origin'].split(' ')[0]) for r in rows))
     print(len(rows), 'rows ->', OUT)
 
 
