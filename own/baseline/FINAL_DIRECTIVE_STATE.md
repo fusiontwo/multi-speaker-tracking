@@ -116,3 +116,5 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   checkpoints per epoch only); plan cut to 2 epochs (750 steps ≈ 0.6 % of paper). Epoch 1 driver waits on L (PLLM holds it).
   Eval after epoch 1: `setsid nohup bash recipes/spatex_fixed4_eval_20261202.sh >> .artifacts/outputs/spatex-fixed4-retrain-20261202/eval/eval.log 2>&1 < /dev/null &`
   then `.artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py`.
+- 13:37 SPX: fixed-4 reduced retrain TRAINING_DONE epochs=2 (run/0.pt, run/1.pt; official tree still clean). SPX agent resumed for eval + collect + Outcome block (L lease, normal flock order).
+- 13:36 PLLM: training segment 1 started (plan.json: scale 0.185 of paper steps, 2,036 optimizer steps over 5 stages, accum 8, lr 4e-5, expected ~2.96 GPU-h in 4 × 55-min L segments; step-0 val loss all=7.01). P15 Stage-1 at step 66.5k (~7 steps/s, peak 1.43 GiB).
