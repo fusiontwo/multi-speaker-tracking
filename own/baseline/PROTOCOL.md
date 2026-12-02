@@ -2600,3 +2600,74 @@ and 3.5 GiB peak, MemAvailable >= 28 GiB, no GPU, disk 17 GB free at the end.
   Registered rule: sd >= 0.15 met, card inside range not met -> INCONCLUSIVE. Reading: an inaudible 1-LSB perturbation moves this
   condition's DER by up to 2.0 pp, more than any A/B/card gap, while the speaker count stays fixed. Registered values unchanged; no
   status change; no second experiment.
+
+## Outcome 2026-12-02 19:17 KST: SPATEX fixed-4 Gate 2b (overlay over full optimizer steps): PASS
+tools/spatex_fixed4_compat/gates.py --mode optstep (official train_epoch_accumulated; 4 in-memory training items cropped to 2,000
+samples; micro-batch 1 x accumulation 2 = 2 optimizer steps; same init / Adam / GradScaler / seed): CPU fp32 (torch 2.8 CPU) and
+GPU AMP fp16 (EXCLUSIVE lease 19:16:28, 11 s): after the two steps the overlay run equals unpatched run #1 bitwise on all 749
+parameters/buffers and all 2,211 Adam state tensors (exp_avg, exp_avg_sq, step), same loss and GradScaler scale (1024); unpatched
+#2 also equals #1 bitwise (no non-determinism at this size). Peak 2.78 GiB unpatched vs 0.90 GiB overlay (GPU, 2,000 samples).
+Records .artifacts/outputs/spatex-fixed4-retrain-20261202/gates/gate2b_optstep_{cpu_fp32,gpu_amp}.json. Gate 3 is running
+(registered 18:53).
+
+## Registered 2026-12-02 19:30 KST: P15 stage gates (user directive 18:49) - Gate 4 small-scale generalisation criterion, fixed before any Gate-4 run (diagnostic, not the final recipe)
+Gates so far (synthetic data only; files .artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/): Gate 1 architecture passed
+(gate1.json: 1,533,253 / 6,138,437 parameters, Small and Medium differ only in heads 2/4 and blocks 2/5; shapes for C = 3..8, finite
+values, loss reduction and label indices, gradients on all 26 leaves, every leaf changed by one AdamW step) with one finding: the
+release layout (pristine phasecoder_model.py:225-226 jnp.repeat, added at :249) gives patch p = f*C + c (features of channel p mod C,
+lines 230-237) the embedding of microphone floor(p/33), i.e. the right microphone on only 33/27/20/17/14/15 % of patches for C = 3..8;
+the released 6M weights need exactly this layout (on our synthetic validation 27.1 deg / 64.6 % with repeat vs 55.1 / 15.1 % with
+tile), so the authors trained with it. Gate 2 data passed (gate2.json). Gate 3 tiny set (one room, one fixed 4-mic circle, 36 x 2
+grid positions, the same 16 snippets everywhere, 1,152 examples): the 1.5M with the registered loss reaches 100 % training accuracy
+at step 750 (A) and with an azimuth-only loss 99.8 % at 500 (C); 6M-from-scratch, negative and no-source controls are running.
+So the 1.5M can learn direction from phase for a fixed geometry; the open question is learning across geometries.
+Gate 4 arms (identical except the stated factor; recipe of v1: 1.5M Small, loss 1/1/0.5, optax.adamw defaults, warm-up 2,000 steps to
+1e-4 then constant, batch 512 = 4 x 128, C uniform 3..8 per micro-batch, rotation/mirror frame augmentation, clean speech, 5 %
+speech dropout):
+  G4-tile    microphone embedding jnp.tile (patch f*C + c gets microphone c: the geometrically consistent pairing);
+  G4-repeat  the release layout jnp.repeat (as v1), run second as the control.
+Data: training rooms = the ring shards still on disk (2,752 rooms of seed 20261202, never validation rooms), 1,500 train-clean-100
+utterances; validation = the fixed clean synthetic set (64 unseen rooms seed 20261203, unseen geometries, 40 dev-clean speakers,
+C = 3..8, 2,912 examples with a source; wave SHA-256 as in training). 6,000 steps per arm (~15 min GPU, one hold each, both locks),
+evaluation every 1,000 steps. No checkpoint is written.
+Success criterion, per arm, all at the final step: (1) azimuth Acc@10 Wilson 95 % lower bound > 10 % (chance on this set 5.4-5.6 %,
+measured at initialisation and through the whole 103k-step v1 run); (2) improving with steps: final Acc@10 >= the step-2,000 value
++ 5 pp; (3) no single-class collapse: >= 30 of 37 direction classes predicted and the most frequent class < 15 % of predictions;
+(4) geometry use: feeding the microphone coordinates in a shuffled order without shuffling the channels lowers Acc@10 by >= 5 pp.
+Reason: (1)-(3) exclude chance, majority-class and non-learning outcomes with margin; (4) is the directive's permutation control,
+separating geometry-aware localisation from geometry-blind shortcuts. Decision rule: tile passes and repeat fails -> root cause =
+the release layout's C-dependent embedding/channel pairing for the small model -> an Amendment before any v2 training (tile,
+disclosed as a deviation from the release code); both fail -> not established, next hypothesis tested at gate scale; both pass ->
+the layout is not the cause (v1 failure = schedule/scale). Nothing is chosen with RSL2019 or LOCATA.
+- Correction 19:31 (wording only, nothing decided by it): "gradients on all 26 leaves" above should read "gradients on all 45 parameter
+  leaves" (gate1.json: 45 leaves, none with zero or non-finite gradient, none unchanged after one AdamW step).
+
+## Outcome 2026-12-02 19:42 KST: SPATEX fixed-4 Gate 3 (tiny set): NOT PASS as registered (criteria (iii) and (v))
+gates.py --mode tiny, GPU EXCLUSIVE 19:16:39-19:41:00 (24.2 min, peak 4.88 GiB): 16 in-memory training scenes, 110 passes = 880
+optimizer steps (micro-batch 1 x accumulation 2), from the seed-230 initialisation. Results (record gates/gate3_tiny_gpu.json):
+(i) training loss 0.4915 (first pass) -> 0.2457 (last) = 0.50x: PASS. (ii) reference-channel SI-SNRi on the 16 training scenes
+-29.0 (init) -> -7.26 (pass 10) -> +3.98 dB (end), monotone from pass 60: PASS (>= +3). (iii) interference leakage (SI-SNR of output vs
+interferer sum): -29.13 dB at the random initialisation, -8.56 at pass 10, -12.39 at the end: NOT met as worded (the start value is a
+random-init output; the registered comparison is against it). (iv) 880 pre-clip gradient norms all finite, median 0.20, first 0.76,
+<= 4 % clipped: PASS. (v) target switch at the end: with interferer 1's DOA the output loses 8.3 dB SI-SNR to the target (0.54 ->
+-7.75) and gains 5.9 dB toward interferer 1 (-16.58 -> -10.74), but is closer to interferer 1 than to the target in only 3/16
+scenes (18.8 % < 75 %): NOT met. So the DOA cue acts in the right direction but does not yet select the interferer.
+First-broken-point check (registered now, before running it; diagnostic, no criterion changes): the same 16 scenes and the same
+switch measurement with (a) the released, fully trained variable-array 85.pt (identical model_params; it handles 4-mic linear
+arrays, 12.9 dB on 1_4ch_fixed) and (b) run/1.pt (750 steps on fresh scenes). If 85.pt switches in >= 75 % of the scenes the
+measurement is valid and the tiny-set model has not learned DOA selection (memorising 16 scenes); if 85.pt also fails, the
+measurement or the scene/DOA construction is the broken point. Gate 4 is not started before this is resolved.
+
+## Outcome 2026-12-02 19:57 KST: SPATEX fixed-4 Gate 3 first-broken-point check (registered 19:42)
+gates.py --mode switchref, GPU EXCLUSIVE 19:56:28-19:56:48 (20 s), the same 16 training scenes and the same switch measurement:
+- released variable-array 85.pt (fully trained, identical model_params): normal DOA SI-SNRi +14.88 dB (SI-SNR to target 11.44,
+  to interferer 1 -29.5); with interferer 1's DOA: SI-SNR to interferer 1 +9.68, to target -28.95, closer to interferer 1 in 15/16
+  scenes (93.8 %). => the measurement, the scene/DOA construction and the DOA path of the code are valid.
+- run/1.pt (our 750-step reduced retrain on fresh scenes): normal SI-SNRi -1.85; with interferer 1's DOA the output hardly changes
+  (SI-SNR to target -5.29 -> -5.71, to interferer 1 -6.52 -> -6.39; 5/16 closer to interferer 1): no DOA selection learned yet.
+- the Gate-3 tiny model (880 small-batch steps on 16 scenes): partial DOA sensitivity (-8.3 dB target / +5.9 dB interferer 1).
+Conclusion: no defect found in the training path (forward/backward and two full optimizer steps equal to the unpatched official
+path; data, target alignment, DOA encoding, losses, optimizer, resume checked); the failing items are training extent: DOA-based
+selection has not emerged after <= 880 steps. Gate 3 stays NOT PASS as registered (criteria not changed); Gate 4 not started.
+Next step needs either a longer tiny-set run (more than one 30-min hold, i.e. a model+optimizer snapshot between holds: 55.6 MB
+per official checkpoint, above the 50-MB allowance) or the user's decision. Gate 5 (full training) prepared, not started.
