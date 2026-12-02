@@ -128,3 +128,11 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   no-source handling but no spatial information. P15 agent resumed: (1) diagnostic = released 6M on our synthetic validation set (data/label
   bug vs optimization), (2) registered evaluation as registered, labelled "training did not learn localization", (3) only if a concrete
   pipeline bug is found (evidence not from RSL/LOCATA): Amendment before any step, corrected v2 retrain on the S lease stopping by 17:45, same eval; v1 kept.
+- 15:25 P15 DONE (commit 733739eae): registered model did not learn localization (synthetic azimuth at chance for the whole run; released 6M
+  localises on the same synthetic set 26.7 deg / 64.6 %, SRP-PHAT recovers the labels -> optimisation failure, no pipeline bug; no v2, no tuning).
+  Registered eval (A = B, independent re-scorer 9e-16): RAW RSL dev 96.84/3.10 (coverage 0.17 %), test 100.0/0.0, LOCATA undefined (0 %);
+  3.77 GPU-h (S), peak 1.60 GiB. Status: 1.5M component INCOMPLETE (implementation + evaluation complete, paper row not reproduced).
+- 15:25 DISK TIMELINE: the whole disk drop is RECOVER-16 N02 probe-2 (measured 3.69 GB/h; probe-2 = 50 GB). Free 31.0 GB at 15:25 ->
+  20.5 GB (PLLM run_eval.sh per-step floor; our 20 GB floor) at ~18:15. Remaining L-lease work: SPX DOA eval ~0.4 h, PLLM training ~1.9 h,
+  PLLM eval 1-1.5 h -> ~19:00-19:30. Floor NOT relaxed, rig NOT touched (directive); deletion of own/regenerable files or caches NOT done
+  (no approval). Mitigation: PLLM eval order sft:test first. User asked to decide on the probe.
