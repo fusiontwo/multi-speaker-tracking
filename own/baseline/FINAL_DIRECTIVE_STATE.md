@@ -118,3 +118,8 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   then `.artifacts/env/spatex-gpu/bin/python -I recipes/spatex_fixed4_collect_20261202.py`.
 - 13:37 SPX: fixed-4 reduced retrain TRAINING_DONE epochs=2 (run/0.pt, run/1.pt; official tree still clean). SPX agent resumed for eval + collect + Outcome block (L lease, normal flock order).
 - 13:36 PLLM: training segment 1 started (plan.json: scale 0.185 of paper steps, 2,036 optimizer steps over 5 stages, accum 8, lr 4e-5, expected ~2.96 GPU-h in 4 × 55-min L segments; step-0 val loss all=7.01). P15 Stage-1 at step 66.5k (~7 steps/s, peak 1.43 GiB).
+- 14:2x PLLM: setup agent finished; training driver pid 686967 (scripts/run_train.sh) runs unattended. Stage 1 done (370 steps, val all 1.372 from 7.011),
+  stage 2 started; first checkpoint 14:18 (ckpt/resume.pt). Expected training end ~16:50 if the L lease returns promptly (SPX fixed-4 eval also queues on L).
+  Script snapshot committed: recipes/phasecoder_llm_20261202/ (SHA256SUMS). Watcher bw4i9x17s -> then resume the PLLM agent for
+  `scripts/run_eval.sh baseline:test baseline:rsl sft:test sft:rsl` (~60-90 min L lease) + scoring (A jiwer, B independent) + pllm_record.py.
+  Resume training: cd .artifacts/outputs/phasecoder-llm-20261202 && setsid nohup bash scripts/run_train.sh >> logs/train-driver.log 2>&1 < /dev/null &
