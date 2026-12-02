@@ -145,3 +145,6 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   Watcher on the chain -> then the PLLM agent scores (A jiwer + B independent) and records.
 - 16:31 PLLM training COMPLETE (2,036 steps; val all 7.011 -> 1.372 -> 1.091 -> 0.373 -> 0.242 -> 0.247 after stages 0-5). Chain started
   run_eval.sh at 16:31:33 (sft:test first). Free disk 26 GB at 16:32 (-> 20.5 GB floor ~18:00).
+- 17:02 guard alert DISK 24 GB (expected: RECOVER-16 probe-2; MemAvailable 39 GiB, GPU 61 C, no kernel errors). Guard re-armed at the
+  21 GB disk mark. PLLM eval: sft:test done 16:45 (14 min); baseline:test running (slow: the untuned model writes long transcripts).
+  Expected: sft:rsl ~17:45-18:00; baseline:rsl likely blocked by run_eval.sh's 20.5 GB floor (~18:00) -> reported as not run, with its command.
