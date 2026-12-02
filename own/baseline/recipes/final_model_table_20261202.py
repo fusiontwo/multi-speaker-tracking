@@ -19,7 +19,7 @@ from pathlib import Path
 base = Path(__file__).resolve().parents[1]
 PF = base / 'research_baseline/paper_faithful'
 OUT = PF / 'FINAL_MODEL_TABLE_20261202.csv'
-FIELDS = ['model', 'component', 'implementation_status', 'paper_faithful_status', 'strict_status', 'previous_status',
+FIELDS = ['model', 'component', 'five_level_status', 'training_validation', 'full_training_estimate', 'implementation_status', 'paper_faithful_status', 'strict_status', 'previous_status',
           'result_origin', 'new_this_run', 'training_run', 'inference_run', 'steps_and_data_scale', 'official_checkpoint',
           'official_dataset', 'evaluation_conditions', 'paper_performance', 'our_performance', 'absolute_difference',
           'relative_difference', 'deviations_from_official', 'independent_verification', 'gpu_hours_this_run', 'peak_vram',
@@ -388,10 +388,46 @@ ROWS = [
 ]
 
 
+# Master directive (2026-12-02 18:49) section 14: five separate states. Keyed by (model, start of component).
+FIVE = [
+    (('pyannote Community-1', 'DiariZen (s80-md, v2)', 'Dixtral (Dixtral_QA)', 'DiCoW v3.3'), '', '5 STRICT OFFICIAL REPRODUCTION (approved scope); also 4 PAPER-FAITHFUL and 3 IMPLEMENTATION COMPLETE',
+     'n/a (official checkpoint)', 'n/a'),
+    (('NVIDIA Nemotron-3-Diarization',), '', '4 PAPER-FAITHFUL REPRODUCTION (not 5: Strict not READY)', 'n/a (official checkpoint)', 'n/a'),
+    (('LS-EEND (AMI checkpoint)',), '', '4 PAPER-FAITHFUL REPRODUCTION (not 5: Strict MISMATCH)', 'n/a (official checkpoint)', 'n/a'),
+    (('SPATEX',), 'variable-array', '4 PAPER-FAITHFUL REPRODUCTION (not 5: Strict not READY)', 'n/a (official checkpoint)', 'n/a'),
+    (('SPATEX',), "fixed-4 model, authors'", 'BLOCKED (authors\' 97.pt unreleased)', 'n/a', 'n/a'),
+    (('SPATEX',), 'fixed-4 model, INDEPENDENT', '1 ARCHITECTURE IMPLEMENTED (training path proven equal to the official one; NOT TRAINING VALIDATED)',
+     'Gate 2b PASS (overlay == unpatched over two optimizer steps, bitwise); Gate 3 tiny-set NOT PASS after 1,896 steps (train SI-SNRi +9.11 dB, '
+     'DOA switch 3/16 vs released 85.pt 15/16); Gate 4 not run (disk)',
+     '125,000 steps / 1,000,000 scenes: ~226 GPU-h (~9.4 days) at 1.28 scenes/s alone on the RTX 5080; 5.6 GB checkpoints'),
+    (('PhaseCoder',), '6M', '4 PAPER-FAITHFUL REPRODUCTION for RAW (component); GAIN is a research condition', 'n/a (official checkpoint)', 'n/a'),
+    (('PhaseCoder',), "1.5M encoder, authors'", 'BLOCKED (authors\' checkpoint unreleased)', 'n/a', 'n/a'),
+    (('PhaseCoder',), '1.5M encoder, INDEPENDENT', '1 ARCHITECTURE IMPLEMENTED (NOT TRAINING VALIDATED: v1 at chance)',
+     'Gate 1 PASS, Gate 2 PASS; Gate 3 learns ONE fixed geometry (held-out Acc@10 40-95 % over seeds at 8k steps) but stays at chance on random '
+     'geometries in every arm (repeat/tile, loss weights, 6M-from-scratch, 30k steps); root cause narrowed to cross-geometry learning, '
+     'not a pipeline bug; Gate 3e and a geometry curriculum pending (disk)',
+     'paper ~700k steps: ~28 GPU-h at ~7 steps/s; registered reduced Gate 5: ~3.8 GPU-h'),
+    (('PhaseCoder',), 'spatial audio LLM, official', '1 ARCHITECTURE IMPLEMENTED on a random tiny Gemma3n only (official weights BLOCKED: licence 403)',
+     'tiny random Gemma3n: shapes, masks, gradients only on LoRA + projector, spatial tokens change logits (no real training possible without weights)',
+     'E4B reduced (0.185 x): ~5.1 GPU-h; paper scale ~28 GPU-h; evaluation ~2.8 GPU-h; needs the EXCLUSIVE lease (~11.4 GiB with per-layer embeddings on CPU) and 15.7 GB disk'),
+    (('PhaseCoder',), 'spatial audio LLM, SUBSTITUTE', 'trained reference experiment, NOT IMPLEMENTATION COMPLETE (does not use spatial information for T2/T4)',
+     'controls: T1 azimuth 19.7 deg -> 88.3 (zeroed) / 85.0 (shuffled), answers move with a +90 deg rotation; T2 51-58 % and T4 unchanged under every control',
+     'paper scale (11,000 steps): ~13 GPU-h at the measured rate (2,036 steps = 2.35 h)'),
+]
+
+
+def five(row):
+    for models, prefix, level, tv, est in FIVE:
+        if row['model'] in models and row['component'].startswith(prefix):
+            return level, tv, est
+    raise AssertionError(row['model'] + ' / ' + row['component'])
+
+
 def main():
     out = []
     for r in ROWS:
         row = {k: r.get(k, '') for k in FIELDS}
+        row['five_level_status'], row['training_validation'], row['full_training_estimate'] = five(row)
         if r.get('diff') is not None:
             row['absolute_difference'], row['relative_difference'] = r['diff']()
         out.append(row)
