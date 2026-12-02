@@ -185,3 +185,13 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
   app of that job remains.
 - Gemma: 18:49 re-check HTTP 403 for gemma-3n-E4B-it, gemma-3n-E2B-it, gemma-3n-E4B, gemma-3-4b-it; token valid (whoami ok, fine-grained;
   pyannote community-1 = 200). Licence acceptance (and gated-repo read permission of the token) = user action. Not bypassed.
+
+## Workstreams (18:55; agents resumed with their earlier context; nothing commits except the coordinator, explicit paths only)
+| Prio | Stream | Agent | Task | CPU | Disk budget |
+|---|---|---|---|---|---|
+| 1 | P15 PhaseCoder-1.5M root cause | a547b65e6bcff8e2e | Gates 1-4 (architecture incl. jnp.repeat vs tile mic-embedding layout, data, tiny-set overfit, controls, registered small-scale criterion); no Gate 5 while disk is short | 0-7 | 100 MB |
+| 2 | PLLM Gemma + controls | ae309c227ee0bbbd5 | exact Gemma variant/stages from the paper; tiny random Gemma3n architecture verification (no weights); spatial-use negative controls on the Granite SFT; RSL WER relabelled pseudo-reference | 8-11 | 100 MB |
+| 3 | SPX fixed-4 training path | a76d76967a9fde924 | official fixed-4 vs variable diff; overlay optimizer-step equivalence; tiny-set + target switching; registered Gate 4; full-training plan (not started) | 12-15 | 100 MB |
+| 7 | NEM | a84d1e70c2bf5cbf4 | patch-diff table (direct vs not comparable batches); CPU analysis of mismatched conditions; <= 2 registered one-factor GPU controls | 2 cores | 50 MB |
+| 8 | LSE | acd2846460cc42171 | IB4002 assignment / streaming-state / alignment analysis on existing outputs (CPU) | 12-15 (<= 2 procs) | 50 MB |
+Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU compute app, kernel OOM/Xid.
