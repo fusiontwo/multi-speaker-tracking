@@ -52,6 +52,7 @@ NFFT = 32768                            # overlap-save: CTX + LH - 1 - NFFT < LH
 CTX = LH - 1 + FRAME                    # dry-speech context per snippet
 ROOMS_PER_SHARD = 64
 SEED_TRAIN, SEED_VAL = 20261202, 20261203
+MIC_LAYOUT = 'repeat'                  # microphone-embedding layout in forward_logits (pristine release)
 MAX_ORDER_CAP = 100                     # image-source order cap (peak RSS ~0.6 GB per worker; 1 source per simulation)
 AZ_GRID = None                          # set in grids() (numpy import deferred)
 NO_AZ, NO_EL, NO_DI = 37, 17, 12        # last class of each head = no source (README:75-77, Appendix B, verify6m)
@@ -522,7 +523,12 @@ def forward_logits(model, x, mic_positional_embedding):
     num_mics = x.shape[3] // 2
     num_frames = x.shape[1]
     mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]
-    mic_positional_embedding = jnp.repeat(mic_positional_embedding, num_frames, axis=1)   # pristine 7db2e47c (not tile)
+    if MIC_LAYOUT == 'repeat':           # pristine 7db2e47c phasecoder_model.py:225-226 (v1 training and every evaluation)
+        mic_positional_embedding = jnp.repeat(mic_positional_embedding, num_frames, axis=1)
+    elif MIC_LAYOUT == 'tile':           # patch p = f*C + c gets mic c (gates diagnostics, 2026-12-02 18:5x)
+        mic_positional_embedding = jnp.tile(mic_positional_embedding, (1, num_frames, 1))
+    else:
+        raise ValueError(MIC_LAYOUT)
     mags, phases = jnp.split(x, 2, axis=3)
     x = jnp.concatenate([mags, phases], axis=2)
     x = jnp.transpose(x, (0, 1, 3, 2))
@@ -542,7 +548,8 @@ def forward_logits(model, x, mic_positional_embedding):
     return model.dense_azimuth(x), model.dense_dist(x), model.dense_elevation(x), x
 
 
-def make_fns(graphdef, rest, hp, utils):
+def make_fns(graphdef, rest, hp, utils, loss_w=None):
+    lw = LOSS_W if loss_w is None else tuple(loss_w)      # default = registered 1 / 1 / 0.5
     import jax
     import jax.numpy as jnp
     from flax import nnx
@@ -568,7 +575,7 @@ def make_fns(graphdef, rest, hp, utils):
         az, di, el, _ = forward_logits(model, x, mpe)
         ce = lambda lg, t: -jnp.take_along_axis(jax.nn.log_softmax(lg), t[:, None], axis=1)[:, 0]
         la, le, ld = ce(az, lab[:, 0]), ce(el, lab[:, 1]), ce(di, lab[:, 2])
-        tot = LOSS_W[0] * la + LOSS_W[1] * le + LOSS_W[2] * ld
+        tot = lw[0] * la + lw[1] * le + lw[2] * ld
         return jnp.mean(tot), (la, le, ld, az, el, di)
 
     def losses(params, batch):

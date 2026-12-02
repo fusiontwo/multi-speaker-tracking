@@ -2796,3 +2796,30 @@ evaluation -8.56 dB it fell steadily); (iv) PASS (all norms finite); (v) NOT met
 target 5.67 -> -7.76 dB, interferer 1 -25.82 -> -12.95 dB when the DOA is swapped). So the DOA cue now suppresses the target strongly
 but does not yet hand the output to the interferer. The 85.pt control (19:57) shows the measurement is valid. Gate 3: NOT PASS;
 Gate 4: not run (it needs Gate 3 PASS). State kept: gates/gate3_state.pt (55.7 MB, pass 237) for a later hold 3 if the user wants it.
+
+## Interim 2026-12-02 21:37 KST: P15 stage gates - outcome so far (no root cause fixed, no amendment, no new training)
+Synthetic data only; files .artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/ (gate1.json, gate2.json, gate3-summary.json,
+gate3c-gpu.json, gate3c-seeds.json, gate3b-controls.json, gate3d.json, gate3d-r2.json, NEXT-COMMANDS.txt). All diagnostic arms are
+labelled DIAGNOSTIC and are not a recipe.
+- Gate 1 passed (registration 19:30 and its correction). Layout: release jnp.repeat (pristine phasecoder_model.py:225-226, added at
+  :249; patch layout :230-237) pairs channel and microphone embedding on 33/27/20/17/14/15 % of patches for C = 3..8; the released 6M
+  weights were trained with it (synthetic validation 27.1 deg / 64.6 % repeat vs 55.1 / 15.1 % tile).
+- Gate 2 passed: features = official function (magnitude 2e-7 rel., wrapped phase <= 4e-4 rad), RMS median -30 dBFS, no-source labels
+  exactly on the 5.2 % dropped examples, no room / speaker / ESC-clip overlap between training and validation.
+- Gate 3 passed after correcting a leaky first design: (a) fixed room + the same 16 snippets everywhere: the 1.5M fits 100 % by step
+  750, but the identical-channel negative control also fits 100 % by 500 (mono RIR colouration / absolute phase identify the
+  position) -> memorisation test only; (b) leak-free (anechoic, random snippet per example, held-out snippets): at 1,500 steps the
+  1.5M memorises training with held-out at chance, exactly like the identical-channel and shuffled-channel controls; (c) fixed
+  4-mic circle, a fresh snippet per example (no memorisation possible), batch 128: plateau at the label prior, then escape; held-out
+  Acc@10 at 8k steps, registered loss 47 / 91 / 90 % (3 seeds), azimuth-only 95 / 40 / 93 %, azimuth-only 3k then registered loss
+  93 %; lr 1e-3 collapses, 3e-4 is slower; the 6M architecture from scratch shows the same plateau. The 1.5M can learn azimuth
+  from inter-channel phase for one geometry; the loss weights only shift the plateau exit (seed variance dominates).
+- Gate 3d (anechoic, C = 4, exact free-field rendering): with a new random array per example, every arm stays at the label prior for
+  12k steps (loss 4.30, one predicted class, held-out Acc@10 3-8 %): repeat and tile, registered and azimuth-only loss, the 6M
+  architecture from scratch; K = 8 fixed random arrays also fail (training-array accuracy ~5-7 %, both layouts); microphone embedding
+  x5 also fails. The released 6M localises the same data (81.6 % random arrays, 97.3 % circle), so the data are consistent.
+- Reading: the failure is learning to condition on array geometry from scratch. One geometry is learnt in ~4-8k steps; 8 or
+  unlimited geometries are not learnt in 12k steps, independently of the embedding layout (repeat / tile), the loss weights, the
+  depth (6M) and the embedding amplitude. The release layout is NOT the cause. Not yet separated: grid vs continuous positions and
+  circle vs random-ball arrays (3c and 3d differ in both) - next runs in NEXT-COMMANDS.txt (Gate 3e), then the registered Gate 4.
+  Paused by the disk guard (free < 8 GB); v1 recipe and its records unchanged.

@@ -1,0 +1,768 @@
+{
+ "backend": "cpu",
+ "layout_index_test": {
+  "cited_pristine_lines": {
+   "phasecoder_model.py:224": "mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]",
+   "phasecoder_model.py:225": "mic_positional_embedding = jnp.repeat(",
+   "phasecoder_model.py:226": "mic_positional_embedding, num_frames, axis=1",
+   "phasecoder_model.py:230": "mags, phases = jnp.split(x, 2, axis=3)",
+   "phasecoder_model.py:231": "x = jnp.concatenate([mags, phases], axis=2)",
+   "phasecoder_model.py:233": "x = jnp.transpose(x, (0, 1, 3, 2))",
+   "phasecoder_model.py:235": "x = jnp.reshape(",
+   "phasecoder_model.py:237": "(batch_size, num_frames * num_mics, -1),",
+   "phasecoder_model.py:249": "x = x.at[:, self.num_cls_tokens :, :].add(mic_positional_embedding)"
+  },
+  "pristine_sha256": "77ea50be4e6d3ec5f13fb7445bf65dadbc953aa4af529f513bb04ff2efeae125",
+  "per_C": {
+   "3": {
+    "patches": 99,
+    "matched_release": 33,
+    "matched_release_percent": 33.33333333333333,
+    "matched_tile": 99,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ]
+    }
+   },
+   "4": {
+    "patches": 132,
+    "matched_release": 36,
+    "matched_release_percent": 27.27272727272727,
+    "matched_tile": 132,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "5": {
+    "patches": 165,
+    "matched_release": 33,
+    "matched_release_percent": 20.0,
+    "matched_tile": 165,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1
+     ]
+    }
+   },
+   "6": {
+    "patches": 198,
+    "matched_release": 34,
+    "matched_release_percent": 17.17171717171717,
+    "matched_tile": 198,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   },
+   "7": {
+    "patches": 231,
+    "matched_release": 33,
+    "matched_release_percent": 14.285714285714285,
+    "matched_tile": 231,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "8": {
+    "patches": 264,
+    "matched_release": 40,
+    "matched_release_percent": 15.151515151515152,
+    "matched_tile": 264,
+    "first_12_patches": {
+     "channel": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3
+     ],
+     "mic_embedding_release": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mic_embedding_tile": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  "reading": "Patch p = f*C + c (frame-major, lines 230-237) carries the features of channel p mod C; the release adds the embedding of microphone floor(p / 33) (jnp.repeat, lines 225-226, 249), so the embedding matches the channel only on the matched_release patches and the mapping changes with C. jnp.tile adds microphone p mod C to every patch, i.e. the geometrically consistent pairing."
+ },
+ "architecture": {
+  "Small_1p5M": {
+   "config": {
+    "transformer_embed_dim": 256,
+    "transformer_num_heads": 2,
+    "transformer_ff_dim": 256,
+    "transformer_num_blocks": 2
+   },
+   "parameters": 1533253,
+   "by_module": {
+    "['cls_tokens']": 256,
+    "['dense_1']": 65792,
+    "['dense_2']": 65792,
+    "['dense_azimuth']": 9766,
+    "['dense_dist']": 3341,
+    "['dense_elevation']": 4626,
+    "['proj_layer']": 66304,
+    "['transformer_block_list'][0]": 658688,
+    "['transformer_block_list'][1]": 658688
+   },
+   "qkv_features": 512,
+   "query_kernel_shape": [
+    256,
+    2,
+    256
+   ],
+   "non_trainable": [
+    "['sin_embedding_layer_frames']['pe'].value[1, 5000, 256]",
+    "['sin_embeddings']['pe'].value[1, 5000, 256]"
+   ]
+  },
+  "Medium_6M": {
+   "config": {
+    "transformer_embed_dim": 256,
+    "transformer_num_heads": 4,
+    "transformer_ff_dim": 256,
+    "transformer_num_blocks": 5
+   },
+   "parameters": 6138437,
+   "by_module": {
+    "['cls_tokens']": 256,
+    "['dense_1']": 65792,
+    "['dense_2']": 65792,
+    "['dense_azimuth']": 9766,
+    "['dense_dist']": 3341,
+    "['dense_elevation']": 4626,
+    "['proj_layer']": 66304,
+    "['transformer_block_list'][0]": 1184512,
+    "['transformer_block_list'][1]": 1184512,
+    "['transformer_block_list'][2]": 1184512,
+    "['transformer_block_list'][3]": 1184512,
+    "['transformer_block_list'][4]": 1184512
+   },
+   "qkv_features": 1024,
+   "query_kernel_shape": [
+    256,
+    4,
+    256
+   ],
+   "non_trainable": [
+    "['sin_embedding_layer_frames']['pe'].value[1, 5000, 256]",
+    "['sin_embeddings']['pe'].value[1, 5000, 256]"
+   ]
+  }
+ },
+ "per_C": {
+  "3": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    6
+   ],
+   "tokens": 100,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.785344123840332,
+   "manual_loss": 8.785344123840332,
+   "loss_matches": true,
+   "label_ranges": [
+    0,
+    6,
+    1,
+    32,
+    14,
+    11
+   ],
+   "no_source_iff_dropped": true
+  },
+  "4": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    8
+   ],
+   "tokens": 133,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.632650375366211,
+   "manual_loss": 8.632650375366211,
+   "loss_matches": true,
+   "label_ranges": [
+    2,
+    2,
+    2,
+    34,
+    15,
+    11
+   ],
+   "no_source_iff_dropped": true
+  },
+  "5": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    10
+   ],
+   "tokens": 166,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.37678050994873,
+   "manual_loss": 8.37678050994873,
+   "loss_matches": true,
+   "label_ranges": [
+    9,
+    2,
+    3,
+    37,
+    17,
+    12
+   ],
+   "no_source_iff_dropped": true
+  },
+  "6": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    12
+   ],
+   "tokens": 199,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.672149658203125,
+   "manual_loss": 8.672149658203125,
+   "loss_matches": true,
+   "label_ranges": [
+    3,
+    5,
+    3,
+    30,
+    15,
+    11
+   ],
+   "no_source_iff_dropped": true
+  },
+  "7": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    14
+   ],
+   "tokens": 232,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.446154594421387,
+   "manual_loss": 8.44615364074707,
+   "loss_matches": true,
+   "label_ranges": [
+    0,
+    3,
+    1,
+    37,
+    17,
+    12
+   ],
+   "no_source_iff_dropped": true
+  },
+  "8": {
+   "features_shape": [
+    16,
+    33,
+    129,
+    16
+   ],
+   "tokens": 265,
+   "logits_shapes": [
+    [
+     16,
+     38
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     13
+    ]
+   ],
+   "embedding_shape": [
+    16,
+    256
+   ],
+   "finite": true,
+   "loss": 8.438453674316406,
+   "manual_loss": 8.43845272064209,
+   "loss_matches": true,
+   "label_ranges": [
+    0,
+    5,
+    2,
+    31,
+    10,
+    10
+   ],
+   "no_source_iff_dropped": true
+  }
+ },
+ "gradients": {
+  "leaves": 45,
+  "zero_gradient_leaves": [],
+  "nonfinite": [],
+  "norms": {
+   "['cls_tokens'].value": 0.7170342206954956,
+   "['dense_1']['bias'].value": 1.4701519012451172,
+   "['dense_1']['kernel'].value": 22.632549285888672,
+   "['dense_2']['bias'].value": 2.0490753650665283,
+   "['dense_2']['kernel'].value": 23.95525550842285,
+   "['dense_azimuth']['bias'].value": 0.9115546345710754,
+   "['dense_azimuth']['kernel'].value": 8.433171272277832,
+   "['dense_dist']['bias'].value": 0.6065645813941956,
+   "['dense_dist']['kernel'].value": 5.675782680511475,
+   "['dense_elevation']['bias'].value": 2.4217512607574463,
+   "['dense_elevation']['kernel'].value": 22.239660263061523,
+   "['proj_layer']['bias'].value": 0.9525465965270996,
+   "['proj_layer']['kernel'].value": 5.203330039978027,
+   "['transformer_block_list'][0]['attention']['key']['bias'].value": 4.258183139427274e-08,
+   "['transformer_block_list'][0]['attention']['key']['kernel'].value": 4.4890851974487305,
+   "['transformer_block_list'][0]['attention']['out']['bias'].value": 0.7798753380775452,
+   "['transformer_block_list'][0]['attention']['out']['kernel'].value": 18.936742782592773,
+   "['transformer_block_list'][0]['attention']['query']['bias'].value": 0.1948939710855484,
+   "['transformer_block_list'][0]['attention']['query']['kernel'].value": 4.2214579582214355,
+   "['transformer_block_list'][0]['attention']['value']['bias'].value": 0.786225438117981,
+   "['transformer_block_list'][0]['attention']['value']['kernel'].value": 13.74380111694336,
+   "['transformer_block_list'][0]['dense_1']['bias'].value": 0.7223151922225952,
+   "['transformer_block_list'][0]['dense_1']['kernel'].value": 10.096156120300293,
+   "['transformer_block_list'][0]['dense_2']['bias'].value": 1.2500118017196655,
+   "['transformer_block_list'][0]['dense_2']['kernel'].value": 12.461362838745117,
+   "['transformer_block_list'][0]['layer_norm_1']['bias'].value": 1.3798370361328125,
+   "['transformer_block_list'][0]['layer_norm_1']['scale'].value": 1.2116665840148926,
+   "['transformer_block_list'][0]['layer_norm_2']['bias'].value": 1.5212219953536987,
+   "['transformer_block_list'][0]['layer_norm_2']['scale'].value": 1.2592830657958984,
+   "['transformer_block_list'][1]['attention']['key']['bias'].value": 2.2360026719070447e-08,
+   "['transformer_block_list'][1]['attention']['key']['kernel'].value": 0.9612573385238647,
+   "['transformer_block_list'][1]['attention']['out']['bias'].value": 1.12664794921875,
+   "['transformer_block_list'][1]['attention']['out']['kernel'].value": 18.169906616210938,
+   "['transformer_block_list'][1]['attention']['query']['bias'].value": 0.061701953411102295,
+   "['transformer_block_list'][1]['attention']['query']['kernel'].value": 0.9520924687385559,
+   "['transformer_block_list'][1]['attention']['value']['bias'].value": 1.1089022159576416,
+   "['transformer_block_list'][1]['attention']['value']['kernel'].value": 12.447072982788086,
+   "['transformer_block_list'][1]['dense_1']['bias'].value": 0.7915239930152893,
+   "['transformer_block_list'][1]['dense_1']['kernel'].value": 12.189642906188965,
+   "['transformer_block_list'][1]['dense_2']['bias'].value": 1.1617777347564697,
+   "['transformer_block_list'][1]['dense_2']['kernel'].value": 12.76450252532959,
+   "['transformer_block_list'][1]['layer_norm_1']['bias'].value": 1.4003398418426514,
+   "['transformer_block_list'][1]['layer_norm_1']['scale'].value": 1.3639678955078125,
+   "['transformer_block_list'][1]['layer_norm_2']['bias'].value": 1.5096209049224854,
+   "['transformer_block_list'][1]['layer_norm_2']['scale'].value": 1.5656869411468506
+  },
+  "unchanged_after_one_step": []
+ },
+ "released_6M_synthetic_by_layout": {
+  "val_wave_sha256": "430a627885fa9d9950c8e23fcf3ede0c852d1db4130dba6f5a77215277820add",
+  "repeat": {
+   "az_mae": 27.125948307309915,
+   "az_acc10": 64.58932887682619,
+   "by_C": {
+    "3": {
+     "az_mae": 93.82768640948011,
+     "az_acc10": 6.995884773662551,
+     "el_mae": 22.359599201425997,
+     "di_mae": 1.6444816739344292
+    },
+    "4": {
+     "az_mae": 20.279997248571274,
+     "az_acc10": 67.56198347107438,
+     "el_mae": 9.858550918521374,
+     "di_mae": 1.5837159131248153
+    },
+    "5": {
+     "az_mae": 14.183354588653721,
+     "az_acc10": 72.74590163934425,
+     "el_mae": 8.463618960873793,
+     "di_mae": 1.555525814943645
+    },
+    "6": {
+     "az_mae": 13.495848113161511,
+     "az_acc10": 76.93877551020408,
+     "el_mae": 7.211599098759689,
+     "di_mae": 1.747165299132977
+    },
+    "7": {
+     "az_mae": 10.889180863959616,
+     "az_acc10": 80.9034907597536,
+     "el_mae": 6.507593562635677,
+     "di_mae": 1.624019395123478
+    },
+    "8": {
+     "az_mae": 10.079622620033252,
+     "az_acc10": 82.38993710691824,
+     "el_mae": 6.904924544379956,
+     "di_mae": 1.6087294239666192
+    }
+   }
+  },
+  "tile": {
+   "az_mae": 55.14468386144213,
+   "az_acc10": 15.045986798557221,
+   "by_C": {
+    "3": {
+     "az_mae": 91.38938008194171,
+     "az_acc10": 6.172839506172839,
+     "el_mae": 21.841747507991368,
+     "di_mae": 1.6408319032156353
+    },
+    "4": {
+     "az_mae": 51.21675417019876,
+     "az_acc10": 10.330578512396695,
+     "el_mae": 20.877763923286665,
+     "di_mae": 1.7247944720604824
+    },
+    "5": {
+     "az_mae": 57.56921034436776,
+     "az_acc10": 14.754098360655737,
+     "el_mae": 22.218738479241765,
+     "di_mae": 1.7123552067661112
+    },
+    "6": {
+     "az_mae": 45.695993377136325,
+     "az_acc10": 18.367346938775512,
+     "el_mae": 18.743776189358897,
+     "di_mae": 1.8786003003594862
+    },
+    "7": {
+     "az_mae": 43.19585515242996,
+     "az_acc10": 20.944558521560573,
+     "el_mae": 19.245202276443795,
+     "di_mae": 1.7565656955843776
+    },
+    "8": {
+     "az_mae": 41.80091004257828,
+     "az_acc10": 19.70649895178197,
+     "el_mae": 19.303508489232932,
+     "di_mae": 1.720563891045266
+    }
+   }
+  }
+ },
+ "kst": "2026-12-02T18:53:26+09:00"
+}
