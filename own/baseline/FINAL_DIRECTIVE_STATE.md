@@ -195,3 +195,16 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 | 7 | NEM | a84d1e70c2bf5cbf4 | patch-diff table (direct vs not comparable batches); CPU analysis of mismatched conditions; <= 2 registered one-factor GPU controls | 2 cores | 50 MB |
 | 8 | LSE | acd2846460cc42171 | IB4002 assignment / streaming-state / alignment analysis on existing outputs (CPU) | 12-15 (<= 2 procs) | 50 MB |
 Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU compute app, kernel OOM/Xid.
+- 19:04 LSE DONE (0376ad4f5): no official-implementation error; IB4002 collapse is encoder-level from the first 30 s (speaker embeddings
+  cosine 0.88-0.99 vs 0.05-0.29 in IB4001), no block-boundary/streaming/alignment effect; AMI documented IB4002 channel-map problem
+  (renaming only, no DER effect). Result stands (C yes / B yes / A MISMATCH).
+- 19:14 NEM DONE (67b0bc18d): patch table (direct bitwise vs OPEN first card sub-batches AMI [0,12) / AliMeeting [0,17), need >= 22 GB);
+  counting definition = card scorer; headset mixes are our construction (no official prep); 1-LSB dither control on AMI SDM 0.32 s:
+  DER 13.07/13.33/15.10 -> INCONCLUSIVE (card 12.95 0.118 below the spread). 17.6 GPU-min. No status change.
+- 19:57 SPX gates (70f8a863a): Gate 2b PASS (overlay == unpatched over two full optimizer steps, bitwise, CPU fp32 + GPU AMP);
+  Gate 3 NOT PASS as registered (16 scenes, 880 steps: loss 0.50x, train SI-SNRi -7.3 -> +3.98 dB, DOA switch 3/16; released 85.pt
+  switches 15/16 -> test valid, our model has not learned DOA selection yet); Gate 4 not started; Gate 5 prepared (125,000 steps /
+  1,000,000 scenes = 100 epochs; ~226 GPU-h; 5.6 GB checkpoints; one epoch ~2.26 h > hold limit) -> user decision.
+  Approved: one 55.6 MB checkpoint (overwritten), Gate 3 continuation <= 3 holds x 30 min with a registered stopping rule.
+  Correction: paper scale is 125,000 steps (not 123,750); our 750 steps = 0.60 %.
+- 19:57 disk 14 GB free (falling ~4 GB/h; full ~23:30). GPU: one job at a time (double flock), verified.
