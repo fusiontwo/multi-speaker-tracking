@@ -123,7 +123,41 @@ ROW_PHASECODER_1P5M_RETRAIN = dict(
     resume_command='bash recipes/phasecoder_1p5m_train_20261202.sh (resumes from the last checkpoint; data stream is a function of the step)',
     remaining_components='a 1.5M model that localises: the paper\'s full ~700k-step schedule (~28 GPU-h at ~7 steps/s) or the authors\' checkpoint',
     limitations='do not read these numbers as PhaseCoder-1.5M performance: the registered model did not learn localization')
-ROW_PHASECODER_LLM_SUBSTITUTE = pending('PhaseCoder', 'spatial audio LLM, SUBSTITUTE LLM (Granite Speech 3.3 2B), reduced-scale retrain')
+ROW_PHASECODER_LLM_SUBSTITUTE = dict(
+    model='PhaseCoder', component='spatial audio LLM, SUBSTITUTE LLM (granite-speech-3.3-2b, NOT Gemma 3n), reduced-scale retrain',
+    diff=lambda: pf('phasecoder_llm_20261202.csv', lambda r: r['component'].startswith('SUBSTITUTE spatial-audio LLM') and r['ours_A'] != ''
+                    and r['paper_value'] != '', 'deg / m / % / WER'),
+    implementation_status='IMPLEMENTATION COMPLETE at reduced scale (substitute system: trained and evaluated); paper numbers not reproduced',
+    strict_status='n/a (substitute LLM, own projector/LoRA)', paper_faithful_status='no (substitute LLM, 18.5 % of the paper\'s steps)',
+    previous_status='none (official system INCOMPLETE/BLOCKED)', result_origin=NEW,
+    new_this_run='substitute system built from the paper (Sec. 3.3, App. C/D): frozen official PhaseCoder-6M -> 188 spatial tokens (160 ms hop) -> MLP projector (256->2048->2048) '
+                 '-> BSA/ESA (reserved tokens) in the LLM input; LoRA r=8 on all 40 layers; Appendix D prompts verbatim; 5-stage curriculum; synthetic and RSL2019 spatial QA built before training; '
+                 'baseline (released model, no spatial tokens) and SFT evaluated; scorers A (jiwer) and B (independent) agree to 2.8e-14',
+    training_run='yes: 2,036 optimizer steps (370/278/278/555/555; paper 11,000), 16,288 example visits (paper 88,000), batch 1 x 8, lr 4e-5 linear decay per stage; '
+                 'train-clean-100 5,400 scenes / 11,400 QA; val loss 7.01 -> 0.247',
+    inference_run='yes: synthetic test (test-clean speakers, 512 per task) and RSL2019 QA (512 per task), baseline and SFT, greedy, batch 16',
+    steps_and_data_scale='18.5 % of the paper\'s optimizer steps; 11,400 QA examples (paper <= 5,000 per task per stage, unshared scenes)',
+    official_checkpoint='no: Gemma 3n gated (HTTP 403), projector/LoRA unreleased; substitute ibm-granite/granite-speech-3.3-2b @4ac2f02f (Apache-2.0) + official PhaseCoder-6M (frozen)',
+    official_dataset='no (paper QA sets unreleased): own synthetic QA (LibriSpeech-PC, pyroomacoustics) and RSL2019 QA with DiCoW consensus transcripts',
+    evaluation_conditions='paper v2 Table 3 cells: T1/T3 localization MAE (azimuth, elevation, distance; chronological slots), T2 accuracy, T3/T4 WER (mean/median), T4 accuracy (ours)',
+    paper_performance='Gemma SFT synthetic: T1 4.75 / 3.15 / 0.75, T2 76.8 %, T3 WER 10.6, T4 WER 8.8; RSL2019: T1 11.9 / 8.7 / 1.28, T2 73.8 %',
+    our_performance='SFT synthetic: T1 19.5 deg / 8.6 deg / 1.08 m, T2 55.3 %, T3 WER 14.3 (median 3.6), T3 MAE 13.8 / 7.2 / 1.07, T4 WER 73.7; '
+                    'SFT RSL2019: T1 52.9 / 8.2 / 1.11, T2 48.1 %, T3 WER 57.0; baseline (no spatial tokens): azimuth 92-112 deg, T2 1.4-1.8 %, location coverage 0.4-3.6 %; '
+                    'SFT coverage T1 98.1 % (synthetic) / 66.6 % (RSL), 0-speaker scenes all "none"',
+    deviations_from_official='substitute LLM (Granite Speech 2B instead of Gemma 3n E4B); speech LoRA of Granite merged; reduced scale; own QA data and RSL references (DiCoW consensus, no Gemini/TIMIT); '
+                             'GPU embeddings of the official encoder (differ from CPU in speech windows)',
+    independent_verification='independent scorer B (own parser, normaliser, edit distance) equals scorer A (max |d| 2.8e-14); scorer self-test floor 2.49 deg / 2.56 deg / 0.135 m',
+    gpu_hours_this_run='5.02 (training 2.35, evaluation 1.90, smoke + spatial-token extraction 0.59 on L; 0.17 on S)',
+    peak_vram='training 6.62 GiB; evaluation 10.46 GiB allocated / 10.87 GiB reserved (cap 11 GiB)',
+    latency='offline (30 s scene)', rtf='spatial tokens RTF 0.005; LLM stage batch 16 SFT 0.030 (test) / 0.086 (RSL), baseline 0.110 / 0.292; single stream 0.09-0.23',
+    supported_speakers='up to 2 speakers per scene (paper tasks); 0-speaker scenes answered "none"',
+    input_output_format='multichannel 16 kHz audio + microphone coordinates + mono mix + text prompt -> text answer (Appendix D field format)',
+    rerun_command='cd .artifacts/outputs/phasecoder-llm-20261202 && bash scripts/run_train.sh; bash scripts/run_eval.sh sft:test baseline:test sft:rsl baseline:rsl; '
+                  'cd scripts && for s in test rsl; do ../../../env/dixtral/bin/python -I -B pllm_score.py $s baseline sft && python3 -I -B pllm_score_independent.py $s baseline sft; done && python3 -I -B pllm_record.py '
+                  '(snapshot: recipes/phasecoder_llm_20261202/)',
+    resume_command='cd .artifacts/outputs/phasecoder-llm-20261202 && setsid nohup bash scripts/run_train.sh >> logs/train-driver.log 2>&1 < /dev/null & (continues from ckpt/resume.pt)',
+    remaining_components='the official Gemma system (licence acceptance by the user; projector/LoRA/QA sets unreleased; 80 GB GPU for full scale); full-scale training of the substitute',
+    limitations='never read as PhaseCoder\'s Gemma system; T4 accuracy is our definition; RSL WER uses noisy ASR-consensus references; RSL T1 often reports one of two sources (330 missed slots)')
 
 
 ROWS = [
