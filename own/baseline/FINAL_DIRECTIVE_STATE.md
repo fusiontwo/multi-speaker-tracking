@@ -223,3 +223,12 @@ Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU comput
   18:49 wording "every writing job stops"): below 8 GB no NEW job starts and nothing writes data, checkpoints or large logs; a job
   already running whose only output is a result file < 1 MB (the P15 gate3d hold started 21:27, timeout 25 min) may finish;
   coordinator commits of text records continue until 2 GB; below 2 GB no writes at all. RECOVER-16 untouched.
+- 21:50 STOP of new work (disk 7.99 GB < 8 GB; all of the drop is RECOVER-16 probe-2, 3.69 GB/h, full ~23:55). All five streams finished;
+  no job of ours runs; GPU idle. Commits: P15 gates 0177cab8d, SPX gates 70f8a863a / edb4eb1b9, PLLM c76f036c4, NEM 67b0bc18d, LSE 0376ad4f5;
+  tables 9626fc953 (five-level status); report b4b1a15f6; status 8f4a825d7. Protected Strict files: 0 changed lines vs baseline-10h-final-20261202.
+  RESUME when the disk is resolved (in this order):
+  1. P15: commands in .artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/NEXT-COMMANDS.txt (Gate 3e ~12 GPU-min -> geometry
+     curriculum diagnostic -> registered Gate 4 -> Amendment -> Gate 5 ~3.8 GPU-h -> Gate 6 new synthetic test seed 20261204).
+  2. SPX: one more approved Gate 3 hold `for h in 3` in recipes/spatex_fixed4_gate3cont_20261202.sh (state gate3_state.pt), then the
+     registered Gate 4 (`gates.py --mode val`); Gate 5 = recipes/spatex_fixed4_full_20261202.sh only with a dedicated GPU window (user).
+  3. Gemma: scripts/gemma_when_licensed.sh check | download <sha> | smoke | train | eval (needs the licence + 15.7 GB disk).
