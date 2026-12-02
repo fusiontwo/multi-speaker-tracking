@@ -219,3 +219,7 @@ Guard bukd2ojnf: disk < 12 GB, MemAvailable < 12 GiB, GPU > 83 C, > 1 GPU comput
 - 20:48 guard: DISK 11.7 GB (all of the drop is RECOVER-16 probe-2, measured 3.69 GB/h; probe-2 = 72.6 GB). Our stop threshold 8 GB at
   ~21:47, disk full ~23:57. Guard re-armed at 9 GB. At < 8 GB every writing job of ours stops (agents told); commits stop below 2 GB.
   GPU: SPX Gate 3 continuation holds the double lease (one compute app, 5.5 GB).
+- 21:32 disk 8.99 GB (crosses 8 GB ~21:47). Precise form of the 8 GB rule, written before it is reached (disclosed refinement of the
+  18:49 wording "every writing job stops"): below 8 GB no NEW job starts and nothing writes data, checkpoints or large logs; a job
+  already running whose only output is a result file < 1 MB (the P15 gate3d hold started 21:27, timeout 25 min) may finish;
+  coordinator commits of text records continue until 2 GB; below 2 GB no writes at all. RECOVER-16 untouched.
