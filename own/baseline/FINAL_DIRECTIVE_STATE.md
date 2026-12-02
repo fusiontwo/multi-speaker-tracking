@@ -81,3 +81,12 @@ important files; local commits and recovery tags allowed; NO remote push and NO 
 - 10:18 RAM guard tripped (MemAvailable 6.7 GiB): P15 `rirgen --workers 6` (~20 GB RSS) + four LS-EEND inference processes
   (~13 GB). I killed the rirgen workers (own processes, no data lost beyond partial RIRs) → MemAvailable 24.7 GiB; P15 told to
   cap at ≤ 8 GB RSS, LSE at ≤ 2 concurrent processes. Shmem (tmpfs) is 11.8 GB and swap is full, so process headroom is ~45 GB.
+- 10:56 NEM finished: patch vs UNMODIFIED default path bitwise equal in 12/12 pairs (both stacks; features, posteriors,
+  RTTM, DER/SCA/MAE; spy proves the patch ran). Earlier "31/31" compared with max_batch_dur=3000 runs, "10/10" with the default
+  path only for NOTSOFAR-1 SC. Remaining limitation: first card sub-batch of AMI/AliMeeting (~21 GiB unmodified) has no
+  default-path reference in cu13. Joint DER+SCA pass: A 14/24, B 15/24, both 12/24. 21.8 GPU-min, peak 9.06 GiB.
+  DECISION (orchestrator): no Strict approval round for Nemotron. Reasons: (1) under the existing criteria tools/results.py
+  admits only unmodified card-command records, so admitting the patch needs a new criterion + verdict-code change, which voids
+  all READY bindings and forces re-audits of the 4 READY models (forbidden by this directive); (2) even if admitted, at most
+  4/8 in-scope conditions pass and Nemotron cannot become READY (AMI SDM 1.04/0.64/0.32 DER fail on any route).
+  Nemotron stays PAPER-FAITHFUL + IMPLEMENTATION COMPLETE; Strict not READY.

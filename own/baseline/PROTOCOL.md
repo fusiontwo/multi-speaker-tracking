@@ -1997,3 +1997,167 @@ Plan (fixed now):
   and per scene against the authors' archived pact_fixed4 export, with absolute differences, steps/data done vs the paper's and
   the remaining compute. Label: "INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint". It never enters
   the Strict table or master_evaluation.csv, and the variable-array (85.pt) results are never labelled as the fixed-array model.
+
+## Registered 2026-12-02 10:25 KST: PhaseCoder-1.5M independent retraining (P15) - paper-based data generation and training at reduced scale, evaluated like the 6M paper-faithful track (before any training step)
+Label everywhere: "INDEPENDENT RETRAIN (reduced scale)" - our re-implementation of the paper's training data and recipe; NOT the
+authors' 1.5M checkpoint (unreleased in every channel checked); never a Strict PASS; master_evaluation.csv untouched. Runner
+recipes/phasecoder_1p5m_retrain_20261202.py, driver recipes/phasecoder_1p5m_train_20261202.sh, evaluation wrapper
+recipes/phasecoder_1p5m_eval_20261202.py, independent re-scorer recipes/phasecoder_1p5m_rescore_20261202.py; outputs
+.artifacts/outputs/phasecoder-1p5m-retrain-20261202/. Nothing below is chosen by an RSL2019 or LOCATA result.
+1. Architecture: the PRISTINE official 7db2e47c phasecoder_model.py (SHA-256 asserted by tb.import_official) with the paper's
+   Small row (v2 L1147: embed 256, 2 heads, FF 256, 2 blocks) = 1,533,253 parameters (asserted); official constructor
+   initialisation (nnx.Rngs(params=0)); official utils.get_mag_phase_features (STFT 256/128; 4000 samples -> 33 frames) and
+   microphone embedding (our vectorised copy asserted equal to arbitrary_mic_geometry_embeddings, max diff 9.5e-16). Training
+   needs logits: forward_logits() repeats the pristine __call__ without the softmax. Check done before this registration
+   (verify6m-cpu.json): the released 6M checkpoint through our construction + forward_logits gives azimuth/distance/elevation
+   posteriors and the 256-d embedding bit-identical to the official eval_step on 2 x 24 LOCATA frames, and bit-identical to the
+   stored paper-faithful run A posteriors. Found on the way: the working tree src/phasecoder carries a local edit (jnp.tile
+   instead of the release's jnp.repeat for the microphone embedding); with it the posteriors differ by up to 0.67. The pristine
+   release (repeat), used by every evaluation, is used for training.
+2. Heads and labels (Appendix B; README:75-77; deep-search N2): azimuth grid linspace(-180, 180, 37) + no-source class 37;
+   elevation atan2(z, d_xy) on linspace(-90, 90, 17) + class 17; distance linspace(0.1, 6.0, 12) + class 12 (> 6 m -> 6.0 m);
+   nearest grid point; coordinates relative to the centroid of the microphones used. No-source = last class of each head: on
+   all-zero input the released 6M model gives probability 1.00 to classes 37 / 17 / 12 (verify6m-cpu.json).
+3. Data (paper Sec. 3.2; our choice where the paper is silent, with the reason):
+   - Speech: LibriSpeech train-clean-100 (paper names no subset; the only training subset on disk), int16/32768, no level
+     normalisation (SPHERE scales PCM by 1/32768 only, deep-search N10). Validation speech: 600 dev-clean utterances. test-clean unused.
+   - Rooms: pyroomacoustics 0.10.1 ShoeBox, image-source method (paper: image-source simulator). Sides U[3, 10.5] x U[3, 10.5] x
+     U[2.5, 5.0] m (paper: maxima only). RT60 target log-uniform on [0.08, 1.42] s: its mean 0.466 s matches the paper's mean 0.47 s
+     and range with no free parameter. Frequency-flat absorption and image order from pyroomacoustics inverse_sabine (its documented
+     recipe); if a room cannot realise the RT60, a new room is drawn for the same RT60. The paper's "13 wall materials" are NOT
+     reproduced (deviation: the materials are unnamed; pyroomacoustics' 13-entry "Massive constructions and hard surfaces" list
+     cannot give the stated RT60 range). Image order capped at 100 and one simulation per source (memory: at 10:19 the coordinator
+     stopped uncapped workers at 1.2-5.5 GB RSS; capped peak 0.69 GB per worker); rooms that need a higher order lose late
+     reverberation (fraction reported). RIRs cut where the remaining Schroeder energy is 60 dB down, at most 28,672 samples, float16.
+   - Array: 8 microphones i.i.d. uniform in a ball of diameter U[7, 18] cm, centre >= radius + 0.1 m from walls (paper: 3-8 mics
+     within a sphere of 7-18 cm diameter); every example uses a random subset of C of them in random order, C uniform on 3..8 per
+     micro-batch of 128 (a subset of i.i.d. points is i.i.d.). Two sources per room, uniform in the room 0.1 m from the walls and
+     >= 0.1 m from the array centre (paper's minimum distance); the second source spatialises the Stage-2 distractor.
+   - Exact coordinate-frame augmentation (not in the paper; added because the RIR count is reduced): rotation about z by U[-pi, pi)
+     and a y-mirror with p = 0.5 applied to microphone and source coordinates; the signals are unchanged (the wave equation is
+     invariant under both), labels and microphone embeddings follow the new frame.
+   - Snippets: 4000 samples (250 ms) at a uniform position inside a LibriSpeech utterance, convolved with all earlier speech
+     (overlap-save FFT on the GPU; equals scipy fftconvolve to 3e-7 relative); no VAD inside utterances (the paper describes none).
+     Speech dropout 5 %: all-zero input, no-source labels for all three heads.
+   - Stage-2 distractors: ESC-50 (2,000 five-second clips from freesound.org, github karolpiczak/ESC-50 master zip sha256
+     805afc61..., CC BY-NC; the paper's Freesound subset is unstated and FSD50K (~24 GB) exceeds the 3 GB disk budget). Folds 1-4
+     training, fold 5 validation; 16 kHz, edge silence trimmed. Convolved with the room's second-source RIR, scaled to SNR U[-5, 15]
+     dB against the reverberant speech power of the snippet (mean over channels); distractor dropout 5 %, speech dropout 5 %.
+   - RIR ring instead of a fixed bank (disk budget 3 GB): shards of 64 rooms, room r seeded (20261202, r); at data step d the trainer
+     uses shards [s - 31, s], s = 31 + floor(d / steps_per_shard); the CPU generator (3 workers, cores 0-2, nice 10) stays 8 shards
+     ahead and deletes shards no restart can need. Micro-batches of data step d are drawn with a generator seeded (20261202, 1, d),
+     so the data stream is a deterministic function of the step. Validation rooms: 64 rooms seeded 20261203, never trained on.
+4. Training: loss = CE_azimuth + CE_elevation + 0.5 CE_distance (paper); AdamW = optax.adamw defaults (b1 0.9, b2 0.999, eps 1e-8,
+   weight decay 1e-4; the paper names AdamW only); batch 512 = 4 micro-batches of 128, gradients averaged (8 x 64 only if 128 does
+   not fit the 2.5 GiB cap; decided by the benchmark before training); float32.
+   Stage 1 (clean): linear warm-up over 2000 steps from 0 to 1e-4, cosine to 1e-5 over a horizon H = S1 x 1.5M / 670k, stopped at
+   S1 (the paper stopped at 670k of a nominal 1.5M-step schedule; the same fraction keeps the stop LR at ~6.25e-5).
+   Stage 2 (distractors): S2 = round(S1 x 30k / 670k) steps; warm-up round(S2 x 2000 / 30000) steps from 0 to 1e-5, cosine to 9e-6;
+   AdamW moments carried over from the Stage-1 checkpoint selected in item 6 (fresh moments only if that state was not kept).
+   S1 is fixed from the GPU benchmark before the first training step and written to train/plan.json:
+   S1 = floor(measured steps/s x 4.5 h x 3600 / 1000) x 1000. Reductions versus the paper: 1.5M RIRs -> the rooms the ring produces
+   (reported); 670k + 30k steps -> S1 + S2; Freesound -> ESC-50; 13 materials -> inverse-Sabine absorption. Stage-1 cutoff: if
+   Stage 1 is not finished at 17:15 KST (GPU lease contention), it ends at that step with its schedule unchanged and S2 is
+   recomputed from the steps done.
+   GPU: segments of <= 55 min, each `flock .artifacts/dicow-second-gpu.lock nice -n 10 taskset -c 6-7 <python> ... train`,
+   XLA_PYTHON_CLIENT_MEM_FRACTION=0.16; checkpoint (parameters + AdamW state) every 2000 steps and at every segment end; resume =
+   re-run recipes/phasecoder_1p5m_train_20261202.sh. A step-0 (random weights) validation is logged as a reference only.
+5. Synthetic validation (fixed, seed 20261203): 512 examples per microphone count 3-8 (3,072), clean and noisy (ESC-50 fold 5)
+   variants, every 2000 steps: total and per-head loss, azimuth MAE / Acc@10 (37-way argmax on examples with a source), detection
+   recall, no-source accuracy on dropped examples, elevation and distance MAE.
+6. Checkpoint selection (fixed now; never by an RSL/LOCATA result): Stage 2 starts from the Stage-1 checkpoint with the lowest clean
+   validation loss (the paper's "stopped as the validation loss began to increase"); the evaluated model = the last Stage-2
+   checkpoint (the paper reports the 2-stage model after its fixed 30k Stage-2 steps). If Stage 2 cannot run, the selected Stage-1
+   checkpoint is evaluated, labelled "Stage 1 only". No other checkpoint is evaluated on real recordings.
+7. Evaluation: registration 2026-12-02 01:59 items 2-12 unchanged (RSL2019 dev complete population and test 80; LOCATA Task 1+2,
+   16 + 15 public NAO recordings, and Task 3; RAW and GAIN separately; 2/3 activity rule, WebRTC mode 0, mean over recordings,
+   LOCATA = mean of dev and eval) through recipes/phasecoder_paperfaithful_20261202.py (unchanged, sha256 9e08425e...) with only the
+   model object replaced and the output folder .../eval/ (wrapper recipes/phasecoder_1p5m_eval_20261202.py); CPU, installation A
+   (env/phasecoder), B (env/phasecoder-independent) if time allows. Reported: primary MAE / Acc@10, coverage (recall of speech
+   frames), all-speech Acc@10, single vs >= 2 active sources, false detections on non-speech frames, RTF (model compute / audio) and
+   peak RSS. The primary metric is re-scored by recipes/phasecoder_1p5m_rescore_20261202.py (written separately from the
+   registration text; on the stored 6M outputs it reproduces every primary value exactly). Paper values (Table 1, "PhaseCoder-1.5M
+   Small", columns RSL dev, RSL test, LOCATA): 22.12 deg / 28.03 %, 27.77 deg / 45.73 %, 12.87 deg / 40.00 %. Outputs:
+   research_baseline/paper_faithful/phasecoder_1p5m_20261202.csv (one row per Table 1 cell, track "INDEPENDENT RETRAIN (reduced
+   scale)"), evidence/inputs/phasecoder-1p5m-retrain-20261202.json. Seen before: all evaluation recordings (6M runs); nothing
+   about this model is tuned on them.
+
+## Registered 2026-12-02 10:28 KST: SPATEX PAPER-FAITHFUL tolerance protocol (separate track; Strict criteria, verdict code and master table unchanged)
+User decision (10-hour directive, 2026-12-02): a separate PAPER-FAITHFUL tolerance protocol is allowed; it never changes the
+Strict criteria and never turns a Strict result into PASS. Disclosure: every value it is applied to (the 31 variable-array cells,
+evidence/inputs/spatex-official-20261202.json, A = B) is already known, so this protocol is POST HOC by construction; it is fixed
+here before it is applied, and every metric's difference is reported whatever the outcome.
+Display precision of the paper (arXiv source main.tex: Table 1 rows "Shared (SPATEX)", Table 2, Table 3; Figure 2 values come from
+the authors' archived CSV at full precision): SI-SNRi / SNRi 2 decimals (0.01 dB), PESQ 2 decimals, STOI 3 decimals, dIPD 3
+decimals (rad), dITD 2 decimals (us; "6.00", "6.89", "5.00", "4.75"), dILD 3 decimals (dB), DOA drift 3 decimals (deg), Pres@5 1
+decimal (percentage points). The paper defines dITD as GCC-PHAT "with a 125-us lag grid" (integer lags at 8 kHz, no interpolation).
+Rule, per paper cell (A and B judged separately, both must be inside):
+(a) Cells with a registered Strict tolerance (19: reference SI-SNRi, reference SNRi, Figure-2 SI-SNRi, DOA drift 0.10; STOI 0.01):
+    the PAPER-FAITHFUL tolerance IS the registered value; nothing new.
+(b) Continuous metrics without a registered tolerance (PESQ, dIPD, dILD) and the scene-count metric Pres@5: T = 10 display units
+    of the paper's printed value, the same ratio the registered SI-SNRi/SNRi (0.10 = 10 x 0.01) and STOI (0.01 = 10 x 0.001)
+    tolerances have to their printed precision: PESQ 0.10, dIPD 0.010 rad, dILD 0.010 dB, Pres@5 1.0 pp (= 5 of 500 scenes,
+    10 of 1,000).
+(c) dITD (integer-lag quantised: every pair value is a multiple of 125 us, a per-scene value a multiple of 125/P us for P valid
+    pairs, and an argmax over 17 lags flips by a whole lag when the two highest GCC-PHAT values are nearly tied, so two equally
+    valid executions of the same model differ by whole-lag flips): T = max(10 display units = 0.10 us, 3 x sd(D)/sqrt(N)), where
+    D = per-scene dITD difference between two legitimate executions of the official model, data and metric on the condition's
+    scenes: (1) the official GPU AMP batch-8 export of installation A (01:42 registration) and (2) a GPU fp32 batch-1 execution of
+    the same official model, saved-testset loader and network.metrics (tools/spatex_ditd/ditd_diag.py, S lease <= 2.5 GiB,
+    <= 10 min, all 500 scenes of each subset used by the condition); N = scenes in the condition (500; 1,000 for the pooled 9-10
+    condition). 3 x sd/sqrt(N) is the 99.7 % band of the mean difference of two executions with independent per-scene flips.
+    The comparison with the paper is not used to compute T. If execution (2) cannot be completed for a subset, D comes from the
+    existing CPU fp32 pact.infer outputs (every 20th scene, 25 per subset, chosen by index on 2026-12-02 01:5x) and the cell is
+    labelled "tolerance estimated from 25-scene samples".
+(d) Output words: PF-INSIDE / PF-OUTSIDE per cell; a condition is PAPER-FAITHFUL PASS only if all its cells are PF-INSIDE in A
+    and B. Any PF-INSIDE that rests on (c) is flagged JUDGMENT-DEPENDENT (dispersion-based tolerance, values known).
+    The fixed-array (fixed-4) cells are not judged with this protocol: the authors' fixed-4 checkpoint is unreleased and only
+    the variable-array 85.pt was evaluated; an independent reduced-scale retrain (registration 10:19) is reported with plain
+    differences, never as these cells.
+Outputs: evidence/inputs/spatex-paperfaithful-tolerance-20261202.json (per cell: paper, A, B, |diff|, T, basis, word), and an
+Outcome block here. master_evaluation.csv, audit/, approved scope, verdict code and freeze files are not touched.
+
+## Amendment 2026-12-02 10:52 KST to "Registered 2026-12-02 10:19 KST: SPATEX fixed-4 INDEPENDENT RETRAIN" (leases only; no training value known)
+Coordinator GPU instructions (10:22, 10:49): the queued epoch-0 waiter was withdrawn at 10:23 for the Nemotron EXCLUSIVE block and
+the driver restarted at 10:49:55 (epoch 0 holds the L lease since 10:49:55). The one evaluation of the selected checkpoint is split
+by lease, commands unchanged: run_testsets (eval batch 8, ~12.4 GB) under the EXCLUSIVE lease with a 10-min hold limit, then the 7
+eval_doa_preservation runs (2 parallel, ~4-5 GB each) under the L lease (recipes/spatex_fixed4_eval_20261202.sh). Independent
+check of the overlay added before training: CPU fp32 (torch 2.8 CPU, 2,000-sample crop) loss, output and all 737 gradient tensors
+bitwise equal to the unpatched model (.artifacts/outputs/spatex-fixed4-retrain-20261202/equivalence/cpu_fp32_mb1_2000.json).
+
+## Outcome 2026-12-02 10:56 KST: Nemotron patch equivalence vs unmodified default path (NEM; registration 10:10, amendment 10:16)
+Record evidence/inputs/nemotron-equivalence-20261202.json (sha256 a21161f3...; builder tools/nemotron_equivalence_record_20261202.py
+8493cbfd...), runs and equivalence-summary.json (761602ba...) in .artifacts/outputs/nemotron-equivalence-20261202/ (613 MB),
+code diff code-diff/patch-vs-official.diff (tools/nemotron_equivalence_diff_20261202.py a78d8051..., cu13 python, CPU).
+GPU: EXCLUSIVE lease, first pair per step (10:14 default, 10:27:59 patch after the S lease freed), then one block 10:27:59-10:49:22;
+24 runs, 21.8 GPU-minutes, all exit 0, no guard; peak allocated 9.061 GiB (unmodified NOTSOFAR-1 card path), patch <= 6.089 GiB.
+1. Earlier comparisons (as registered in point 1): "10/10" = NOTSOFAR-1 SC patch == UNMODIFIED card default (unsplit batches) in
+   both stacks; AMI/AliMeeting patch == UNMODIFIED path at max_batch_dur=3000 (+ cu12 stored unified-memory default features).
+   "31/31" = patched card-composition runs == STORED max_batch_dur=3000 runs (not the unmodified default path).
+2. New default-vs-patch, all 12 pairs EQUIVALENT under the registered criterion (features valid+padded bitwise, predictions and
+   RTTMs identical, NeMo DER/SCA/MAE bitwise, spy): NOTSOFAR-1 SC 30.4 and 1.04 s whole set (160/160) in cu13 and cu12 (card
+   literal command); AMI SDM last card sub-batch (EN2002b, TS3003a, ES2004a, IS1009a) at 30.4 and 0.32 s and AliMeeting Far last
+   sub-batch (R8006_M8012, R8008_M8017, R8005_M8009) at 30.4 s, both stacks; AMI SDM whole set at max_batch_dur=3000, both stacks
+   (patched split path: oom_safe 1 call, 15 sub-batches identical to the official formula). Spy: default runs called torch.stft
+   (5 / 1 / 15 calls), bound FilterbankFeatures.forward, audio on cuda:0, official process_signal/test_batch; patch runs called
+   torch.stft 0 times, bound lean_featurizer_forward on the instance, lean_stft = lean_power_sum = featurizer calls, official
+   featurizer 0, test_batch 1, audio on cpu at process_signal. Full-set default runs are identical to the stored runs of the same
+   command (NOTSOFAR-1 card-default runs of 2026-11-29, AMI 3000 runs): the observer is passive. Links: unmodified-default features
+   of the AMI/AliMeeting last sub-batches == the 02:xx check's lean_card features of the full condition (4/4, 3/3, both stacks).
+   Remaining limitation (unchanged): the first card sub-batch of AMI ([0,12)) and AliMeeting ([0,17)) needs ~21 GiB unmodified and
+   has no unmodified-default reference in cu13 (cu12: feature level only, 2026-11-28 unified memory).
+3. Code diff: test_batch/process_signal/oom_safe/FilterbankFeatures.forward changes are device placement, tensor lifetime,
+   empty_cache and two unreachable-branch guards (offline normalisation, snip_edges); sub-batch logic verbatim. Two changes are
+   re-implementations in the value-changing class: torch.stft -> the same ATen primitives (centre pad, padded window, as_strided,
+   window product, _fft_r2c, transpose), and |X|^2 row by row (one IEEE add per element); both bitwise equal wherever compared.
+   Checkpoint, dtype/precision, batch composition, posteriors, RTTM writer and scorer are the official code.
+4. Mismatch analysis (existing outputs only; A/B as registered plus the stored torch 2.8.0+cu128 runs; nothing re-run): joint
+   DER+SCA within tolerance A 14/24, B 15/24, both 12/24 (+MAE: same; all published metrics incl. subgroup DERs: 14 / 14 / 12).
+   DER failures (AMI SDM 1.04/0.64/0.32, NOTSOFAR-1 SC 1.04/0.32) and the AliMeeting Far 0.64 B and NOTSOFAR-1 SC count failures
+   vary with the CUDA/PyTorch stack (features equal across stacks; the paper value lies inside the three-environment range except
+   NOTSOFAR-1 SC 30.4 count, where all environments over-count relative to the card by 1-4). AliMeeting Near 30.4 count: all three
+   environments agree (19/20 vs 18/20) -> input definition (local headset mix). NOTSOFAR-1 MHM 1.04/0.64/0.32 counts: the local mix
+   makes paired sessions identical, so only even totals are reachable and the card's 127/127/119 are odd -> input definition is a
+   necessary cause. Feature extraction, precision (bf16 as the card), postprocessing, scorer and AMI/NOTSOFAR-1 SC inputs are
+   excluded by existing evidence; GPU architecture is not separable on one GPU.
+5. Strict: nothing changed or run. Decision basis reported to the coordinator (record field strict_decision_basis).
