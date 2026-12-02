@@ -252,7 +252,7 @@
 
 - branch `baseline-community-ready`, 로컬 commit만 했습니다. remote push와 main 병합은 하지 않았습니다(이번 지시에서 금지).
 - 진행 기록과 재개 명령: `FINAL_DIRECTIVE_STATE.md`의 "FINAL 10-HOUR AUTONOMOUS REPRODUCTION" 절. 모델별 재실행·재개 명령은 위 각 절과 `FINAL_MODEL_TABLE_20261202.csv`의 `rerun_command`, `resume_command` 열에 있습니다.
-- 사전 등록과 결과: `PROTOCOL.md` 2001행 이후(PhaseCoder 1.5M 10:25, SPATEX 허용오차 10:28, SPATEX fixed-4 10:19와 수정 3건, PLLM 12:14, Nemotron·LS-EEND 결과 블록).
+- 사전 등록과 결과: `PROTOCOL.md` 1857행 이후(Nemotron 10:10, LS-EEND 10:15, SPATEX fixed-4 10:19와 수정 3건, PhaseCoder 1.5M 10:25, SPATEX 허용오차 10:28, PLLM 12:14, 각 Outcome 블록).
 
 ---
 
