@@ -9,7 +9,8 @@ Output: research_baseline/paper_faithful/PAPER_VS_REPRODUCTION_20261202.csv
   abs_diff_A = ours_A - paper_value (signed, metric units) and rel_diff_A_percent, recomputed here for every row with two numbers
   column 'result_origin' (10-hour directive, 2026-12-02 10:00 KST): 'reused' = source file unchanged since commit dcfa171c6
   (start of the directive), 'new' = written or changed after it (determined with git, not typed)
-  a source row's own 'condition' field (e.g. PhaseCoder RAW / GAIN) is kept by appending it to paper_condition and track
+  a source row's own 'condition' field (e.g. PhaseCoder RAW / GAIN) is kept by appending it to paper_condition and track,
+  and its 'note' field (e.g. "training did not learn localization") is put in front of status
 Usage: python3 recipes/final_paper_vs_reproduction_20261202.py
 """
 import csv
@@ -80,6 +81,8 @@ def main():
             if r.get('condition'):
                 row['paper_condition'] = '%s [%s]' % (row['paper_condition'], r['condition'])
                 row['track'] = '%s [%s]' % (row['track'], r['condition'])
+            if r.get('note'):
+                row['status'] = '%s; %s' % (r['note'], row['status'])
             row['abs_diff_A'], row['rel_diff_A_percent'] = diffs(row['paper_value'], row['ours_A'])
             rows.append(row)
     with open(OUT, 'w', newline='') as stream:

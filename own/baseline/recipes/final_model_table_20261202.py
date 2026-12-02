@@ -69,7 +69,35 @@ def pending(model, component):
 
 
 ROW_SPATEX_FIXED4_RETRAIN = pending('SPATEX', 'fixed-4 model, INDEPENDENT RETRAIN (reduced scale)')
-ROW_PHASECODER_1P5M_RETRAIN = pending('PhaseCoder', '1.5M encoder, INDEPENDENT RETRAIN (reduced scale)')
+ROW_PHASECODER_1P5M_RETRAIN = dict(
+    model='PhaseCoder', component='1.5M encoder, INDEPENDENT RETRAIN (reduced scale) - registered model did not learn localization',
+    diff=lambda: pf('phasecoder_1p5m_20261202.csv', lambda r: r['condition'].startswith('RAW') and r['ours_A'] != '', 'deg / %'),
+    implementation_status='INCOMPLETE (implementation, training and registered evaluation complete; the model did not learn localization, so the paper row is not reproduced)',
+    strict_status='n/a (never Strict: own weights)', paper_faithful_status='no (reduced-scale independent retrain; failed to learn azimuth)',
+    previous_status='INCOMPLETE (not trained)', result_origin=NEW,
+    new_this_run='paper-based data generator (pyroomacoustics image source, 3-8 mics in a 7-18 cm ball, LibriSpeech train-clean-100, ESC-50 distractors), '
+                 'pristine official 7db2e47c model code at the Small size (1,533,253 parameters, asserted), 2-stage training; '
+                 'synthetic validation azimuth at chance for the whole run (clean MAE ~90 deg, Acc@10 ~5 %); diagnosis: the released 6M localises on the same synthetic set '
+                 '(26.7 deg / 64.6 %; 4-8 mics 9.8-20.0 deg), SRP-PHAT recovers the labels (median 3.3 deg) -> optimisation failure, no pipeline bug; no v2, no tuning',
+    training_run='yes: 103,433 steps x 512 = 53.0M snippets (Stage 1 99k steps, best clean-val checkpoint s1-084000 -> Stage 2 4,433 steps); 25,984 rooms / 51,968 RIRs',
+    inference_run='yes: registered evaluation (RSL2019 dev complete population and test 80, LOCATA Task 1+2 and 3; RAW and GAIN) on CPU, installations A and B',
+    steps_and_data_scale='103k of the paper\'s ~700k steps (~15 %); ~26k rooms vs 1.5M RIRs; ESC-50 instead of the unnamed Freesound subset; inverse-Sabine absorption instead of 13 materials',
+    official_checkpoint='no (own weights; authors\' 1.5M checkpoint unreleased)', official_dataset='yes (evaluation: RSL2019, LOCATA)',
+    evaluation_conditions='as 6M (registered 01:59 speech-frame rule, per-recording mean; RAW and GAIN separately)',
+    paper_performance='Table 1 PhaseCoder-1.5M Small: RSL dev 22.12 / 28.03, RSL test 27.77 / 45.73, LOCATA 12.87 / 40.00',
+    our_performance='RAW: RSL dev 96.84 / 3.10 (coverage 0.17 %), RSL test 100.00 / 0.00 (0.01 %), LOCATA undefined (0 % of speech frames get a direction); '
+                    'GAIN: 100.76 / 5.31, 97.56 / 6.23, LOCATA 59.24 / 2.78 (8.4 %); A = B bitwise; best-of-37 on all speech frames 85-92 deg (chance)',
+    deviations_from_official='independent re-implementation of the training data and recipe (paper Sec. 3.2; choices where the paper is silent registered 10:25); '
+                             'reduced scale; coordinate-frame augmentation; XLA autotuning off; fresh AdamW moments in Stage 2 (registered fallback)',
+    independent_verification='installations A and B bit-identical; independent re-scorer agrees to 9e-16; 6M through our construction bit-identical to the official eval_step',
+    gpu_hours_this_run='3.77 (S lease)', peak_vram='1.60 GiB (training, cap 2.48 GiB); evaluation CPU, peak RSS 1.9 GB',
+    latency='250 ms blocks', rtf='CPU RTF 0.005 (RSL) / 0.014 (LOCATA)', supported_speakers='one direction per frame',
+    input_output_format='multichannel 16 kHz + microphone coordinates -> 38-way azimuth class per 250 ms (class 37 = no source)',
+    rerun_command='bash recipes/phasecoder_1p5m_train_20261202.sh (with recipes/phasecoder_1p5m_retrain_20261202.py rirgen --workers 3 on cores 0-2); '
+                  'bash recipes/phasecoder_1p5m_eval_20261202.sh; diagnosis: recipes/phasecoder_1p5m_diagnose_20261202.py synth|trainbatch (S lease)',
+    resume_command='bash recipes/phasecoder_1p5m_train_20261202.sh (resumes from the last checkpoint; data stream is a function of the step)',
+    remaining_components='a 1.5M model that localises: the paper\'s full ~700k-step schedule (~28 GPU-h at ~7 steps/s) or the authors\' checkpoint',
+    limitations='do not read these numbers as PhaseCoder-1.5M performance: the registered model did not learn localization')
 ROW_PHASECODER_LLM_SUBSTITUTE = pending('PhaseCoder', 'spatial audio LLM, SUBSTITUTE LLM (Granite Speech 3.3 2B), reduced-scale retrain')
 
 
