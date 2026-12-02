@@ -2331,3 +2331,41 @@ stays BLOCKED. Outputs .artifacts/outputs/phasecoder-llm-20261202/ (scripts/, da
    diff, track label. Reference floor of the answer format (perfect labels scored against the continuous truth, test split):
    azimuth 2.49 deg, elevation 2.56 deg, distance 0.135 m (checks/scorer-selftest-A-test.json; scorers A and B agreed to 7e-15 on
    perfect and perturbed synthetic outputs). Scorer A runs in env/dixtral (jiwer 2.5.2, rapidfuzz 2.13.7), B in plain python3.
+
+## Outcome 2026-12-02 15:22 KST: PhaseCoder-1.5M independent retraining (P15) - registered model did not learn localization
+As registered 2026-12-02 10:25 (record evidence/inputs/phasecoder-1p5m-retrain-20261202.json, table
+research_baseline/paper_faithful/phasecoder_1p5m_20261202.csv, 12 rows, every row labelled "INDEPENDENT RETRAIN (reduced scale)" and
+"registered model; synthetic validation azimuth at chance - training did not learn localization"). Never the authors' checkpoint,
+never a working 1.5M PhaseCoder, never a Strict PASS; master_evaluation.csv untouched. Component (2) stays INCOMPLETE.
+- Changes after the registration, none after any training step: 10:58 the first GPU bench compiled for > 9 min (XLA Triton GEMM
+  autotuning on 2 cores) and was stopped before training; all GPU runs then used XLA_FLAGS="--xla_gpu_enable_triton_gemm=false
+  --xla_gpu_autotune_level=0" and cores 3-7 (generator 0-2). 10:2x the queued S-lease bench was withdrawn for the Nemotron block.
+  11:1x load_esc copies its clips (identical data, lower RSS). Registered fallback used: Stage 2 started with fresh AdamW moments
+  because only the latest optimizer state is kept and the selected Stage-1 checkpoint was not the latest.
+- Training (S lease only, 5 segments 11:08-14:59, 3.77 GPU-hours of segment time, ~7.0 steps/s, peak 1.60 GiB of the 2.48 GiB cap):
+  plan by the registered rule S1 = 99,000 (cosine horizon 221,642), S2 = 4,433 (warm-up 296), 276 steps per ring shard; 103,433
+  steps x 512 = 52.96M snippets from 25,984 rooms / 51,968 RIRs (RT60 target mean 0.4705 s, range 0.08-1.42; 17.5 % of rooms
+  image-order-capped; validation rooms: uncapped ones realise the target RT60, median measured/target 0.99). Stage-1 selection
+  (lowest clean validation loss): s1-084000 (6.591); evaluated model s2-004433 (params sha256 ae4375ae...).
+- Synthetic validation: azimuth at chance in every one of the 57 evaluations after step 0 (clean MAE 88.0-92.1 deg, Acc@10 4.4-6.5 %);
+  azimuth CE 3.42 = 0.95 ln 36 throughout (no-source on dropped examples 100 % correct); distance learned (MAE 2.54 -> 1.45 m);
+  elevation only its prior (~21 deg); Stage 2 lowered only the noisy loss (9.88 -> 7.09).
+- Diagnosis (coordinator 15:0x; synthetic data only, no RSL/LOCATA): the RELEASED 6M checkpoint on the same fixed validation set
+  (identical wave SHA-256) localises: clean azimuth MAE 26.7 deg / Acc@10 64.6 %, by microphone count 3: 92.0/7.0, 4: 20.0/66.5,
+  5: 13.9/73.2, 6: 13.6/77.6, 7: 10.8/81.1, 8: 9.8/82.4 (the paper's Appendix G trend, 3 mics failing; paper 80.2, 10.3, 5.7, 4.2,
+  3.3, 3.0 deg on its own set), elevation MAE 6.3-9.7 deg for >= 4 mics; noisy 34.0 / 48.0 %. SRP-PHAT on rendered training
+  examples recovers the labelled azimuth (median 3.3 deg, 78 % <= 10 deg). Per-head CE on training batches (examples with a
+  source): ours azimuth 3.66 (final) / 3.60 (s1-084000) vs ln 36 = 3.58, 6M 1.87. So data, labels, frames, channel/coordinate
+  order, augmentation and grids agree with the official model's conventions: no pipeline bug -> no amendment, no v2, nothing tuned.
+  Best explanation: optimisation failure at reduced scale (103k of the paper's ~700k steps, 2-block/2-head model, the release's
+  microphone-embedding layout (jnp.repeat) that the model must untangle), consistent with the paper's own statement that the Small
+  model "did not learn to handle the microphone-invariant input correctly".
+- Evaluation (registration 01:59 items 2-12 unchanged; A and B bit-identical on all 245,299 frames x 2 conditions; independent
+  re-scorer equal to 8.9e-16). Primary reading (speech frames with a direction, mean over recordings), ours vs paper Small row:
+  RAW: RSL dev 96.84 deg / 3.10 % (22.12 / 28.03: +74.72, -24.93; coverage 0.17 %), RSL test 100.00 / 0.00 (27.77 / 45.73: +72.23,
+  -45.73; coverage 0.01 %), LOCATA T1+2 undefined - no speech frame gets a direction (coverage 0.0 %), Task 3 likewise.
+  GAIN (research condition): RSL dev 100.76 / 5.31 (+78.64, -22.72; coverage 0.20 %), RSL test 97.56 / 6.23 (+69.79, -39.50;
+  0.60 %), LOCATA T1+2 59.24 / 2.78 (+46.37, -37.22; 8.39 %), Task 3 MAE 28.32 (0.99 %). 37-way argmax on all speech frames
+  (no-source ignored): RAW 91.8 / 89.7 / 85.4 deg, GAIN 92.3 / 89.1 / 59.6 deg (RSL dev / test / LOCATA) - chance. False detections
+  on non-speech frames 0 % everywhere: the model outputs "no source" on > 99 % of real speech frames. Cost (CPU, 4 threads): model
+  RTF 0.005 (RSL) / 0.014 (LOCATA), peak RSS 1.9 GB.

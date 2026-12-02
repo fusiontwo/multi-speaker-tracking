@@ -60,7 +60,9 @@ def locata(folder, cond):
     for name, tasks in (('t12', ('task1', 'task2')), ('t3', ('task3',))):
         dev = mean_over([v for k, v in res.items() if k.startswith('dev/') and k.split('/')[1] in tasks])
         ev = mean_over([v for k, v in res.items() if k.startswith('eval/') and k.split('/')[1] in tasks])
-        out[name] = dict(dev=dev, eval=ev, MAE=0.5 * (dev[0] + ev[0]), Acc10=0.5 * (dev[1] + ev[1]))
+        both = dev is not None and ev is not None          # None: a split without any scored frame (no direction output)
+        out[name] = dict(dev=dev, eval=ev, MAE=0.5 * (dev[0] + ev[0]) if both else None,
+                         Acc10=0.5 * (dev[1] + ev[1]) if both else None)
     return out
 
 
@@ -74,7 +76,7 @@ def rsl(path, cond):
         m = rec == i
         vals.append(per_recording(post[m], truth[m], act[m]))
     r = mean_over(vals)
-    return dict(MAE=r[0], Acc10=r[1], recordings=r[2])
+    return dict(MAE=r[0], Acc10=r[1], recordings=r[2]) if r else dict(MAE=None, Acc10=None, recordings=0)
 
 
 def main():

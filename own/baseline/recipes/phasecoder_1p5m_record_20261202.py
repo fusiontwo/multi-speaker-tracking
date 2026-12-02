@@ -15,6 +15,8 @@ TRAIN = OUT / 'train'
 EVIDENCE = PKG / 'evidence/inputs/phasecoder-1p5m-retrain-20261202.json'
 CSV = PKG / 'research_baseline/paper_faithful/phasecoder_1p5m_20261202.csv'
 TRACK = 'INDEPENDENT RETRAIN (reduced scale)'
+NOTE = ('registered model; synthetic validation azimuth at chance - training did not learn localization '
+        '(never a working 1.5M PhaseCoder; not the authors\' checkpoint)')
 PAPER = {'rsl_dev': (22.12, 28.03), 'rsl_test': (27.77, 45.73), 'locata_t12': (12.87, 40.00)}   # Table 1, Small row
 NAMES = {'rsl_dev': ('RSL2019', 'dev (complete archive population)'), 'rsl_test': ('RSL2019', 'test (80 recordings)'),
          'locata_t12': ('LOCATA', 'Task 1+2, mean of dev and eval (16 + 15 public NAO recordings)')}
@@ -81,11 +83,14 @@ def main():
     for l, r in resc.items():
         worst = 0.0
         for c in ('raw', 'gain'):
-            for k in ('rsl_dev', 'rsl_test', 'locata_t12'):
-                for m in ('MAE', 'Acc10'):
-                    worst = max(worst, abs(r[c][k][m] - res[l][c][k][m]))
-            worst = max(worst, abs(r[c]['locata_t3']['MAE'] - res[l][c]['locata_t3']['MAE']))
-        check[l] = dict(max_abs_difference=worst, equal_within_1e-9=worst < 1e-9)
+            pairs = [(r[c][k][m], res[l][c][k][m]) for k in ('rsl_dev', 'rsl_test', 'locata_t12') for m in ('MAE', 'Acc10')]
+            pairs.append((r[c]['locata_t3']['MAE'], res[l][c]['locata_t3']['MAE']))
+            for a, b in pairs:
+                if (a is None) != (b is None):
+                    worst = float('inf')                 # one scorer has a value, the other none
+                elif a is not None:
+                    worst = max(worst, abs(a - b))
+        check[l] = dict(max_abs_difference=worst, equal_within_1e_9=worst < 1e-9)
     rows = []
     for c, track_c in (('raw', 'RAW (paper amplitude)'), ('gain', 'GAIN (research causal gain, not the paper\'s)')):
         for key, (pm, pa) in PAPER.items():
@@ -93,14 +98,17 @@ def main():
             for metric, pv, col in (('MAE deg', pm, 'MAE'), ('Acc@10 %', pa, 'Acc10')):
                 oa = res['A'][c][key][col]
                 ob = res['B'][c][key][col] if 'B' in res else None
+                rnd = lambda v: (round(v, 4) if v is not None else 'n/a (no speech frame with a direction)')
                 rows.append(dict(
                     model='PhaseCoder', component='1.5M encoder (Small)', paper_table='Table 1',
                     paper_condition='PhaseCoder-1.5M Small (ours), 250 ms non-overlapping frames where speech is detected',
                     dataset=ds, split=split, metric=metric, condition=track_c, paper_value=pv,
-                    ours_A=round(oa, 4), ours_B=(round(ob, 4) if ob is not None else ''), abs_diff_A=round(abs(oa - pv), 4),
-                    signed_diff_A=round(oa - pv, 4), track=TRACK,
-                    status=(f"MEASURED, our independently retrained weights ({final['tag']}); primary reading: speech frames with a "
-                            f"direction, mean over recordings; coverage {res['A'][c][key]['coverage_recall_percent']:.1f} %"),
+                    ours_A=rnd(oa), ours_B=(rnd(ob) if 'B' in res else ''),
+                    abs_diff_A=(round(abs(oa - pv), 4) if oa is not None else ''),
+                    signed_diff_A=(round(oa - pv, 4) if oa is not None else ''), track=TRACK, note=NOTE,
+                    status=(f"MEASURED with the registered model ({final['tag']}), whose synthetic validation azimuth is at chance; "
+                            f"primary reading: speech frames with a direction, mean over recordings; coverage "
+                            f"{res['A'][c][key]['coverage_recall_percent'] or 0.0:.1f} %"),
                     official_checkpoint='no (authors\' 1.5M checkpoint unreleased)', official_dataset='yes',
                     source_record=str(EVIDENCE.relative_to(PKG))))
     CSV.parent.mkdir(parents=True, exist_ok=True)
@@ -114,6 +122,25 @@ def main():
     doc = dict(
         record='PhaseCoder-1.5M Small - INDEPENDENT RETRAIN (reduced scale), stream P15, 2026-12-02',
         label=TRACK + "; our re-implementation of the paper's data generation and training; NOT the authors' checkpoint; never a Strict PASS",
+        note=NOTE,
+        component_status=dict(component='(2) 1.5M Spatial Encoder', status='INCOMPLETE',
+                              reason='registered independent retrain evaluated as registered, but it did not learn localization '
+                                     '(synthetic validation azimuth at chance); the authors\' 1.5M checkpoint remains unreleased',
+                              strict='unchanged (BLOCKED)'),
+        outcome='PROTOCOL.md "## Outcome 2026-12-02 15:22 KST: PhaseCoder-1.5M independent retraining (P15) ..."',
+        diagnosis=dict(
+            question='azimuth at chance on the synthetic validation set: data/label pipeline bug or optimisation/scale?',
+            released_6M_on_our_synthetic_validation=json.loads((OUT / 'diagnose-synthetic.json').read_text()),
+            per_head_ce_on_training_batches=json.loads((OUT / 'diagnose-trainbatch.json').read_text()),
+            srp_phat_label_check=(OUT / 'data-check-srp-phat.txt').read_text().strip(),
+            verification_6m_training_forward=str((OUT / 'verify6m-cpu.json').relative_to(PKG)) if str(OUT).startswith(str(PKG)) else str(OUT / 'verify6m-cpu.json'),
+            conclusion=('No pipeline bug found: the released 6M checkpoint localises on the same fixed synthetic validation set '
+                        '(clean azimuth MAE 26.7 deg / Acc@10 64.6 %; 4-8 mics 20.0 -> 9.8 deg, 3 mics fail as in the paper '
+                        'Appendix G) and a classical SRP-PHAT localiser recovers the labelled azimuth (median 3.3 deg). '
+                        'Our 1.5M model learned label priors, no-source handling and distance (MAE 2.54 -> 1.45 m), but its '
+                        'azimuth cross-entropy stayed at ln 36 for all 103,433 steps: an optimisation failure at reduced scale, '
+                        'consistent with the paper (the Small model "did not learn to handle the microphone-invariant input '
+                        'correctly"). No v2 retrain (no concrete bug); nothing tuned.')),
         registration='PROTOCOL.md "## Registered 2026-12-02 10:25 KST: PhaseCoder-1.5M independent retraining (P15) ..."',
         code={k: rec(PKG / f'recipes/{k}') for k in ('phasecoder_1p5m_retrain_20261202.py', 'phasecoder_1p5m_train_20261202.sh',
                                                      'phasecoder_1p5m_eval_20261202.py', 'phasecoder_1p5m_rescore_20261202.py',

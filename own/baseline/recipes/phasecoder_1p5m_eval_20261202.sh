@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # P15 evaluation of the PhaseCoder-1.5M INDEPENDENT RETRAIN (reduced scale) checkpoint selected by the registered rule
 # (train/state.json "final"), through the unchanged 6M paper-faithful pipeline; CPU only (no GPU lease).
-# A = env/phasecoder (cores 8-11), B = env/phasecoder-independent (cores 12-15, set P15_EVAL_B=0 to skip), then score,
+# A = env/phasecoder (cores 0-3), B = env/phasecoder-independent (cores 4-7, set P15_EVAL_B=0 to skip), then score,
 # independent re-score and the record. Outputs: .artifacts/outputs/phasecoder-1p5m-retrain-20261202/eval/
 set -u
 cd /home/yereum/proj/multi-speaker/own/baseline
@@ -15,9 +15,9 @@ run() {  # label env cores
   echo "infer $1 exit=$? $(date -Is)"
 }
 echo "start $(date -Is)"
-run A phasecoder 8-11 &
+run A phasecoder 0-3 &
 PA=$!
-if [ "${P15_EVAL_B:-1}" = "1" ]; then run B phasecoder-independent 12-15 & PB=$!; wait $PB; fi
+if [ "${P15_EVAL_B:-1}" = "1" ]; then run B phasecoder-independent 4-7 & PB=$!; wait $PB; fi
 wait $PA
 nice -n 10 .artifacts/env/phasecoder/bin/python -I -B $W score > $E/score.log 2>&1; echo "score exit=$? $(date -Is)"
 for L in A B; do
