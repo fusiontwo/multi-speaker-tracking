@@ -95,11 +95,11 @@ def main(output=OUT, figure_dir=None, astra=None):
             assert all(t in content for t in ["SRP-PHAT","ECAPA-TDNN",n_label])
             assert "Oracle " not in content and "(proxy)" not in content
             if stem=="error_overlap":
-                expected = "↑ More shared errors"
+                expected = "↑ More\nshared errors"
             elif stem=="error_increase":
-                expected = "+ higher error rate than All\n− lower error rate than All"
+                expected = "+ higher than All\n− lower than All"
             elif stem=="miss" and extra.xs("Miss",level="metric").rate.eq(0).all():
-                expected = "Annotated boundaries · every segment received a speaker ID"
+                expected = "Each annotated\nsegment received\na speaker ID"
             else:
                 expected = "↓ Lower is better"
             for line in expected.splitlines():

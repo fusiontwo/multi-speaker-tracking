@@ -36,8 +36,7 @@ plt.rcParams.update({"font.size":8,"font.family":FONT_FAMILY,"pdf.fonttype":42,"
                      "figure.facecolor":"white","xtick.labelsize":8,
                      "ytick.labelsize":8,"axes.labelsize":8,"legend.fontsize":8})
 
-def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *, interpretation=None,
-                  interpretation_xy=(.025, .60), interpretation_align="left"):
+def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *, interpretation=None):
     handles = [Patch(facecolor=COLORS[m], edgecolor="black", linewidth=.65,
                      label=model_labels[m]) for m in model_labels]
     legend = ax.legend(handles=handles, loc="upper right", ncols=len(handles), frameon=True,
@@ -47,17 +46,15 @@ def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *,
     legend.get_frame().set_linewidth(.65)
     for label in legend.get_texts():
         label.set_multialignment("center")
-    if interpretation:
-        ax.text(*interpretation_xy, interpretation, transform=ax.transAxes, fontsize=7,
-                ha=interpretation_align, va="center", linespacing=1.2, color="#404040")
-    else:
-        first_tick = ax.get_xticklabels()[0]
-        ax.annotate("↓ Lower is better", xy=(0, 0), xycoords=(ax.yaxis.label, first_tick), xytext=(1, 1),
-                    textcoords="offset points", ha="left", va="bottom", fontsize=7,
-                    color="#245b92", annotation_clip=False)
+    renderer = ax.figure.canvas.get_renderer()
+    ticks = ax.get_xticklabels()
+    # Reuse the existing space to the left of the category labels.
+    anchor = min(ticks, key=lambda tick: tick.get_window_extent(renderer).y0) if interpretation else ticks[0]
+    ax.annotate(interpretation or "↓ Lower is better", xy=(0, 0), xycoords=(ax.yaxis.label, anchor),
+                xytext=(1, 1), textcoords="offset points", ha="left", va="bottom", fontsize=7,
+                color="#404040" if interpretation else "#245b92", annotation_clip=False)
     note = ax.annotate(note_text, xy=(1, 0), xycoords=legend,
                        xytext=(0, -3), textcoords="offset points", ha="right", va="top")
-    renderer = ax.figure.canvas.get_renderer()
     # Keep confidence interval caps below the panel annotations.
     note_bottom = note.get_window_extent(renderer).y0 - renderer.points_to_pixels(4)
     available = ax.transAxes.inverted().transform((0, note_bottom))[1]
@@ -112,15 +109,14 @@ def bars(table,delta=False,metric=None,*,model_labels,destination):
         ax.set_ylabel(f"{metric} (%)")
     else:
         ax.set_ylabel("SAE change from All (pp)" if delta else "Speaker Attribution Error (%)")
-    key_options = {}
+    interpretation = None
     if delta:
-        key_options["interpretation"] = "+ higher error rate than All\n− lower error rate than All"
+        interpretation = "+ higher than All\n− lower than All"
     if metric=="Miss" and table.rate.eq(0).all():
         ax.text(.5,.5,"0% in every group",transform=ax.transAxes,ha="center",va="center")
         ax.set_yticks([0,50,100])
-        key_options = dict(interpretation="Annotated boundaries · every segment received a speaker ID",
-                           interpretation_xy=(.5, .36), interpretation_align="center")
-    add_panel_key(ax, model_labels=model_labels, **key_options)
+        interpretation = "Each annotated\nsegment received\na speaker ID"
+    add_panel_key(ax, model_labels=model_labels, interpretation=interpretation)
     if len(model_labels)==4 and not delta and metric in (None,"DER","Miss") and ax.get_ylim()[1]>100:
         ax.set_yticks(np.arange(0,101,20))
     ax.tick_params(direction="out",length=3)
@@ -147,7 +143,7 @@ def error_overlap(pairs,*,model_labels,destination):
     ax.set_ylim(0,100);ax.set_ylabel("Error-set Jaccard (%)")
     add_panel_key(ax, "n = Utterances with at least one model error\n"
                   "Jaccard (%) = 100 × (Both wrong / At least one wrong)",
-                  model_labels,interpretation="↑ More shared errors",interpretation_xy=(.025, .47))
+                  model_labels,interpretation="↑ More\nshared errors")
     save(fig,"error_overlap",destination)
 
 def render(results, destination, labels):
