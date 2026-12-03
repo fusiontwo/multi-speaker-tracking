@@ -90,15 +90,21 @@ def main(output=OUT, figure_dir=None, astra=None):
                         base.with_suffix(".svg").read_text()]:
             assert "Qwen3-30B-A3B-Instruct-2507" in content and "Qwen3-4B-Instruct-2507" not in content
             assert ("GPT-6.2 Astra" in content)==(astra is not None)
-            assert all(t in content for t in ["SRP-PHAT","ECAPA-TDNN","n = Number of evaluation utterances in each group"])
+            n_label = ("n = Utterances with at least one model error" if stem=="error_overlap"
+                       else "n = Number of evaluation utterances in each group")
+            assert all(t in content for t in ["SRP-PHAT","ECAPA-TDNN",n_label])
             assert "Oracle " not in content and "(proxy)" not in content
-            lines = ["↑ Higher is better"] if stem=="error_overlap" else ["↓ Lower is better"]
-            assert "agreement" not in content.lower(), stem
-            color = "#ac3036" if stem=="error_overlap" else "#245b92"
-            for line in lines:
-                assert line in content, (stem,line)
-                if "<svg" in content:
-                    assert re.search(r"<!-- "+re.escape(line)+r" -->\s*<g style=\"fill: "+color+r"\"",content), (stem,line)
+            if stem=="error_overlap":
+                expected = "↑ More shared errors"
+            elif stem=="error_increase":
+                expected = "+ higher error rate than All / − lower error rate than All"
+            elif stem=="miss" and extra.xs("Miss",level="metric").rate.eq(0).all():
+                expected = "Annotated boundaries · every segment received a speaker ID"
+            else:
+                expected = "↓ Lower is better"
+            assert expected in " ".join(content.split()), (stem,expected)
+            assert "Higher is better" not in content
+            assert ("Lower is better" in content)==(expected=="↓ Lower is better")
             assert sorted(re.findall(r"\(n=[\d,]+\)",content))==count_labels
             if stem=="error_overlap":
                 assert all(f"{r.jaccard_pct:.2f}% ({r.intersection}/{r.union})" in content

@@ -36,7 +36,7 @@ plt.rcParams.update({"font.size":8,"font.family":FONT_FAMILY,"pdf.fonttype":42,"
                      "figure.facecolor":"white","xtick.labelsize":8,
                      "ytick.labelsize":8,"axes.labelsize":8,"legend.fontsize":8})
 
-def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *, error_overlap=False):
+def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *, interpretation=None):
     handles = [Patch(facecolor=COLORS[m], edgecolor="black", linewidth=.65,
                      label=model_labels[m]) for m in model_labels]
     legend = ax.legend(handles=handles, loc="upper right", ncols=len(handles), frameon=True,
@@ -46,11 +46,17 @@ def add_panel_key(ax, note_text=GROUP_COUNT_LABEL, model_labels=MODEL_LABELS, *,
     legend.get_frame().set_linewidth(.65)
     for label in legend.get_texts():
         label.set_multialignment("center")
-    direction = "↑ Higher is better" if error_overlap else "↓ Lower is better"
-    # Use the existing corner shared by the y-axis title and the x tick labels.
-    ax.annotate(direction, xy=(0, 0), xycoords=(ax.yaxis.label, ax.get_xticklabels()[0]), xytext=(1, 1),
-                textcoords="offset points", ha="left", va="bottom", fontsize=7,
-                color="#ac3036" if error_overlap else "#245b92", annotation_clip=False)
+    first_tick = ax.get_xticklabels()[0]
+    if interpretation:
+        # Keep the descriptive note clear of the group names and counts.
+        tallest_tick = max(ax.get_xticklabels(), key=lambda tick: tick.get_text().count("\n"))
+        ax.annotate(interpretation, xy=(0, 0), xycoords=(ax.transAxes, tallest_tick), xytext=(0, -4),
+                    textcoords="offset points", ha="left", va="top", fontsize=7,
+                    color="#404040", annotation_clip=False)
+    else:
+        ax.annotate("↓ Lower is better", xy=(0, 0), xycoords=(ax.yaxis.label, first_tick), xytext=(1, 1),
+                    textcoords="offset points", ha="left", va="bottom", fontsize=7,
+                    color="#245b92", annotation_clip=False)
     note = ax.annotate(note_text, xy=(1, 0), xycoords=legend,
                        xytext=(0, -3), textcoords="offset points", ha="right", va="top")
     renderer = ax.figure.canvas.get_renderer()
@@ -108,10 +114,14 @@ def bars(table,delta=False,metric=None,*,model_labels,destination):
         ax.set_ylabel(f"{metric} (%)")
     else:
         ax.set_ylabel("SAE change from All (pp)" if delta else "Speaker Attribution Error (%)")
+    interpretation = None
+    if delta:
+        interpretation = "+ higher error rate than All    /    − lower error rate than All"
     if metric=="Miss" and table.rate.eq(0).all():
         ax.text(.5,.5,"0% in every group",transform=ax.transAxes,ha="center",va="center")
         ax.set_yticks([0,50,100])
-    add_panel_key(ax,model_labels=model_labels)
+        interpretation = "Annotated boundaries · every segment received a speaker ID"
+    add_panel_key(ax,model_labels=model_labels,interpretation=interpretation)
     if len(model_labels)==4 and not delta and metric in (None,"DER","Miss") and ax.get_ylim()[1]>100:
         ax.set_yticks(np.arange(0,101,20))
     ax.tick_params(direction="out",length=3)
@@ -136,8 +146,9 @@ def error_overlap(pairs,*,model_labels,destination):
     pair_labels = [f"{joiner.join(names[m] for m in pair)}\n(n={n:,})" for pair,n in zip(members,pairs.union)]
     ax.set_xticks(range(len(pair_labels)), pair_labels)
     ax.set_ylim(0,100);ax.set_ylabel("Error-set Jaccard (%)")
-    add_panel_key(ax, f"{GROUP_COUNT_LABEL}\nJaccard (%) = 100 × (Both wrong / At least one wrong)",
-                  model_labels,error_overlap=True)
+    add_panel_key(ax, "n = Utterances with at least one model error\n"
+                  "Jaccard (%) = 100 × (Both wrong / At least one wrong)",
+                  model_labels,interpretation="↑ More shared errors")
     save(fig,"error_overlap",destination)
 
 def render(results, destination, labels):
