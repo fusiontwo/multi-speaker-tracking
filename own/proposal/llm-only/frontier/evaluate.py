@@ -12,7 +12,7 @@ from prompts import BASE, ROOT, KEY, SCHEMA, inputs, sha
 sys.path.insert(0, str(ROOT / "evaluation"))
 from oracle_metrics import score_oracle_metrics
 from plot import FRONTIER_LABELS, render
-from score import GROUPS, bounds, diagnostics, merged, stats
+from score import GROUPS, MODELS, bounds, diagnostics, merged, stats
 
 
 def paired_comparison(rows):
@@ -73,10 +73,14 @@ def main():
     rows["Astra"] = (preds.inference_status != "ok") | (preds.predicted_speaker != rows.speaker)
     out = ROOT / "evaluation/results/lsv-frontier"
     out.mkdir(parents=True, exist_ok=True)
-    rows.to_csv(out / "joined.csv", index=False)
+    model_columns = [column for model in FRONTIER_LABELS for column in rows
+                     if column == model or column.startswith(f"{model}_")]
+    rows.to_csv(out / "joined.csv", columns=[*rows.columns.drop(model_columns), *model_columns], index=False)
     paired_comparison(rows).to_csv(out / "paired_vs_30b.csv", index=False)
-    stats(rows, out, FRONTIER_LABELS)
-    diagnostics(rows, out, {"L":baseline_path, "S":ROOT/"spatial-only/results", "V":ROOT/"acoustic-only/results", "Astra":raw_dir})
+    # Keep the original subtraction direction for the signed contrasts.
+    stats(rows, out, FRONTIER_LABELS, contrast_models=(*MODELS, "Astra"))
+    sources = {"L": baseline_path, "Astra": raw_dir, "S": ROOT/"spatial-only/results", "V": ROOT/"acoustic-only/results"}
+    diagnostics(rows, out, {model: sources[model] for model in FRONTIER_LABELS})
     score_oracle_metrics(rows, out, FRONTIER_LABELS)
     for name in ["metrics.csv", "oracle_metrics.csv", "oracle_metrics_by_meeting.csv"]:
         before = pd.read_csv(ROOT / "evaluation/results/lsv-30b" / name)
@@ -84,7 +88,8 @@ def main():
         pd.testing.assert_frame_equal(before, current[current.model != "Astra"].reset_index(drop=True))
     overlaps = pd.read_csv(out / "error_overlap.csv")
     previous = pd.read_csv(ROOT / "evaluation/results/lsv-30b/error_overlap.csv")
-    pd.testing.assert_frame_equal(previous, overlaps.iloc[:3][previous.columns])
+    baseline_pairs = overlaps.first_model.isin(MODELS) & overlaps.second_model.isin(MODELS)
+    pd.testing.assert_frame_equal(previous, overlaps.loc[baseline_pairs, previous.columns].reset_index(drop=True))
     render(out, raw_dir / "figures", FRONTIER_LABELS)
 
 

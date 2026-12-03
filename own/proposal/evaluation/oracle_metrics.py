@@ -92,7 +92,8 @@ def score_oracle_metrics(data, output, models=MODELS):
     details.to_csv(output / "oracle_metrics_by_meeting.csv", index=False)
     summary = summarize(details, sorted(data.meeting_id.unique()))
     summary.to_csv(output / "oracle_metrics.csv", index=False)
-    print(summary.loc[summary.group.eq("All")].pivot(index="metric", columns="model", values="rate"))
+    overall = summary.loc[summary.group.eq("All")].pivot(index="metric", columns="model", values="rate")
+    print(overall.loc[:, list(models)])
 
 
 if __name__ == "__main__":

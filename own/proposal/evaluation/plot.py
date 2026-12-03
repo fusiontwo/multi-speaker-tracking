@@ -20,7 +20,12 @@ MODEL_LABELS = {
 LABELS_30B = {**MODEL_LABELS, "L": "Qwen3-30B-A3B-Instruct-2507\n(Language-only)"}
 CURRENT_RESULTS = OUT / "lsv-30b"
 FRONTIER_RESULTS = OUT / "lsv-frontier"
-FRONTIER_LABELS = {**LABELS_30B, "Astra": "GPT-6.2 Astra\n(Language-only)"}
+FRONTIER_LABELS = {
+    "L": LABELS_30B["L"],
+    "Astra": "GPT-6.2 Astra\n(Language-only)",
+    "S": LABELS_30B["S"],
+    "V": LABELS_30B["V"],
+}
 FRONTIER_VERIFICATION = ROOT / "llm-only/frontier/results/verification.json"
 ARCHIVED_30B = ROOT / "llm-only/comparison-30b/results/original-30b/figures"
 FIGURE_STEMS = ("motivation", "error_increase", "error_overlap", "der", "miss", "cpwer")

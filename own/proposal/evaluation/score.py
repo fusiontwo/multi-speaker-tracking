@@ -47,8 +47,10 @@ def bounds(values):
     good=values[np.isfinite(values)]
     return np.percentile(good,[2.5,97.5]).tolist() if len(good) else [np.nan,np.nan]
 
-def stats(df,output=None,models=MODELS):
+def stats(df,output=None,models=MODELS,*,contrast_models=None):
     output=OUT if output is None else output
+    contrast_order = list(models if contrast_models is None else contrast_models)
+    contrast_pairs = [sorted(pair, key=contrast_order.index) for pair in itertools.combinations(models, 2)]
     rng=np.random.default_rng(20261203)
     mids=sorted(df.meeting_id.unique())
     draws=rng.multinomial(len(mids),np.ones(len(mids))/len(mids),10000)
@@ -69,7 +71,7 @@ def stats(df,output=None,models=MODELS):
                 n_assessed=assessed,meetings=sub.meeting_id.nunique() if assessed else np.nan,
                 errors=int(sub[m].sum()) if len(sub) else np.nan,sae=rate,low=lo,high=hi,
                 delta_pp=delta,delta_low=dl,delta_high=dh,bootstrap_valid=np.isfinite(bs).sum()))
-        for a,b in itertools.combinations(models,2):
+        for a,b in contrast_pairs:
             diff=bootstrap[group,a]-bootstrap["All",a]-bootstrap[group,b]+bootstrap["All",b]
             lo,hi=bounds(diff)
             contrast.append(dict(group=group,comparison=f"{a} minus {b}",delta_difference_pp=
@@ -79,13 +81,11 @@ def stats(df,output=None,models=MODELS):
 
 def error_overlap_tables(df,output,models=MODELS):
     pairs=[]
-    # Keep existing comparisons first when a new model is appended.
-    for i,b in enumerate(models):
-        for a in list(models)[:i]:
-            both=(df[a]&df[b]).sum(); union=(df[a]|df[b]).sum()
-            extra={"first_model":a,"second_model":b} if len(models)>3 else {}
-            pairs.append(dict(pair=a+b,intersection=both,union=union,jaccard_pct=100*both/union if union else np.nan,
-                              joint_error_pct=100*both/len(df),**extra))
+    for a,b in itertools.combinations(models,2):
+        both=(df[a]&df[b]).sum(); union=(df[a]|df[b]).sum()
+        extra={"first_model":a,"second_model":b} if len(models)>3 else {}
+        pairs.append(dict(pair=a+b,intersection=both,union=union,jaccard_pct=100*both/union if union else np.nan,
+                          joint_error_pct=100*both/len(df),**extra))
     pd.DataFrame(pairs).to_csv(output/"error_overlap.csv",index=False)
     df.groupby(list(models)).size().rename("n").to_csv(output/"error_patterns.csv")
 
