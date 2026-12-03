@@ -97,12 +97,13 @@ def main(output=OUT, figure_dir=None, astra=None):
             if stem=="error_overlap":
                 expected = "↑ More shared errors"
             elif stem=="error_increase":
-                expected = "+ higher error rate than All / − lower error rate than All"
+                expected = "+ higher error rate than All\n− lower error rate than All"
             elif stem=="miss" and extra.xs("Miss",level="metric").rate.eq(0).all():
                 expected = "Annotated boundaries · every segment received a speaker ID"
             else:
                 expected = "↓ Lower is better"
-            assert expected in " ".join(content.split()), (stem,expected)
+            for line in expected.splitlines():
+                assert line in " ".join(content.split()), (stem,line)
             assert "Higher is better" not in content
             assert ("Lower is better" in content)==(expected=="↓ Lower is better")
             assert sorted(re.findall(r"\(n=[\d,]+\)",content))==count_labels
