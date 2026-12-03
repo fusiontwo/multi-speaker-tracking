@@ -1,0 +1,9 @@
+# NOTSOFAR-1 recorded meetings
+
+The acquisition inventory is a projection of the upstream file inventory for revision `ba8fd0f034ce185fe4d24f47e53b4b8194795f07`. It includes file sizes and the Git blob ID (small objects) or LFS SHA-256 (audio). The three immutable releases are `240825.1_train`, `240825.1_dev1`, and `240825.1_eval_full_with_GT`. The official eval-small release repeats meetings in eval-full. [Microsoft dataset](https://huggingface.co/datasets/microsoft/NOTSOFAR/tree/ba8fd0f034ce185fe4d24f47e53b4b8194795f07/benchmark-datasets)
+
+`local` and `supplement` are the stable path prefixes used by the frozen manifests. The acquisition script verifies existing files first and creates per-file symlinks to an existing `benchmark-datasets` directory, or downloads each missing file once. A fresh installation has the same layout regardless of cache availability. Use `--existing /path/to/benchmark-datasets` to choose the read-only source. All three predictors share this tree.
+
+The acquisition checks 237 distinct transcripts. It verifies one devices.json, one meeting metadata file, and seven WAVs for each eligible meeting. `acquisition.log` records completion. The analysis represents every eligible meeting for the fixed device and public releases. The room, participant count and hashtags in the canonical manifests are analysis metadata.
+
+Microsoft specifies a central channel 0 and channels 1–6 on a 42.5 mm radius ring at 0, 60, 120, 180, 240, 300 degrees in its array coordinate system. The upstream function marks the coordinates provisional. File order comes from each recording's devices.json. All used WAV files are mono and synchronous in file length at 16 kHz. No absolute world heading or surveyed speaker location is supplied. [Official microphone model](https://github.com/microsoft/NOTSOFAR1-Challenge/blob/6f58e08b008f7530ba4141f0aeb02447c70b6fd7/utils/mic_array_model.py)
