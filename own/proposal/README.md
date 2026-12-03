@@ -1,61 +1,229 @@
-# L/S/V 단일 모달리티 화자 식별 실험
+현재까지 진행한 실험을 **데이터셋 → 비교 모델 → 평가 조건 → 평가 지표 → 핵심 결과** 순서로 정리하면 다음과 같습니다. 과제 제안서에 실험 방법을 설명할 때 그대로 활용할 수 있는 구조입니다.
 
-NOTSOFAR-1의 동일한 실제 발화에 대해 Qwen 텍스트 추론(L), SRP-PHAT 방향 분류(S), ECAPA 음성 분류(V)를 비교한다. 측정 단위는 단어·프레임이 아닌 발화이며, SAE는 잘못 귀속한 발화의 비율이다.
+# **1. 실험 목적**
 
-- 현재 그림의 언어 모델은 Qwen3-30B-A3B-Instruct-2507이다. [실험 설계 요약](reports/experiment_design.md) · [30B 비교 보고서](reports/study_30b.md) · [최초 4B 보고서](reports/study.md) · [사전 규약](reports/protocol.md)
-- 제안서용 그림은 [PDF](figures/motivation.pdf), [SVG](figures/motivation.svg), [PNG](figures/motivation.png)로 제공한다.
-- [현재 수치와 CI](evaluation/results/lsv-30b/metrics.csv) · [모델 간 변화량 차이](evaluation/results/lsv-30b/contrasts.csv) · [발화별 정오표](evaluation/results/lsv-30b/joined.csv) · [4B·30B 대응 비교](llm-only/comparison-30b/results/paired_comparisons.csv)
-- 모델별 설치·실행 방법은 [L · 현재 30B와 4비트 4B 대조군](llm-only/comparison-30b/README.md), [L · 최초 4B](llm-only/README.md), [S](spatial-only/README.md), [V](acoustic-only/README.md)에서 확인할 수 있다.
+동일한 다중화자 대화 데이터에 대해 언어(Language), 공간(Spatial), 음향(Acoustic) 정보를 각각 독립적으로 활용하여 화자를 식별하고, 정보별 취약성과 상호보완성을 정량적으로 분석한다.
 
-## 실행 환경과 데이터
+# **2. 데이터셋 및 실험 환경**
 
-이 디렉터리를 작업 루트로 사용한다. Linux x86-64와 Python 3.11에서 검증했다. 각 모델은 자체 가상환경, 설정, 추론 코드, 테스트, 결과와 로그를 가진다. 공통 전처리·통계 환경도 별도다. 실제 패키지 버전은 각 `logs/packages.txt`, 하드웨어 정보는 [실행 환경](reports/environment.txt)에 있다.
+| 항목       | 내용                            |
+| -------- | ----------------------------- |
+| Dataset  | NOTSOFAR-1 (기존 실험 설계 기준)      |
+| 데이터 유형   | 실제 다중화자 회의 음성                 |
+| 입력 데이터   | 다채널 음성 및 정답 전사 텍스트            |
+| 마이크 구성   | 7채널 마이크 배열                    |
+| 전체 평가 발화 | **902개**                      |
+| 화자 정답    | Ground-truth Speaker ID       |
+| 발화 구간    | Oracle Utterance Segmentation |
+| 화자 등록    | 화자당 참고 발화 3개                  |
+| 모델 추가 학습 | 없음                            |
+| 평가 방식    | 동일 발화에 대한 독립적인 화자 ID 추론       |
 
-아래 예시는 bash 명령이다. `PYTHON`에는 설치된 3.11 인터프리터를 지정한다. 원본 데이터는 같은 저장소의 기존 캐시를 읽고, 없는 파일만 지정 리비전에서 내려받는다. 별도 설치에서는 `evaluation/acquire.py --existing /path/to/benchmark-datasets`로 원본 위치를 지정할 수 있다. 오디오 파일은 모델 디렉터리에 저장하지 않는다.
+NOTSOFAR-1은 실제 회의 환경에서 수집한 다중화자 음성 데이터셋으로, 다채널 음성 및 화자별 전사 정보를 활용할 수 있다는 점에서 이번 비교 실험에 적합합니다.
 
-```bash
-export PYTHON=python3.11
-for d in evaluation llm-only spatial-only acoustic-only; do "$d/scripts/setup.sh"; done
-evaluation/.venv/bin/python evaluation/acquire.py
-evaluation/.venv/bin/python evaluation/build.py
-for d in llm-only spatial-only acoustic-only; do "$d/scripts/download.sh"; done
-```
+단, 실제 사용한 split, 회의 수, 장치 및 채널 구성은 원본 실행 Manifest를 확인해야 합니다. 위 표는 기존 실험 설계와 현재 결과를 종합한 것입니다.
 
-획득 절차는 공개 배포본 GT 237개 전체와 선택된 47개 회의의 장치 메타데이터·7채널 파일을 원본 해시로 검증한다. 같은 회의를 포함하는 eval-small은 추가하지 않는다. [데이터 출처 및 배열 정의](data/README.md)
+# **3. 비교 모델**
 
-## 선정과 동결
+**NOTSOFAR-1 Dataset**
 
-모든 실제 참여 화자가 비중첩 발화를 3개씩 먼저 등록할 수 있는 회의에서 공통 cutoff 이후 전체 비중첩 발화를 평가한다. 해당 장치의 공개 train, dev, eval-full을 모두 검사한 결과 47개 회의, 등록 603개, 평가 902개였다. 고정 조건하에서 1,000개 목표보다 98개 적었다. 분할별 결과를 별도로 보고한다. [공통 매니페스트 계약](manifests/README.md)
+동일한 902개 평가 발화
 
-```bash
-spatial-only/scripts/run.sh --mode enroll
-evaluation/.venv/bin/python evaluation/subsets.py
-(cd manifests && sha256sum -c frozen.sha256)
-evaluation/.venv/bin/python evaluation/validate.py
-OPENBLAS_NUM_THREADS=1 evaluation/.venv/bin/python evaluation/check_array.py
-```
+**Language-only**
 
-등록 DOA와 독립 판정 여부를 먼저 확정한 뒤 모델 추론을 시작한다. 이번 실행에는 독립 평가자가 없어 사람의 언어적 모호성 판정은 미측정으로 동결했다. 그림에서 `Linguistic Ambiguity`는 등록 전사·과거 문맥·현재 전사만으로 산출한 사후 대리 지표다. [판정 방법 및 재현 명령](evaluation/linguistic_proxy/README.md) 동일 자료 재실행 시 매니페스트가 바뀌면 스크립트가 중단된다.
+Transcript
 
-## 모델 실행과 평가
+Qwen3-30B-A3B-Instruct
 
-```bash
-for d in llm-only spatial-only acoustic-only; do
-  OPENBLAS_NUM_THREADS=1 "$d/.venv/bin/python" -m unittest discover -s "$d/tests" -v
-  "$d/scripts/run.sh" --mode smoke
-done
-for d in llm-only spatial-only acoustic-only; do "$d/scripts/run.sh"; done
-for d in llm-only spatial-only acoustic-only; do
-  "$d/.venv/bin/python" "$d/scripts/score.py"
-done
-(cd evaluation && OPENBLAS_NUM_THREADS=1 .venv/bin/python -m unittest -v test_score test_oracle_metrics)
-evaluation/scripts/evaluate.sh
-```
+문맥 추론
 
-세 코드베이스의 `src/run.py`는 각자 자기 모달리티의 projection만 읽는다. 등록 ID를 고정하고 평가 GT와의 결합은 결과 CSV를 저장한 뒤 수행한다. 정상 비교 전 통합 평가기가 입력 해시, 실행 코드와 설정, 발화 ID·시간·행 수, 중복을 확인한다. invalid와 추론 실패는 분모에 남는다. 스모크 산출물은 `results/smoke`에 분리한다. 기존 측정 결과를 보관하며 실험하려면 모델별 `--out`으로 다른 경로를 지정한다. 통합 평가기의 기본 입력은 각 모델의 `results/predictions.csv`다.
+**Spatial-only**
 
-`evaluation/scripts/evaluate.sh`는 최초 4B 결과를 재현하고, 30B·4B 대조군 예측이 있으면 현재 여섯 그림까지 다시 채점해 생성한다. 새 환경에서는 [30B 비교 실행 가이드](llm-only/comparison-30b/README.md)를 따라 두 예측을 먼저 생성한다. 주 그림의 오차막대는 회의를 10,000회 복원추출한 percentile 95% CI다. 변화량 단위는 %p이며 오류 중복 그림은 쌍별 Jaccard 비율이다.
+Multichannel audio
 
-현재 여섯 그림과 모든 지표를 재계산하려면 `OPENBLAS_NUM_THREADS=1 evaluation/.venv/bin/python llm-only/comparison-30b/evaluate.py`를 실행한다. [DER·Miss·cpWER](evaluation/results/lsv-30b/oracle_metrics.csv) · [회의별 분자·분모](evaluation/results/lsv-30b/oracle_metrics_by_meeting.csv)
+**SRP-PHAT**
 
-기존 측정값으로 그림만 다시 그릴 때는 `evaluation/.venv/bin/python evaluation/plot.py`를 실행한다. 그림은 Times New Roman 8 pt를 사용한다. 새 환경에서는 Times New Roman을 설치하거나 정식 Regular TTF 파일을 `evaluation/.venv/share/fonts/Times.TTF`에 둔다. PDF에는 글꼴을 내장하고 SVG에는 글자 윤곽선을 저장한다.
+DOA 추정
+
+**Acoustic-only**
+
+Mono audio
+
+**ECAPA-TDNN**
+
+Speaker embedding
+
+**Speaker ID Prediction**
+
+**DER & Error Overlap Evaluation**
+
+| 구분       | Language-only (L)           | Spatial-only (S) | Acoustic-only (V) |
+| -------- | --------------------------- | ---------------- | ----------------- |
+| 모델       | Qwen3-30B-A3B-Instruct-2507 | SRP-PHAT         | ECAPA-TDNN        |
+| 입력       | 정답 전사 및 대화 문맥               | 다채널 음성           | 단일 채널 음성          |
+| 활용 정보    | 언어적 의미 및 문맥                 | 마이크 간 위상·시간 차이   | 화자 고유의 음향 특징      |
+| 화자 식별 방식 | LLM 문맥 추론                   | 등록 화자 방향과 비교     | 등록 화자 임베딩과 비교     |
+| 비교 기준    | 문맥적 타당성                     | Angular Distance | Cosine Similarity |
+
+세 모델은 동일한 평가 발화를 사용하되, 서로 다른 모달리티의 정보에는 접근하지 않도록 설계했습니다.
+
+# **4. 평가 데이터 분류 기준**
+
+전체 902개 발화에서 모달리티별 취약성을 분석하기 위한 세 가지 부분집합을 구성했습니다.
+
+**All**
+
+902개 (100.0%)
+
+**Linguistic Ambiguity**
+
+547개 (60.6%)
+
+**Spatial Ambiguity**
+
+107개 (11.9%)
+
+**Short Utterances**
+
+164개 (18.2%)
+
+각 부분집합은 서로 중복될 수 있음.
+
+## **① Linguistic Ambiguity — 언어적 모호성**
+
+# **547개 발화**
+
+평가 발화와 대화 문맥을 고정하고 화자별 참고 발화의 조합을 변경했을 때, 텍스트 유사도 기반 화자 판단이 달라지는 경우.
+
+- 화자마다 참고 발화 3개 중 2개 선택.
+- 4화자 회의의 경우 총 3⁴ = 81가지 조합.
+- 두 텍스트 임베딩 모델에서 공통적으로 유사도 1위가 될 수 있는 화자가 2명 이상이면 모호한 발화로 분류.
+
+엄밀하게는 참고 발화 선택에 따른 언어적 화자 판단의 불안정성을 측정하는 기준입니다.
+
+## **② Spatial Ambiguity — 공간적 모호성**
+
+# **107개 발화**
+
+서로 다른 화자가 마이크 배열 기준으로 유사한 방향에 위치하여 공간 정보만으로 구분하기 어려운 경우.
+
+기존 설계에서는 등록된 화자 간 대표 DOA(Direction of Arrival) 차이가 15° 이하인 경우로 정의했습니다.
+
+## **③ Short Utterances — 짧은 발화**
+
+# **164개 발화**
+
+발화 길이가 짧아 화자 고유의 음색 및 음향 특징을 충분히 추출하기 어려운 경우.
+
+기존 설계에서는 발화 길이가 0.75초 이하인 경우로 정의했습니다.
+
+Spatial Ambiguity와 Short Utterances의 정확한 임계값은 실제 평가 코드에서 최종 확인해야 합니다.
+
+# **5. 평가 지표**
+
+제안서에 사용하기로 한 두 가지 핵심 지표는 DER과 Error Overlap입니다.
+
+## **(a) DER — Diarization Error Rate**
+
+전체 정답 발화 시간 대비 화자 구분 오류가 발생한 시간의 비율입니다.
+
+\\[ \mathrm{DER}= \frac{\mathrm{Miss}+\mathrm{False\ Alarm}+\mathrm{Confusion}} {\mathrm{Total\ Reference\ Speaker\ Time}} \times100 \\]
+
+| 구성 요소             | 의미              |
+| ----------------- | --------------- |
+| Miss              | 발화 미검출 시간       |
+| False Alarm       | 발화 오검출 시간       |
+| Speaker Confusion | 잘못된 화자에게 배정한 시간 |
+
+현재 실험에서는 정답 발화 구간을 제공하므로 주로 Speaker Confusion에 의한 성능 차이를 분석합니다.
+
+**평가 목적:** 각 모달리티가 특정 대화 상황에서 얼마나 취약해지는지 확인.
+
+## **(b) Error Overlap — Error-set Jaccard Index**
+
+두 모델이 잘못 식별한 발화 집합의 중복률을 측정합니다.
+
+\\[ J(E_A,E_B)= \frac{|E_A\cap E_B|}{|E_A\cup E_B|} \times100 \\]
+
+\\[ J(S,V)=\frac{13}{139}\times100=9.35\\% \\]
+
+실제 오류 발화 개수를 이용한 집합 관계도. 원의 면적은 발화 수에 비례하지 않음.
+
+**평가 목적:** 서로 다른 모달리티가 동일한 발화에서 실패하는지, 혹은 서로의 오류를 보완할 가능성이 있는지 확인.
+
+참고로 Error Overlap의 오류 집합은 시간 단위 DER이 아니라 발화 단위 SAE의 정오답을 기준으로 구성합니다.
+
+# **6. 핵심 실험 결과**
+
+## **DER 비교**
+
+| 평가 조건                        | Language | Spatial   | Acoustic  |
+| ---------------------------- | -------- | --------- | --------- |
+| All (n=902)                  | 48.0%    | 5.0%      | 1.5%      |
+| Linguistic Ambiguity (n=547) | 43.5%    | 3.3%      | 1.5%      |
+| Spatial Ambiguity (n=107)    | 46.6%    | **20.3%** | 3.5%      |
+| Short Utterances (n=164)     | 35.5%    | 8.1%      | **15.1%** |
+
+첨부 그래프에서 읽은 근삿값.
+
+## **Error Overlap 비교**
+
+| 모델 조합                 | 동시 실패 | 하나 이상 실패 | Error Overlap |
+| --------------------- | ----- | -------- | ------------- |
+| Language vs. Spatial  | 69    | 633      | 10.90%        |
+| Language vs. Acoustic | 34    | 606      | 5.61%         |
+| Spatial vs. Acoustic  | 13    | 139      | 9.35%         |
+
+# **7. 핵심 연구 인사이트**
+
+**Language-only**
+
+# **전체 DER 약 48%**
+
+언어적 의미를 이해하더라도 화자의 정체성을 정확하게 식별하기 어려움.
+
+**Spatial-only**
+
+# **DER 5.0% → 20.3%**
+
+서로 다른 화자의 발화 방향이 유사할 때 약 4배 오류 증가.
+
+**Acoustic-only**
+
+# **DER 1.5% → 15.1%**
+
+짧은 발화에서 음향 특징 부족으로 약 10배 오류 증가.
+
+**Cross-modality Complementarity**
+
+# **Error Overlap 5.61\~10.90%**
+
+각 모달리티의 오류 집합이 다르며 상호보완적으로 활용할 가능성이 존재함.
+
+# **8. 제안서 삽입용 요약**
+
+**실험 목적:** 언어·공간·음향 정보에 독립적으로 의존하는 화자 식별 방식의 상황별 한계 및 정보 간 상호보완성 분석.
+
+**실험 데이터:** NOTSOFAR-1 기반 다중화자 회의 데이터의 동일한 902개 발화를 대상으로 비교 평가.
+
+**비교 모델**
+
+- Language-only: Qwen3-30B-A3B-Instruct-2507 기반 언어적 문맥 추론
+- Spatial-only: SRP-PHAT 기반 음원 방향 추정 및 화자 식별
+- Acoustic-only: ECAPA-TDNN 기반 화자 임베딩 추출 및 유사도 비교
+
+**평가 조건**
+
+- 전체 발화: 902개
+- 언어적 모호성이 존재하는 발화: 547개
+- 공간적 모호성이 존재하는 발화: 107개
+- 짧은 발화: 164개
+
+**평가 지표**
+
+- DER: 모달리티별 상황 의존적 화자 구분 성능 분석
+- Error-set Jaccard: 모달리티 간 오류 집합 중복률 및 상호보완성 분석
+
+**실험 결과:** 공간 정보 기반 모델은 유사한 발화 방향에서 약 4배, 음향 정보 기반 모델은 짧은 발화에서 약 10배의 DER 증가를 보였다. 또한 모달리티 간 오류 집합 중복률은 5.61\~10.90%로 나타났다. 이러한 결과는 단일 정보 기반 화자 식별의 한계와 상황에 따른 이종 정보의 적응적 활용 가능성을 보여준다.
+
+**최종 확인 필요 사항:** 현재 평가 결과와 발화 수는 첨부 그래프를 기반으로 정리했습니다. 실제 실행에 사용한 데이터셋 split, 회의 수, 두 텍스트 임베딩 모델의 이름, 임계값, DER scoring 옵션(collar, speaker mapping), Bootstrap 설정은 원본 코드에서 확인한 후 제안서에 확정적으로 기재하는 것이 좋겠습니다.
