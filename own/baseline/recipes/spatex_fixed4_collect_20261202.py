@@ -42,13 +42,47 @@ def table_row(path):
     return {k: (float(v) if re.match(r'^-?[0-9.eE+-]+$', v) else v) for k, v in zip(head, vals)}
 
 
-def doa(off):
-    d = F / 'doa-1_4ch_fixed' / ('offset-%+d' % off)
+def doa(off, folder=F):
+    d = folder / 'doa-1_4ch_fixed' / ('offset-%+d' % off)
     s, = glob.glob(str(d / '*' / '1_4ch_fixed' / 'summary.csv'))
     row, = list(csv.DictReader(open(s)))
     return {'SI_SNRi_dB': float(row['reference_scale_invariant_signal_noise_ratio_i']),
             'DOA_drift_deg': float(row['mean_doa_drift_deg']), 'Pres_at_5_percent': 100 * float(row['pres_at_5deg']),
             'n_valid': int(row['n_valid']), 'summary_sha256': sha(s)}
+
+
+def verified_doa_b(selection):
+    """Only a successful sub-process with the matching roster contributes an offset."""
+    b = E / 'eval-B'
+    exits = b / 'doa-exit-codes.txt'
+    if not exits.is_file():
+        return {}
+    selection_b = json.loads((b / 'selection.json').read_text())
+    if selection_b['checkpoint_sha256'] != selection['checkpoint_sha256'] or sha(selection_b['checkpoint']) != selection['checkpoint_sha256']:
+        raise ValueError('DOA runs used different weights')
+    expected = {f'{i:06d}' for i in range(500)}
+    result = {}
+    for line in exits.read_text().splitlines():
+        subset, off, marker, code = line.split()
+        off = int(off)
+        if subset != '1_4ch_fixed' or marker != 'exit' or off not in (0, -5, 5, -10, 10, -15, 15) or off in result:
+            raise ValueError(f'Invalid offset receipt {line}')
+        if code != '0':
+            continue
+        records = {}
+        for side, folder in [('A', F), ('B', b)]:
+            path, = folder.glob(f'doa-1_4ch_fixed/offset-{off:+d}/*/1_4ch_fixed/per_sample.csv')
+            with path.open() as stream:
+                rows = list(csv.DictReader(stream))
+            if (len(rows) != 500 or {r['sample_id'] for r in rows} != expected
+                or any(r['checkpoint'] != selection['checkpoint'] or float(r['doa_offset_deg']) != off for r in rows)):
+                raise ValueError(f'Unexpected checkpoint, angle or roster in {path}')
+            values = doa(off, folder)
+            if values['n_valid'] != sum(r['label_valid_estimation'] == r['output_valid_estimation'] == 'True' for r in rows):
+                raise ValueError(f'Invalid DOA denominator in {path}')
+            records[side] = {**values, 'csv': str(path), 'scene_sha256': sha(path)}
+        result[off] = records
+    return result
 
 
 def main():
@@ -120,6 +154,7 @@ def main():
     # evaluation
     tab = table_row(F / 'run_testsets' / '1_4ch_fixed.txt')
     offs = {o: doa(o) for o in (0, -5, 5, -10, 10, -15, 15)}
+    paired_doa = verified_doa_b(sel)
     ours = {
         ('Table 3', 'reference_scale_invariant_signal_noise_ratio_i'): tab['reference_scale_invariant_signal_noise_ratio_i'],
         ('Table 3', 'delta_IPD_mean'): tab['delta_IPD_mean'],
@@ -163,7 +198,23 @@ def main():
                 'selected_epoch': sel['selected_epoch'], 'scenes_seen': training['scenes_seen'],
                 'optimizer_steps': training['optimizer_steps'],
                 'paper_optimizer_steps': PAPER_SCALE['optimizer_steps_total']})
+            if tbl == 'Figure 2':
+                offsets = [-int(m.group(1)), int(m.group(1))] if m else [0]
+                if all(off in paired_doa for off in offsets):
+                    name = 'SI_SNRi_dB' if 'drift' not in key[1].lower() else 'DOA_drift_deg'
+                    rows[-1]['ours_B'] = sum(paired_doa[o]['B'][name] for o in offsets) / len(offsets)
+                    rows[-1]['installation'] = 'A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.'
     assert len(rows) == 11, len(rows)
+    comparison = BASE / 'evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json'
+    if comparison.exists():
+        benchmark = json.loads(comparison.read_text())
+        b_metrics = benchmark['runs']['B']['metrics']
+        for row in rows:
+            if row['paper_table'] == 'Table 3':
+                assert benchmark['runs']['A']['metrics'][row['metric']] == row['ours_A']
+                assert benchmark['runs']['B']['checkpoint_sha256'] == sel['checkpoint_sha256']
+                row['ours_B'] = b_metrics[row['metric']]
+                row['installation'] = 'A and B; separate official benchmark processes (evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json)'
     # per scene vs the authors' fixed-4 export (same 500 released scenes)
     txt = subprocess.run(['git', '-C', str(TREE), 'show', '9f9f2b5:results/per_scene/pact_fixed4/1_4ch_fixed.csv'],
                          capture_output=True, text=True, check=True).stdout
@@ -181,7 +232,7 @@ def main():
                                                   for x in d)}
     out = {'label': LABEL, 'registration': 'PROTOCOL.md "Registered 2026-12-02 10:19 KST"', 'training': training,
            'evaluation': {'commands': 'recipes/spatex_fixed4_eval_20261202.sh (same official commands as the 01:42 runs)',
-                          'run_testsets_table': tab, 'doa_offsets': offs, 'paper_cells': rows,
+                          'run_testsets_table': tab, 'doa_offsets': offs, 'doa_ab': paired_doa, 'paper_cells': rows,
                           'per_scene_vs_authors_fixed4_export': per_scene,
                           'logs': {p: sha(p) for p in glob.glob(str(F / '*.log'))}},
            'memory_profile': json.load(open(E / 'memprofile' / 'official_mb1.json'))['per_block'],

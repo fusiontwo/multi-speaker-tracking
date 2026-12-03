@@ -1,0 +1,60 @@
+{
+  "entry_point": "recipes/phasecoder_1p5m_retrain_20261202.py train",
+  "source_sha256": {
+    "recipes/phasecoder_1p5m_retrain_20261202.py": "81802d74f3ba326a71aeb18814bc5a2befdf3c36d0c4a1a4f5e514b727cc0999",
+    "tools/test_phasecoder_1p5m_resume.py": "666cb9a0a484fc7bd724189c548f9e66766e00cf74e6bc979ccdbe7e62f660b8"
+  },
+  "command": "env -u XLA_FLAGS CUDA_VISIBLE_DEVICES='' JAX_PLATFORMS=cpu taskset -c 0-3 .artifacts/env/phasecoder-gpu/bin/python -I -B tools/test_phasecoder_1p5m_resume.py -v",
+  "backend": "CPU, JAX 0.12.1, Optax 0.2.9, NumPy 2.5.5",
+  "fixture": "Fresh processes through train --init and train. Official PhaseCoder reduced to width 8, one attention head and one block, 8-sample STFT. Temporary synthetic FLAC, RIR and distractor files, validation at one microphone count. The test replaces the full-run resource guard and model dimensions.",
+  "tests_passed": [
+    "test_interrupted_training",
+    "test_cutoff_commit",
+    "test_legacy_sampler",
+    "test_ring_restart"
+  ],
+  "reference": {
+    "clean_updates": 5,
+    "noisy_updates": 3,
+    "microbatches_per_update": 2,
+    "examples_per_microbatch": 2
+  },
+  "comparison": {
+    "reference_microbatches": 16,
+    "resumed_microbatch_visits_including_replays": 25,
+    "exact_matches": [
+      "Every consumed training batch digest and loss, including repeated microbatches",
+      "Scheduled checkpoint tags, validation summaries, parameter and optimizer digests",
+      "Stage-1 selection, final cursor, every final parameter and AdamW array (shape, dtype and bytes)"
+    ],
+    "final_params_tree_sha256": "6dfb61d68135be91314455d5fc758ee65a84681a811da358f2b21487ba928dc4",
+    "final_optimizer_npz_sha256": "836dc65bbbf3eaa81b94157294599223cfadf971c659d5df4fbcd76ea64e72a3",
+    "largest_checkpoint_payload_bytes": 49184
+  },
+  "interruptions": [
+    "Off-schedule segment end at step 1",
+    "Process exit before each payload rename and on each side of manifest replacement",
+    "Process exit during gradient accumulation with one uncommitted update",
+    "Stage-1 to Stage-2 handoff, terminal Stage-2 step and completion publication",
+    "Cutoff committed before plan mirror, legacy sampler migration and missing optimizer, interrupted RIR shard and log tail"
+  ],
+  "scope": "Fixed inputs and plan on the same CPU stack. The configured wall-clock Stage-1 cutoff can change the stop step if downtime crosses the deadline. Legacy checkpoints need their last committed optimizer to resume exactly.",
+  "installation_b": {
+    "base_environment": "phasecoder-independent",
+    "base_lock": "locks/environments/phasecoder-independent.txt",
+    "additional_wheel": "soundfile==0.14.0",
+    "overlay": "New CPython 3.12 venv; base site-packages added via phasecoder-independent.pth",
+    "base_lock_sha256": "6e19ff917b4efaff6d8836740daeb57097cabaa05712a78757e356a187ed9760",
+    "installed_lock": "research_baseline/paper_faithful/phasecoder-resume-b.lock",
+    "command": "CUDA_VISIBLE_DEVICES='' JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 taskset -c 0-3 .artifacts/env/phasecoder-resume-b/bin/python -IB tools/test_phasecoder_1p5m_resume.py -v",
+    "tests_passed": 4,
+    "comparison": {
+      "data_steps": 8,
+      "microbatches": 16,
+      "resumed_microbatch_visits": 25,
+      "final_params_sha256": "6dfb61d68135be91314455d5fc758ee65a84681a811da358f2b21487ba928dc4",
+      "final_opt_npz_sha256": "836dc65bbbf3eaa81b94157294599223cfadf971c659d5df4fbcd76ea64e72a3",
+      "largest_checkpoint_bytes": 49184
+    }
+  }
+}

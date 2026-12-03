@@ -14,6 +14,7 @@ Output: research_baseline/paper_faithful/FINAL_MODEL_TABLE_20261202.csv
 Usage: python3 recipes/final_model_table_20261202.py
 """
 import csv
+import json
 from pathlib import Path
 
 base = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ FIELDS = ['model', 'component', 'five_level_status', 'training_validation', 'ful
           'official_dataset', 'evaluation_conditions', 'paper_performance', 'our_performance', 'absolute_difference',
           'relative_difference', 'deviations_from_official', 'independent_verification', 'gpu_hours_this_run', 'peak_vram',
           'latency', 'rtf', 'supported_speakers', 'input_output_format', 'rerun_command', 'resume_command',
-          'remaining_components', 'limitations']
+          'remaining_components', 'limitations', 'parameters_by_checkpoint', 'checkpoint_bytes_by_checkpoint', 'model_size_receipts']
 REUSED = 'reused (results unchanged since dcfa171c6; not re-run in the 10-hour directive)'
 NEW = 'new (10-hour directive, 2026-12-02 10:00-20:00 KST)'
 READY_UNCHANGED = dict(
@@ -404,8 +405,9 @@ FIVE = [
     (('PhaseCoder',), "1.5M encoder, authors'", 'BLOCKED (authors\' checkpoint unreleased)', 'n/a', 'n/a'),
     (('PhaseCoder',), '1.5M encoder, INDEPENDENT', '1 ARCHITECTURE IMPLEMENTED (NOT TRAINING VALIDATED: v1 at chance)',
      'Gate 1 PASS, Gate 2 PASS; Gate 3 learns ONE fixed geometry (held-out Acc@10 40-95 % over seeds at 8k steps) but stays at chance on random '
-     'geometries in every arm (repeat/tile, loss weights, 6M-from-scratch, 30k steps); root cause narrowed to cross-geometry learning, '
-     'not a pipeline bug; Gate 3e and a geometry curriculum pending (disk)',
+     'geometries across the initial arms. Gate 3e (12k updates per arm): fresh utterance Acc@10 on seen/novel geometries (%) '
+     'circle tile 83.59/7.23, circle repeat 86.33/4.49, random K1 repeat 97.27/5.66, K2 repeat 24.61/6.84. '
+     'Cross-array failure reproduced; underlying cause open. evidence/inputs/phasecoder-1p5m-gates-20261202/gate3e.json',
      'paper ~700k steps: ~28 GPU-h at ~7 steps/s; registered reduced Gate 5: ~3.8 GPU-h'),
     (('PhaseCoder',), 'spatial audio LLM, official', '1 ARCHITECTURE IMPLEMENTED on a random tiny Gemma3n only (official weights BLOCKED: licence 403)',
      'tiny random Gemma3n: shapes, masks, gradients only on LoRA + projector, spatial tokens change logits (no real training possible without weights)',
@@ -423,6 +425,91 @@ def five(row):
     raise AssertionError(row['model'] + ' / ' + row['component'])
 
 
+def update_december_3(row):
+    """Add verified follow-up evidence without changing a condition verdict."""
+    model, component = row['model'], row['component']
+    notes = {
+        'pyannote Community-1': 'MSDWild: all 490 recordings identical across A/B. Complete DER 23.41619%; endpoint UEM 23.33100%; equal-recording macro DER 28.41063%.',
+        'DiariZen (s80-md, v2)': 'Same 48 seconds of AISHELL-4: 2.1.1 CPU vs 2.8 CPU, max posterior delta 0.0000668, 84 identical embeddings and identical final RTTM. Both used batch 4. At release batch 32, both activity/embedding tensors and all 13 RTTM turns also matched. On the entire 2,226.67 s L_R004S02C01 meeting, the 2.1.1 CPU batch-32 output matched both archived 2.8 CUDA RTTMs byte-for-byte (DER 12.60194%). Paired 2.1.1/2.8 CPU batch 32 agreed on all 1,383 chunks for powerset argmax, embeddings, active assignments and final RTTM; 107 raw assignments differed before masking.',
+        'Dixtral (Dixtral_QA)': 'Reconstructed oracle masks and checked transcript scoring on 7,860 LibriSpeechMix recordings. cpWER 2.15378/3.10264/5.60409%. AMI/NSF cpWER 19.6851/25.6773%, 1,181 masks unchanged after supervision reordering. QA and summary remain separate.',
+        'DiCoW v3.3': 'Direct release-manifest evaluation entry verified for NSF Small-SDM and Libri3Mix both. Whole-split independent A/B Libri3Mix both tcpWER: oracle 27.701354%, DiariZen 38.583833% (3,000 sessions each). Preserved as independently verified outside the frozen Strict count by user decision. Registered paper 18.6 and card 18.7 for AMI SDM DiariZen retained separately.',
+        'NVIDIA Nemotron-3-Diarization': 'Re-scored 48 saved runs. AMI SDM 0.32 s DER 13.3918/13.0887 versus 12.95. TS3003c full singleton FP32 CPU native/lean 10,709 streaming updates, all final posteriors and RTTM identical, DER 8.710604%, speaker count 4/4. Default first AMI and AliMeeting literal CUDA batches remain unverified.',
+        'LS-EEND (AMI checkpoint)': 'Re-scored all 34 meetings. IB4002 contributes 16.204% of observed dev errors and 4.943% of reference time. Whole dev layerwise probe first met the two-stage separation criterion at Conformer block 3; independently reproduced. On the IB4001/IB4002 pair the first within-block crossing occurs at the block 3 convolution residual. Contribution to the paper difference is unknown.',
+    }
+    note = notes.get(model)
+    inputs = base / 'evidence/inputs'
+    if component.startswith('1.5M encoder, INDEPENDENT'):
+        note = ('Nested rotated circles K=1/2/4/8/16: seen-bank Acc@10 86.33/62.89/6.25/5.47/5.86%. '
+                'K1-to-K2 curriculum 61.72%, novel arrays 6.45%. At matched expected per-array exposure, known/novel Acc@10 was 88.67/4.49% (K2, 24k) and 90.23/5.08% (K4, 48k). Frozen v1 tracked a consistent 90-degree turn in 1/111 common emissions.')
+        row['training_validation'] += ' ' + note
+        row['remaining_components'] = 'Multi-array optimization/held-out transfer, registered Gate 4 and Gate 5, then full training and paper evaluation.'
+    elif component.startswith('6M encoder'):
+        note = ('RAW LOCATA Tasks 1+2 conditional Acc@10 92.59%, all eligible speech frames 11.19%. '
+                'Independent synthetic 90-degree rotation followed in 139/140 common emissions. Paper frame selection unresolved.')
+    elif component.startswith('fixed-4 model, INDEPENDENT'):
+        note = ('Eight CPU FP32 and eight GPU AMP optimizer steps per path, 16 microbatches each, 749 model tensors and 2,211 Adam tensors bitwise identical. '
+                'Hold-2 unseen target switches 4/16 vs 14/16 for released 85.pt, SI-SNRi -4.70 vs +11.09 dB. '
+                '12-step paired versus standard supervision: known joint handoffs 4/4 versus 1/4; speaker-disjoint 0/4 versus 1/4. '
+                'CUDA FP16 break/restart including non-boundary replay and GradScaler matched continuous training. Hold3 chose the louder of two sources on all 8 cue-level conflicts across four speaker-disjoint 256 ms crops. '
+                'On 12 disjoint full two-second scenes, the requested quieter source beat the competing source in 0/24 conflict trials for hold3 and 21/24 for released 85.pt. Independent scoring verified all 256 forwards.')
+        row['implementation_status'] = 'Stage 1, reduced-scale retrain and partial evaluation; direction-conditioned learning unvalidated.'
+        row['training_validation'] = note
+        hold = inputs / 'spatex-fixed4-hold3-20261203.json'
+        if hold.exists():
+            d = json.loads(hold.read_text())
+            final = d['curve'][-1]
+            switches = round(final['switch']['frac_closer_to_int1_than_target'] * d['n_scenes'])
+            row['training_validation'] += (f" Hold 3 ended at {d['optimizer_steps']} steps, SI-SNRi "
+                f"{final['eval']['si_snri']:.2f} dB and {switches}/{d['n_scenes']} switched.")
+        comparison = inputs / 'spatex-fixed4-benchmark-ab-20261203.json'
+        if comparison.exists():
+            d = json.loads(comparison.read_text())
+            reduced = json.loads((inputs / 'spatex-fixed4-retrain-20261202.json').read_text())['evaluation']
+            b_cells = sum(c['paper_table'] == 'Figure 2' and c['ours_B'] != '' for c in reduced['paper_cells'])
+            row['inference_run'] = f'500-scene Table 3, A and B; Figure 2 A 8/8, B {b_cells}/8 cells.'
+            row['independent_verification'] = (f"500 scenes in A/B; max absolute row differences {d['per_scene_max_absolute_difference']}. "
+                                               'Source evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json.')
+        row['remaining_components'] = 'Target switching, held-out validation, full-scale training and A/B evaluation. Author 97.pt unavailable.'
+    elif component.startswith('variable-array'):
+        note = 'Reaggregated 31 cells. The 9–10-mic unmatched dITD is 7.35417 vs 6.89 microseconds; 19 registered cells pass and 30/31 post-hoc cells pass.'
+    elif component.startswith('spatial audio LLM, official'):
+        note = 'Authenticated metadata accessible; pinned c1221e9c config.json HTTP 403, GatedRepo. No local E4B weights.'
+        row['evaluation_conditions'] = 'Synthetic and RSL2019, T1–T4. The 24 spatial SFT metrics and 24 untuned control metrics are listed in research_baseline/paper_faithful/GEMMA_TABLE3_20261203.csv, outside the historical encoder-only IDs.'
+        row['official_checkpoint'] = 'Google E4B is gated. Local account could read metadata but received GatedRepo 403 for the pinned config. Author projector and LoRA unavailable.'
+        row['limitations'] = 'Real E4B throughput and VRAM unmeasured. The estimated 11.44 GiB with CPU per-layer embeddings requires a real-weight check. Paper task rosters and adapters remain unavailable.'
+        row['rerun_command'] = 'bash recipes/phasecoder_llm_20261202/gemma_when_licensed.sh check'
+
+    if component.startswith('1.5M encoder, INDEPENDENT'):
+        note += (' Continuous rotation at 48,000 updates: circle and arbitrary each 39/512 within 10 degrees, '
+                 'MAE 85.71 degrees. Fixed 128 contexts x 22 paired geometry arms predicted +50 degrees throughout.')
+
+    if note:
+        row['new_this_run'] = note
+        row['result_origin'] = 'Frozen status and historical benchmark scores plus follow-up evidence 2026-12-03 KST.'
+
+
+def add_checkpoint_sizes(row):
+    model, component = row['model'], row['component']
+    keys = {
+        'pyannote Community-1': ['community'], 'DiariZen (s80-md, v2)': ['diarizen', 'diarizen-v2'],
+        'Dixtral (Dixtral_QA)': ['dixtral'], 'DiCoW v3.3': ['dicow'],
+        'NVIDIA Nemotron-3-Diarization': ['nemotron'], 'LS-EEND (AMI checkpoint)': ['lseend'],
+    }.get(model, [])
+    for prefix, key in [('variable-array', 'spatex'), ('fixed-4 model, INDEPENDENT', 'spatex-fixed4'),
+                        ('6M encoder', 'phasecoder'), ('1.5M encoder, INDEPENDENT', 'phasecoder-1p5m')]:
+        if component.startswith(prefix):
+            keys = [key]
+    if keys:
+        paths = [Path('audit/uma16-inference-20261203') / f'size-{key}.json' for key in keys]
+        measurements = [json.loads((base / p).read_bytes()) for p in paths]
+        for key, m in zip(keys, measurements):
+            if m['model'] != key or m['parameters'] <= 0 or sum(m['files_bytes'].values()) != m['checkpoint_bytes']:
+                raise ValueError(f'Invalid size evidence for {key}')
+        row['parameters_by_checkpoint'] = json.dumps({m['model']: m['parameters'] for m in measurements})
+        row['checkpoint_bytes_by_checkpoint'] = json.dumps({m['model']: m['checkpoint_bytes'] for m in measurements})
+        row['model_size_receipts'] = json.dumps([str(p) for p in paths])
+
+
 def main():
     out = []
     for r in ROWS:
@@ -430,6 +517,8 @@ def main():
         row['five_level_status'], row['training_validation'], row['full_training_estimate'] = five(row)
         if r.get('diff') is not None:
             row['absolute_difference'], row['relative_difference'] = r['diff']()
+        update_december_3(row)
+        add_checkpoint_sizes(row)
         out.append(row)
     with open(OUT, 'w', newline='') as stream:
         w = csv.DictWriter(stream, fieldnames=FIELDS)

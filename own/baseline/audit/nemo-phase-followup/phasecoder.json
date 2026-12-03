@@ -1,0 +1,325 @@
+{
+ "release": {
+  "commit": "7db2e47c4653041d5a526236f6f61e44debf3efa",
+  "source_sha256": {
+   "phasecoder_jax/__init__.py": "407e7bb0ca19cc5b28da880c553e4fdc283130cbd7ce59e3be0a9ba135bf0bc2",
+   "phasecoder_jax/checkpoint_utils.py": "27a6956bb0b6e2896df81e8bd037a642f81457dbc688029f8bd9a6b12a83dbfb",
+   "phasecoder_jax/model_hparams.py": "2dd590788f2325ba44addf743b6ead6f4afea891cbade305f2ad0573cfe64416",
+   "phasecoder_jax/model_transformer.py": "0abdb63fabdda61bce53565edf0ddb46d7783e77eeab2460e958cc4797a5828a",
+   "phasecoder_jax/phasecoder_model.py": "77ea50be4e6d3ec5f13fb7445bf65dadbc953aa4af529f513bb04ff2efeae125",
+   "phasecoder_jax/utils.py": "f9833a227c68c8fb262bf7387c3dd2f181850f3c58f3950953e55bfc8e209e37"
+  },
+  "feature_shapes": {
+   "4000": [
+    1,
+    33,
+    129,
+    8
+   ],
+   "4352": [
+    1,
+    35,
+    129,
+    8
+   ]
+  }
+ },
+ "rsl": {
+  "dev": {
+   "input_channels": {
+    "4": 25911,
+    "6": 8
+   },
+   "five_degree_offset_recordings": 12960,
+   "raw": {
+    "recordings": 25919,
+    "recordings_with_speech": 25843,
+    "recordings_with_directions": 25833,
+    "speech_frames": 160746,
+    "speech_frames_with_direction": 154679,
+    "signed": {
+     "mae": 4.608568095474379,
+     "acc10": 97.98801453603451
+    },
+    "demo": {
+     "mae": 175.60418908653727,
+     "acc10": 0.0006451696150918077
+    },
+    "recall": 96.16549145841411,
+    "all_speech_acc10": 94.24523436896226
+   },
+   "gain": {
+    "recordings": 25919,
+    "recordings_with_speech": 25843,
+    "recordings_with_directions": 25830,
+    "speech_frames": 160746,
+    "speech_frames_with_direction": 150973,
+    "signed": {
+     "mae": 4.60954945170973,
+     "acc10": 98.04559462776655
+    },
+    "demo": {
+     "mae": 175.60972413542098,
+     "acc10": 0.0010754075794726203
+    },
+    "recall": 94.19779127088651,
+    "all_speech_acc10": 92.31743211321822
+   }
+  },
+  "test": {
+   "input_channels": {
+    "6": 80
+   },
+   "five_degree_offset_recordings": 16,
+   "raw": {
+    "recordings": 80,
+    "recordings_with_speech": 80,
+    "recordings_with_directions": 80,
+    "speech_frames": 13135,
+    "speech_frames_with_direction": 11054,
+    "signed": {
+     "mae": 10.262569058221178,
+     "acc10": 83.37801583454925
+    },
+    "demo": {
+     "mae": 167.24624820777655,
+     "acc10": 0.20668116279052876
+    },
+    "recall": 84.35514217226284,
+    "all_speech_acc10": 70.6347418644193
+   },
+   "gain": {
+    "recordings": 80,
+    "recordings_with_speech": 80,
+    "recordings_with_directions": 80,
+    "speech_frames": 13135,
+    "speech_frames_with_direction": 11660,
+    "signed": {
+     "mae": 12.440883820052768,
+     "acc10": 80.7858296208744
+    },
+    "demo": {
+     "mae": 165.23840127918973,
+     "acc10": 0.2888072641271021
+    },
+    "recall": 88.89331641046712,
+    "all_speech_acc10": 71.87231143163123
+   }
+  },
+  "unusable": [
+   {
+    "member": "RSL2019/100cm/RSL_100_210/RSL_100_210_F001_30.wav",
+    "raw_sha256": "98304f5b23fe360625c448130ba739e5286b60a17f5d375f76bb8d858f660304",
+    "sample_rate": 44100,
+    "samples": 98247,
+    "channels": 2,
+    "dtype": "int16"
+   }
+  ]
+ },
+ "locata": {
+  "raw": {
+   "t12": {
+    "splits": {
+     "dev": {
+      "recordings": 5,
+      "recordings_with_speech": 5,
+      "recordings_with_directions": 2,
+      "speech_frames": 76,
+      "speech_frames_with_direction": 6,
+      "signed": {
+       "mae": 2.4396350287349406,
+       "acc10": 100.0
+      },
+      "demo": {
+       "mae": 169.82389107787,
+       "acc10": 0.0
+      },
+      "recall": 8.382352941176471,
+      "all_speech_acc10": 8.382352941176471
+     },
+     "eval": {
+      "recordings": 26,
+      "recordings_with_speech": 26,
+      "recordings_with_directions": 19,
+      "speech_frames": 446,
+      "speech_frames_with_direction": 68,
+      "signed": {
+       "mae": 5.193549038615951,
+       "acc10": 85.17543859649123
+      },
+      "demo": {
+       "mae": 155.87052849099078,
+       "acc10": 0.0
+      },
+      "recall": 16.009213160495296,
+      "all_speech_acc10": 13.992563874109168
+     }
+    },
+    "mean_split": {
+     "mae": 3.816592033675446,
+     "acc10": 92.58771929824562
+    },
+    "recall": 12.195783050835884,
+    "all_speech_acc10": 11.187458407642819,
+    "omit_each_one_task2": {
+     "mae": [
+      3.4473271055005816,
+      3.8761312223444917
+     ],
+     "acc10": [
+      92.17592592592592,
+      94.95370370370371
+     ]
+    },
+    "task2_candidates": 15
+   },
+   "t3": {
+    "splits": {
+     "dev": {
+      "recordings": 3,
+      "recordings_with_speech": 3,
+      "recordings_with_directions": 3,
+      "speech_frames": 170,
+      "speech_frames_with_direction": 18,
+      "signed": {
+       "mae": 7.529061719872751,
+       "acc10": 61.111111111111114
+      },
+      "demo": {
+       "mae": 171.97910371144803,
+       "acc10": 0.0
+      },
+      "recall": 11.260892316792939,
+      "all_speech_acc10": 8.293138883200994
+     },
+     "eval": {
+      "recordings": 5,
+      "recordings_with_speech": 5,
+      "recordings_with_directions": 5,
+      "speech_frames": 269,
+      "speech_frames_with_direction": 25,
+      "signed": {
+       "mae": 3.815674881468392,
+       "acc10": 85.0
+      },
+      "demo": {
+       "mae": 169.75115721952972,
+       "acc10": 0.0
+      },
+      "recall": 10.592395675477425,
+      "all_speech_acc10": 8.946826535435184
+     }
+    },
+    "mean_split": {
+     "mae": 5.672368300670572,
+     "acc10": 73.05555555555556
+    },
+    "recall": 10.926643996135182,
+    "all_speech_acc10": 8.619982709318089
+   }
+  },
+  "gain": {
+   "t12": {
+    "splits": {
+     "dev": {
+      "recordings": 5,
+      "recordings_with_speech": 5,
+      "recordings_with_directions": 5,
+      "speech_frames": 76,
+      "speech_frames_with_direction": 69,
+      "signed": {
+       "mae": 5.671587193963963,
+       "acc10": 90.68376068376068
+      },
+      "demo": {
+       "mae": 165.6150161109029,
+       "acc10": 0.0
+      },
+      "recall": 87.83333333333333,
+      "all_speech_acc10": 79.5
+     },
+     "eval": {
+      "recordings": 26,
+      "recordings_with_speech": 26,
+      "recordings_with_directions": 26,
+      "speech_frames": 446,
+      "speech_frames_with_direction": 398,
+      "signed": {
+       "mae": 6.0777627030782195,
+       "acc10": 83.39754243292352
+      },
+      "demo": {
+       "mae": 159.19573457611847,
+       "acc10": 0.0
+      },
+      "recall": 88.86398329501371,
+      "all_speech_acc10": 73.23895188993116
+     }
+    },
+    "mean_split": {
+     "mae": 5.874674948521092,
+     "acc10": 87.04065155834209
+    },
+    "recall": 88.34865831417352,
+    "all_speech_acc10": 76.36947594496559,
+    "omit_each_one_task2": {
+     "mae": [
+      5.197839322787348,
+      6.079241260123286
+     ],
+     "acc10": [
+      85.87612164381218,
+      90.7372327549233
+     ]
+    },
+    "task2_candidates": 15
+   },
+   "t3": {
+    "splits": {
+     "dev": {
+      "recordings": 3,
+      "recordings_with_speech": 3,
+      "recordings_with_directions": 3,
+      "speech_frames": 170,
+      "speech_frames_with_direction": 151,
+      "signed": {
+       "mae": 5.798940129124319,
+       "acc10": 83.6574440052701
+      },
+      "demo": {
+       "mae": 170.37382557051603,
+       "acc10": 0.0
+      },
+      "recall": 89.91384736726353,
+      "all_speech_acc10": 75.62737469569768
+     },
+     "eval": {
+      "recordings": 5,
+      "recordings_with_speech": 5,
+      "recordings_with_directions": 5,
+      "speech_frames": 269,
+      "speech_frames_with_direction": 219,
+      "signed": {
+       "mae": 7.531677583945447,
+       "acc10": 78.60601514853434
+      },
+      "demo": {
+       "mae": 169.10746994956904,
+       "acc10": 0.0
+      },
+      "recall": 82.77817983501772,
+      "all_speech_acc10": 64.82147327703225
+     }
+    },
+    "mean_split": {
+     "mae": 6.6653088565348835,
+     "acc10": 81.13172957690222
+    },
+    "recall": 86.34601360114063,
+    "all_speech_acc10": 70.22442398636497
+   }
+  }
+ },
+ "unique_frames_compared_across_installs_each_arm": 245299
+}

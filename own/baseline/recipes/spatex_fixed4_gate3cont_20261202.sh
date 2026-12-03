@@ -17,8 +17,12 @@ hold() {  # $1 = label, rest = gates.py args
     say "$label: waiting for EXCLUSIVE"
     (cd "$R/src/spatex" && flock "$R/large-gpu.lock" flock "$R/dicow-second-gpu.lock" bash -c '
         echo "== $(date "+%F %T") EXCLUSIVE acquired ('"$label"'); apps: $(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | tr "\n" " ")"
-        timeout 1780 taskset -c 12-15 nice -n 10 "$0" -I -B "$1"/gates.py "${@:2}" 2>&1 | grep --line-buffered -E "^\{|Error|Traceback"
-        rc=${PIPESTATUS[0]}; echo "== $(date "+%F %T") '"$label"' exit $rc; releasing EXCLUSIVE"; exit $rc' "$py" "$T" "$@")
+        if [[ -n ${SPATEX_GPU_STOP_AT:-} ]] && (( $(date +%s) + 1780 > SPATEX_GPU_STOP_AT )); then
+            echo "Insufficient time for this hold before the recording window"; exit 3
+        fi
+        python3 -B "$1/../training_disk_preflight.py" "$2" --data 0 --checkpoints 56000000 --temporary 60000000 --reserve 8000000000 --capture-seconds 1780 || exit 2
+        timeout 1780 taskset -c 12-15 nice -n 10 "$0" -I -B "$1"/gates.py "${@:3}" 2>&1 | grep --line-buffered -E "^\{|Error|Traceback"
+        rc=${PIPESTATUS[0]}; echo "== $(date "+%F %T") '"$label"' exit $rc; releasing EXCLUSIVE"; exit $rc' "$py" "$T" "$G" "$@")
 }
 decide() {  # prints PASS / STOP / CONTINUE for hold $1
     "$py" -I -B - "$G/gate3_hold$1.json" "$1" <<'PY'
@@ -41,15 +45,17 @@ else:
 PY
 }
 for h in 1 2 3; do
-    hold "gate3 hold $h" --mode tiny --device cuda:0 --n_scenes 16 --accum 2 --minutes 25 --eval_every 10 --fraction 0.711 \
+    if [[ ! -s "$G/gate3_hold$h.json" ]]; then
+        hold "gate3 hold $h" --mode tiny --device cuda:0 --n_scenes 16 --accum 2 --minutes 25 --eval_every 10 --fraction 0.711 \
         --threads 2 --state "$G/gate3_state.pt" --out "$G/gate3_hold$h.json"
-    rc=$?; [ $rc -eq 0 ] && [ -s "$G/gate3_hold$h.json" ] || { say "hold $h failed (exit $rc): stop"; exit 1; }
-    verdict=$(decide $h); say "hold $h verdict: $verdict"
+        rc=$?; [ $rc -eq 0 ] && [ -s "$G/gate3_hold$h.json" ] || { say "hold $h failed (exit $rc): stop"; exit 1; }
+    fi
+    verdict=$(decide "$h") || exit 1; say "hold $h verdict: $verdict"
     [ "$verdict" = PASS ] && break
     [ "$verdict" = STOP ] && { say "early stop after hold $h (registered rule)"; exit 0; }
-    sleep 30
+    if [[ ! -s "$G/gate3_hold$((h+1)).json" ]]; then sleep 30; fi
 done
 [ "${verdict:-}" = PASS ] || { say "GATE3_NOT_PASS after the 3 allowed holds"; exit 0; }
 say "Gate 3 PASS (rule (v) >= 12/16): Gate 4 next"
 hold "gate4" --mode val --device cuda:0 --val_scenes 200 --chunk 600 --chunks 2 --fraction 0.711 --threads 1 --out "$G/gate4.json"
-say "GATE4_DONE exit $?"
+rc=$?; say "Gate 4 exit $rc"; exit "$rc"

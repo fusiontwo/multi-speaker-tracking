@@ -1,0 +1,141 @@
+[NeMo W 2026-12-03 10:27:50 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-03 10:27:50 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-03 10:27:50 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-03 10:27:50 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-03 10:27:51 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo.
+[NeMo I 2026-12-03 10:27:51 vad_utils:90] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+[NeMo W 2026-12-03 10:27:51 dataloader:1334] The following configuration keys are ignored by Lhotse dataloader: subsegment_two_chunks_rate,subsegment_min_first_spk_sec,subsegment_nspk_bias,subsampling_factor,num_spks,soft_label_thres,subsegment_splice_silence_sec,subsegment_mode,session_len_sec,subsegment_start_guard_sec,subsegment_two_chunk_min_len_sec,subsegment_single_chunk_min_len_sec,validate_manifest_paths
+Diarizing: 0it [00:00, ?it/s][NeMo W 2026-12-03 10:27:51 nemo_logging:365] /home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/utils/data/dataloader.py:752: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+      super().__init__(loader)
+    
+
+Streaming Steps:   0%|          | 0/67 [00:00<?, ?it/s][A[NeMo W 2026-12-03 10:27:51 nemo_logging:365] /home/yereum/speech-official-XyMSS1/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/attention/flex_attention.py:2055: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.
+    
+    SOLUTION: Use torch.compile(flex_attention)(...)
+    
+    If you want to debug your score_mod/mask_mod, you can set:
+    torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True
+    
+    This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.
+      _warn_once(
+    
+
+Streaming Steps:   1%|▏         | 1/67 [00:00<00:38,  1.72it/s][A
+Streaming Steps:   3%|▎         | 2/67 [00:00<00:28,  2.31it/s][A
+Streaming Steps:   4%|▍         | 3/67 [00:01<00:25,  2.55it/s][A
+Streaming Steps:   6%|▌         | 4/67 [00:01<00:32,  1.91it/s][A
+Streaming Steps:   7%|▋         | 5/67 [00:02<00:36,  1.70it/s][A
+Streaming Steps:   9%|▉         | 6/67 [00:03<00:31,  1.92it/s][A
+Streaming Steps:  10%|█         | 7/67 [00:03<00:29,  2.05it/s][A
+Streaming Steps:  12%|█▏        | 8/67 [00:03<00:29,  2.03it/s][A
+Streaming Steps:  13%|█▎        | 9/67 [00:04<00:37,  1.54it/s][A
+Streaming Steps:  15%|█▍        | 10/67 [00:05<00:32,  1.75it/s][A
+Streaming Steps:  16%|█▋        | 11/67 [00:05<00:28,  1.93it/s][A
+Streaming Steps:  18%|█▊        | 12/67 [00:06<00:31,  1.75it/s][A
+Streaming Steps:  19%|█▉        | 13/67 [00:07<00:35,  1.54it/s][A
+Streaming Steps:  21%|██        | 14/67 [00:09<00:52,  1.00it/s][A
+Streaming Steps:  22%|██▏       | 15/67 [00:09<00:45,  1.14it/s][A
+Streaming Steps:  24%|██▍       | 16/67 [00:10<00:37,  1.37it/s][A
+Streaming Steps:  25%|██▌       | 17/67 [00:11<00:41,  1.20it/s][A
+Streaming Steps:  27%|██▋       | 18/67 [00:11<00:37,  1.30it/s][A
+Streaming Steps:  28%|██▊       | 19/67 [00:12<00:29,  1.61it/s][A
+Streaming Steps:  30%|██▉       | 20/67 [00:13<00:33,  1.40it/s][A
+Streaming Steps:  31%|███▏      | 21/67 [00:13<00:28,  1.64it/s][A
+Streaming Steps:  33%|███▎      | 22/67 [00:14<00:37,  1.19it/s][A
+Streaming Steps:  34%|███▍      | 23/67 [00:15<00:39,  1.12it/s][A
+Streaming Steps:  36%|███▌      | 24/67 [00:16<00:32,  1.32it/s][A
+Streaming Steps:  37%|███▋      | 25/67 [00:17<00:32,  1.29it/s][A
+Streaming Steps:  39%|███▉      | 26/67 [00:17<00:27,  1.51it/s][A
+Streaming Steps:  40%|████      | 27/67 [00:17<00:24,  1.61it/s][A
+Streaming Steps:  42%|████▏     | 28/67 [00:20<00:47,  1.21s/it][A
+Streaming Steps:  43%|████▎     | 29/67 [00:21<00:42,  1.12s/it][A
+Streaming Steps:  45%|████▍     | 30/67 [00:22<00:35,  1.04it/s][A
+Streaming Steps:  46%|████▋     | 31/67 [00:22<00:28,  1.24it/s][A
+Streaming Steps:  48%|████▊     | 32/67 [00:22<00:24,  1.41it/s][A
+Streaming Steps:  49%|████▉     | 33/67 [00:23<00:23,  1.47it/s][A
+Streaming Steps:  51%|█████     | 34/67 [00:24<00:29,  1.12it/s][A
+Streaming Steps:  52%|█████▏    | 35/67 [00:26<00:30,  1.04it/s][A
+Streaming Steps:  54%|█████▎    | 36/67 [00:26<00:28,  1.11it/s][A
+Streaming Steps:  55%|█████▌    | 37/67 [00:28<00:31,  1.04s/it][A
+Streaming Steps:  57%|█████▋    | 38/67 [00:29<00:33,  1.16s/it][A
+Streaming Steps:  58%|█████▊    | 39/67 [00:31<00:35,  1.26s/it][A
+Streaming Steps:  60%|█████▉    | 40/67 [00:31<00:28,  1.04s/it][A
+Streaming Steps:  61%|██████    | 41/67 [00:33<00:32,  1.25s/it][A
+Streaming Steps:  63%|██████▎   | 42/67 [00:35<00:36,  1.47s/it][A
+Streaming Steps:  64%|██████▍   | 43/67 [00:37<00:42,  1.78s/it][A
+Streaming Steps:  66%|██████▌   | 44/67 [00:40<00:43,  1.89s/it][A
+Streaming Steps:  67%|██████▋   | 45/67 [00:42<00:43,  1.97s/it][A
+Streaming Steps:  69%|██████▊   | 46/67 [00:42<00:33,  1.59s/it][A
+Streaming Steps:  70%|███████   | 47/67 [00:44<00:31,  1.56s/it][A
+Streaming Steps:  72%|███████▏  | 48/67 [00:45<00:24,  1.29s/it][A
+Streaming Steps:  73%|███████▎  | 49/67 [00:46<00:22,  1.25s/it][A
+Streaming Steps:  75%|███████▍  | 50/67 [00:46<00:18,  1.11s/it][A
+Streaming Steps:  76%|███████▌  | 51/67 [00:47<00:16,  1.04s/it][A
+Streaming Steps:  78%|███████▊  | 52/67 [00:48<00:14,  1.07it/s][A
+Streaming Steps:  79%|███████▉  | 53/67 [00:49<00:13,  1.00it/s][A
+Streaming Steps:  81%|████████  | 54/67 [00:51<00:15,  1.18s/it][A
+Streaming Steps:  82%|████████▏ | 55/67 [00:52<00:14,  1.21s/it][A
+Streaming Steps:  84%|████████▎ | 56/67 [00:53<00:12,  1.11s/it][A
+Streaming Steps:  85%|████████▌ | 57/67 [00:54<00:10,  1.02s/it][A
+Streaming Steps:  87%|████████▋ | 58/67 [00:55<00:09,  1.06s/it][A
+Streaming Steps:  88%|████████▊ | 59/67 [00:56<00:07,  1.07it/s][A
+Streaming Steps:  90%|████████▉ | 60/67 [00:56<00:05,  1.20it/s][A
+Streaming Steps:  91%|█████████ | 61/67 [00:58<00:05,  1.01it/s][A
+Streaming Steps:  93%|█████████▎| 62/67 [00:59<00:05,  1.04s/it][A
+Streaming Steps:  94%|█████████▍| 63/67 [01:00<00:04,  1.11s/it][A
+Streaming Steps:  96%|█████████▌| 64/67 [01:01<00:03,  1.07s/it][A
+Streaming Steps:  97%|█████████▋| 65/67 [01:02<00:01,  1.07it/s][A
+Streaming Steps:  99%|█████████▊| 66/67 [01:02<00:00,  1.19it/s][A
+Streaming Steps: 100%|██████████| 67/67 [01:03<00:00,  1.29it/s][AStreaming Steps: 100%|██████████| 67/67 [01:03<00:00,  1.06it/s]
+
+Post-processing:   0%|          | 0/1 [00:00<?, ?it/s][A
+Post-processing: 100%|██████████| 1/1 [00:00<00:00,  6.20it/s][APost-processing: 100%|██████████| 1/1 [00:00<00:00,  6.19it/s]
+Diarizing: 1it [01:03, 63.51s/it]Diarizing: 1it [01:03, 63.51s/it]
+/home/yereum/proj/multi-speaker/own/baseline/audit/uma16-inference-20261203/channel-control/nemotron.rttm

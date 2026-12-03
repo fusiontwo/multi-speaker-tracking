@@ -1,0 +1,3 @@
+# Stage substitution
+
+After observing nonzero cue responses in all six blocks, localize the functional effect of early versus late embeddings on the archived dev-clean ID 0 co-active crop. Freeze binary cue assignments across blocks 0–2 and 3–5. Run all four assignments on release85 and hold3 in CPU FP32 eval mode. Compare the uncentered channel-0 SI-SNR margin for source 1 versus 0, including the two native end conditions and average marginal effects of changing each half, in dB. Check that all-six-cue-1 substitution exactly reproduces the native cue-1 output. Bound to ten short forwards, zero updates. Results describe this single waveform.

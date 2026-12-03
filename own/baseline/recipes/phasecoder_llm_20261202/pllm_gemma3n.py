@@ -24,8 +24,14 @@ Integration (paper -> code):
 Run: env/dixtral-gpu/bin/python -I -B pllm_gemma3n.py verify   (CPU; writes gemma/verify-tiny-gemma3n.json)
      env/dixtral-gpu/bin/python -I -B pllm_gemma3n.py count    (meta-device parameter counts of the real E4B/E2B configs)
 """
+import copy
+import hashlib
+import fcntl
 import json
 import math
+import os
+import random
+import warnings
 import sys
 from pathlib import Path
 
@@ -35,6 +41,8 @@ import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pllm_common as C  # noqa: E402
+import pllm_gemma_run as R  # noqa: E402
+from pllm_model import Store  # shared audio/spatial input reader
 
 GD = C.OUT / 'gemma'
 BSA_ID, ESA_ID = 7, 8                      # stand-ins for two <unusedN> tokens (resolve with the official tokenizer)
@@ -400,10 +408,16 @@ def load_backbone(model_dir, device, ple_on_cpu):
         assert all(isinstance(v, int) and v != tok.unk_token_id for v in ids.values()), ids
     if ple_on_cpu:
         lm = model.model.language_model
-        lm.embed_tokens_per_layer = CPUEmbedding(lm.embed_tokens_per_layer, device)
-    model.to(device)
-    if ple_on_cpu:
-        model.model.language_model.embed_tokens_per_layer.emb.to('cpu')
+        # Module.to recurses over registered children. Keep the table outside that
+        # traversal, then register its CPU lookup wrapper for normal state_dict use.
+        ple = lm.embed_tokens_per_layer
+        del lm.embed_tokens_per_layer
+        try:
+            model.to(device)
+        finally:
+            lm.embed_tokens_per_layer = CPUEmbedding(ple, device)
+    else:
+        model.to(device)
     return model, tok, Gemma3nAudioFeatureExtractor(), ids
 
 
@@ -422,15 +436,42 @@ def features(fe, mono):
     return f['input_features'], f['input_features_mask'].bool()
 
 
+def _training_rng(device):
+    kind, keys, pos, has_gauss, cached = np.random.get_state()
+    return dict(python=random.getstate(), numpy=(kind, keys.tolist(), pos, has_gauss, cached), cpu=torch.get_rng_state(),
+                cuda=torch.cuda.get_rng_state(device) if device.type == 'cuda' else None)
+
+
+def _restore_training_rng(rng, device):
+    random.setstate(rng['python'])
+    np.random.set_state(rng['numpy'])
+    torch.set_rng_state(rng['cpu'])
+    if device.type == 'cuda' and rng['cuda'] is not None:
+        torch.cuda.set_rng_state(rng['cuda'], device)
+
+
+def _save_training_checkpoint(path, payload, directory_fd):
+    # The output-directory lock also serializes use of this same-filesystem scratch path.
+    scratch = path.with_suffix('.pt.tmp')
+    try:
+        with scratch.open('wb') as stream:
+            torch.save(payload, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(scratch, path)
+        os.fsync(directory_fd)
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
 def cmd_train(argv):
     import argparse
     import time
-    import pllm_model as M
-    import pllm_train as T
     ap = argparse.ArgumentParser()
     ap.add_argument('--model-dir', required=True, help="'tiny' (random, dry run) or the downloaded gemma-3n directory")
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--ple-on-cpu', action='store_true')
+    ap.add_argument('--licensed', action='store_true')
     ap.add_argument('--plan', default=str(C.OUT / 'plan.json'))
     ap.add_argument('--max-steps', type=int, default=0, help='stop after N optimizer steps (dry run)')
     ap.add_argument('--max-minutes', type=float, default=55.0)
@@ -439,42 +480,114 @@ def cmd_train(argv):
     t_start = time.time()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    if a.device == 'cuda':
-        M.cap_memory(11.0)
+    if a.licensed:
+        R.preflight('train', out)
+    directory_fd = os.open(out, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(directory_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _train(a, out, directory_fd, t_start)
+    finally:
+        os.close(directory_fd)
+
+
+def _train(a, out, directory_fd, t_start):
+    import time
+    import pllm_model as M
+    import pllm_train as T
+
+    device = torch.device(a.device)
+    plan = json.loads(Path(a.plan).read_text())
+    ck = out / 'resume.pt'
+    saved = torch.load(ck, map_location='cpu', weights_only=False) if ck.exists() else None
+    revision = R.revision(a.model_dir) if a.licensed else None
+    if saved is None and (out / 'train.jsonl').exists() and (out / 'train.jsonl').stat().st_size:
+        raise ValueError('training log exists without its checkpoint')
+    training_identity = None
+    if a.licensed:
+        assets = ['prompts-appendixD.json', 'specs-train.jsonl', 'index-train.json', 'emb-train.npy']
+        scripts = ['pllm_gemma3n.py', 'pllm_gemma_run.py', 'pllm_train.py', 'pllm_common.py', 'pllm_model.py']
+        identity = dict(run=str(out.resolve()), revision=revision, snapshot=R.sha(Path(a.model_dir)/'licensed-snapshot.json'),
+                        plan=plan, train_speech=R.speech_digest('train'),
+                        assets={p:R.sha(C.OUT/'data'/p) for p in assets},
+                        scripts={p:R.sha(Path(__file__).parent/p) for p in scripts})
+        manifest_bytes = R.encoded(identity)
+        training_identity = hashlib.sha256(manifest_bytes).hexdigest()
+        if saved is not None and saved.get('training_identity') != training_identity:
+            raise ValueError('checkpoint differs from the training run manifest')
+        R.install(out/'run.json', manifest_bytes)
+    if saved is not None:
+        if a.licensed and (saved.get('revision') != revision or saved.get('plan') != plan):
+            raise ValueError('checkpoint belongs to a different Gemma revision or plan')
+        if 'plan' in saved and saved['plan'] != plan:
+            raise ValueError('training plan differs from the checkpoint')
+        if a.licensed and saved['log_end'] > ((out/'train.jsonl').stat().st_size if (out/'train.jsonl').exists() else 0):
+            raise ValueError('missing committed training log')
+        if saved['state']['done']:
+            return
+    random.seed(T.SEED)
+    np.random.seed(T.SEED)
+    torch.manual_seed(T.SEED)
+    if device.type == 'cuda' and not a.licensed:
+        with torch.cuda.device(device):
+            M.cap_memory(11.0)
     model, tok, fe, tid = load_backbone(a.model_dir, a.device, a.ple_on_cpu)
+    model.eval()  # frozen audio/vision towers, including their buffers
     S = SpatialGemma3n(model, lora=True)
-    S.proj.to(a.device)
+    S.proj.to(device).train()
     lm = model.model.language_model
-    lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False}) if a.device == 'cuda' else None
+    lm.train()  # enables LoRA dropout and the decoder's gradient checkpointing
+    if device.type == 'cuda':
+        lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
     params = [p for p in model.parameters() if p.requires_grad] + list(S.proj.parameters())
     for p in params:
         p.data = p.data.float()
     opt = torch.optim.AdamW(params, lr=T.LR, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01)
-    plan = json.loads(Path(a.plan).read_text())
     store = M.Store('train')
     stages = T.stage_examples(plan, T.pools(store))
     state = dict(stage=0, step_in_stage=0, global_step=0, done=False)
-    ck = out / 'resume.pt'
-    if ck.exists():
-        c = torch.load(ck, map_location='cpu', weights_only=False)
-        lm.load_state_dict(c['lora'], strict=False)
-        S.proj.load_state_dict(c['proj'])
-        opt.load_state_dict(c['opt'])
-        state = c['state']
-    log = open(out / 'train.jsonl', 'a')
-    dev_type = 'cuda' if a.device == 'cuda' else 'cpu'
-    while state['stage'] < len(plan['stages']):
-        st, exs = plan['stages'][state['stage']], stages[state['stage']]['examples']
-        while state['step_in_stage'] < st['steps']:
+    if saved is not None:
+        keys = {k for k, p in lm.named_parameters() if p.requires_grad}
+        if keys != saved['lora'].keys():
+            raise ValueError('checkpoint adapter tensors differ from the trainable language adapters')
+        lm.load_state_dict(saved['lora'], strict=False)
+        S.proj.load_state_dict(saved['proj'])
+        opt.load_state_dict(saved['opt'])
+        state = saved['state']
+        if 'rng' in saved:
+            _restore_training_rng(saved['rng'], device)
+        else:
+            warnings.warn('legacy checkpoint has no RNG state; subsequent steps use the initialized RNG streams')
+
+    with (out / 'train.jsonl').open('a+b') as log:
+        if saved is not None and 'log_end' in saved and log.tell() > saved['log_end']:
+            # A crash can leave a logged step beyond the last committed optimizer state.
+            log.truncate(saved['log_end'])
+            log.seek(0, os.SEEK_END)
+
+        def commit():
+            # Persist a cursor pointing to the next microbatch group, including across empty stages.
+            while state['stage'] < len(stages) and state['step_in_stage'] == plan['stages'][state['stage']]['steps']:
+                state['stage'] += 1
+                state['step_in_stage'] = 0
+            state['done'] = state['stage'] == len(stages)
+            log.flush()
+            os.fsync(log.fileno())
+            _save_training_checkpoint(ck, dict(
+                lora={k: p.detach() for k, p in lm.named_parameters() if p.requires_grad},
+                proj=S.proj.state_dict(), opt=opt.state_dict(), state=state, plan=plan, revision=revision, training_identity=training_identity,
+                rng=_training_rng(device), log_end=log.tell()), directory_fd)
+
+        if saved is None or state['stage'] == len(stages) or state['step_in_stage'] == plan['stages'][state['stage']]['steps']:
+            commit()  # initial rollback point, or a legacy checkpoint sitting on a stage boundary
+        del saved
+        while state['stage'] < len(stages):
+            st = plan['stages'][state['stage']]
+            exs = stages[state['stage']]['examples']
             if (a.max_steps and state['global_step'] >= a.max_steps) or (time.time() - t_start) / 60 > a.max_minutes:
-                torch.save(dict(lora={k: v for k, v in lm.state_dict().items() if 'lora_' in k}, proj=S.proj.state_dict(),
-                                opt=opt.state_dict(), state=state), ck)
                 return
             k = state['step_in_stage']
             for g in opt.param_groups:
                 g['lr'] = T.LR * (1 - k / st['steps'])
-            lm.train()
-            S.proj.train()
             t0, losses = time.time(), []
             for j in range(T.ACCUM):
                 sid, qi = exs[k * T.ACCUM + j]
@@ -484,25 +597,44 @@ def cmd_train(argv):
                 lab = torch.full_like(ids, -100)
                 lab[0, len(prompt):] = torch.tensor(ans, device=a.device)
                 f, m = features(fe, store.dry_mono(sid))
-                with torch.autocast(dev_type, dtype=torch.bfloat16, enabled=a.device == 'cuda'):
+                with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == 'cuda'):
                     o = S.forward(ids, torch.ones_like(ids), f.to(a.device, model.dtype), m.to(a.device),
                                   store.spatial(sid)[None].to(a.device), labels=lab)
                 (o.loss / T.ACCUM).backward()
-                losses.append(float(o.loss))
+                losses.append(o.loss.detach().item())
+                del o  # release vocabulary-sized logits before the next microbatch
             torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
             opt.zero_grad(set_to_none=True)
             state['step_in_stage'] += 1
             state['global_step'] += 1
-            log.write(json.dumps(dict(step=state['global_step'], stage=state['stage'] + 1, loss=float(np.mean(losses)),
-                                      sec=time.time() - t0, peak_gib=torch.cuda.max_memory_allocated() / 2 ** 30
-                                      if a.device == 'cuda' else None)) + '\n')
-            log.flush()
-        state['stage'] += 1
-        state['step_in_stage'] = 0
-    state['done'] = True
-    torch.save(dict(lora={k: v for k, v in lm.state_dict().items() if 'lora_' in k}, proj=S.proj.state_dict(),
-                    opt=opt.state_dict(), state=state), ck)
+            row = dict(step=state['global_step'], stage=state['stage'] + 1, loss=float(np.mean(losses)),
+                       sec=time.time() - t0, peak_gib=torch.cuda.max_memory_allocated(device) / 2 ** 30
+                       if device.type == 'cuda' else None)
+            log.write((json.dumps(row) + '\n').encode())
+            commit()
+
+
+class RotationStore(Store):
+    """Load the registered Store inputs once for the supplemental rows."""
+
+    def __init__(self, split, scenes):
+        self.split = split
+        self.scenes = scenes
+        self.E = np.load(C.OUT / f'data/emb-{split}.npy', mmap_mode='r')
+        self.index = json.loads((C.OUT / f'data/index-{split}.json').read_text())
+        self.rsl_mono = self.mrir = None
+        name = 'rsl-mono' if split == 'rsl' else 'mrir-test'
+        with np.load(C.OUT / f'data/{name}.npz') as archive:
+            # Reading an NPZ member inside a per-clip comprehension decompresses it once per clip.
+            keys = archive['keys'].tolist()
+            blocks = np.split(archive['data'], np.cumsum(archive['lens'])[:-1])
+            if split == 'rsl':
+                self.rsl_mono = dict(zip(keys, blocks))
+            else:
+                self.mrir = {key: block.astype(np.float64) * scale
+                             for key, block, scale in zip(keys, blocks, archive['scale'])
+                             if key.rsplit('/', 1)[0] in scenes}
 
 
 def cmd_eval(argv):
@@ -513,54 +645,103 @@ def cmd_eval(argv):
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--ple-on-cpu', action='store_true')
     ap.add_argument('--ckpt', default='', help='trained resume.pt (omit = untuned Gemma baseline without spatial tokens)')
+    ap.add_argument('--licensed', action='store_true')
+    ap.add_argument('--checkpoint-sha')
+    ap.add_argument('--condition', choices=R.CONDITIONS + R.rotation.PAIR)
     ap.add_argument('--split', default='test')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--offset', type=int, default=0, help='chunked evaluation: items[offset:offset+limit]')
     ap.add_argument('--max-new', type=int, default=1024)
     ap.add_argument('--out', required=True)
     a = ap.parse_args(argv)
-    if a.device == 'cuda':
+    sft = bool(a.ckpt)
+    cond = a.condition or ('sft' if sft else 'baseline')
+    if (cond == 'baseline') == sft or a.offset < 0 or a.limit < 0 or a.max_new < 1:
+        ap.error('baseline requires no checkpoint, other conditions require a completed checkpoint and valid bounds')
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if a.licensed:
+        R.preflight('eval', out.parent)
+        revision = R.revision(a.model_dir)
+    scenes, items = R.cases(C.OUT, a.split, cond)
+    donor = R.donors(items, scenes if cond == 'different_audio' else None) if cond in ('shuffle', 'different_audio') else {}
+    items = items[a.offset:a.offset+a.limit] if a.limit else items[a.offset:]
+    if not items:
+        raise ValueError('empty Gemma inference chunk')
+    if a.device == 'cuda' and not a.licensed:
         M.cap_memory(11.0)
     model, tok, fe, tid = load_backbone(a.model_dir, a.device, a.ple_on_cpu)
-    sft = bool(a.ckpt)
     S = SpatialGemma3n(model, lora=sft)
     S.proj.to(a.device)
     if sft:
-        c = torch.load(a.ckpt, map_location='cpu', weights_only=False)
-        assert c['state']['done']
-        model.model.language_model.load_state_dict(c['lora'], strict=False)
+        with open(a.ckpt, 'rb') as ck:
+            if a.checkpoint_sha:
+                if hashlib.file_digest(ck, 'sha256').hexdigest() != a.checkpoint_sha:
+                    raise ValueError('checkpoint changed')
+                ck.seek(0)
+            c = torch.load(ck, map_location='cpu', weights_only=False)
+        if a.licensed:
+            R.check_completed(c, revision)
+        elif not c['state']['done']:
+            raise ValueError('expected a completed Gemma checkpoint')
+        lm = model.model.language_model
+        if set(c['lora']) != {k for k, p in lm.named_parameters() if p.requires_grad}:
+            raise ValueError('checkpoint adapter keys differ')
+        lm.load_state_dict(c['lora'], strict=False)
         S.proj.load_state_dict(c['proj'])
+        del c
     model.eval()
     S.proj.eval()
-    store = M.Store(a.split)
-    items = [(sid, qi, q) for sid, sc in store.scenes.items() for qi, q in enumerate(sc['qa'])]
-    items = items[a.offset:a.offset + a.limit] if a.limit else items[a.offset:]
+    store = RotationStore(a.split, scenes) if cond in R.rotation.PAIR else M.Store(a.split)
+    paired = R.rotation.Inputs(C.OUT, a.split, cond, store) if cond in R.rotation.PAIR else None
+    spatial_store = store
+    if cond == 'rotate90':
+        spatial_store = copy.copy(store)
+        spatial_store.E = np.load(C.OUT / f'controls/emb-{a.split}-rot90.npy', mmap_mode='r')
+        spatial_store.index = json.loads((C.OUT / f'controls/index-{a.split}-rot90.json').read_text())
     rows = []
     for sid, qi, q in items:
         prompt, _ = encode_example(tok, tid, C.PROMPTS[q['task']]['system'], q['user'], None)
-        if not sft:                                   # baseline: no spatial block (the model prior to SFT)
+        if not sft:
             i0 = prompt.index(tid['bsa'])
             prompt = prompt[:i0] + prompt[i0 + C.N_SPATIAL + 2:]
         ids = torch.tensor([prompt], device=a.device)
-        f, m = features(fe, store.eval_mono(sid))
-        spatial = store.spatial(sid)[None].to(a.device) if sft else None
-        with torch.no_grad():                         # greedy, cached generate; the hook scatters on the full-prompt call only
-            if spatial is not None:
-                S._spatial = (ids == SPATIAL_PH, S.proj(spatial).reshape(-1, S.proj.net[-1].out_features))
+        audio_id = donor[sid, qi] if cond == 'different_audio' else sid
+        spatial_id = donor[sid, qi] if cond == 'shuffle' else sid
+        mono = store.eval_mono(audio_id)
+        if cond == 'different_audio' and np.array_equal(mono, store.eval_mono(sid)):
+            raise ValueError(f'identical mono waveform for {sid} and donor {audio_id}')
+        f, m = features(fe, mono)
+        with torch.no_grad():
+            projected = None
+            if sft:
+                tokens = paired.spatial(sid, qi, mono) if paired else spatial_store.spatial(spatial_id)
+                raw = tokens[None].to(a.device)
+                projected = S.proj(raw).flatten(0, 1)
+                if cond == 'zero':
+                    projected.zero_()
+                S._spatial = (ids == SPATIAL_PH, projected)
+            before = S.hook_calls
             try:
                 g = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), input_features=f.to(a.device, model.dtype),
                                    input_features_mask=m.to(a.device), max_new_tokens=a.max_new, do_sample=False,
                                    eos_token_id=tid['eot'], pad_token_id=0)
             finally:
                 S._spatial = None
+            if S.hook_calls - before != int(sft):
+                raise RuntimeError('unexpected number of Gemma spatial scatters during generation')
         gen = [t for t in g[0, ids.shape[1]:].tolist() if t != tid['eot']]
         text = tok.decode(gen) if isinstance(tok, ByteTok) else tok.decode(gen, skip_special_tokens=True)
-        rows.append(dict(id=sid, qa=qi, task=q['task'], category=q.get('category'), user=q['user'], reference=q['answer'],
-                         prediction=text, new_tokens=len(gen)))
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(a.out, 'w') as f_:
-        for r in rows:
-            f_.write(json.dumps(r) + '\n')
+        row = dict(id=sid, qa=qi, task=q['task'], category=q.get('category'), user=q['user'], reference=q['answer'],
+                   prediction=text, new_tokens=len(gen))
+        if a.condition:
+            row.update(condition=cond, audio_id=audio_id, spatial_id=spatial_id if sft else None,
+                       mono_sha=hashlib.sha256(mono.tobytes()).hexdigest(),
+                       prompt_sha=hashlib.sha256(np.asarray(prompt, dtype='<i8').tobytes()).hexdigest(),
+                       projected_sha=hashlib.sha256(projected.float().cpu().numpy().tobytes()).hexdigest() if sft else None)
+        rows.append(row)
+    R.validate(rows, items, a.max_new)
+    R.install(out, ''.join(json.dumps(r) + '\n' for r in rows).encode())
     print(json.dumps(dict(examples=len(rows), out=a.out)))
 
 

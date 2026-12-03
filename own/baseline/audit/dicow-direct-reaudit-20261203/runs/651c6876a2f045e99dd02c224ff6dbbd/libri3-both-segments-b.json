@@ -1,0 +1,92 @@
+{
+  "split": "libri3-both",
+  "stage": "segments",
+  "side": "b",
+  "receipt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1/result.json",
+  "receipt_sha256": "a37ddc63da45bf8ae3abaf2e4a2266682564da1daf60be64170369913865eb9e",
+  "identity": {
+    "split": "libri3-both",
+    "installation": "b",
+    "inputs": {
+      "cuts": 3000,
+      "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz",
+      "manifest_sha256": "887f7767e3ba0b80d6fda8fa4ac5bee91ee6ebdd508fc3e5e174a84661ca8ebd",
+      "ordered_cut_session_sha256": "31de37b6e7eb8926fa2679ed546e81073df3e0c6a16c541e954094af55a4b030",
+      "sources": 4095,
+      "source_bytes": 1178687491,
+      "source_sha256": "81f25bbcf51a9ba9d85e7960843a664c2ad4054ee70fab11d39c35747d092938",
+      "oracle_speaker_items": 9000,
+      "audio_seconds": 27008.186312500035,
+      "oracle_speaker_seconds": 81024.55893750016
+    },
+    "commit": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+    "tree": "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b",
+    "tool_sha256": "4368ee47602efdcfad7b6398393c2b2ce3dfd57485e9913f2a0599abf1967114",
+    "batch_sha256": "764472f12148875558e037ea467aaabb6d2a5dacba7c4e6c9bbf1387ebf01142",
+    "models": {
+      "BUT-FIT/diarizen-wavlm-large-s80-md": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+      "pyannote/wespeaker-voxceleb-resnet34-LM": "837717ddb9ff5507820346191109dc79c958d614"
+    }
+  },
+  "scorer": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "executable": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/dicow-independent/bin/python",
+    "meeteval": "0.4.2",
+    "module": "/home/yereum/speech-official-XyMSS1/env/dicow-independent/lib/python3.12/site-packages/meeteval/__init__.py",
+    "producer_modules": {
+      "a": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/lib/python3.11/site-packages/meeteval/__init__.py",
+      "b": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/lib/python3.11/site-packages/meeteval/__init__.py"
+    },
+    "collar_seconds": 5,
+    "script_sha256": "31329ee28493dc9b92504b32d3bec5f727de743a3a36f5487c8eeb409e3bace1"
+  },
+  "segments": {
+    "rttms": 3000,
+    "rttm_sha256": "e06c1f8915501abd1211fd014a4171f078694364573268179df4aa4aade8f9b3",
+    "mask_sha256": "df9693300a64ec9d1a366b10b87a3ad86a71958c1722715362714a9ae4ca02e5",
+    "mask_items": 6034
+  },
+  "mask": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz",
+  "command": {
+    "driver": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/utils/diarizen_diar.py",
+      "--model=BUT-FIT/diarizen-wavlm-large-s80-md",
+      "--input_cutset=/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz",
+      "--output_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1/rttm"
+    ],
+    "convert": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-independent/bin/python",
+      "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1-b/utils/prepare_diar_cutset_from_rttm_dir.py",
+      "--rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1/rttm",
+      "--lhotse_manifest_path=/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz",
+      "--out_manifest_path=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz"
+    ]
+  },
+  "command_sha256": "d209650750a9d9c75679d2f994730b18230134d601eeba5c9504857979ce00ae",
+  "source": {
+    "invocation": "c76c917f02c94129bee886b4e68bac43",
+    "ledger": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/batch-f1h7_mp0",
+    "terminal_event": {
+      "utc": "2026-12-02T16:11:10.976429+00:00",
+      "stage": "libri3-both/segments/b",
+      "status": "completed",
+      "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1"
+    },
+    "batch_path": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/batch-f1h7_mp0/producer-at-start.py",
+    "batch_sha256": "764472f12148875558e037ea467aaabb6d2a5dacba7c4e6c9bbf1387ebf01142",
+    "audit_path": "/home/yereum/proj/multi-speaker/own/baseline/audit/dicow-direct-reaudit-20261203/runs/c76c917f02c94129bee886b4e68bac43/libri3-both-segments-b.json",
+    "audit_sha256": "678198223fd0eed5f5756a2b3d4962fa489628d477422587bfcc488f2b9f46f0",
+    "original_final_sha256": "bd38dc1646b5b29c0d82399a14570c9b22393016cf721e5c71fb021053c66524"
+  },
+  "consuming_invocation": "651c6876a2f045e99dd02c224ff6dbbd",
+  "consuming_batch_sha256": "5a71f81fef7134a26b96107caffd5f419097af6a3d631476d4450c07ce9fc465",
+  "consuming_ledger": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/batch-nsh5zmsc",
+  "consuming_event": {
+    "utc": "2026-12-02T16:33:19.406700+00:00",
+    "stage": "libri3-both/segments/b",
+    "status": "reused",
+    "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/libri3-both/segments-1"
+  },
+  "retry_verifier_sha256": "a93abae71ba8a4744722955df46852214166f5c19a8c5c309e08e407f7c2784d"
+}

@@ -17,6 +17,7 @@ import math
 import os
 import random
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,7 +78,7 @@ def official_steps(model, opt, scaler, batches, device, p, accum):
 
 def mode_optstep(a, device):
     p, ds, model, net = build(device)
-    items = [ds[i] for i in range(2 * a.accum)]
+    items = [ds[i] for i in range(a.opt_steps * a.accum)]
     batches = []
     for it in items:
         b = collate([it])
@@ -118,7 +119,7 @@ def mode_optstep(a, device):
     overlay.remove_block_checkpointing()
     moved = max(float((s1[k].double() - init[k].double()).abs().max()) for k in s1)
     return {'mode': 'optstep', 'device': str(device), 'amp': device.type == 'cuda' and p.use_amp, 'samples': a.samples,
-            'accumulation': a.accum, 'optimizer_steps': 2, 'micro_batches': len(batches),
+            'accumulation': a.accum, 'optimizer_steps': a.opt_steps, 'micro_batches': len(batches),
             'train_loss': {'official_1': l1, 'official_2': l2, 'overlay': l3},
             'scaler_scale': {'official_1': c1, 'official_2': c2, 'overlay': c3},
             'params_overlay_vs_official_1': cmp(s1, s3), 'params_official_2_vs_1': cmp(s1, s2),
@@ -204,8 +205,19 @@ def mode_tiny(a, device):
                       'eval': evaluate(), 'switch': evaluate(True), 'elapsed_min': (time.time() - t0) / 60})
     torch.nn.utils.clip_grad_norm_ = orig_clip
     if a.state:
-        torch.save({'model_state_dict': model.state_dict(), 'optim_state_dict': opt.state_dict(),
-                    'scaler_state_dict': scaler.state_dict(), 'passes': n, 'shuffle_rng_state': gen.getstate()}, a.state)
+        payload = {'model_state_dict': model.state_dict(), 'optim_state_dict': opt.state_dict(),
+                   'scaler_state_dict': scaler.state_dict(), 'passes': n, 'shuffle_rng_state': gen.getstate()}
+        # Each pass ends at an optimizer boundary; dropout for the next pass is seeded by n.
+        with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(a.state)), delete=False) as f:
+            temp_path = f.name
+            try:
+                torch.save(payload, f)
+                f.flush()
+                os.fsync(f.fileno())
+                os.replace(temp_path, a.state)
+            finally:
+                if os.path.exists(temp_path):
+                    os.unlink(temp_path)
     return {'mode': 'tiny', 'start_pass': n0, 'state': a.state, 'device': str(device), 'n_scenes': a.n_scenes, 'accumulation': a.accum, 'micro_batch': 1,
             'passes': n, 'optimizer_steps': n * a.n_scenes // a.accum, 'train_loss_per_pass': losses,
             'grad_norms': {'n': len(norms), 'all_finite': bool(np.isfinite(norms).all()), 'first10': norms[:10],
@@ -312,6 +324,7 @@ def main():
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--samples', type=int, default=2000)
     ap.add_argument('--accum', type=int, default=2)
+    ap.add_argument('--opt-steps', type=int, default=2)
     ap.add_argument('--n_scenes', type=int, default=16)
     ap.add_argument('--minutes', type=float, default=20)
     ap.add_argument('--eval_every', type=int, default=10)

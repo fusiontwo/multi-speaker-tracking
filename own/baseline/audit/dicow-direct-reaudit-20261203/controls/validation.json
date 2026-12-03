@@ -1,0 +1,65 @@
+{
+  "scorer": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "executable": "/home/yereum/proj/multi-speaker/own/baseline/audit/dicow-direct-reaudit-20261203/../../.artifacts/env/dicow-independent/bin/python",
+    "meeteval": "0.4.2",
+    "module": "/home/yereum/speech-official-XyMSS1/env/dicow-independent/lib/python3.12/site-packages/meeteval/__init__.py",
+    "producer_modules": {
+      "a": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/lib/python3.11/site-packages/meeteval/__init__.py",
+      "b": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/lib/python3.11/site-packages/meeteval/__init__.py"
+    },
+    "collar_seconds": 5,
+    "script_sha256": "31329ee28493dc9b92504b32d3bec5f727de743a3a36f5487c8eeb409e3bace1"
+  },
+  "completed": {
+    "status": "verified",
+    "sessions": 3000,
+    "counts": {
+      "errors": 26420,
+      "length": 164797,
+      "insertions": 3658,
+      "deletions": 2989,
+      "substitutions": 19773
+    },
+    "tcpWER_percent": 16.031845239901212,
+    "absolute_difference_pp": 0.0318452399012118,
+    "within_tolerance": true,
+    "paper": {
+      "condition_id": "dicow-19881c06dc2cd0e7",
+      "published_percent": 16.0,
+      "tolerance_pp": 0.1,
+      "checkpoint_sha256": {
+        "model.safetensors": "73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b"
+      },
+      "master_sha256": "4dc4ebe8f187a93a59fec8afddf6905fc976633a2bb2b3580ccab538d38b6eb6"
+    },
+    "table": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_librimix_cutset_libri3mix_test-clean/0/all_session_wer.csv",
+    "table_sha256": "a19d81fbb2fd69b783c91ec9792a0df100d01ed24646c23f483c34e150c3b48b",
+    "log": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native/attempt-001/decode.log",
+    "log_sha256": "8749bd38de93a067fa58d45ed99650c2454cbfec0c0de43588d831471ed428fd",
+    "receipt": "/home/yereum/proj/multi-speaker/own/baseline/evidence/inputs/dicow-official-tree-condition-a-dicow-libri3-clean-oracle-ctc-native.json",
+    "receipt_sha256": "04393f6a5cd26e4849d4e09c48a49f7626a2a4c3a93e16fd03478ed7bad7d94c",
+    "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz",
+    "manifest_sha256": "820fe4682d5729460e1cb0790eb7bd3a23aefa73828d890b623c2b345f2d1523",
+    "ordered_cut_session_sha256": "31de37b6e7eb8926fa2679ed546e81073df3e0c6a16c541e954094af55a4b030",
+    "official_command": [
+      "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/bin/python",
+      "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/src/main.py",
+      "+decode=dicow_v3_beam_joint",
+      "model.whisper_model=/home/yereum/speech-official-XyMSS1/models/dicow",
+      "data.train_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+      "data.dev_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+      "data.eval_cutsets=[/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean.jsonl.gz]",
+      "training.save_visualizations=false",
+      "training.do_train=false",
+      "training.decode_only=true"
+    ]
+  },
+  "incomplete": {
+    "status": "rejected_incomplete",
+    "reason": "expected 160 sessions; CSV rows=1, unique=1, directories=1, missing IDs=159, extra IDs=0",
+    "table": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-torch270-nsf-oracle/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_reference/0/all_session_wer.csv",
+    "table_sha256": "f2c63a6403844ee62bbb5136c1f62ebfa43742ba0ec737de747aad45ab9b67be",
+    "manifest_sha256": "402ff9728eb38260dbd4f17e0c0d38045ede50744a0d58b518eff9cc9a4e1226"
+  }
+}

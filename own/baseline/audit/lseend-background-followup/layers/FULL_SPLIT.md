@@ -1,0 +1,5 @@
+# Whole-meeting layer probe
+
+The first 300 s of the preselected IB4001 control contain only one eligible speaker in both temporal folds. The first 30 s are ineligible in all 18 meetings. The original prefix test is inconclusive and stays recorded. [Prefix registration](PROTOCOL.md) · [Prefix results](result.json)
+
+For a new descriptive endpoint, use each of the same 18 whole dev recordings, include every available frame, and retain the original 30 s alternating folds and ten-frame rule. Process IB4001 and IB4002 first, then every other dev recording in lexical order. Keep the same measures, cyclic and positive controls, 0.20 IB4001 margin, other-meeting median and two-successive-stage requirement. Verify at least 99.9% decision agreement with archived five-head outputs across *all* frames. Prediction labels never enter the network. Emit per-meeting counts before computing the peer median. The earlier first-30 s question remains a separate endpoint. No new DER or paper benchmark decision follows from these data.

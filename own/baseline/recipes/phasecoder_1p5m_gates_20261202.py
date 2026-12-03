@@ -757,6 +757,60 @@ def cmd_gate3c():
     save(oname, out)
 
 
+def _gate3d_microphones(rng, n, C, bank=None, geometry_rng=None, continuous=False):
+    import numpy as np
+    if continuous:
+        angles = geometry_rng.uniform(0, 2 * np.pi, n)
+        mic_angles = angles[:, None] + 2 * np.pi * np.arange(C)[None, :] / C
+        return 0.045 * np.stack([np.cos(mic_angles), np.sin(mic_angles), np.zeros_like(mic_angles)], axis=-1)
+    if bank is None:
+        diam = rng.uniform(0.07, 0.18, n)
+        u = rng.normal(size=(n, C, 3))
+        u /= np.linalg.norm(u, axis=2, keepdims=True)
+        mics = u * (diam[:, None, None] / 2) * rng.uniform(0, 1, (n, C, 1)) ** (1 / 3)
+        mics -= mics.mean(axis=1, keepdims=True)
+    else:                                             # K fixed geometries (diversity diagnostic)
+        picker = rng if geometry_rng is None else geometry_rng
+        mics = bank[picker.integers(len(bank), size=n)]
+    return mics
+
+
+def _gate3d_source_scene(rng, mics, utts, grids):
+    import numpy as np
+    az_g, el_g, di_g = grids
+    n = len(mics)
+
+    def ctx_of(u, rng):
+        o = int(rng.integers(0, len(u) - R.FRAME + 1))
+        x = np.zeros(R.CTX, np.float32)
+        seg = u[max(0, o - R.LH + 1):o + R.FRAME].astype(np.float32) / 32768.0
+        x[R.CTX - len(seg):] = seg
+        return x
+
+    az = rng.uniform(-180, 180, n)
+    d = rng.uniform(1.0, 3.0, n)
+    src = np.stack([d * np.cos(np.radians(az)), d * np.sin(np.radians(az)), np.zeros(n)], 1)
+    dist = np.linalg.norm(src[:, None, :] - mics, axis=2)                  # (n, C)
+    spc = np.stack([ctx_of(utts[int(rng.integers(len(utts)))], rng) for _ in range(n)])
+    lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.full(n, int(np.abs(el_g).argmin())),
+                    np.abs(di_g[None] - d[:, None]).argmin(1)], 1).astype(np.int32)
+    return spc, dist.astype(np.float32), R.mpe_batch(mics).astype(np.float32), lab, az
+
+
+def _gate3d_azimuth_metrics(pred, truth, grid):
+    """Columns are the forced direction and the full argmax including no-source."""
+    import numpy as np
+    forced, full = pred.T
+    emitted = full != R.NO_AZ
+    assert np.array_equal(forced[emitted], full[emitted])
+    error = np.abs((grid[forced] - truth + 180) % 360 - 180)
+    hit = error <= 10
+    return dict(n=len(truth), mae=float(error.mean()), hits10=int(hit.sum()), acc10=float(100 * hit.mean()),
+                emitted=int(emitted.sum()), abstained=int((~emitted).sum()),
+                emitted_mae=float(error[emitted].mean()) if emitted.any() else None,
+                full_hits10=int((hit & emitted).sum()), full_acc10=float(100 * (hit & emitted).mean()))
+
+
 def cmd_gate3d():
     """Gate 3d (diagnostic): anechoic, fixed C, a RANDOM array geometry for every example (C points i.i.d. in a ball of
     diameter U[7, 18] cm, as in training), source azimuth U[-180, 180), elevation 0, distance U[1, 3] m, fresh speech
@@ -770,33 +824,13 @@ def cmd_gate3d():
     arms = json.loads(sys.argv[2])
     C = int(os.environ.get('P15_3D_C', '4'))
     pool = R.load_pool(R.train_pool_files(9, 900))
-    az_g, el_g, di_g = R.grids()
+    grids = R.grids()
+    az_g = grids[0]
     f = jnp.fft.rfftfreq(R.NFFT, 1.0 / R.FS)
 
-    def ctx_of(u, rng):
-        o = int(rng.integers(0, len(u) - R.FRAME + 1))
-        x = np.zeros(R.CTX, np.float32)
-        seg = u[max(0, o - R.LH + 1):o + R.FRAME].astype(np.float32) / 32768.0
-        x[R.CTX - len(seg):] = seg
-        return x
-
-    def scene(rng, n, utts, bank=None):
-        if bank is None:
-            diam = rng.uniform(0.07, 0.18, n)
-            u = rng.normal(size=(n, C, 3))
-            u /= np.linalg.norm(u, axis=2, keepdims=True)
-            mics = u * (diam[:, None, None] / 2) * rng.uniform(0, 1, (n, C, 1)) ** (1 / 3)
-            mics -= mics.mean(axis=1, keepdims=True)
-        else:                                             # K fixed geometries (diversity diagnostic)
-            mics = bank[rng.integers(len(bank), size=n)]
-        az = rng.uniform(-180, 180, n)
-        d = rng.uniform(1.0, 3.0, n)
-        src = np.stack([d * np.cos(np.radians(az)), d * np.sin(np.radians(az)), np.zeros(n)], 1)
-        dist = np.linalg.norm(src[:, None, :] - mics, axis=2)                  # (n, C)
-        spc = np.stack([ctx_of(utts[int(rng.integers(len(utts)))], rng) for _ in range(n)])
-        lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.full(n, int(np.abs(el_g).argmin())),
-                        np.abs(di_g[None] - d[:, None]).argmin(1)], 1).astype(np.int32)
-        return spc, dist.astype(np.float32), R.mpe_batch(mics).astype(np.float32), lab, az
+    def scene(rng, n, utts, bank=None, geometry_rng=None, continuous=False):
+        mics = _gate3d_microphones(rng, n, C, bank, geometry_rng, continuous)
+        return _gate3d_source_scene(rng, mics, utts, grids)
 
     @jax.jit
     def render(spc, dist):
@@ -806,7 +840,11 @@ def cmd_gate3d():
         return jnp.transpose(y, (0, 2, 1))
 
     rt = np.random.default_rng(999)
-    te = scene(rt, 512, pool[600:900])
+    random_mics = _gate3d_microphones(rt, 512, C)
+    # A second geometry can replay the very same world sources and utterance offsets.
+    from copy import deepcopy
+    test_source_rng = deepcopy(rt)
+    te = _gate3d_source_scene(rt, random_mics, pool[600:900], grids)
     wte = np.asarray(render(jnp.asarray(te[0]), jnp.asarray(te[1])))
     oname = os.environ.get('P15_GATE3_OUT', 'gate3d.json')
     out = json.loads((G / oname).read_text()) if (G / oname).exists() else {}
@@ -819,10 +857,20 @@ def cmd_gate3d():
         W3 = jnp.asarray(armd.get('w', [1.0, 1.0, 0.5]), jnp.float32)
         ms = float(armd.get('mpe_scale', 1.0))           # DIAGNOSTIC: microphone-embedding amplitude factor (1 = official)
         K = int(armd.get('K', 0))
+        continuous = armd.get('geom') == 'continuous_rotation'
+        if continuous and (C != 4 or K or armd.get('curriculum')):
+            raise ValueError('continuous_rotation uses a four-mic circle and independent angles per example')
         bank = None
         if armd.get('geom') == 'circle':                  # the Gate-3c array (4.5 cm circle) as the only geometry
             ang = 2 * np.pi * np.arange(C) / C + 0.3
             bank = (0.045 * np.stack([np.cos(ang), np.sin(ang), np.zeros(C)], axis=1))[None]
+        elif armd.get('geom') == 'rotated_circle':
+            # A nested bank varies orientation only. Every K has the same first array.
+            angles = np.random.default_rng(4242).uniform(0, 2 * np.pi, K)
+            angles[0] = 0.3
+            mic_angles = angles[:, None] + 2 * np.pi * np.arange(C)[None, :] / C
+            bank = 0.045 * np.stack([np.cos(mic_angles), np.sin(mic_angles),
+                                     np.zeros_like(mic_angles)], axis=-1)
         elif K:
             rb = np.random.default_rng(4242)
             diam = rb.uniform(0.07, 0.18, K)
@@ -865,28 +913,91 @@ def cmd_gate3d():
             err = np.abs((az_g[pr] - te[4] + 180) % 360 - 180)
             return dict(acc10=float(100 * np.mean(err <= 10)), mae=float(err.mean()), classes=int(len(np.unique(pr))))
 
+        if continuous:
+            dest = Path(os.environ.get('P15_CONTINUOUS_DIR', PKG / 'audit/phasecoder-continuous-rotation'))
+            dest.mkdir(parents=True, exist_ok=True)
+            if any((dest / name).exists() for name in ('result.json', 'final-params.npz', 'predictions.npz')):
+                raise FileExistsError(f'Continuous rotation output already exists in {dest}')
+            circ_mics = _gate3d_microphones(None, len(te[4]), C, geometry_rng=np.random.default_rng(17),
+                                            continuous=True)
+            circle = _gate3d_source_scene(deepcopy(test_source_rng), circ_mics, pool[600:900], grids)
+            for i in (0, 3, 4):
+                assert np.array_equal(circle[i], te[i])
+            w_circle = np.asarray(render(jnp.asarray(circle[0]), jnp.asarray(circle[1])))
+            # Match the legacy seed-5 cyclic derangement of coordinate rows for each example.
+            rp = np.random.default_rng(5)
+            shifts = rp.integers(1, C, len(te[4]))
+            order = (np.arange(C)[None, :] - shifts[:, None]) % C
+            cohorts = {'circle': (w_circle, circle[2]), 'arbitrary': (wte, te[2])}
+            final_arrays = dict(truth_az=te[4], labels=te[3], circle_mics=circ_mics,
+                                arbitrary_mics=random_mics, coordinate_order=order)
+
+            @jax.jit
+            def predict_both(params, wave, coords):
+                model = nnx.merge(gd, params, rest)
+                az, _, _, _ = R.forward_logits(model, ut.get_mag_phase_features(wave, hparams=hp), coords * ms)
+                return jnp.stack((jnp.argmax(az[:, :R.NO_AZ], 1), jnp.argmax(az, 1)), axis=1)
+
+            def continuous_eval(params, k):
+                measurements = {}
+                for cohort, (wave, coords) in cohorts.items():
+                    for deranged in ((False, True) if k in (0, steps) else (False,)):
+                        key = cohort + ('_deranged' if deranged else '_correct')
+                        geometry = coords[np.arange(len(coords))[:, None], order] if deranged else coords
+                        pred = np.concatenate([np.asarray(predict_both(params, wave[i:i+B], geometry[i:i+B]))
+                                               for i in range(0, len(wave), B)])
+                        measurements[key] = _gate3d_azimuth_metrics(pred, te[4], az_g)
+                        if k == steps:
+                            final_arrays[key] = pred
+                return measurements
+
+            record = dict(config=armd, batch=B, C=C, backend=jax.default_backend(), jax=jax.__version__,
+                          device=str(jax.devices()[0]), geometry_seed=571, source_seed=1000+int(armd.get('seed', 0)),
+                          eval_geometry_seed=17, eval_random_seed=999, derangement_seed=5,
+                          circle_radius_m=0.045, model=R.SMALL, adamw=R.CFG['adamw'], complete=False)
+
         rng = np.random.default_rng(1000 + int(armd.get('seed', 0)))
+        matched = continuous or armd.get('geom') == 'rotated_circle'
+        geometry_rng = np.random.default_rng(571) if matched else None
         hist, losses, t0 = [], [], time.time()
         for k in range(steps + 1):
             if k % 1000 == 0 or k == steps:
-                h = heldout(params)
+                h = continuous_eval(params, k) if continuous else heldout(params)
                 if bank is not None:                      # also report on the K training geometries (fresh snippets)
-                    spk, dk, mk, lk, azk = scene(np.random.default_rng(7), 256, pool[600:900], bank)
+                    spk, dk, mk, lk, azk = scene(np.random.default_rng(7), 256, pool[600:900], bank,
+                                                 np.random.default_rng(17) if matched else None)
                     wk = render(jnp.asarray(spk), jnp.asarray(dk))
                     prk = np.asarray(predict(params, wk, jnp.asarray(mk)))
                     ek = np.abs((az_g[prk] - azk + 180) % 360 - 180)
                     h['train_geometries_acc10'] = float(100 * np.mean(ek <= 10))
                 row = dict(step=k, **h, train_loss=float(np.mean(losses)) if losses else None, seconds=round(time.time() - t0, 1))
-                if k == steps:
+                if k == steps and not continuous:
                     row['permuted_coordinates'] = heldout(params, permute=True)
                 hist.append(row)
+                if continuous:
+                    R.write_json(dest / 'result.json', dict(record, history=hist))
                 losses = []
                 print(armd['name'], k, json.dumps(row), flush=True)
             if k == steps:
                 break
-            spc, dist, mpe, lab, _ = scene(rng, B, pool[:600], bank)
+            training_bank = bank
+            if armd.get('curriculum') and k < steps // 2:
+                training_bank = bank[:1]
+            spc, dist, mpe, lab, _ = scene(rng, B, pool[:600], training_bank, geometry_rng, continuous)
             params, st, loss = step(params, st, jnp.asarray(spc), jnp.asarray(dist), jnp.asarray(mpe), jnp.asarray(lab))
             losses.append(float(loss))
+        if continuous:
+            ckpt = dest / 'final-params.npz'
+            R.tree_save(ckpt, params)
+            parameter_digest = R.params_digest(params)
+            if R.params_digest(R.tree_load(ckpt, params)) != parameter_digest:
+                raise RuntimeError('Final diagnostic checkpoint reload differs')
+            with R.atomic_output(dest / 'predictions.npz', 'wb') as fp:
+                np.savez(fp, **final_arrays)
+            record.update(complete=True, checkpoint=ckpt.name, params_digest=parameter_digest,
+                          checkpoint_sha256=tb.sha256(ckpt), step=steps, history=hist, kst=R.now_kst())
+            R.write_json(dest / 'result.json', record)
+            continue
         runs[armd['name']] = dict(config=armd, history=hist)
         save(oname, out)
     R.MIC_LAYOUT = 'repeat'

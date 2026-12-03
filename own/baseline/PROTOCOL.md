@@ -2823,3 +2823,11 @@ labelled DIAGNOSTIC and are not a recipe.
   depth (6M) and the embedding amplitude. The release layout is NOT the cause. Not yet separated: grid vs continuous positions and
   circle vs random-ball arrays (3c and 3d differ in both) - next runs in NEXT-COMMANDS.txt (Gate 3e), then the registered Gate 4.
   Paused by the disk guard (free < 8 GB); v1 recipe and its records unchanged.
+
+## 2026-12-03 00:02 KST · PhaseCoder 1.5M rotation diagnostic
+
+Gate 3e used different random array shapes at K=1 and K=2. Vary only the in-plane orientation of one 4.5 cm circular array. Use nested orientation banks of size 1, 2, 4, 8 and 16, repeat layout, seed 0, same speech/source stream, optimizer and 12,000 updates of 128 examples in each arm. A separate curriculum arm uses orientation 1 for 6,000 updates and the same two-orientation bank for the remaining 6,000. The latter departs from the paper. Report final seen-bank Acc@10 on fresh utterances and the pre-existing unseen random-array evaluation. Record the difference between each arm and K=1. A drop exceeding 20 percentage points at K=2 on the seen bank supports an orientation-only failure at this budget; a smaller drop leaves that explanation unsupported. Novel array accuracy measures transfer to different shapes as well as rotations. No adjustment of paper acceptance criteria or Gate 4 entry. Each arm sees the same total number of examples; per-orientation exposure decreases as K increases.
+
+## Registered 2026-12-03 00:50 KST · PhaseCoder 1.5M expected exposure per rotation
+
+Compare the completed 12,000-update K1 reference to the same K2 bank at 24,000 updates and K4 at 48,000 updates. Use the unchanged 128-example batch, seed, speech pool, layout, nested rotation bank and per-example uniform orientation sampler. Thus expected examples per orientation match K1. Realized counts fluctuate. Use the same held-out utterances, the pre-existing known-bank and novel-shape metrics, and the 12,000-update prefix as a deterministic replay control. Interpret a final known-bank score within 10 percentage points of K1 as recovery at the longer budget. Otherwise report the remaining gap. The 10-point threshold is a diagnostic convention and carries no paper acceptance decision. These comparisons change total optimizer updates together with per-orientation exposure.

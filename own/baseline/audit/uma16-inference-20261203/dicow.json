@@ -1,0 +1,46 @@
+{
+  "unit": "dicow-uma16-recording-20261203.service",
+  "command": [
+    "taskset",
+    "-c",
+    "4,5",
+    "nice",
+    "-n",
+    "10",
+    "python3",
+    "-B",
+    "-m",
+    "research_baseline.inference",
+    "dicow",
+    ".artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/uma16-16s.wav",
+    ".artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/dicow.json",
+    "--uma16-channels",
+    "7",
+    "--activity-rttm",
+    ".artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/diarizen.rttm",
+    "--conditioning",
+    "estimated"
+  ],
+  "setup": "N01 A1 first 16 content seconds. UMA16 hardware channel 7 (zero-based). Separate estimated DiariZen RTTM. Cold process; CPU, two cores.",
+  "wall_seconds": 61.61,
+  "audio_seconds": 16,
+  "cold_rtf": 3.850625,
+  "max_rss_KiB": 4511604,
+  "speakers": [
+    "0",
+    "1"
+  ],
+  "source_commit": "801e2130d00142a7da5845754f87b97550053a75",
+  "source_local_diff": "diff --git a/pipeline.py b/pipeline.py\nindex 874f7e2..977ec3a 100644\n--- a/pipeline.py\n+++ b/pipeline.py\n@@ -37,6 +37,12 @@ class DiCoWPipeline(AutomaticSpeechRecognitionPipeline):\n         self.diarization_pipeline = diarization_pipeline\n         self.type = \"seq2seq_whisper\"\n \n+    def _sanitize_parameters(self, **kwargs):\n+        # Transformers validates timestamps in the superclass constructor.\n+        # The registered DiCoW config is a Whisper encoder-decoder.\n+        self.type = \"seq2seq_whisper\"\n+        return super()._sanitize_parameters(**kwargs)\n+\n     def get_diarization_mask(self, per_speaker_samples, audio_length):\n         diarization_mask = torch.zeros(len(per_speaker_samples), audio_length)\n         for i, speaker_samples in enumerate(per_speaker_samples):\n",
+  "sha256": {
+    "/home/yereum/speech-official-XyMSS1/models/dicow/model.safetensors": "73dee45746bb4a6e5e99d8553f582a70b21b6f1499dea68433d6a7178eb4183b",
+    "/home/yereum/speech-official-XyMSS1/src/dicow/pipeline.py": "ec34578023832b1eba232847c93430b8f3d64a68231c518314bb69fedd7e92b0",
+    "/home/yereum/speech-official-XyMSS1/src/dicow/inference.py": "98a1d345a4b230945a349ba1e50e16bfc917f5cc5d9fe131acd40eb5cfb59c41",
+    "/home/yereum/speech-official-XyMSS1/outputs/uma16-inference-20261203/attempt-qtqd2_52/uma16-16s.wav": "1871060ed07946cf78054a4a3362c6fba67a520168d8e3d9de0d57bda1fd8c25",
+    "/home/yereum/speech-official-XyMSS1/outputs/uma16-inference-20261203/attempt-qtqd2_52/diarizen.rttm": "287a09d8592d4880dc318006e00a32aedebc1e4cffd6223642a3652709c3163b",
+    "/home/yereum/speech-official-XyMSS1/outputs/uma16-inference-20261203/attempt-qtqd2_52/dicow.json": "3504ca8c618842c1728a272df4d9695a3466a1335e4b33196aa23f3b95c43304",
+    "research_baseline/inference/dicow_recording.py": "68ad9edf71c3cb6375deee10ae89f81501d91c2510a09c81a04cae05592d2146"
+  },
+  "output": "/home/yereum/speech-official-XyMSS1/outputs/uma16-inference-20261203/attempt-qtqd2_52/dicow.json",
+  "scored_against_reference": false
+}

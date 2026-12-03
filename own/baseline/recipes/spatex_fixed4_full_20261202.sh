@@ -21,17 +21,32 @@ T=/home/yereum/proj/multi-speaker/own/baseline/tools/spatex_fixed4_compat
 X=$R/outputs/spatex-fixed4-full
 py=$R/env/spatex-train-gpu/bin/python
 export PYTHONDONTWRITEBYTECODE=1 TORIO_USE_FFMPEG_VERSION=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-       SPATEX_CKPT_BLOCKS=1 SPATEX_MEM_FRACTION=0.711 SPATEX_SEGMENT_EPOCHS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+       SPATEX_CHECKPOINT_EVERY_STEPS=100 SPATEX_CKPT_BLOCKS=1 SPATEX_MEM_FRACTION=0.711 SPATEX_SEGMENT_EPOCHS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PRA_NUM_THREADS=1
 say() { echo "== $(date '+%F %T') $*"; }
 guards() {
-    local mem disk
+    local mem
     mem=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
-    disk=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
     [ "$mem" -ge 12 ] || { say "MemAvailable ${mem} GiB < 12: stop"; return 1; }
-    [ "$disk" -ge 9 ] || { say "free disk ${disk} GB < 9 (floor 8 + one checkpoint): stop"; return 1; }
+    python3 -B "$T/../training_disk_preflight.py" "$X" --data 0 \
+        --checkpoints "$(( (100 - e) * 56000000 ))" --temporary 120000000 \
+        --reserve 8000000000 --capture-seconds 30274  # reserve >=31 GB for the next RECOVER-16 night
 }
 [ -z "$(git -C "$tree" status --porcelain --untracked-files=no)" ] && [ "$(git -C "$tree" rev-parse HEAD)" = 9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05 ] \
     || { say "official tree not clean at 9d0cd2d5: stop"; exit 1; }
+gate4=$R/outputs/spatex-fixed4-retrain-20261202/gates/gate4.json
+if ! python3 -B - "$gate4" <<'PYGATE'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+if not path.is_file():
+    sys.exit("Gate 4 validation evidence is missing")
+result = json.loads(path.read_text())
+if result.get("mode") != "val" or result.get("gate4_pass") is not True:
+    sys.exit("Gate 4 validation has not passed")
+PYGATE
+then exit 1; fi
 mkdir -p "$X"
 if [ ! -s "$X/config.json" ]; then
     "$py" -I -B - "$tree/configs/spatex_fixed4.json" "$X/config.json" <<'PY'
@@ -48,10 +63,21 @@ for ((e = 0; e <= 99; e++)); do
     [ -s "$X/$e.pt" ] && continue
     guards || exit 1
     say "epoch $e: waiting for the EXCLUSIVE lease"
-    (cd "$tree" && flock "$R/large-gpu.lock" flock "$R/dicow-second-gpu.lock" bash -c '
-        echo "== $(date "+%F %T") lease acquired (epoch '"$e"')"
-        taskset -c 12-15 nice -n 10 "$0" -I -B "$1"/train_overlay.py "$2" --use_cuda --gpu_ids 0 --start_epoch '"$e"'
-        rc=$?; echo "== $(date "+%F %T") trainer exit $rc (epoch '"$e"')"; exit $rc' "$py" "$T" "$X") >> "$X/epoch-$e.log" 2>&1
+    (
+        exec 9>"$R/large-gpu.lock" 8>"$R/dicow-second-gpu.lock"
+        flock 9 && flock 8 || exit 1
+        guards || exit 1
+        local_clients=$(nvidia-smi -i 0 --query-compute-apps=pid --format=csv,noheader) || exit 1
+        [ -z "$local_clients" ] || { say "GPU already has compute clients: $local_clients"; exit 1; }
+        gpu_memory=$(nvidia-smi -i 0 --query-gpu=memory.total,memory.free --format=csv,noheader,nounits) || exit 1
+        IFS=, read -r total_mib free_mib <<< "$gpu_memory"
+        say "GPU total/free MiB: $total_mib/$free_mib"
+        # The measured validation allocator peak was 9,432 MiB across two segments.
+        (( free_mib >= 9432 && total_mib * 711 / 1000 >= 9432 )) || exit 1
+        say "lease acquired for epoch $e"
+        cd "$tree" || exit 1
+        taskset -c 12-15 nice -n 10 "$py" -I -B "$T/train_overlay.py" "$X" --use_cuda --gpu_ids 0 --start_epoch "$e"
+    ) >> "$X/epoch-$e.log" 2>&1
     rc=$?
     if [ $rc -ne 0 ] || [ ! -s "$X/$e.pt" ]; then say "epoch $e failed (exit $rc): stop"; exit 1; fi
     say "epoch $e done"; sleep 30

@@ -1,0 +1,13 @@
+# Block 3 attribution on the two selected AMI dev recordings
+
+Use IB4001 and IB4002, all valid 100 ms frames, the original SoX S=5 inputs and the prior 30-second alternating-fold solo-speaker probe. Labels enter scoring. Use the two previous full-meeting probes as native anchors. Compute the gap as IB4001 minus IB4002. The primary endpoints are each block 3 sublayer's adjusted accuracy and each intervention's change to the native gap at blocks 3 and 4. The earlier 18-meeting median applies to the original stage outputs only.
+
+Freeze block 2 activations including native right padding. Run block 3 alone on those bytes and propagate its output through the unmodified fourth block. Trace the first feed-forward residual, temporal retention residual, causal convolution residual, second feed-forward residual and final normalization. For each one-factor comparison retain the other weights, frame order and fold assignments.
+
+- Exchange the two recordings' valid-frame channel means at the block 3 input, preserving each frame's deviations around its own mean. This is an offline, label-free input-distribution intervention.
+- Supply an all-blocked optional mask at the block 3 retention module. Separately replace the effective within-chunk mask by its diagonal, retaining the native cross-chunk machinery. The latter also changes the last mask row used to form the chunk summary.
+- Replace the generated temporal sine/cosine pair with zeros/ones. On a short native decode separately zero the decoder's speaker-slot positions.
+- Reset only the retention state every native 500 frames, preserving convolution history. Cross this reset with the diagonal mask to evaluate the within-chunk mask at fixed zero carry. Separately reset only block 3 convolution history every 500 frames.
+- Replace right-padding activations at block 3 input with a constant, scoring only valid frames. Compare the first chunk under native and reset retention as an identity control.
+- Execute the release's actual Lightning test step on the first 1,000 frames of each meeting in the archived A and B installation paths. Compare to direct model.test, archived full logits over the interior first 980 frames, and a scoring-label permutation. Record measured paths, package versions, source/config/checkpoint/feature hashes and decision changes. Compare the same frozen block 3 tensors and short model inputs across both registered installations and an available newer CPU runtime. The newer runtime measures a software stack contrast.
+- Run sequentially on one CPU core, 4 GiB maximum, zero swap and hidden CUDA. Record lock ownership. A paired GPU measurement is conditional on P0 clearance and an exclusive lease.

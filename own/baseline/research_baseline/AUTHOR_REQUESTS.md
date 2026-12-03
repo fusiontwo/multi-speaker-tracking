@@ -73,8 +73,7 @@ do not define the following.
    144 NOISE and 144 TSP files, and the paper names 26,199 train and 80 test recordings.
 2. **Speech-frame rule:** "Both metrics are evaluated on 250 ms non-overlapping audio frames where speech is detected". Which
    detector was used (and whether LOCATA's own VAD annotations were), its threshold, and the signal and channel it reads.
-3. **LOCATA lists:** which 14 of the 15 task-2 recordings, and which task-3 recordings, were scored on the 8 NAO microphones.
-   How frames with several active sources were scored, and how dev and eval were averaged.
+3. **LOCATA Table 1:** please provide the 16 task-1 and 14 task-2 recording IDs by official split, including which of the 15 available task-2 recordings was omitted. The published method specifies the first eight NAO microphones. How were simultaneously active sources matched, and how were frames, recordings and dev/test combined? Table 1 identifies tasks 1 and 2. Appendix Figure 4 illustrates task 3 separately. [Published paper](https://proceedings.mlr.press/v306/dementyev26a.html)
 4. **Coordinates:** the azimuth reference and direction, whether elevation is ignored, how wrap-around enters the MAE, and
    whether Acc@10 means error ≤ 10° or < 10°.
 5. **RSL_100_210_F001_30.wav:** the 4-channel version of this file (the released one is stereo).
@@ -166,6 +165,10 @@ authors, with no internal file names.
 > Thank you!
 
 ### LS-EEND — new issue at https://github.com/Audio-WestlakeU/FS-EEND/issues
+
+Additional questions from the December 3 full-split rescore (draft, unsent):
+
+> Using SoX 8 kHz inputs and five output speakers we measured raw DER of 21.4512% on dev and 20.9926% on eval. Both scorers agreed on the raw error counts for all 34 meetings. Is the public checkpoint with SHA-256 `5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e` the checkpoint used for Table VII? On IB4002 our raw score is 70.3135%. Could you provide the 8 kHz waveform hash and the score or RTTM from the evaluated system for that meeting? A short posterior or embedding trace with its timestamps would help us locate the first stage of disagreement. What values of max_speakers, subsampling and scorer arguments produced your table?
 
 Drafted 2026-11-29 12:30 KST; NOT SENT. This consolidates the LS-EEND questions in the audit section below. The body does not
 claim that any one stage causes the difference.

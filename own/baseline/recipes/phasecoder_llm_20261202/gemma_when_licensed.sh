@@ -12,45 +12,103 @@ O=$A/outputs/phasecoder-llm-20261202
 REPO=google/gemma-3n-E4B-it
 export HTTPS_PROXY=http://127.0.0.1:8899
 
+PYTHON=$A/env/dixtral-gpu/bin/python
+DRIVER=$O/scripts/pllm_gemma_run.py
 step=${1:-help}
+usage() {
+  echo "Usage: bash gemma_when_licensed.sh check | download FULL_REVISION | {smoke,train,eval,controls,rotation} SNAPSHOT_DIR"
+  echo "GEMMA_RUN_ID defaults to main. Reuse it to resume the same run."
+}
+
 case $step in
-check)        # 0. access (expect 200) and the revision to pin (the paper names no revision: record the one used)
-  TOK=$(cat ~/.cache/huggingface/token)
-  curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $TOK" https://huggingface.co/$REPO/resolve/main/config.json
-  curl -s -H "Authorization: Bearer $TOK" https://huggingface.co/api/models/$REPO | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d['sha'], d.get('gated'))"
+check|download)
+  # The account token stays within the HF client process. The download revision must be an immutable commit.
+  "$A/env/dixtral-gpu/bin/python" -I -B - "$step" "$REPO" "${2-}" "$O/model" "$O/scripts" <<'PYHF'
+import re
+import sys
+from pathlib import Path
+
+import requests
+from huggingface_hub import HfApi, get_token, snapshot_download
+
+step, repo, revision, parent, scripts = sys.argv[1:]
+sys.path.insert(0, scripts)
+import pllm_gemma_run as run
+if step == "download" and not re.fullmatch("[0-9a-f]{40}", revision):
+    sys.exit("Supply a full 40-character revision for download.")
+token = get_token()
+if not token:
+    sys.exit("No Hugging Face token available.")
+api = HfApi(token=token)
+api.whoami()
+info = api.model_info(repo, revision=revision or "main", files_metadata=True)
+print("revision", info.sha, "gate", info.gated, flush=True)
+url = f"https://huggingface.co/{repo}/resolve/{info.sha}/config.json"
+r = requests.get(url, headers={"Authorization": "Bearer " + token}, timeout=20)
+print("config.json", r.status_code, r.headers.get("x-error-code", ""), flush=True)
+if not r.ok:
+    sys.exit("Account access check failed.")
+if step == "download":
+    parent = Path(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    files = [f for f in info.siblings if f.rfilename.endswith(
+        (".json", ".safetensors", ".model", ".jinja"))]
+    if info.sha != revision or not files or any(f.size is None or f.size < 0 for f in files):
+        sys.exit("Missing immutable revision or file sizes.")
+    sizes = {f.rfilename: f.size for f in files}
+    if "config.json" not in sizes or not any(n.endswith(".safetensors") for n in sizes):
+        sys.exit("Incomplete E4B file list.")
+    folder = parent / f"gemma-3n-E4B-it@{revision}"
+    with run.exclusive(folder):
+        if (folder / "licensed-snapshot.json").exists():
+            run.revision(folder)
+            print(folder, flush=True)
+            sys.exit(0)
+        run.preflight("download", folder, sum(sizes.values()), max(sizes.values()))
+        snapshot_download(repo, revision=revision, token=token, local_dir=folder,
+                          allow_patterns=list(sizes), max_workers=1)
+        if any((folder/name).stat().st_size != size for name, size in sizes.items()):
+            sys.exit("Incomplete download.")
+        entries = {}
+        for f in files:
+            path = folder / f.rfilename
+            digest = run.sha(path)
+            if f.lfs and digest != f.lfs.sha256:
+                sys.exit(f"Snapshot content differs from Hub metadata: {f.rfilename}")
+            entries[f.rfilename] = dict(size=f.size, mtime_ns=path.stat().st_mtime_ns, sha256=digest)
+        run.install(folder / "licensed-snapshot.json", run.encoded(dict(repo=repo, revision=revision, files=entries)))
+        print(folder, flush=True)
+PYHF
   ;;
-download)     # 1. pinned download (needs ~16 GB + the 20 GB floor free); usage: gemma_when_licensed.sh download <sha>
-  SHA=$2; D=$O/model/gemma-3n-E4B-it@${SHA:0:8}; mkdir -p $D
-  free=$(df --output=avail -B1 / | tail -1); [ "$free" -gt 40000000000 ] || { echo "free disk $free < 40 GB: stop"; exit 1; }
-  TOK=$(cat ~/.cache/huggingface/token)
-  for f in $(curl -s -H "Authorization: Bearer $TOK" https://huggingface.co/api/models/$REPO/revision/$SHA | python3 -I -c "import json,sys;print(' '.join(s['rfilename'] for s in json.load(sys.stdin)['siblings']))"); do
-    curl -sSL --fail -H "Authorization: Bearer $TOK" https://huggingface.co/$REPO/resolve/$SHA/$f -o $D/$f
-  done
-  (cd $D && sha256sum *.safetensors > sha256.txt)
+smoke|train|eval|controls|rotation)
+  D=${2:?supply the pinned E4B snapshot directory}
+  export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false
+  rev=$("$PYTHON" -I -B "$DRIVER" revision "$D")
+  tag=${GEMMA_RUN_ID:-main}
+  [[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || { echo "Invalid GEMMA_RUN_ID" >&2; exit 2; }
+  run="$O/gemma-runs/$rev/$tag"
+  mkdir -p "$run/tmp"
+  export TMPDIR="$run/tmp"
+  hold() {
+    local seconds=$1
+    shift
+    flock "$A/large-gpu.lock" flock "$A/dicow-second-gpu.lock" timeout "$seconds" \
+      taskset -c 8-11 nice -n 10 "$PYTHON" -I -B "$O/scripts/pllm_gemma3n.py" "$@"
+  }
+  case $step in
+    smoke)
+      hold 1800 eval --licensed --model-dir "$D" --ple-on-cpu --split test --limit 2 --max-new 128 \
+        --out "$run/smoke/baseline-test-limit2.jsonl"
+      ;;
+    train)
+      export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      hold 3500 train --licensed --model-dir "$D" --ple-on-cpu --plan "$O/plan.json" --max-minutes 50 --out "$run/train"
+      ;;
+    eval|controls|rotation)
+      "$PYTHON" -I -B "$DRIVER" "$step" "$run" "$D"
+      ;;
+  esac
   ;;
-smoke)        # 2. real-weight smoke (EXCLUSIVE lease, <= 30 min): BSA/ESA ids from the tokenizer, 2 baseline generations
-  D=$2
-  cd $A && flock large-gpu.lock flock dicow-second-gpu.lock timeout 1800 env HF_HUB_OFFLINE=1 \
-    taskset -c 8-11 nice -n 10 env/dixtral-gpu/bin/python -I -B $O/scripts/pllm_gemma3n.py eval --model-dir $D --ple-on-cpu \
-    --split test --limit 2 --max-new 128 --out $O/gemma/real-smoke/baseline-test-limit2.jsonl
-  ;;
-train)        # 3. training (register in PROTOCOL.md first; same plan.json as the substitute unless re-registered); segments
-  D=$2        #    of <= 55 min, rerun this step until gemma-train/resume.pt has state.done
-  cd $A && flock large-gpu.lock flock dicow-second-gpu.lock timeout 3500 env HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-    taskset -c 8-11 nice -n 10 env/dixtral-gpu/bin/python -I -B $O/scripts/pllm_gemma3n.py train --model-dir $D --ple-on-cpu \
-    --plan $O/plan.json --max-minutes 50 --out $O/gemma-train
-  ;;
-eval)         # 4. evaluation in chunks of 400 examples (one <= 30-min EXCLUSIVE hold each): untuned Gemma (baseline, no
-  D=$2        #    spatial block) and the SFT checkpoint, synthetic test and RSL QA (2048 examples each)
-  for split in test rsl; do for cond in baseline sft; do for off in 0 400 800 1200 1600 2000; do
-    extra=""; [ $cond = sft ] && extra="--ckpt $O/gemma-train/resume.pt"
-    cd $A && flock large-gpu.lock flock dicow-second-gpu.lock timeout 1800 env HF_HUB_OFFLINE=1 taskset -c 8-11 nice -n 10 \
-      env/dixtral-gpu/bin/python -I -B $O/scripts/pllm_gemma3n.py eval --model-dir $D --ple-on-cpu --split $split $extra \
-      --offset $off --limit 400 --out $O/gemma-eval/$cond-$split-$off.jsonl
-  done; cat $O/gemma-eval/$cond-$split-*.jsonl > $O/gemma-eval/$cond-$split.jsonl; done; done
-  # scoring: copy the four jsonl files to eval/ under new condition names (gemma_baseline, gemma_sft) and run
-  # env/dixtral/bin/python -I -B scripts/pllm_score.py <test|rsl> gemma_baseline gemma_sft
-  # python3 -I -B scripts/pllm_score_independent.py <test|rsl> gemma_baseline gemma_sft
-  ;;
-*) sed -n 2,9p $0 ;;
+help|-h|--help) usage ;;
+*) usage >&2; exit 2 ;;
 esac

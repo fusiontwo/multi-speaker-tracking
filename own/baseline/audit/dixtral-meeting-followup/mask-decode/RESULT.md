@@ -1,0 +1,19 @@
+# Dixtral_QA ASR on the MTG_32069 plaza crop
+
+Replacing supplied whole-turn activity with the union of word-time intervals removed one apostrophe from Rachel’s decoded text. Both arms scored **8 errors over 28 reference words, 28.57% cpWER**. The change was **0 errors and 0.00 percentage points**. All nine target decodes across the three runs reached EOS. The native whole-turn control reproduced every generated token.
+
+The registered item was 6.00–20.00 seconds of `MTG_32069/sc_plaza_0/ch0.wav`, with seven complete turns and three targets. The mask intervention changed 115 of 2,100 valid target-specific frame classes (5.48%), covering 40 distinct 20 ms frames. Prompt IDs, acoustic feature bytes, attention masks, speaker order and generation options matched. All 800 padding frames per target matched. [Registration](REGISTRATION.md) · [Input hashes and intervals](input.json) · [Control results and class transitions](scores.json)
+
+| Target | Whole-turn native text | Word-time decode | Changed mask frames / 700 | Same-speaker errors, both arms |
+|---|---|---|---:|---:|
+| Beth | Hello. | Identical tokens | 40 | 7 / 7 |
+| Linda | Employee benefits, OK who's been complaining? | Identical tokens | 37 | 0 / 7 |
+| Rachel | Hello Linda and Ben. We are meeting today to talk about our employees' benefits. | Hello Linda and Ben. We are meeting today to talk about our employees benefits. | 38 | 1 / 14 |
+
+Rachel’s word-time decode omitted token 1039 at generated position 15, counting from one. Every other continuation token matched, including EOS. Beth, Linda and Rachel generated 3, 10 and 18 tokens including EOS with whole-turn masks, and 3, 10 and 17 with word-time masks. MeetEval selected the identity speaker assignment in every arm. All had six deletions, two substitutions and zero insertions. [Native hypotheses and input hashes](native-hypotheses.json) · [Whole-turn replay](turn-hypotheses.json) · [Word-time hypotheses](word-hypotheses.json)
+
+The supplied cut went through native Lhotse truncation and the released ASR loader, collator, STNO construction, generation and transcript cleanup. The independent whole-turn replay used publisher times and speaker IDs in reversed supervision order. The two paths matched on every generation input and raw output sequence. The word-time condition used nine merged intervals from the same publisher annotation. All seven turns had word timings. The full-meeting word-time union intersected with the crop yielded the same intervals. Each inference manifest contained empty transcript fields and excluded alignments. After the three hypothesis files were sealed, scoring used the supplied reference turns, released `whisper_nsf` normalization and MeetEval cpWER. [Timing projection](prepare.py) · [Generation observer](observe.py) · [Hypothesis seal](hypothesis-seal.json) · [Scoring code](score.py)
+
+The successful offline CPU job ran from 02:21:27 to 02:24:54 KST on December 3, 2026. It used one local BF16 checkpoint, PyTorch 2.8.0, cores 8–9, two threads, seed 42, one greedy beam and native batches of two and one. The unit had a 16 GiB memory limit and zero swap. The sampled process high-water RSS reached 10.63 GiB. Two setup attempts ended before generation while resolving dataloader prefetch and empty transcript serialization. Including those attempts, all decoding finished in 4 minutes 16 seconds of the registered 18-minute budget. [Effective configuration and CPU source hashes](provenance.json) · [Runtime](runtime.json) · [Launch options](hydra/.hydra/overrides.yaml) · [Service exit](service-exit.log) · [Memory samples](service-samples.log)
+
+The crop started with a fresh prompt and a 96-new-token cap. Its absence of insertions under both masks leaves the full recording’s 3,613 insertions unexplained. The full-recording and split-level judgments continue to rely on the earlier evaluation. [Original oracle findings](../FINDINGS.md)

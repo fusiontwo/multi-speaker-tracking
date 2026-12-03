@@ -1,0 +1,69 @@
+Random protocol: train_seed=230 validation_seed=42 deterministic=True rank=0
+Imported the model from 'src.training.network_TACDeFTAN2'.
+Scanning LibriSpeech subsets ['train-clean-100'] from /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech for dset=train
+Found 251 speakers, 28539 utterances
+Loaded train dataset at /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech containing 9 samples
+Scanning LibriSpeech subsets ['dev-clean'] from /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech for dset=val
+Found 40 speakers, 2703 utterances
+Loaded val dataset at /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech containing 3 samples
+Using CUDA devices: [0]
+Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4
+Initializing optimizer with {'lr': 0.0005, 'weight_decay': 0}
+Learning rates initialized to: {group 0: params=4.35606M lr=5.0E-04}
+Initialized reduce_on_plateau LR scheduler with params: fix_lr_epochs=0 interval=1 {'mode': 'max', 'factor': 0.1, 'patience': 0, 'min_lr': 5e-06, 'threshold': 100000.0, 'threshold_mode': 'abs'}
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/train.py:707: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  growth_factor=amp_growth_factor,
+AMP configuration: enabled=True dtype=torch.float16 init_scale=1024 growth_factor=2 backoff_factor=0.5 growth_interval=2000
+Epoch 0:
+AMP GradScaler scale at epoch 0 start: 1024
+Train:   0%|                                                                                                | 0/5 [00:00<?, ?it/s]/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torchaudio/_backend/utils.py:213: UserWarning: In 2.9, this function's implementation will be changed to use torchaudio.load_with_torchcodec` under the hood. Some parameters like ``normalize``, ``format``, ``buffer_size``, and ``backend`` will be ignored. We recommend that you port your code to rely directly on TorchCodec's decoder instead: https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html#torchcodec.decoders.AudioDecoder.
+  warnings.warn(
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/train.py:295: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=use_amp and device.type == 'cuda',
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/functional.py:730: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.
+Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:875.)
+  return _VF.stft(  # type: ignore[attr-defined]
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/functional.py:730: UserWarning: A window was not provided. A rectangular window will be applied,which is known to cause spectral leakage. Other windows such as torch.hann_window or torch.hamming_window are recommended to reduce spectral leakage.To suppress this warning and use a rectangular window, explicitly set `window=torch.ones(n_fft, device=<device>)`. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:836.)
+  return _VF.stft(  # type: ignore[attr-defined]
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/spatial_losses.py:17: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  return torch.cuda.amp.autocast(enabled=False)
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/autograd/graph.py:829: UserWarning: reflection_pad1d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:93.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+Train:   0%|                                                                       | 0/5 [00:02<?, ?it/s, accum=1/2, loss=0.29315]Train:  20%|████████████▌                                                  | 1/5 [00:02<00:09,  2.37s/it, accum=1/2, loss=0.29315]Saved mid-epoch checkpoint epoch=0 next_batch=2/5
+Train:  20%|████████████▌                                                  | 1/5 [00:03<00:09,  2.37s/it, accum=2/2, loss=0.40530]Train:  40%|█████████████████████████▏                                     | 2/5 [00:03<00:04,  1.35s/it, accum=2/2, loss=0.40530]Train:  40%|█████████████████████████▏                                     | 2/5 [00:03<00:04,  1.35s/it, accum=1/2, loss=0.26316]Train:  60%|█████████████████████████████████████▊                         | 3/5 [00:03<00:01,  1.20it/s, accum=1/2, loss=0.26316]Saved mid-epoch checkpoint epoch=0 next_batch=4/5
+Train:  60%|█████████████████████████████████████▊                         | 3/5 [00:03<00:01,  1.20it/s, accum=2/2, loss=0.36870]Train:  80%|██████████████████████████████████████████████████▍            | 4/5 [00:03<00:00,  1.36it/s, accum=2/2, loss=0.36870]Saved mid-epoch checkpoint epoch=0 next_batch=5/5
+Train:  80%|██████████████████████████████████████████████████▍            | 4/5 [00:04<00:00,  1.36it/s, accum=1/1, loss=0.78831]Train: 100%|███████████████████████████████████████████████████████████████| 5/5 [00:04<00:00,  1.39it/s, accum=1/1, loss=0.78831]Train: 100%|███████████████████████████████████████████████████████████████| 5/5 [00:04<00:00,  1.10it/s, accum=1/1, loss=0.78831]
+Train: loss=0.4237
+Test:   0%|                                                                                                 | 0/2 [00:00<?, ?it/s]/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torchaudio/_backend/utils.py:213: UserWarning: In 2.9, this function's implementation will be changed to use torchaudio.load_with_torchcodec` under the hood. Some parameters like ``normalize``, ``format``, ``buffer_size``, and ``backend`` will be ignored. We recommend that you port your code to rely directly on TorchCodec's decoder instead: https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html#torchcodec.decoders.AudioDecoder.
+  warnings.warn(
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/eval.py:145: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(
+Test:   0%|                         | 0/2 [00:01<?, ?it/s, delt=0.00000, loss=0.25563, n_va=4.00000, scal=-25.49390, sign=4.83120]Test:  50%|████████▌        | 1/2 [00:01<00:01,  1.20s/it, delt=0.00000, loss=0.25563, n_va=4.00000, scal=-25.49390, sign=4.83120]Test:  50%|████████        | 1/2 [00:01<00:01,  1.20s/it, delt=41.66667, loss=0.27529, n_va=4.00000, scal=-28.46191, sign=2.16377]Test: 100%|████████████████| 2/2 [00:01<00:00,  1.76it/s, delt=41.66667, loss=0.27529, n_va=4.00000, scal=-28.46191, sign=2.16377]Test: 100%|████████████████| 2/2 [00:01<00:00,  1.43it/s, delt=41.66667, loss=0.27529, n_va=4.00000, scal=-28.46191, sign=2.16377]
+Test: signal_noise_ratio=-0.0608 signal_noise_ratio_i=3.9421 scale_invariant_signal_noise_ratio=-30.5422 scale_invariant_signal_noise_ratio_i=-26.4832 delta_ILD_mean=0.6383 delta_IPD_mean=1.1255 delta_ITD_gccphat_mean=13.8889 n_valid_mics=4.0000 loss=0.2655
+LR after scheduling step: [0.0005]
+Found best validation scale_invariant_signal_noise_ratio_i!
+Saved checkpoint at /home/yereum/proj/multi-speaker/own/baseline/audit/spatex-resume-followup/cuda/gpu-k2cYDc6U/reference/0.pt
+Epoch 1:
+AMP GradScaler scale at epoch 1 start: 1024
+Train:   0%|                                                                                                | 0/5 [00:00<?, ?it/s]/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torchaudio/_backend/utils.py:213: UserWarning: In 2.9, this function's implementation will be changed to use torchaudio.load_with_torchcodec` under the hood. Some parameters like ``normalize``, ``format``, ``buffer_size``, and ``backend`` will be ignored. We recommend that you port your code to rely directly on TorchCodec's decoder instead: https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html#torchcodec.decoders.AudioDecoder.
+  warnings.warn(
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/train.py:295: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=use_amp and device.type == 'cuda',
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/spatial_losses.py:17: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  return torch.cuda.amp.autocast(enabled=False)
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/autograd/graph.py:829: UserWarning: reflection_pad1d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:93.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+Train:   0%|                                                                       | 0/5 [00:00<?, ?it/s, accum=1/2, loss=0.43457]Train:  20%|████████████▌                                                  | 1/5 [00:00<00:03,  1.19it/s, accum=1/2, loss=0.43457]Saved mid-epoch checkpoint epoch=1 next_batch=2/5
+Train:  20%|████████████▌                                                  | 1/5 [00:01<00:03,  1.19it/s, accum=2/2, loss=0.41179]Train:  40%|█████████████████████████▏                                     | 2/5 [00:01<00:02,  1.19it/s, accum=2/2, loss=0.41179]Train:  40%|█████████████████████████▏                                     | 2/5 [00:01<00:02,  1.19it/s, accum=1/2, loss=0.28581]Train:  60%|█████████████████████████████████████▊                         | 3/5 [00:01<00:01,  1.75it/s, accum=1/2, loss=0.28581]Saved mid-epoch checkpoint epoch=1 next_batch=4/5
+Train:  60%|█████████████████████████████████████▊                         | 3/5 [00:02<00:01,  1.75it/s, accum=2/2, loss=0.41702]Train:  80%|██████████████████████████████████████████████████▍            | 4/5 [00:02<00:00,  1.77it/s, accum=2/2, loss=0.41702]Saved mid-epoch checkpoint epoch=1 next_batch=5/5
+Train:  80%|██████████████████████████████████████████████████▍            | 4/5 [00:03<00:00,  1.77it/s, accum=1/1, loss=0.44824]Train: 100%|███████████████████████████████████████████████████████████████| 5/5 [00:03<00:00,  1.73it/s, accum=1/1, loss=0.44824]Train: 100%|███████████████████████████████████████████████████████████████| 5/5 [00:03<00:00,  1.60it/s, accum=1/1, loss=0.44824]
+Train: loss=0.3995
+Test:   0%|                                                                                                 | 0/2 [00:00<?, ?it/s]/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torchaudio/_backend/utils.py:213: UserWarning: In 2.9, this function's implementation will be changed to use torchaudio.load_with_torchcodec` under the hood. Some parameters like ``normalize``, ``format``, ``buffer_size``, and ``backend`` will be ignored. We recommend that you port your code to rely directly on TorchCodec's decoder instead: https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html#torchcodec.decoders.AudioDecoder.
+  warnings.warn(
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/eval.py:145: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(
+Test:   0%|                         | 0/2 [00:00<?, ?it/s, delt=0.00000, loss=0.24776, n_va=4.00000, scal=-20.10925, sign=4.83469]Test:  50%|████████▌        | 1/2 [00:00<00:00,  1.53it/s, delt=0.00000, loss=0.24776, n_va=4.00000, scal=-20.10925, sign=4.83469]Test:  50%|████████        | 1/2 [00:00<00:00,  1.53it/s, delt=41.66667, loss=0.25867, n_va=4.00000, scal=-32.53741, sign=2.19636]Test: 100%|████████████████| 2/2 [00:00<00:00,  2.36it/s, delt=41.66667, loss=0.25867, n_va=4.00000, scal=-32.53741, sign=2.19636]Test: 100%|████████████████| 2/2 [00:00<00:00,  2.07it/s, delt=41.66667, loss=0.25867, n_va=4.00000, scal=-32.53741, sign=2.19636]
+Test: signal_noise_ratio=-0.0476 signal_noise_ratio_i=3.9552 scale_invariant_signal_noise_ratio=-28.3109 scale_invariant_signal_noise_ratio_i=-24.2520 delta_ILD_mean=0.6398 delta_IPD_mean=1.0727 delta_ITD_gccphat_mean=13.8889 n_valid_mics=4.0000 loss=0.2532
+LR after scheduling step: [5e-05]
+Found best validation scale_invariant_signal_noise_ratio_i!
+Saved checkpoint at /home/yereum/proj/multi-speaker/own/baseline/audit/spatex-resume-followup/cuda/gpu-k2cYDc6U/reference/1.pt

@@ -1,0 +1,73 @@
+{
+  "arm": "official",
+  "precision": "bf16",
+  "probe": true,
+  "torch": "2.12.0+cu132",
+  "seed": 42,
+  "sha256": {
+    "manifest": "e0ddd2733e8f630de73f37846b3d5c02399231acf8a37ca4f441d4df0c5ae484",
+    "wav": "b2957066c100051d7835ac50231ec55ad5f35fafb2e2a9340670a0acaefb4173",
+    "ref": "bebc0ab9335677bb4af468bf41274c041747eac1f6a38816a6fefe9e5cb2cf85",
+    "model": "867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d",
+    "lean": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+    "cohort": "91b5ade66199715ad52d20f00c215ce12088f1d15f0d4ca34e5c2b7d32ff7447",
+    "command": "16a29382223064648a149ab1f4cfe541f6f0707de517d2f3591c67cd1a47e428",
+    "worker": "703a339c500a028fc77fdb7c5ec9d2899cd0c6b9255d4c1391e819947e24e068",
+    "preregistration": "0b7e6bf7d8298385cb66776b964463938717f41c5f69fa3dfb21c68ab3221129"
+  },
+  "row": {
+    "audio_filepath": "/home/yereum/speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32/TS3003c.wav",
+    "offset": 0,
+    "duration": 2570.0,
+    "rttm_filepath": "/home/yereum/speech-official-XyMSS1/src/forced/AMI/test/TS3003c.rttm",
+    "text": "-",
+    "label": "infer"
+  },
+  "cohort_row_zero_based": 2,
+  "cohort_size": 12,
+  "input": [
+    [
+      1,
+      38400
+    ],
+    "torch.float32",
+    "3e802eee6407cb5921fd94ebffbfe373f2e5e7c3f95bd42ff40f76f3ce8e6517"
+  ],
+  "sample_lengths": [
+    38400
+  ],
+  "settings": {
+    "chunk_len": 3,
+    "chunk_left_context": 0,
+    "chunk_right_context": 1,
+    "fifo_len": 264,
+    "spkcache_len": 264,
+    "spkcache_update_period": 222
+  },
+  "async_streaming": false,
+  "output_subsampling_factor": 1,
+  "computation_threads": 2,
+  "cpus": [
+    14,
+    15
+  ],
+  "memory_max": 6442450944,
+  "configured_dither": 1e-05,
+  "features": [
+    [
+      1,
+      128,
+      256
+    ],
+    "torch.bfloat16",
+    "4712ef562a50c5a4bfdd9461da617cd7093d099190cf6e5cb940b3a1e66a891e"
+  ],
+  "feature_lengths": [
+    240
+  ],
+  "expected_steps": 10,
+  "outcome": "bf16_dtype_failure",
+  "steps": 0,
+  "error": "mixed dtype (CPU): expect parameter to have scalar type of Float",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/yereum/proj/multi-speaker/own/baseline/audit/nemo-phase-followup/full-meeting-cpu/worker.py\", line 191, in main\n    pred=model.forward(audio_signal=audio,audio_signal_length=lengths)\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/models/sortformer_diar_models.py\", line 921, in forward\n    outputs = self.forward_streaming(processed_signal, processed_signal_length, return_logits=return_logits)\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/models/sortformer_diar_models.py\", line 1205, in forward_streaming\n    streaming_state, total_preds = self.forward_streaming_step(\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        processed_signal=chunk_feat_seq_t,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        right_offset=right_offset,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/audit/nemo-phase-followup/full-meeting-cpu/worker.py\", line 174, in step\n    state,total=step_fn(**kwargs)\n                ~~~~~~~^^^^^^^^^^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/models/sortformer_diar_models.py\", line 1423, in forward_streaming_step\n    spkcache_fifo_chunk_fc_encoder_embs, spkcache_fifo_chunk_fc_encoder_lengths = self.frontend_encoder(\n                                                                                  ~~~~~~~~~~~~~~~~~~~~~^\n        processed_signal=spkcache_fifo_chunk_pre_encode_embs,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        processed_signal_length=spkcache_fifo_chunk_pre_encode_lengths,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bypass_pre_encode=True,\n        ^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/audit/nemo-phase-followup/full-meeting-cpu/worker.py\", line 161, in encoder\n    x,n = encoder_fn(*args,**kwargs)\n          ~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/models/sortformer_diar_models.py\", line 628, in frontend_encoder\n    emb_seq, emb_seq_length = self.encoder(\n                              ~~~~~~~~~~~~^\n        audio_signal=processed_signal,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        length=processed_signal_length,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        bypass_pre_encode=bypass_pre_encode,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/modules/transformer_encoder.py\", line 1104, in forward\n    return self.forward_internal(audio_signal, length, bypass_pre_encode=bypass_pre_encode)\n           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/nemo/collections/asr/modules/transformer_encoder.py\", line 1144, in forward_internal\n    x = self.embed_norm(x)\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/modules/normalization.py\", line 228, in forward\n    return F.layer_norm(\n           ~~~~~~~~~~~~^\n        input, self.normalized_shape, self.weight, self.bias, self.eps\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/functional.py\", line 2939, in layer_norm\n    return torch.layer_norm(\n           ~~~~~~~~~~~~~~~~^\n        input, normalized_shape, weight, bias, eps, torch.backends.cudnn.enabled\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nRuntimeError: mixed dtype (CPU): expect parameter to have scalar type of Float\n"
+}

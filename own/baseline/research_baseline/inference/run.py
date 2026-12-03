@@ -1,0 +1,256 @@
+"""Single-file CPU inference with the locally installed research checkpoints."""
+import argparse
+from collections import deque
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+BASE = Path(__file__).resolve().parents[2]
+ART = (BASE / ".artifacts").resolve()
+ENVIRONMENTS = {
+    "community": "community", "diarizen": "diarizen-gpu", "diarizen-v2": "diarizen-gpu",
+    "lseend": "lseend", "nemotron": "nemotron-official-cu13",
+    "phasecoder": "phasecoder", "spatex": "spatex", "dicow": "dicow", "dixtral": "dixtral",
+}
+LATENCIES = {  # chunk, right context, FIFO, update period (80 ms units)
+    "30.4": (340, 40, 40, 300), "1.04": (9, 4, 264, 222),
+    "0.64": (6, 2, 264, 222), "0.32": (3, 1, 264, 222),
+}
+
+
+def arguments():
+    parser = argparse.ArgumentParser(prog="python3 -m research_baseline.inference", description=__doc__,
+                                     epilog="DiCoW and Dixtral also accept official dataset names for cutset evaluation. "
+                                            "See research_baseline/README.md for the model contracts.")
+    models = parser.add_subparsers(dest="model", required=True)
+    for model in ENVIRONMENTS:
+        p = models.add_parser(model)
+        p.add_argument("audio", type=Path, help="input WAV")
+        suffix = {"spatex": ".wav", "phasecoder": ".csv", "dicow": ".json", "dixtral": ".json"}.get(model, ".rttm")
+        p.add_argument("output", type=Path, help=f"new {suffix} output file")
+        channels = {"phasecoder": 8, "spatex": "+"}.get(model, 1)
+        p.add_argument("--uma16-channels", type=int, nargs=channels,
+                       metavar="INDEX", help="select zero-based hardware channels in this order")
+        if model in ("phasecoder", "spatex"):
+            p.add_argument("--geometry", required=True, type=Path, help="JSON with ordered mic_xyz in metres")
+        if model == "spatex":
+            p.add_argument("--azimuth", required=True, type=float, help="static target angle in degrees, +y toward +x")
+        if model == "phasecoder":
+            p.add_argument("--gain", choices=["raw", "causal"], default="causal",
+                           help="native signal level or frozen research gain (default: causal)")
+        if model == "nemotron":
+            p.add_argument("--latency", choices=LATENCIES, default="30.4", help="input buffer in seconds")
+        if model in ("dicow", "dixtral"):
+            p.add_argument("--activity-rttm", type=Path, required=True, help="speaker activity for this WAV")
+            p.add_argument("--conditioning", choices=("oracle", "estimated"), required=True)
+    return parser.parse_args()
+
+
+def prepare_audio(args, work):
+    header = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+        "format=format_name:stream=channels,sample_rate,duration_ts", "-of", "json", args.audio,
+    ]))
+    if header["format"]["format_name"] != "wav" or not header["streams"]:
+        raise ValueError("expected a nonempty WAV")
+    stream = header["streams"][0]
+    samples = int(stream.get("duration_ts", 0))
+    count, source_rate = stream["channels"], int(stream["sample_rate"])
+    if samples <= 0:
+        raise ValueError("expected a nonempty WAV")
+    rate = 8000 if args.model in ("lseend", "spatex") else 16000
+    channels = getattr(args, "uma16_channels", None)
+    if channels:
+        if count != 16 or source_rate != 16000:
+            raise ValueError("--uma16-channels requires a 16-channel, 16 kHz recording")
+        if len(set(channels)) != len(channels) or not all(0 <= i < 16 for i in channels):
+            raise ValueError("UMA16 channel indices must be distinct and between 0 and 15")
+        if args.model == "spatex" and (not 2 <= len(channels) <= 8 or samples < 512):
+            raise ValueError("SPATEX needs 2–8 selected channels and at least 512 UMA16 samples")
+        mapping = "|".join(f"c{i}=c{source}" for i, source in enumerate(channels))
+        filters = f"pan={len(channels)}c|{mapping}"
+        codec = "pcm_s32le"
+        if rate == 8000:
+            filters += ",aresample=8000:resampler=soxr"
+            codec = "pcm_f32le" if args.model == "spatex" else "pcm_s16le"
+        selected = work / "selected" / (args.audio.stem + ".wav")
+        selected.parent.mkdir()
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", args.audio, "-af", filters,
+                        "-c:a", codec, selected], check=True)
+        return selected
+    if source_rate != rate:
+        raise ValueError(f"{args.model} requires {rate} Hz audio")
+    if args.model == "spatex":
+        if not 2 <= count <= 8 or samples < 256:
+            raise ValueError("SPATEX requires a prepared 2–8 channel scene of at least 256 samples")
+    elif count != (8 if args.model == "phasecoder" else 1):
+        raise ValueError(f"unexpected channel count for {args.model}; supply prepared audio or --uma16-channels")
+    return args.audio
+
+
+def diarization(args, audio, work):
+    uid = audio.stem
+    if any(c.isspace() for c in uid):
+        raise ValueError("RTTM requires a WAV recording ID without whitespace")
+    if args.model == "nemotron":
+        from nemo.collections.asr.models import SortformerEncLabelModel
+        from nemo.collections.asr.parts.utils.speaker_utils import labels_to_rttmfile
+
+        model = SortformerEncLabelModel.restore_from(str(ART / "models/nemotron/Nemotron-3-Diarization.nemo"),
+                                                     map_location="cpu", strict=False).eval()
+        s = model.sortformer_modules
+        s.chunk_len, s.chunk_right_context, s.fifo_len, s.spkcache_update_period = LATENCIES[args.latency]
+        s.spkcache_len = 264
+        model._check_streaming_parameters()
+        labels, = model.diarize(audio=[str(audio)], batch_size=1)
+        return Path(labels_to_rttmfile(labels, uid, work))
+
+    output = work / "diarization"
+    if args.model == "lseend":
+        import h5py
+        import hyperpyyaml
+        import torch
+        from lseend_ami import SOURCE, load_model
+        from datasets.feature import extract_fbank
+
+        cfg = hyperpyyaml.load_hyperpyyaml((SOURCE / "conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml").read_text())
+        d = cfg["data"]
+        features = extract_fbank(str(audio), context_size=d["context_recp"], input_transform=d["feat_type"],
+                                 frame_size=d["feat"]["win_length"], frame_shift=d["feat"]["hop_length"],
+                                 subsampling=d["subsampling"])
+        with torch.inference_mode():
+            logits, _, _ = load_model(cfg).test([features], [len(features)], d["max_speakers"] + 2)
+            post = logits[0][:, 1:-1].sigmoid()
+        if post.shape != (len(features), 4) or not torch.isfinite(post).all():
+            raise ValueError("invalid LS-EEND speaker posteriors")
+        with h5py.File(work / (uid + ".h5"), "w") as store:
+            store["T_hat"] = post.numpy()
+        subprocess.run([sys.executable, "-B", BASE / "research_baseline/lseend_to_rttm.py", work, output], check=True)
+    else:
+        subprocess.run([sys.executable, "-B", BASE / "recipes/ami.py", args.model, "smoke", output,
+                        "--smoke-file", audio], check=True)
+    return output / (uid + ".rttm")
+
+
+def coordinates(geometry, count):
+    import numpy as np
+
+    xyz = np.asarray(geometry.get("mic_xyz"), dtype=np.float64)
+    if xyz.shape != (count, 3) or not np.isfinite(xyz).all():
+        raise ValueError("expected one finite XYZ row per selected microphone")
+    return xyz
+
+
+def extract_target(args, audio, work, geometry):
+    import math
+    import soundfile as sf
+    import spatex_research_20261130 as spatex
+    import torch
+
+    if not math.isfinite(args.azimuth):
+        raise ValueError("SPATEX requires a finite oracle azimuth")
+    x, rate = sf.read(audio, dtype="float32", always_2d=True)
+    xyz = coordinates(geometry, x.shape[1])
+    mask = torch.tensor(geometry["mic_mask"]) if "mic_mask" in geometry else None
+    sys.path.insert(0, str(spatex.TREE))
+    model = spatex.load(torch, "cpu")
+    y = spatex.extract(model, torch.from_numpy(x.T), torch.from_numpy(xyz), args.azimuth, mask)
+    if y.T.shape != x.shape or not torch.isfinite(y).all():
+        raise ValueError("invalid SPATEX output waveform")
+    path = work / "target.wav"
+    sf.write(path, y.T.numpy(), rate, subtype="FLOAT")
+    return path
+
+
+def localize(args, audio, work, geometry):
+    import csv
+    import numpy as np
+    import phasecoder_research_20261130 as phase
+    from phasecoder_paperfaithful_20261202 import check_frozen_gain
+
+    if "mic_mask" in geometry:
+        raise ValueError("PhaseCoder uses all eight selected microphone coordinates")
+    xyz = coordinates(geometry, 8)
+    pcm = subprocess.check_output(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", audio,
+                                   "-f", "f32le", "-"])
+    x = np.frombuffer(pcm, dtype="<f4").reshape(-1, 8)
+    if not np.isfinite(x).all():
+        raise ValueError("expected finite waveform")
+    if len(x) < phase.FRAME:
+        raise ValueError("PhaseCoder requires at least 4000 samples")
+    design = check_frozen_gain()["design"] if args.gain == "causal" else None
+    model = phase.pv.Model()
+    embeddings = model.embeddings(xyz)
+    if not np.isfinite(embeddings).all():
+        raise ValueError("The released PhaseCoder microphone embedding is non-finite. Check for a microphone at the array centroid.")
+    history = deque(maxlen=design["M_frames"] + 1) if design else None
+    path = work / "azimuth.csv"
+    with path.open("w", newline="") as f:
+        rows = csv.writer(f)
+        rows.writerow(["start_s", "end_s", "class", "azimuth_deg", "gain_db"])
+        for i in range(len(x) // phase.FRAME):
+            frame = x[i * phase.FRAME:(i + 1) * phase.FRAME]
+            gain = 0.0
+            if design:
+                history.append(phase.frame_powers(frame, 1)[0])
+                gain = phase.causal_gain_db(np.asarray(history), design["G_max_db"])[-1]
+            features = model.features(frame[None] * np.float32(10 ** (gain / 20)))
+            post = np.asarray(model.checkpoint_utils.eval_step(model.model, features, embeddings)[0])
+            if post.shape != (1, 38) or not np.isfinite(post).all():
+                raise ValueError("invalid PhaseCoder azimuth posteriors")
+            label = post.argmax()
+            angle = "" if label == phase.NO_SOURCE else phase.pv.GRIDS["signed"](label)
+            rows.writerow([i * 0.25, (i + 1) * 0.25, label, angle, gain])
+    return path
+
+
+def main():
+    args = arguments()
+    args.audio = args.audio.absolute()
+    output = args.output.absolute()
+    if os.path.lexists(output):
+        raise FileExistsError(f"output already exists: {output}")
+    if hasattr(args, "geometry"):
+        args.geometry = args.geometry.absolute()
+    if hasattr(args, "activity_rttm"):
+        args.activity_rttm = args.activity_rttm.resolve(strict=True)
+    sys.path.insert(0, str(BASE / "recipes"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        work = Path(tmp)
+        os.chdir(work)
+        audio = prepare_audio(args, work)
+        if hasattr(args, "geometry"):
+            geometry = json.loads(args.geometry.read_text())
+            if not isinstance(geometry, dict):
+                raise ValueError('expected a geometry object containing "mic_xyz"')
+            if args.uma16_channels and geometry.get("uma16_channels", args.uma16_channels) != args.uma16_channels:
+                raise ValueError("UMA16 channel order differs from the geometry file")
+            infer = localize if args.model == "phasecoder" else extract_target
+            result = infer(args, audio, work, geometry)
+        elif args.model in ("dicow", "dixtral"):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            if args.model == "dicow":
+                from dicow_recording import transcribe
+                result = transcribe(audio, args.activity_rttm, args.conditioning, work, ART)
+            else:
+                from dixtral_recording import run as transcribe
+                # The release loads custom model code from its pinned HF snapshot.
+                os.environ["HF_MODULES_CACHE"] = str(work / "hf-modules")
+                transcript = transcribe(audio, args.activity_rttm, conditioning=args.conditioning)
+                result = work / "transcript.json"
+                result.write_text(json.dumps(transcript, ensure_ascii=False, indent=2) + "\n")
+        else:
+            result = diarization(args, audio, work)
+        os.link(result, output)  # Publish only a complete file. Concurrent calls cannot overwrite it.
+    print(output)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))

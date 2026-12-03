@@ -1,0 +1,70 @@
+{
+  "script_sha256": "c99b34c34e4e535259915b65c131decd66dc122b0e823fcf31ecdd1b314312d7",
+  "affinity": [
+    8,
+    9
+  ],
+  "memory_max": 6442450944,
+  "cgroup_peak": 1468919808,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "torch": "2.8.0+cu128",
+  "cuda_visible": "",
+  "fixture": "local random save_pretrained Gemma3n + WordLevel tokenizer, real bf16 from_pretrained branch, 1024-entry vocabulary, 188 spatial + 188 audio tokens, two microbatches per step",
+  "attempts": [
+    "uninterrupted",
+    "SIGKILL during step-2 torch.save then fresh process",
+    "--max-steps 1 then fresh process"
+  ],
+  "rollback_step": 1,
+  "identical_checkpoint_fields": [
+    "proj",
+    "lora",
+    "opt",
+    "state",
+    "rng",
+    "plan"
+  ],
+  "identical_losses": [
+    7.00122332572937,
+    6.870201826095581,
+    6.855641841888428
+  ],
+  "completed_state": {
+    "stage": 2,
+    "step_in_stage": 0,
+    "global_step": 3,
+    "done": true
+  },
+  "gradients_and_freezes": {
+    "gradients": [
+      {
+        "lora_A_nonzero": 0,
+        "lora_B_nonzero": 42
+      },
+      {
+        "lora_A_nonzero": 42,
+        "lora_B_nonzero": 42
+      },
+      {
+        "lora_A_nonzero": 42,
+        "lora_B_nonzero": 42
+      }
+    ],
+    "changed_lora": 84,
+    "trainable_language_tensors": 84,
+    "frozen_tensors_compared": 212,
+    "audio_buffers_compared": 18,
+    "projector_tensors_changed": 4
+  },
+  "cpu_ple_parent_meta_transfer": true,
+  "old_tiny_artifact_hashes": {
+    "resume.pt": "537ff98b492ac36e28c14a5e6d6cfeceba11075df4d8c2779af3fd250fa0b921",
+    "eval-sft-test-limit2.jsonl": "58e7b4cacb1574079e46800d267b6ee6f629a5eb54a6db0e2b40a5cfd4928f3e",
+    "eval-baseline-test-limit2.jsonl": "58e7b4cacb1574079e46800d267b6ee6f629a5eb54a6db0e2b40a5cfd4928f3e",
+    "train.jsonl": "d6010dbc05f441e38e1db6d1c889338eb38d62d58081737bded6c1a5aaa226c4"
+  },
+  "byte_identical_inference": {
+    "baseline": "58e7b4cacb1574079e46800d267b6ee6f629a5eb54a6db0e2b40a5cfd4928f3e",
+    "sft": "58e7b4cacb1574079e46800d267b6ee6f629a5eb54a6db0e2b40a5cfd4928f3e"
+  }
+}

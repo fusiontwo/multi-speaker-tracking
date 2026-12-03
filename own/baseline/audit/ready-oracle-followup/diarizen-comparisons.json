@@ -1,0 +1,301 @@
+{
+  "official_completed": [
+    "A-b4",
+    "B-b4",
+    "smoke"
+  ],
+  "README_example": {
+    "official": {
+      "path": ".artifacts/env/diarizen-official-torch211/check/smoke/EN2002a_30s.rttm",
+      "sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+      "turns": 13,
+      "speakers": 4,
+      "wav_sha256": "55aa90540de2a01e6824ee2862d08763026d1752a3d7f6f8870015c74424e900",
+      "call": "from_pretrained",
+      "batch": 32
+    },
+    "comparisons": [
+      {
+        "path": ".artifacts/outputs/diarizen-gpu-example/EN2002a_30s.rttm",
+        "sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+        "turns": 13,
+        "speakers": 4,
+        "version": "2.8.0",
+        "device": "GPU",
+        "batch": 32,
+        "same_bytes": true
+      },
+      {
+        "path": ".artifacts/outputs/diarizen-gpu-batch4-smoke/EN2002a_30s.rttm",
+        "sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+        "turns": 13,
+        "speakers": 4,
+        "version": "2.8.0",
+        "device": "GPU",
+        "batch": 4,
+        "same_bytes": true
+      },
+      {
+        "path": ".artifacts/outputs/diarizen-example-2/EN2002a_30s.rttm",
+        "sha256": "7e9fc8cb387fc03e2bd875e1488166190a3a8d55600112257354897baf03086b",
+        "turns": 13,
+        "speakers": 4,
+        "version": "2.1.1+cpu",
+        "device": "CPU (earlier venv)",
+        "batch": 32,
+        "same_bytes": true
+      }
+    ]
+  },
+  "AISHELL4": {
+    "reference": {
+      "path": ".artifacts/env/diarizen-official-torch211/check/compare/reference.L_R004S02C01.rttm",
+      "sha256": "e5f4e9fc9051b8e13e3bec00795ceeae140d35b2325ef2b0b8750a06b4fa863e",
+      "turns": 535,
+      "speakers": 7
+    },
+    "conversions": {
+      "A": {
+        "official": {
+          "path": ".artifacts/env/diarizen-official-torch211/check/A-b4/L_R004S02C01.rttm",
+          "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+          "turns": 402,
+          "speakers": 6,
+          "wav_sha256": "3a071f45cd21662ca55fed744de2ced36441f669378dff21f7f3a7743bb3dcea",
+          "call": "constructor with config_parse (batch override)",
+          "batch": 4
+        },
+        "pcm16_sha256": "6d6ed3444acd8488a1cf93145810f10ca0e899afd1f1f0f36541f1a168d0d9c8",
+        "original_source_sha256": "3fc6e1297e1b7c288e2766c6527d4e422594dd14885e42c7da192f9b808e8d9c",
+        "archived_wav": ".artifacts/env/diarizen-official-torch211/check/inputs/L_R004S02C01.A.wav",
+        "original_flac_present": true,
+        "official_DER_pct": 9.176541340288805,
+        "comparisons": {
+          "cpu": {
+            "path": ".artifacts/outputs/diarizen-sox-crossover-cpu/primary/L_R004S02C01.rttm",
+            "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+            "turns": 402,
+            "speakers": 6,
+            "batch": 4,
+            "same_bytes": true,
+            "DER_pct": 9.176541340288805,
+            "pairwise_DER_vs_official_pct": 0.0,
+            "only_official": [],
+            "only_comparator": []
+          },
+          "gpu": {
+            "path": ".artifacts/outputs/diarizen-aishell4-sox/L_R004S02C01.rttm",
+            "sha256": "4207a4f96856e2239b75d0108a359fae9df45981e6160d97ee00f572375129be",
+            "turns": 401,
+            "speakers": 6,
+            "batch": 4,
+            "same_bytes": false,
+            "DER_pct": 9.176541340288805,
+            "pairwise_DER_vs_official_pct": 0.008024337551254,
+            "only_official": [
+              "SPEAKER L_R004S02C01 1 2198.432 0.180 <NA> <NA> 5 <NA> <NA>",
+              "SPEAKER L_R004S02C01 1 2198.613 0.260 <NA> <NA> 2 <NA> <NA>"
+            ],
+            "only_comparator": [
+              "SPEAKER L_R004S02C01 1 2198.432 0.440 <NA> <NA> 2 <NA> <NA>"
+            ]
+          }
+        }
+      },
+      "B": {
+        "official": {
+          "path": ".artifacts/env/diarizen-official-torch211/check/B-b4/L_R004S02C01.rttm",
+          "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+          "turns": 405,
+          "speakers": 5,
+          "wav_sha256": "02c756aa281f15a28fc1b849760217ba3800ff38f7918ef6b094ff6a59ca57d2",
+          "call": "constructor with config_parse (batch override)",
+          "batch": 4
+        },
+        "pcm16_sha256": "923f7065e270d411f7b6a57738936cace13f118b4fc108b96c18c4e4f65573f8",
+        "original_source_sha256": "3fc6e1297e1b7c288e2766c6527d4e422594dd14885e42c7da192f9b808e8d9c",
+        "archived_wav": ".artifacts/env/diarizen-official-torch211/check/inputs/L_R004S02C01.B.wav",
+        "original_flac_present": false,
+        "official_DER_pct": 12.037690888813602,
+        "comparisons": {
+          "cpu": {
+            "path": ".artifacts/outputs/diarizen-sox-crossover-cpu/repeat/L_R004S02C01.rttm",
+            "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+            "turns": 405,
+            "speakers": 5,
+            "batch": 4,
+            "same_bytes": true,
+            "DER_pct": 12.037690888813602,
+            "pairwise_DER_vs_official_pct": 0.0,
+            "only_official": [],
+            "only_comparator": []
+          },
+          "gpu": {
+            "path": ".artifacts/outputs/diarizen-independent-aishell4/L_R004S02C01.rttm",
+            "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+            "turns": 405,
+            "speakers": 5,
+            "batch": 4,
+            "same_bytes": true,
+            "DER_pct": 12.037690888813602,
+            "pairwise_DER_vs_official_pct": 0.0,
+            "only_official": [],
+            "only_comparator": []
+          }
+        }
+      }
+    },
+    "changed_pcm16_samples": 16035832,
+    "max_abs_pcm16_units": 2,
+    "B_against_A_official_pairwise_DER_pct": 3.769542789118645
+  },
+  "supplementary_28_README_calls": [
+    {
+      "input": "A",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 4,
+      "recorded_embedding_batch": null,
+      "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+      "same_hash_as_official_211": true,
+      "evidence": "prior receipt only"
+    },
+    {
+      "input": "B",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 4,
+      "recorded_embedding_batch": null,
+      "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+      "same_hash_as_official_211": true,
+      "evidence": "prior receipt only"
+    },
+    {
+      "input": "A",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 16,
+      "recorded_embedding_batch": null,
+      "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "B",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 16,
+      "recorded_embedding_batch": null,
+      "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "A",
+      "device": "cpu",
+      "segmentation_batch": 32,
+      "recorded_embedding_batch": null,
+      "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+      "same_hash_as_official_211": true,
+      "evidence": "prior receipt only"
+    },
+    {
+      "input": "A",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 8,
+      "recorded_embedding_batch": null,
+      "sha256": "9679f4632e60daa1be8af188936444c77eb532e86f5b6e04e0539ffe81e2d98f",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "B",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 8,
+      "recorded_embedding_batch": null,
+      "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "A",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 32,
+      "recorded_embedding_batch": 32,
+      "sha256": "4207a4f96856e2239b75d0108a359fae9df45981e6160d97ee00f572375129be",
+      "same_hash_as_official_211": false,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "B",
+      "device": "NVIDIA GeForce RTX 5080",
+      "segmentation_batch": 32,
+      "recorded_embedding_batch": 32,
+      "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    },
+    {
+      "input": "B",
+      "device": "cpu",
+      "segmentation_batch": 32,
+      "recorded_embedding_batch": null,
+      "sha256": "b85b8bd4a0c6cdc1d2e46476ba90654c92c17f7659a25d8c61af594986dc7c71",
+      "same_hash_as_official_211": true,
+      "evidence": "RTTM rehashed"
+    }
+  ],
+  "ready_28_AB": {
+    "diarizen-b32-sdm": {
+      "count": 16,
+      "stored_DER_pct": 13.987287980526359
+    },
+    "diarizen-b32-alimeeting": {
+      "count": 20,
+      "stored_DER_pct": 12.48544739855105
+    },
+    "diarizen-b32-nsf": {
+      "count": 160,
+      "stored_DER_pct": 17.88823739151747
+    },
+    "diarizen-b32-msdwild": {
+      "count": 490,
+      "stored_DER_pct": 15.58000259864665
+    },
+    "diarizen-b32-voxconverse": {
+      "count": 232,
+      "stored_DER_pct": 9.187083435176307
+    },
+    "diarizen-v2-b32-sdm": {
+      "count": 16,
+      "stored_DER_pct": 13.920709056908523
+    },
+    "diarizen-v2-b32-alimeeting": {
+      "count": 20,
+      "stored_DER_pct": 10.744949128895616
+    },
+    "diarizen-v2-b32-nsf": {
+      "count": 160,
+      "stored_DER_pct": 16.72798709010869
+    },
+    "diarizen-v2-b32-msdwild": {
+      "count": 490,
+      "stored_DER_pct": 15.749212398288433
+    },
+    "diarizen-v2-b32-voxconverse": {
+      "count": 232,
+      "stored_DER_pct": 9.161971184590305
+    }
+  },
+  "earlier_local_211_EN2002b": {
+    "old": {
+      "path": ".artifacts/outputs/diarizen-ami-sdm/EN2002b.rttm",
+      "sha256": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4",
+      "turns": 559,
+      "speakers": 4
+    },
+    "ready": {
+      "path": ".artifacts/outputs/diarizen-b32-sdm/EN2002b.rttm",
+      "sha256": "49fe5c94b36a42a95c580760aaa17e92aa30d457a00c31de865d9626be565ba4",
+      "turns": 559,
+      "speakers": 4
+    },
+    "matched_audio_sha256": "e3650cc84250caa0992ac0398f4a3127a8c14ed2c93edc10535245335cc41077"
+  }
+}

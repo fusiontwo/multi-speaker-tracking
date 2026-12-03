@@ -1,0 +1,101 @@
+{
+  "device": "CPU",
+  "direct_sha256": "4368ee47602efdcfad7b6398393c2b2ce3dfd57485e9913f2a0599abf1967114",
+  "models": {
+    "BUT-FIT/DiCoW_v3_3": "c34b64d9a9c5148c65fd355bb188d60343a6b44f",
+    "BUT-FIT/diarizen-wavlm-large-s80-md": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+    "pyannote/wespeaker-voxceleb-resnet34-LM": "837717ddb9ff5507820346191109dc79c958d614"
+  },
+  "inputs": {
+    "nsf": {
+      "cuts": 160,
+      "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "manifest_sha256": "402ff9728eb38260dbd4f17e0c0d38045ede50744a0d58b518eff9cc9a4e1226",
+      "ordered_cut_session_sha256": "12efba717e86030ec2e93a4cfebe87b9c26473e0bfde261e5d86b3cbfe989e0e",
+      "sources": 160,
+      "source_bytes": 1920053440,
+      "source_sha256": "73a31536f5d45b0fc1a271071bc50418191f925e40d4d1f980fb868bec3897af",
+      "oracle_speaker_items": 758,
+      "audio_seconds": 60001.45000000001,
+      "oracle_speaker_seconds": 288171.9797499999
+    },
+    "libri3-both": {
+      "cuts": 3000,
+      "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/librimix/librimix_cutset_libri3mix_test-clean_noisy.jsonl.gz",
+      "manifest_sha256": "887f7767e3ba0b80d6fda8fa4ac5bee91ee6ebdd508fc3e5e174a84661ca8ebd",
+      "ordered_cut_session_sha256": "31de37b6e7eb8926fa2679ed546e81073df3e0c6a16c541e954094af55a4b030",
+      "sources": 4095,
+      "source_bytes": 1178687491,
+      "source_sha256": "81f25bbcf51a9ba9d85e7960843a664c2ad4054ee70fab11d39c35747d092938",
+      "oracle_speaker_items": 9000,
+      "audio_seconds": 27008.186312500035,
+      "oracle_speaker_seconds": 81024.55893750016
+    }
+  },
+  "installations": {
+    "a": {
+      "configs": {
+        "nsf/oracle": "DiCoW_v3_3_beam_joint",
+        "nsf/diar": "DiCoW_v3_3_beam_joint_diar",
+        "libri3-both/oracle": "DiCoW_v3_3_beam_joint",
+        "libri3-both/diar": "DiCoW_v3_3_beam_joint_diar"
+      },
+      "driver_samples": {
+        "nsf": {
+          "cut": "sdm_MTG_32009_sc_meetup_0-14",
+          "seconds": 996.1612523059885,
+          "rttms": 1,
+          "rttm_sha256": "979b8138b5979535df15262a5367027ff73e00d810b18c87c56f104a993f84d7",
+          "mask_sha256": "a91669d434e70e5d89fea80e0d7ae24ca5dc5486e400802bcadb26f7a19c25e0",
+          "mask_items": 4
+        },
+        "libri3-both": {
+          "cut": "1188-133604-0005_4446-2275-0035_1580-141083-0026",
+          "seconds": 8.190006218996132,
+          "rttms": 1,
+          "rttm_sha256": "0434388a74cb832381dc3d96d0edb09c6768d6a8b72ea496338b601ac6c09641",
+          "mask_sha256": "0fd2f16d14e61fce1d52a5e8f43a9d97321ffeec5268e3dde67e2a02f98e4228",
+          "mask_items": 2
+        }
+      }
+    },
+    "b": {
+      "configs": {
+        "nsf/oracle": "DiCoW_v3_3_beam_joint",
+        "nsf/diar": "DiCoW_v3_3_beam_joint_diar",
+        "libri3-both/oracle": "DiCoW_v3_3_beam_joint",
+        "libri3-both/diar": "DiCoW_v3_3_beam_joint_diar"
+      },
+      "driver_samples": {
+        "libri3-both": {
+          "cut": "1188-133604-0005_4446-2275-0035_1580-141083-0026",
+          "seconds": 8.504437604016857,
+          "rttms": 1,
+          "rttm_sha256": "0434388a74cb832381dc3d96d0edb09c6768d6a8b72ea496338b601ac6c09641",
+          "mask_sha256": "96a9b6444c5a823f86cdc2fc5f0bba3bf1e77a62692344173e9fe217107039b3",
+          "mask_items": 2
+        }
+      }
+    }
+  },
+  "official_target_scores_computed": 0,
+  "nsf_publisher_wavs_matched": 160,
+  "archived_nsf_pilot_reader": {
+    "sessions": 1,
+    "tcp_errors": 179,
+    "tcp_length": 1431,
+    "tcpWER_percent": 12.508735150244584,
+    "trainer_seconds": 64.8998,
+    "table": "/home/yereum/speech-official-XyMSS1/outputs/dicow-official-tree-torch270-nsf-oracle/attempt-001/decode/exp/DiCoW_v3_3_beam_joint/test_reference/0/all_session_wer.csv",
+    "table_sha256": "f2c63a6403844ee62bbb5136c1f62ebfa43742ba0ec737de747aad45ab9b67be",
+    "log_sha256": "bdfb380766cb046cdf8364fa662b6da30b2242f535da9ce58cdb221c1a2a2f96"
+  },
+  "archived_pilot_rejected_as_full": true,
+  "mixed_driver_render": {
+    "matched": 3000,
+    "publisher_csv_blob": "49ecb6faa8d8a1d9d0f982647f90432f388ef4d6",
+    "extended": 489,
+    "max_wav_bytes": 669004,
+    "seconds": 15.953871710022213
+  }
+}

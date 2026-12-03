@@ -1,0 +1,9 @@
+# Full-scene dITD check
+
+The primary comparison is the variable-array checkpoint on Table 1's unmatched 9–10-microphone condition. Use every released two-second scene in `9ch_unmatch` and `10ch_unmatch`, IDs 000000–000499 per subset. The positive control is the same checkpoint on all 500 `1_4ch_fixed` scenes with a public per-scene author CSV. Also test a known one-sample delay and a polarity inversion to catch lag-sign and absolute-correlation mistakes.
+
+Use release `pact.inference.extract`, CPU FP32 batch one, two model threads, full ordered geometry and waveform, and the supplied azimuth. Strict-load epoch 85. For 9 and 10 mics use the existing config which changes only the validation cap from 8 to 10. Each forward receives precisely 9 or 10 channels. The target enters only the scorer. No setting is chosen by agreement with a score.
+
+Independently implement real GCC-PHAT with NumPy float64, the release float32 normalization epsilon, FFT padded to the next power of two above or equal to the sum of signal lengths, and first signed correlation maximum among lags −8…+8. Compute the absolute difference between prediction and reference lags on each unordered pair and multiply by 125 µs. Average within each scene, then across scenes. Check against the released PyTorch scorer on identical CPU waveforms. Keep all lag differences, equality counts, exact maxima ties and the share of pair peaks with relative top-two gap below 1%. Compare with local batch-8 AMP per-scene exports A/B by subset and ID, and separately with public author rows where available. The previously known pooled figures are 7.35417 µs for the local AMP evaluation and 6.89 µs in the paper. Neither constitutes an author scene label.
+
+Retain compact scene records and raw integer pair lags, input/output hashes and provenance. Recompute summaries from those records. No audio exports, GPU allocations, model updates or changes to paper/Strict tolerances.

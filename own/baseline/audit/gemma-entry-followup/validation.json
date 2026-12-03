@@ -1,0 +1,93 @@
+{
+  "scope": "CPU fixtures and read-only spec counts",
+  "required_disk_fixture_bytes": {
+    "download": 72740000000,
+    "train": 54000000000,
+    "eval": 54000000000,
+    "controls": 54000000000,
+    "publication": 54000000000
+  },
+  "admission": {
+    "reject_changed_snapshot": true,
+    "reject_unfinished_wrong_revision_wrong_plan": true
+  },
+  "publication": {
+    "fixture_ids": 12,
+    "arrival_offsets": [
+      10,
+      4,
+      0,
+      8,
+      2,
+      6
+    ],
+    "expected_offsets": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "both_original_scorers": true,
+    "preserved_on_retry": true,
+    "sha256": "4e95a375c1ddab0ec346e96108685df4f3df2a09d5673842a52fe516664d53f5"
+  },
+  "inference": {
+    "backbone": "Gemma3nForConditionalGeneration",
+    "device": "cpu",
+    "max_new": 2,
+    "generations": {
+      "baseline": 4,
+      "sft": 4,
+      "zero": 4,
+      "shuffle": 4,
+      "different_audio": 4,
+      "rotate90": 3,
+      "query": 1
+    },
+    "post_projection_zero": true,
+    "prompt_audio_spatial_hash_checks": true
+  },
+  "local_manifest_counts": {
+    "test": {
+      "sft": {
+        "T1": 512,
+        "T2": 512,
+        "T3": 512,
+        "T4": 512
+      },
+      "rotate90": {
+        "T1": 128,
+        "T2": 128,
+        "T3": 128
+      },
+      "query": {
+        "T4": 493
+      }
+    },
+    "rsl": {
+      "sft": {
+        "T1": 512,
+        "T3": 512,
+        "T4": 512,
+        "T2": 512
+      },
+      "rotate90": {
+        "T1": 128,
+        "T2": 128
+      },
+      "query": {
+        "T4": 500
+      }
+    }
+  },
+  "different_audio_derangement_ids": {
+    "test": 2048,
+    "rsl": 2048
+  },
+  "local_rotation_index_ids": {
+    "test": 384,
+    "rsl": 256
+  }
+}

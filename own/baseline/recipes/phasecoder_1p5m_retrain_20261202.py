@@ -9,6 +9,11 @@ recipes/phasecoder_trackb_20261130.py) with the paper's Small configuration (emb
 forward_logits() repeats PhasecoderModel.__call__ line by line without the final softmax, and `verify6m` proves on the
 released 6M checkpoint that softmax(forward_logits) equals the official forward bit for bit (CPU).
 
+Training is a step-indexed stream. state.json commits the next data step, speech-pool schedule and both checkpoint
+files after a full accumulated AdamW update. A restart replays any later work, including prefetched batches.
+Speech pools rotate every validation interval. Time-only checkpoints allow resume; scheduled validations and the
+terminal Stage-1 validation determine the Stage-2 starting weights. Older saved candidates retain their eligibility.
+
 Subcommands
   verify6m   official 6M checkpoint through the training-side construction vs the existing evaluation path (CPU; GPU optional)
   rirgen     RIR ring generator (CPU, pyroomacoustics): shards of 64 rooms, deterministic per shard id; keeps a disk ring
@@ -20,6 +25,7 @@ Subcommands
   status     print the training state
 """
 import argparse
+from contextlib import contextmanager
 import dataclasses
 import datetime
 import hashlib
@@ -27,6 +33,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import sys
 import threading
 import time
@@ -80,11 +87,26 @@ def now_kst():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec='seconds')
 
 
-def write_json(path, doc):
+@contextmanager
+def atomic_output(path, mode):
+    """Publish a closed, durable payload in the same directory (one trainer per run)."""
     path = Path(path)
-    tmp = path.with_suffix(path.suffix + '.tmp')
-    tmp.write_text(json.dumps(doc, indent=1) + '\n')
+    tmp = path.with_name(path.name + '.tmp')
+    with tmp.open(mode) as f:
+        yield f
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    parent = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+
+
+def write_json(path, doc):
+    with atomic_output(path, 'w') as f:
+        f.write(json.dumps(doc, indent=1) + '\n')
 
 
 def mem_available_kb():
@@ -132,6 +154,8 @@ def make_room(seed):
     >= 0.1 m. Training uses a random subset of 3-8 of the 8 microphones (i.i.d. points -> any subset is i.i.d. too)."""
     import numpy as np
     import pyroomacoustics as pra
+    # Parallel image-source accumulation can change even the stored float16 RIR.
+    pra.constants.set('num_threads', 1)
     rng = np.random.default_rng(seed)
     while True:
         rt60 = float(np.exp(rng.uniform(np.log(0.08), np.log(1.42))))
@@ -181,7 +205,7 @@ def _room_job(args):
     return room_id, make_room([seed_base, room_id])
 
 
-def write_shard(path, rooms):
+def write_shard(path, rooms, expected_sha256=None):
     import numpy as np
     flat, off, length, mics, src, room, pair, rt60, order, dims, cuts = [], [0], [], [], [], [], [], [], [], [], []
     for rid, r in rooms:
@@ -198,11 +222,15 @@ def write_shard(path, rooms):
             order.append((r['max_order'], r['order_used']))
             dims.append(r['dims'])
             cuts.append(r['cut_full'][k])
-    tmp = path.with_name(path.name + '.tmp.npz')
-    np.savez(tmp, rir=np.concatenate(flat), off=np.array(off, np.int64), length=np.array(length, np.int32),
-             mics=np.array(mics), src=np.array(src), room=np.array(room, np.int64), pair=np.array(pair, np.int32),
-             rt60=np.array(rt60), order=np.array(order, np.int32), dims=np.array(dims), cuts=np.array(cuts, np.int64))
-    os.replace(tmp, path)
+    with atomic_output(path, 'w+b') as stream:
+        np.savez(stream, rir=np.concatenate(flat), off=np.array(off, np.int64), length=np.array(length, np.int32),
+                 mics=np.array(mics), src=np.array(src), room=np.array(room, np.int64), pair=np.array(pair, np.int32),
+                 rt60=np.array(rt60), order=np.array(order, np.int32), dims=np.array(dims), cuts=np.array(cuts, np.int64))
+        if expected_sha256:
+            stream.seek(0)
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != expected_sha256:
+                Path(stream.name).unlink()
+                raise ValueError(f'Regenerated RIR differs from the historical shard digest: {path}')
 
 
 def shard_stats(j, path):
@@ -234,21 +262,48 @@ def ring_needed(data_step, sps, window):
 
 
 def cmd_rirgen(args):
-    import multiprocessing as mp
+    import fcntl
     RING.mkdir(parents=True, exist_ok=True)
-    log = open(OUT / 'rirgen.log', 'a')
-    print(f'start {now_kst()} workers={args.workers} pid={os.getpid()}', file=log, flush=True)
-    j = 0
-    while shard_path(j).exists():
-        j += 1
+    # POSIX process locks release on trainer death, including with forked workers.
+    with (RING / '.writer.lock').open('a') as stream:
+        fcntl.lockf(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        generate_ring(args)
+
+
+def generate_ring(args):
+    import multiprocessing as mp
+    from importlib.metadata import version
+    with open(OUT / 'rirgen.log', 'a') as log:
+        print(f'start {now_kst()} workers={args.workers} pid={os.getpid()}', file=log, flush=True)
     stats_p = OUT / 'ring-shards.jsonl'
-    done = {json.loads(l)['shard'] for l in stats_p.read_text().splitlines()} if stats_p.exists() else set()
-    with open(stats_p, 'a') as fs:
-        for p in sorted(RING.glob('shard-*.npz')):
+    with open(stats_p, 'a+') as fs:
+        fs.seek(0)
+        done = {}
+        while True:
+            offset = fs.tell()
+            line = fs.readline()
+            if not line:
+                break
+            if not line.endswith('\n'):           # interrupted append; recover from the published shard below
+                fs.seek(offset)
+                fs.truncate()
+                break
+            record = json.loads(line)
+            idx, digest = record['shard'], record.get('sha256')
+            if done.get(idx) and digest and done[idx] != digest:
+                raise ValueError(f'Conflicting historical digests for RIR shard {idx}')
+            done[idx] = digest or done.get(idx)
+        for p in sorted(RING.glob('shard-*[0-9].npz')):
             k = int(p.stem.split('-')[1])
             if k not in done:
-                fs.write(json.dumps(shard_stats(k, p)) + '\n')
-    with mp.get_context('fork').Pool(args.workers, maxtasksperchild=8) as pool:
+                record = shard_stats(k, p)
+                fs.write(json.dumps(record) + '\n')
+                done[k] = record['sha256']
+            elif done[k]:
+                with p.open('rb') as stream:
+                    if hashlib.file_digest(stream, 'sha256').hexdigest() != done[k]:
+                        raise ValueError(f'Existing RIR differs from the historical shard digest: {p}')
+    with open(OUT / 'rirgen.log', 'a') as log, mp.get_context('fork').Pool(args.workers, maxtasksperchild=8) as pool:
         while True:
             prog = json.loads((TRAIN / 'progress.json').read_text()) if (TRAIN / 'progress.json').exists() else {}
             if prog.get('complete'):
@@ -258,11 +313,14 @@ def cmd_rirgen(args):
             sps, window = (plan['steps_per_shard'], plan['ring_window']) if plan else (10 ** 9, CFG['ring_window'])
             lo_ck, hi = ring_needed(int(prog.get('checkpoint_data_step', 0)), sps, window)
             _, hi_now = ring_needed(int(prog.get('data_step', 0)), sps, window)
-            for old in sorted(RING.glob('shard-*.npz')):                # delete what no restart can need any more
+            for old in sorted(RING.glob('shard-*[0-9].npz')):           # skip interrupted .tmp.npz writes
                 k = int(old.stem.split('-')[1])
                 if k < lo_ck - 2:
                     old.unlink()
                     print(f'deleted shard {k} {now_kst()}', file=log, flush=True)
+            j = lo_ck
+            while shard_path(j).exists():
+                j += 1
             if j > max(hi, hi_now) + args.ahead:
                 time.sleep(5)
                 continue
@@ -277,12 +335,16 @@ def cmd_rirgen(args):
             t0 = time.time()
             ids = [(SEED_TRAIN, j * ROOMS_PER_SHARD + i) for i in range(ROOMS_PER_SHARD)]
             rooms = sorted(pool.imap_unordered(_room_job, ids), key=lambda r: r[0])
-            write_shard(shard_path(j), rooms)
-            with open(stats_p, 'a') as fs:
-                fs.write(json.dumps(shard_stats(j, shard_path(j))) + '\n')
+            write_shard(shard_path(j), rooms, done.get(j))
+            if not done.get(j):
+                record = dict(shard_stats(j, shard_path(j)), renderer=version('pyroomacoustics'), renderer_threads=1)
+                with open(stats_p, 'a') as fs:
+                    fs.write(json.dumps(record) + '\n')
+                    fs.flush()
+                    os.fsync(fs.fileno())
+                done[j] = record['sha256']
             print(f'shard {j} {time.time() - t0:.1f}s {shard_path(j).stat().st_size / 1e6:.1f}MB {g} {now_kst()}',
                   file=log, flush=True)
-            j += 1
 
 
 def cmd_valbank(args):
@@ -358,10 +420,10 @@ def load_pool(files, threads=6):
     return [x for x in out if len(x) >= FRAME]
 
 
-def train_pool_files(segment, n):
+def train_pool_files(segment, n, seed=SEED_TRAIN):
     import numpy as np
     files = libri_files('train-clean-100')
-    perm = np.random.default_rng([SEED_TRAIN, 7]).permutation(len(files))
+    perm = np.random.default_rng([seed, 7]).permutation(len(files))
     start = (segment * n) % len(files)
     idx = [perm[(start + i) % len(files)] for i in range(n)]
     return [files[i] for i in idx]
@@ -607,9 +669,8 @@ def tree_save(path, tree):
     leaves, _ = jax.tree_util.tree_flatten_with_path(tree)
     arrs = {f'{i:04d}': np.asarray(v) for i, (_, v) in enumerate(leaves)}
     names = [jax.tree_util.keystr(p) for p, _ in leaves]
-    tmp = Path(str(path) + '.tmp.npz')
-    np.savez(tmp, __names__=np.array(names), **arrs)
-    os.replace(tmp, path)
+    with atomic_output(path, 'wb') as f:
+        np.savez(f, __names__=np.array(names), **arrs)
 
 
 def tree_load(path, like):
@@ -724,25 +785,35 @@ def to_device(batch):
 class Producer(threading.Thread):
     """Background thread: deterministic micro-batches for data steps start, start+1, ... (rng seeded by the data step)."""
 
-    def __init__(self, start, win, pool, esc, plan, depth=2):
+    def __init__(self, start, win, esc, plan, sampler, depth=2):
         super().__init__(daemon=True)
-        self.step, self.win, self.pool, self.esc, self.plan = start, win, pool, esc, plan
+        self.step, self.win, self.esc, self.plan, self.sampler = start, win, esc, plan, sampler
+        self.pool_id, self.pool = None, None
         self.q = queue.Queue(depth)
         self.stop = False
         self.wait_s = 0.0
         self.error = None
 
+    def set_pool(self):
+        s = self.sampler
+        pool_id = s['first_pool'] + (self.step - s['first_step']) // s['steps_per_pool']
+        if pool_id != self.pool_id:
+            self.pool = None  # release decoded speech before loading the next pool
+            self.pool = load_pool(train_pool_files(pool_id, self.plan['pool_utterances'], s['seed']))
+            self.pool_id = pool_id
+
     def run(self):
         import numpy as np
         try:
             while not self.stop:
+                self.set_pool()
                 lo, hi = ring_needed(self.step, self.plan['steps_per_shard'], self.plan['ring_window'])
                 self.wait_s += self.win.set(list(range(lo, hi + 1)))
-                rng = np.random.default_rng([SEED_TRAIN, 1, self.step])
+                rng = np.random.default_rng([self.sampler['seed'], 1, self.step])
                 micro = []
-                for _ in range(CFG['accumulation']):
+                for _ in range(self.plan['accumulation']):
                     C = int(rng.integers(3, 9))
-                    micro.append(assemble(rng, C, CFG['micro_batch'], self.win, self.pool, self.esc))
+                    micro.append(assemble(rng, C, self.plan['micro_batch'], self.win, self.pool, self.esc))
                 self.q.put((self.step, micro))
                 self.step += 1
         except BaseException as e:          # surfaced in the main thread
@@ -811,9 +882,64 @@ def run_val(fns, params, sets):
     return out
 
 
-def cmd_train(args):
+def training_model(plan):
+    import jax
     import numpy as np
+    jax.config.update('jax_compilation_cache_dir', str(OUT / 'jax-cache'))
+    jax.config.update('jax_persistent_cache_min_compile_time_secs', 1.0)
+    assert jax.default_backend() == 'gpu', jax.default_backend()
+    hp, graphdef, params, rest, utils = build(SMALL, seed=plan['init_seed'])
+    _, _, phasecoder_model, _ = import_official()
+    check_mpe(phasecoder_model)
+    nparams = int(sum(np.prod(np.shape(v)) for v in jax.tree_util.tree_leaves(params)))
+    assert nparams == 1533253, nparams
+    return params, make_fns(graphdef, rest, hp, utils)
+
+
+def publish_progress(state):
+    # Ring GC may advance only past the cursor already published in state.json.
+    write_json(TRAIN / 'progress.json', dict(data_step=state['data_step'],
+               checkpoint_data_step=state['checkpoints'][-1]['data_step'], complete=state['complete'], kst=now_kst()))
+
+
+def recover_checkpoint_files(state):
+    checkpoints = state['checkpoints']
+    last = checkpoints[-1]
+    if any(last[k] != state[k] for k in ('stage', 'step_in_stage', 'data_step')):
+        raise ValueError('Training cursor disagrees with latest checkpoint')
+    for key in ('params', 'opt'):
+        if not (TRAIN / last[key]).is_file():
+            raise FileNotFoundError(f"Cannot resume {last['tag']}: missing committed {key} file {last[key]}")
+    # A crash can strand an unpublished payload (possibly at a step we never revisit), or the old optimizer.
+    live = {c['params'] for c in checkpoints} | {c['opt'] for c in checkpoints if not c.get('opt_deleted')}
+    for path in TRAIN.iterdir():
+        if path.name not in live and re.fullmatch(r'(params|opt)-s[12]-[0-9]{6,}\.npz(\.tmp)?', path.name):
+            path.unlink()
+
+
+def sync_cutoff_plan(plan, state):
+    cutoff = state.get('stage1_cutoff_applied')
+    if cutoff:
+        steps = int(round(cutoff['at_step'] * plan['stage2_ratio']))
+        changes = dict(stage2_steps=steps, stage2_warmup=max(1, int(round(steps * plan['stage2_warmup_ratio']))),
+                       stage2_recomputed_after_cutoff=True)
+        if any(plan.get(k) != v for k, v in changes.items()):
+            plan.update(changes)
+            write_json(TRAIN / 'plan.json', plan)
+
+
+def cmd_train(args):
+    import fcntl
     TRAIN.mkdir(parents=True, exist_ok=True)
+    directory = os.open(TRAIN, os.O_DIRECTORY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        train_segment(args)
+    finally:
+        os.close(directory)
+
+
+def train_segment(args):
     plan_p, state_p = TRAIN / 'plan.json', TRAIN / 'state.json'
     if args.init:
         assert not plan_p.exists(), 'plan exists'
@@ -838,8 +964,13 @@ def cmd_train(args):
     state = json.loads(state_p.read_text()) if state_p.exists() else dict(
         stage=1, step_in_stage=0, data_step=0, segment=0, checkpoints=[], val=[], segments=[], complete=False)
     if state.get('complete'):
+        publish_progress(state)
         print('training complete')
         sys.exit(10)
+    if state['checkpoints']:
+        recover_checkpoint_files(state)
+        sync_cutoff_plan(plan, state)
+        publish_progress(state)   # repair a crash between manifest and progress publication
     os.environ.setdefault('XLA_PYTHON_CLIENT_MEM_FRACTION', '0.16')
     assert os.environ['XLA_PYTHON_CLIENT_MEM_FRACTION'] == '0.16'
     g0 = guards('train start')
@@ -850,29 +981,31 @@ def cmd_train(args):
     esc_val = load_esc({5}) if ESC_NPZ.exists() else None
     if state['stage'] == 2:
         assert esc_train is not None
-    pool = load_pool(train_pool_files(state['segment'], plan['pool_utterances']))
-    seg['pool_utterances'] = len(pool)
-    seg['pool_seconds'] = round(sum(len(u) for u in pool) / FS)
+    # With an older manifest, start the step-indexed schedule at its exact next speech pool and RNG draw.
+    sampler = state.setdefault('sampler', dict(seed=SEED_TRAIN, first_step=state['data_step'],
+                                               first_pool=state['segment'], steps_per_pool=plan['val_every']))
+    stage_len = (state.get('stage1_cutoff_applied', {}).get('at_step', plan['stage1_steps'])
+                 if state['stage'] == 1 else plan['stage2_steps'])
+    prod = Producer(state['data_step'], Window(), esc_train if state['stage'] == 2 else None, plan, sampler)
+    if state['step_in_stage'] < stage_len:
+        prod.set_pool()
+        seg['pool_utterances'] = len(prod.pool)
+        seg['pool_seconds'] = round(sum(len(u) for u in prod.pool) / FS)
     seg['host_prep_s'] = round(time.time() - t_start, 1)
     import jax
+    import numpy as np
     import optax
-    jax.config.update('jax_compilation_cache_dir', str(OUT / 'jax-cache'))
-    jax.config.update('jax_persistent_cache_min_compile_time_secs', 1.0)
-    assert jax.default_backend() == 'gpu', jax.default_backend()
-    hp, graphdef, params, rest, utils = build(SMALL, seed=plan['init_seed'])
-    from flax import nnx
-    _, _, phasecoder_model, _ = import_official()
-    check_mpe(phasecoder_model)
-    nparams = int(sum(np.prod(np.shape(v)) for v in jax.tree_util.tree_leaves(params)))
-    assert nparams == 1533253, nparams
+    params, fns = training_model(plan)
     tx = optax.inject_hyperparams(optax.adamw)(learning_rate=plan['peak_lr'], **plan['adamw'])
     opt_state = tx.init(params)
     if state['checkpoints']:
         last = state['checkpoints'][-1]
         params = tree_load(TRAIN / last['params'], params)
         opt_state = tree_load(TRAIN / last['opt'], opt_state)
-        assert params_digest(params) == last['params_digest']
-    fns = make_fns(graphdef, rest, hp, utils)
+        if params_digest(params) != last['params_digest']:
+            raise ValueError(f"Parameter digest mismatch for {last['tag']}")
+        if 'opt_digest' in last and params_digest(opt_state) != last['opt_digest']:
+            raise ValueError(f"Optimizer digest mismatch for {last['tag']}")
     val_sets, seg['val_wave_sha256'] = build_val(fns, esc_val)
 
     @jax.jit
@@ -881,20 +1014,21 @@ def cmd_train(args):
         upd, opt_state = tx.update(grads, opt_state, params)
         return optax.apply_updates(params, upd), opt_state
 
-    def save(tag, val):
+    def save(tag, val, recovery_only=False):
         pfile, ofile = f'params-{tag}.npz', f'opt-{tag}.npz'
         tree_save(TRAIN / pfile, params)
         tree_save(TRAIN / ofile, opt_state)
-        for old in state['checkpoints']:                     # keep optimizer state only for the latest checkpoint
-            if old.get('opt') and (TRAIN / old['opt']).exists() and old['opt'] != ofile:
-                (TRAIN / old['opt']).unlink()
-                old['opt_deleted'] = True
+        previous = state['checkpoints'][-1] if state['checkpoints'] else None
+        if previous:
+            previous['opt_deleted'] = True
         state['checkpoints'].append(dict(tag=tag, stage=state['stage'], step_in_stage=state['step_in_stage'],
                                          data_step=state['data_step'], params=pfile, opt=ofile,
-                                         params_digest=params_digest(params), kst=now_kst(), val=val))
+                                         params_digest=params_digest(params), opt_digest=params_digest(opt_state), kst=now_kst(), val=val,
+                                         recovery_only=recovery_only))
         write_json(state_p, state)
-        write_json(TRAIN / 'progress.json', dict(data_step=state['data_step'], checkpoint_data_step=state['data_step'],
-                                                 complete=state['complete'], kst=now_kst()))
+        if previous:
+            (TRAIN / previous['opt']).unlink(missing_ok=True)
+        publish_progress(state)
 
     def validate():
         t0 = time.time()
@@ -909,13 +1043,11 @@ def cmd_train(args):
 
     if not state['checkpoints']:                             # step-0 reference (random init; never reported as a result)
         save('s1-000000', validate())
-    win = Window()
-    prod = Producer(state['data_step'], win, pool, esc_train if state['stage'] == 2 else None, plan)
-    prod.start()
+    if state['step_in_stage'] < stage_len:
+        prod.start()
     deadline = t_start + 60 * args.minutes
     log_every, t_log, n_log, losses_log = 200, time.time(), 0, []
-    stage_len = plan['stage1_steps'] if state['stage'] == 1 else plan['stage2_steps']
-    while True:
+    while state['step_in_stage'] < stage_len:
         item = prod.q.get()
         if item is None:
             raise prod.error
@@ -934,9 +1066,7 @@ def cmd_train(args):
         losses_log.append(loss_sum)
         n_log += 1
         if state['step_in_stage'] % 50 == 0:
-            write_json(TRAIN / 'progress.json', dict(data_step=state['data_step'],
-                                                     checkpoint_data_step=state['checkpoints'][-1]['data_step'],
-                                                     complete=False, kst=now_kst()))
+            publish_progress(state)
         if n_log == log_every:
             ls = float(np.mean([float(x) for x in losses_log])) / len(micro)
             dt = time.time() - t_log
@@ -951,25 +1081,27 @@ def cmd_train(args):
         done_stage = state['step_in_stage'] >= stage_len
         if state['stage'] == 1 and args.stage1_cutoff and not done_stage and \
                 datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime.fromisoformat(args.stage1_cutoff):
-            done_stage = True                      # registered cutoff: Stage 1 ends here, its schedule unchanged
+            done_stage = True
+            stage_len = state['step_in_stage']
             state['stage1_cutoff_applied'] = dict(at_step=state['step_in_stage'], planned=plan['stage1_steps'], kst=now_kst())
-            plan['stage2_steps'] = int(round(state['step_in_stage'] * CFG['stage2_ratio']))
-            plan['stage2_warmup'] = max(1, int(round(plan['stage2_steps'] * CFG['stage2_warmup_ratio'])))
-            plan['stage2_recomputed_after_cutoff'] = True
-            write_json(plan_p, plan)
         out_of_time = time.time() > deadline
-        if state['step_in_stage'] % plan['val_every'] == 0 or done_stage or out_of_time:
-            save(f"s{state['stage']}-{state['step_in_stage']:06d}", validate())
-        if done_stage and state['stage'] == 1:
-            prod.stop = True
-            # registered rule: Stage 2 starts from the Stage-1 checkpoint with the lowest clean synthetic validation loss
-            cands = [c for c in state['checkpoints'] if c['stage'] == 1 and c['step_in_stage'] > 0]
-            best = min(cands, key=lambda c: c['val']['clean']['loss'])
-            state['stage1_selected'] = best['tag']
-            if esc_train is None:
-                state['complete'], state['final'] = True, best['tag']
-                state['final_note'] = 'Stage 2 skipped (no distractor set); final = best Stage-1 checkpoint'
-                break
+        scheduled = state['step_in_stage'] % plan['val_every'] == 0 or done_stage
+        if scheduled or out_of_time:
+            save(f"s{state['stage']}-{state['step_in_stage']:06d}", validate(), recovery_only=not scheduled)
+        if out_of_time:
+            break
+    prod.stop = True
+    # A committed terminal step can be resumed here, before taking another batch.
+    if state['step_in_stage'] >= stage_len and state['stage'] == 1:
+        sync_cutoff_plan(plan, state)
+        cands = [c for c in state['checkpoints'] if c['stage'] == 1 and c['step_in_stage'] > 0
+                 and not c.get('recovery_only')]
+        best = min(cands, key=lambda c: c['val']['clean']['loss'])
+        state['stage1_selected'] = best['tag']
+        if esc_train is None:
+            state['complete'], state['final'] = True, best['tag']
+            state['final_note'] = 'Stage 2 skipped (no distractor set); final = best Stage-1 checkpoint'
+        else:
             params = tree_load(TRAIN / best['params'], params)
             if best.get('opt_deleted'):
                 state['stage2_note'] = 'optimizer moments of the selected checkpoint were not kept; Stage 2 starts with fresh AdamW moments'
@@ -978,13 +1110,8 @@ def cmd_train(args):
                 opt_state = tree_load(TRAIN / best['opt'], opt_state)
             state['stage'], state['step_in_stage'] = 2, 0
             save('s2-000000', validate())          # the selected Stage-1 weights: the next segment resumes from here
-            break
-        if done_stage and state['stage'] == 2:
-            state['complete'], state['final'] = True, state['checkpoints'][-1]['tag']
-            break
-        if out_of_time:
-            break
-    prod.stop = True
+    elif state['step_in_stage'] >= stage_len:
+        state['complete'], state['final'] = True, state['checkpoints'][-1]['tag']
     mem = jax.devices()[0].memory_stats() or {}
     seg.update(end=now_kst(), end_stage=state['stage'], end_step=state['step_in_stage'], end_data_step=state['data_step'],
                seconds=round(time.time() - t_start), ring_wait_s=round(prod.wait_s), peak_gpu_bytes=mem.get('peak_bytes_in_use'),
@@ -992,8 +1119,7 @@ def cmd_train(args):
     state['segments'].append(seg)
     state['segment'] += 1
     write_json(state_p, state)
-    write_json(TRAIN / 'progress.json', dict(data_step=state['data_step'], checkpoint_data_step=state['checkpoints'][-1]['data_step'],
-                                             complete=state['complete'], kst=now_kst()))
+    publish_progress(state)
     print('SEGMENT', json.dumps({k: v for k, v in seg.items() if k != 'train_log'}), flush=True)
     sys.exit(10 if state['complete'] else 0)
 
