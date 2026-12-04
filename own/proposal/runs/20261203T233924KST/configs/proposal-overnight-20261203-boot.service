@@ -1,0 +1,15 @@
+[Unit]
+Description=Resume the December 3 speaker attribution study within its original deadline
+ConditionPathExists=!/home/yereum/proj/multi-speaker/own/proposal/runs/20261203T233924KST/artifact_sha256.csv
+
+[Service]
+Type=oneshot
+Environment=PATH=/home/yereum/.nvm/versions/node/v24.14.0/bin:/home/yereum/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/yereum/proj/multi-speaker/own/proposal/runs/20261203T233924KST/resume.sh
+Nice=19
+CPUQuota=20%
+MemoryMax=120M
+MemorySwapMax=0
+
+[Install]
+WantedBy=default.target

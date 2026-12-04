@@ -1,0 +1,497 @@
+{
+  "timestamp": "2026-12-04T09:01:22+09:00",
+  "run_id": "20261203T233924KST",
+  "deadline": "2026-12-04T09:00:00+09:00",
+  "experiments": [
+    {
+      "experiment_id": "E00",
+      "experiment_name": "baseline_audit",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:39:24+09:00",
+      "end_time": "2026-12-04T00:10:43+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E00_baseline_audit/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M1_conditions_and_overlap.pdf",
+      "verification_status": "원 결과와 독립 재계산 완료 · Five independent raw prediction joins, time support and valid IDs; source inventory and provenance available",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E01",
+      "experiment_name": "dataset_audit",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:39:24+09:00",
+      "end_time": "2026-12-04T02:07:07+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "58428",
+      "processed_samples": "58428",
+      "failed_samples": "0",
+      "result_path": "experiments/E01_dataset_audit/results/20261203T233924KST",
+      "figure_path": "",
+      "verification_status": "원 주석 레코드와 A/B/C manifest 전체 검증 · Raw-to-selected keys, inference-view allowlists, temporal separation and official B/C overlap checked",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E02",
+      "experiment_name": "enrollment_ablation",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:48:13+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E02_enrollment_ablation/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/supplementary/S1_enrollment_dose.pdf",
+      "verification_status": "A S/V 공통 902개. 별도 47표적에서 Astra 1개 등록 94/94호출, 로컬 Qwen 4B 대조는 별도 141개 설계. 외부 사전 표집 Qwen 65/72 · Three-seed decisions, zero duplicate target/setting and disjoint prior-only references",
+      "blocker": "고정 902개에서 5·10개 및 20초 등록은 coverage 0. 전체 과거의 긴 입력은 별도 실제 처리 분모를 사용.",
+      "next_action": "독립 회의와 다량 등록 공통 표적 확장"
+    },
+    {
+      "experiment_id": "E03",
+      "experiment_name": "llm_context",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:44:41+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "9922",
+      "processed_samples": "570",
+      "failed_samples": "0",
+      "result_path": "experiments/E03_llm_context/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/supplementary/S2_matched_context.pdf",
+      "verification_status": "기대·처리는 Qwen30B 발화×조건. 4B 및 Astra 분모 별도 · Each new language decision uniquely keyed by exact model, context and target",
+      "blocker": "처리 상한 내 완료한 정확한 조건별 쌍만 보고",
+      "next_action": "고정 키의 문맥 및 후보 제한 비교"
+    },
+    {
+      "experiment_id": "E04",
+      "experiment_name": "linguistic_ambiguity",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:46:09+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E04_linguistic_ambiguity/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/supplementary/M2_condition_gradients.pdf",
+      "verification_status": "Two re-encoded candidate sets agree with both frozen sets; human key separated",
+      "blocker": "PENDING_HUMAN_EVALUATION · 맹검 150개 응답 미수집",
+      "next_action": "독립 응답 수집과 사전 채점"
+    },
+    {
+      "experiment_id": "E05",
+      "experiment_name": "spatial_ambiguity",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:44:13+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "3528",
+      "processed_samples": "3528",
+      "failed_samples": "0",
+      "result_path": "experiments/E05_spatial_ambiguity/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/supplementary/M2_condition_gradients.pdf",
+      "verification_status": "All 3,528 known-angle identity decisions and disjoint natural-bin partitions checked",
+      "blocker": "실제 NOTSOFAR 화자 위치·이동·RT60 정답 부재",
+      "next_action": "광학 LOCATA·AMI 자세·실측 RIR 외에 자연 NOTSOFAR 이동 좌표 확보"
+    },
+    {
+      "experiment_id": "E06",
+      "experiment_name": "acoustic_ambiguity",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:44:16+09:00",
+      "end_time": "2026-12-04T02:08:23+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E06_acoustic_ambiguity/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M4_short_speech_across_corpora.pdf",
+      "verification_status": "원음·합성 잡음/중첩·세 위치 crop 완료 · All clean re-inferences agree with originals; natural partition and actual intervention records checked",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E07",
+      "experiment_name": "error_complementarity",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:39:24+09:00",
+      "end_time": "2026-12-03T23:42:09+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E07_error_complementarity/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M3_conditional_recovery.pdf",
+      "verification_status": "공동 실패 전수 사례 분석·무작위화·oracle 지표 완료 · Six independent set intersections and unions; all 13 joint cases and explicit oracle transcript assignment",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E08",
+      "experiment_name": "cross_dataset",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:56:39+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "AMI / ICSI; NOTSOFAR-C separate",
+      "expected_samples": "788",
+      "processed_samples": "788",
+      "failed_samples": "1",
+      "result_path": "experiments/E08_cross_dataset/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M4_short_speech_across_corpora.pdf",
+      "verification_status": "실제 8채널 AMI에서 4b-control 55/55, 30b 55/55 · Eligible cross-corpus audio predictions account for all keys and invalid outcomes; missing geometry isolated",
+      "blocker": "WOLF 호환 전사와 ICSI 배열 geometry 부재. 언어 완료분 별도",
+      "next_action": "완전 배열·부분 입력 코호트별 비교"
+    },
+    {
+      "experiment_id": "E09",
+      "experiment_name": "speaker_scalability",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "start_time": "2026-12-04T00:03:08+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "902",
+      "processed_samples": "902",
+      "failed_samples": "0",
+      "result_path": "experiments/E09_speaker_scalability/results/20261203T233924KST",
+      "figure_path": "",
+      "verification_status": "Mutually exclusive participant count bins sum to the controlled cohort",
+      "blocker": "A의 9명 이상 부재. WOLF 12인 동일 그룹은 헤드셋 추정 참조로만 평가",
+      "next_action": "다수 화자 독립 회의 확충"
+    },
+    {
+      "experiment_id": "E10",
+      "experiment_name": "reliability_estimation",
+      "priority": "P2",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:49:38+09:00",
+      "end_time": "2026-12-04T02:04:29+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "616",
+      "processed_samples": "616",
+      "failed_samples": "0",
+      "result_path": "experiments/E10_reliability_estimation/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M5_predicting_and_recovering_failures.pdf",
+      "verification_status": "공식 holdout; 세 특징 모델을 새 28회·AMI·ICSI에도 전이 · Meeting splits disjoint, forbidden feature columns absent, all four held-out AUROCs, AUPRCs, Brier scores and ECE independently recomputed",
+      "blocker": "",
+      "next_action": "추가 로컬 토큰 확률 coverage 별도 보고"
+    },
+    {
+      "experiment_id": "E11",
+      "experiment_name": "adaptive_fusion",
+      "priority": "P2",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:50:24+09:00",
+      "end_time": "2026-12-04T06:13:49+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "616",
+      "processed_samples": "616",
+      "failed_samples": "0",
+      "result_path": "experiments/E11_adaptive_fusion/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M5_predicting_and_recovering_failures.pdf",
+      "verification_status": "개발에서 고정한 정책을 새 28회·AMI에도 전이 · Policy outcomes independently reconstructed, signed recovered/introduced counts and denominators checked",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E12",
+      "experiment_name": "realistic_segmentation",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "start_time": "2026-12-03T23:55:53+09:00",
+      "end_time": "2026-12-04T09:00:05+09:00",
+      "dataset": "NOTSOFAR-1",
+      "expected_samples": "188",
+      "processed_samples": "188",
+      "failed_samples": "0",
+      "result_path": "experiments/E12_realistic_segmentation/results/20261203T233924KST",
+      "figure_path": "",
+      "verification_status": "처리 단위는 47회×4개 공통 분할 · Analytic overlap and speaker switches passed; NIST md-eval validated scored speaker/miss/FA/confusion totals to 0.02 s tolerance",
+      "blocker": "언어 평가는 완결된 녹음·방법 스트림만 포함",
+      "next_action": "공통 분할별 시간 오류와 실제 ASR cpWER 확인"
+    },
+    {
+      "experiment_id": "E13",
+      "experiment_name": "channel_selection",
+      "priority": "P2",
+      "status": "VERIFIED",
+      "start_time": "2026-12-03T23:54:04+09:00",
+      "end_time": "2026-12-04T00:56:28+09:00",
+      "dataset": "Physical UMA-16 calibrated nine-loudspeaker replay (one ICSI source)",
+      "expected_samples": "3689",
+      "processed_samples": "3689",
+      "failed_samples": "0",
+      "result_path": "experiments/E13_channel_selection/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M6_accuracy_and_channel_cost.pdf",
+      "verification_status": "실물 7회×527창 및 별도 자연 902개; 원 콘텐츠 1회 · Source ID splits and repeated 16-channel captures validated; 7/7 natural SRP control reproduced every decision",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "experiment_id": "E14",
+      "experiment_name": "accuracy_compute",
+      "priority": "P2",
+      "status": "VERIFIED",
+      "start_time": "2026-12-04T00:01:02+09:00",
+      "end_time": "2026-12-04T02:08:23+09:00",
+      "dataset": "UMA-16 physical replay of ICSI Bmr031",
+      "expected_samples": "616",
+      "processed_samples": "616",
+      "failed_samples": "0",
+      "result_path": "experiments/E14_accuracy_compute/results/20261203T233924KST",
+      "figure_path": "figures/overnight/20261203T233924KST/main/M6_accuracy_and_channel_cost.pdf",
+      "verification_status": "자연 평가 616 및 별도 UMA A2 402개, CPU/I/O/호출비용 · Timing and untimed predictions identical; Pareto dominance independently recomputed; retained-core recovery checked against per-target buffered traces when available",
+      "blocker": "",
+      "next_action": ""
+    }
+  ],
+  "counts": {
+    "VERIFIED": 8,
+    "PARTIAL": 7
+  },
+  "jobs": {
+    "last_worker_event": {
+      "job": "original_replay",
+      "state": "finished",
+      "return_code": -15,
+      "time": "2026-12-04T09:00:01+09:00"
+    }
+  },
+  "inference_progress": {
+    "E03_Qwen30B": [
+      [
+        "base10",
+        55
+      ],
+      [
+        "constrained",
+        48
+      ],
+      [
+        "ctx0",
+        55
+      ],
+      [
+        "ctx20",
+        55
+      ],
+      [
+        "ctx3",
+        55
+      ],
+      [
+        "ctx30",
+        55
+      ],
+      [
+        "description",
+        48
+      ],
+      [
+        "full",
+        55
+      ],
+      [
+        "sequential",
+        48
+      ],
+      [
+        "sv_top2",
+        48
+      ],
+      [
+        "topics",
+        48
+      ]
+    ],
+    "E03_Qwen4B": [
+      [
+        "base10",
+        23
+      ],
+      [
+        "constrained",
+        22
+      ],
+      [
+        "ctx0",
+        23
+      ],
+      [
+        "ctx20",
+        23
+      ],
+      [
+        "ctx3",
+        23
+      ],
+      [
+        "ctx30",
+        23
+      ],
+      [
+        "description",
+        23
+      ],
+      [
+        "full",
+        23
+      ],
+      [
+        "sequential",
+        22
+      ],
+      [
+        "sv_top2",
+        23
+      ],
+      [
+        "topics",
+        23
+      ]
+    ],
+    "E03_Astra": 282,
+    "local_auxiliary": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        34
+      ],
+      [
+        8,
+        87
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        12,
+        3
+      ]
+    ],
+    "E06_meetings": 47,
+    "E08_meetings": 27,
+    "E12_meetings": {
+      "webrtc": 47,
+      "asr": 47,
+      "diarizen": 47,
+      "oracle_activity": 47,
+      "oracle_activity_predictions": 47,
+      "webrtc_predictions": 47,
+      "asr_predictions": 47,
+      "diarizen_predictions": 47
+    },
+    "E13_replay_windows": {
+      "A2": 527,
+      "A3": 527,
+      "A4": 527,
+      "B1": 527,
+      "B2": 527,
+      "B3": 527,
+      "B4": 527
+    },
+    "E14_benchmarked_windows": 527,
+    "E02_external_features": [
+      [
+        2490
+      ]
+    ],
+    "E06_stability_meetings": 47,
+    "E03_original_command": 332,
+    "E03_runtime_pairs": 84,
+    "E06_second_encoder_meetings": 47,
+    "E14_causal_meetings": 38,
+    "E01_coverage_text_ready": true,
+    "E08_WOLF_manual_predictions": true,
+    "E09_WOLF12_coverage": true,
+    "E09_WOLF12_predictions": true,
+    "E08_Earnings16_features": 193,
+    "E14_retained_core_meetings": 34,
+    "local_auxiliary_4b": [
+      [
+        1,
+        31
+      ],
+      [
+        2,
+        84
+      ],
+      [
+        8,
+        72
+      ],
+      [
+        9,
+        38
+      ],
+      [
+        12,
+        31
+      ]
+    ],
+    "E14_endpoint_meetings": 34,
+    "E09_ten_probe_ASR": 29,
+    "E09_ten_probe_audio": true,
+    "E11_Astra_selection_and_diagnostics": 119,
+    "E02_Astra_enrollment": 94,
+    "E02_Qwen4Q_reference_panel": {
+      "n": 141,
+      "targets": 47,
+      "model": "4b-control",
+      "sampling": {
+        "temperature": 0.0,
+        "top_k": 1,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "samplers": [
+          "temperature"
+        ],
+        "n_predict": 8,
+        "seed": 20261203,
+        "return_tokens": true,
+        "cache_prompt": false,
+        "id_slot": 0
+      },
+      "context": 16384,
+      "threads": 2
+    },
+    "E02_external_finite_reference_panel": {
+      "decisions": 60,
+      "targets": 6,
+      "meetings": 3,
+      "seeds": [
+        7,
+        19
+      ],
+      "selection": "two lowest SHA-256 per meeting, before reading any outcome"
+    },
+    "E03_and_external_30B_panels": {
+      "context": 282,
+      "full_array": 55,
+      "physical_whole": 19
+    },
+    "E09_oracle_target_4b": {
+      "n": 19,
+      "eval_recordings": 1
+    }
+  }
+}
