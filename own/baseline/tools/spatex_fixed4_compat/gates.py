@@ -227,56 +227,9 @@ def mode_tiny(a, device):
 
 
 def mode_val(a, device):
-    """Gate 4: continue the official run from run/1.pt (model, Adam, LR scheduler, GradScaler via utils.load_checkpoint) on fresh
-    official training scenes of epoch 2 (seeded as the trainer would), micro-batch 1 x accumulation 8 (release), in chunks of
-    --chunk scenes; validation SI-SNRi (official network.metrics via eval.test_epoch, AMP, eval batch 8) on the first --val_scenes
-    scenes of the official validation set (seed 42) before training and after every chunk. Nothing is saved."""
-    overlay.apply_block_checkpointing()
-    from src.helpers import utils
-    from src.training import train as T
-    from src.training.eval import test_epoch
-    from src.training.dataset import LibriSpeechTSEDataset as Dataset, array_agnostic_collate_fn
-    p, ds, model, net = build(device)
-    opt, scaler = make_optim_scaler(p, model, net, device)
-    sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, **p.lr_sched)
-    ck = '/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/run/1.pt'
-    utils.load_checkpoint(ck, model, optim=opt, lr_sched=sched, scaler=scaler)
-    vd = dict(p.val_data)
-    vd['random_seed'] = 42
-    vds = Dataset(**vd)
-    vloader = torch.utils.data.DataLoader(torch.utils.data.Subset(vds, list(range(a.val_scenes))), batch_size=8,
-                                          collate_fn=array_agnostic_collate_fn, num_workers=3, pin_memory=True)
-
-    def validate():
-        m = test_epoch(model, device, vloader, None, net.metrics, epoch=0, use_amp=True, amp_dtype=torch.float16)
-        return {k: float(v) for k, v in m.items()}
-    epoch = 2
-    ds.set_epoch(epoch)
-    seed = T._epoch_seed(230, epoch)
-    T.set_random_seed(seed, use_cuda=device.type == 'cuda', rank=0, deterministic=False)
-    gen = torch.Generator()
-    gen.manual_seed(T._process_seed(seed, 0))
-    perm = torch.randperm(len(ds), generator=gen).tolist()
-    t0 = time.time()
-    curve = [{'scenes_after_run1': 0, 'optimizer_steps_total': 750, 'val': validate(), 'elapsed_min': (time.time() - t0) / 60}]
-    print(json.dumps({'scenes': 0, 'val_si_snri': curve[-1]['val']['scale_invariant_signal_noise_ratio_i']}), flush=True)
-    done = 0
-    for c in range(a.chunks):
-        idx = perm[c * a.chunk:(c + 1) * a.chunk]
-        loader = torch.utils.data.DataLoader(torch.utils.data.Subset(ds, idx), batch_size=1, collate_fn=array_agnostic_collate_fn,
-                                             num_workers=3, pin_memory=True, worker_init_fn=T.seed_data_worker)
-        res = official_steps(model, opt, scaler, loader, device, p, 8)
-        done += len(idx)
-        curve.append({'scenes_after_run1': done, 'optimizer_steps_total': 750 + done // 8, 'train_loss': res['loss'],
-                      'val': validate(), 'scaler_scale': float(scaler.get_scale()), 'elapsed_min': (time.time() - t0) / 60})
-        print(json.dumps({'scenes': done, 'loss': res['loss'], 'val_si_snri': curve[-1]['val']['scale_invariant_signal_noise_ratio_i']}),
-              flush=True)
-    v = [x['val']['scale_invariant_signal_noise_ratio_i'] for x in curve]
-    return {'mode': 'val', 'device': str(device), 'start_checkpoint': ck, 'val_scenes': a.val_scenes, 'chunk_scenes': a.chunk,
-            'chunks': a.chunks, 'curve': curve, 'val_si_snri': v,
-            'criterion': 'final >= +1 dB and increasing between the compared points (PROTOCOL.md 18:53 registration)',
-            'gate4_pass': bool(v[-1] >= 1.0 and all(b > a_ for a_, b in zip(v, v[1:]))), 'wall_min': (time.time() - t0) / 60,
-            'peak_allocated_MiB': torch.cuda.max_memory_allocated() / 2 ** 20 if device.type == 'cuda' else None}
+    """Evaluate the registered epoch-2 continuation at its three validation boundaries."""
+    from gate4_resume import run
+    return run(a, device, sys.modules[__name__])
 
 
 def mode_switchref(a, device):
@@ -343,9 +296,14 @@ def main():
         torch.cuda.set_per_process_memory_fraction(a.fraction, 0)
     res = {'optstep': mode_optstep, 'tiny': mode_tiny, 'val': mode_val, 'switchref': mode_switchref}[a.mode](a, device)
     res['torch'] = torch.__version__
-    res['official_tree'] = overlay.OFFICIAL_ROOT + ' @ 9d0cd2d5 (unchanged)'
-    with open(a.out, 'w') as fh:
-        json.dump(res, fh, indent=1)
+    res['official_tree'] = overlay.OFFICIAL_ROOT
+    if a.mode == 'val':
+        from gate4_resume import write_json
+        from pathlib import Path
+        write_json(Path(a.out), res)
+    else:
+        with open(a.out, 'w') as fh:
+            json.dump(res, fh, indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ('curve', 'train_loss_per_pass')}, indent=1)[:3000])
 
 

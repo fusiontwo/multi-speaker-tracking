@@ -1,0 +1,205 @@
+{
+ "config": {
+  "name": "continuous-circle-48k",
+  "geom": "continuous_rotation",
+  "arch": "SMALL",
+  "seed": 0,
+  "steps": 48000,
+  "layout": "repeat",
+  "lr": 0.0001,
+  "w": [
+   1.0,
+   1.0,
+   0.5
+  ],
+  "mpe_scale": 1.0
+ },
+ "batch": 128,
+ "C": 4,
+ "backend": "gpu",
+ "jax": "0.12.1",
+ "device": "cuda:0",
+ "geometry_seed": 571,
+ "source_seed": 1000,
+ "eval_geometry_seed": 17,
+ "eval_random_seed": 999,
+ "derangement_seed": 5,
+ "circle_radius_m": 0.045,
+ "model": {
+  "transformer_embed_dim": 256,
+  "transformer_num_heads": 2,
+  "transformer_ff_dim": 256,
+  "transformer_num_blocks": 2
+ },
+ "adamw": {
+  "b1": 0.9,
+  "b2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 0.0001
+ },
+ "complete": false,
+ "history": [
+  {
+   "step": 0,
+   "circle_correct": {
+    "n": 512,
+    "mae": 90.31367706699609,
+    "hits10": 35,
+    "acc10": 6.8359375,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 90.31367706699609,
+    "full_hits10": 35,
+    "full_acc10": 6.8359375
+   },
+   "circle_deranged": {
+    "n": 512,
+    "mae": 89.06001053137979,
+    "hits10": 35,
+    "acc10": 6.8359375,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 89.06001053137979,
+    "full_hits10": 35,
+    "full_acc10": 6.8359375
+   },
+   "arbitrary_correct": {
+    "n": 512,
+    "mae": 88.79203037859517,
+    "hits10": 36,
+    "acc10": 7.03125,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 88.79203037859517,
+    "full_hits10": 36,
+    "full_acc10": 7.03125
+   },
+   "arbitrary_deranged": {
+    "n": 512,
+    "mae": 88.01430196551735,
+    "hits10": 36,
+    "acc10": 7.03125,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 88.01430196551735,
+    "full_hits10": 36,
+    "full_acc10": 7.03125
+   },
+   "train_loss": null,
+   "seconds": 1.4,
+   "historical_comparison": {}
+  },
+  {
+   "step": 1000,
+   "circle_correct": {
+    "n": 512,
+    "mae": 91.6619785553235,
+    "hits10": 32,
+    "acc10": 6.25,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 91.6619785553235,
+    "full_hits10": 32,
+    "full_acc10": 6.25
+   },
+   "arbitrary_correct": {
+    "n": 512,
+    "mae": 88.58360940939829,
+    "hits10": 31,
+    "acc10": 6.0546875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 88.58360940939829,
+    "full_hits10": 31,
+    "full_acc10": 6.0546875
+   },
+   "train_loss": 4.488922021865845,
+   "seconds": 19.0,
+   "historical_comparison": {}
+  },
+  {
+   "step": 2000,
+   "circle_correct": {
+    "n": 512,
+    "mae": 95.42336093880144,
+    "hits10": 25,
+    "acc10": 4.8828125,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 95.42336093880144,
+    "full_hits10": 25,
+    "full_acc10": 4.8828125
+   },
+   "arbitrary_correct": {
+    "n": 512,
+    "mae": 94.79585053431026,
+    "hits10": 24,
+    "acc10": 4.6875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 94.79585053431026,
+    "full_hits10": 24,
+    "full_acc10": 4.6875
+   },
+   "train_loss": 4.305133688926697,
+   "seconds": 33.4,
+   "historical_comparison": {}
+  },
+  {
+   "step": 3000,
+   "circle_correct": {
+    "n": 512,
+    "mae": 84.81319130001044,
+    "hits10": 31,
+    "acc10": 6.0546875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 84.81319130001044,
+    "full_hits10": 31,
+    "full_acc10": 6.0546875
+   },
+   "arbitrary_correct": {
+    "n": 512,
+    "mae": 84.81319130001044,
+    "hits10": 31,
+    "acc10": 6.0546875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 84.81319130001044,
+    "full_hits10": 31,
+    "full_acc10": 6.0546875
+   },
+   "train_loss": 4.302501547813415,
+   "seconds": 48.9,
+   "historical_comparison": {}
+  },
+  {
+   "step": 4000,
+   "circle_correct": {
+    "n": 512,
+    "mae": 94.89740704560731,
+    "hits10": 28,
+    "acc10": 5.46875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 94.89740704560731,
+    "full_hits10": 28,
+    "full_acc10": 5.46875
+   },
+   "arbitrary_correct": {
+    "n": 512,
+    "mae": 94.89740704560731,
+    "hits10": 28,
+    "acc10": 5.46875,
+    "emitted": 512,
+    "abstained": 0,
+    "emitted_mae": 94.89740704560731,
+    "full_hits10": 28,
+    "full_acc10": 5.46875
+   },
+   "train_loss": 4.301864111423493,
+   "seconds": 64.3,
+   "historical_comparison": {}
+  }
+ ]
+}

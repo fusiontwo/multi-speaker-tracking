@@ -1,0 +1,24 @@
+--- release/pllm_gemma3n.py
++++ local/pllm_gemma3n.py
+@@ -391,7 +391,8 @@
+ 
+ 
+ def load_backbone(model_dir, device, ple_on_cpu):
+-    _stub_vision()
++    if model_dir == "tiny":
++        _stub_vision()
+     _fix_placeholder_mask()
+     from transformers import AutoTokenizer, Gemma3nForConditionalGeneration
+     from transformers.models.gemma3n.feature_extraction_gemma3n import Gemma3nAudioFeatureExtractor
+@@ -400,7 +401,10 @@
+         model, tok = Gemma3nForConditionalGeneration(tiny_config()).float(), ByteTok()
+         ids = dict(bsa=BSA_ID, esa=ESA_ID, sot=SOT, eot=EOT, bos=BOS)
+     else:
+-        model = Gemma3nForConditionalGeneration.from_pretrained(model_dir, torch_dtype=torch.bfloat16)
++        model, loading = Gemma3nForConditionalGeneration.from_pretrained(
++            model_dir, torch_dtype=torch.bfloat16, local_files_only=True, output_loading_info=True)
++        if any(loading.get(key) for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")):
++            raise RuntimeError(f"Checkpoint loading disagreement: {loading}")
+         tok = AutoTokenizer.from_pretrained(model_dir)
+         conv = tok.convert_tokens_to_ids
+         ids = dict(bsa=conv('<unused0>'), esa=conv('<unused1>'), sot=conv('<start_of_turn>'), eot=conv('<end_of_turn>'),

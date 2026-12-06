@@ -1,0 +1,442 @@
+{
+  "at": "2026-12-04T00:55:37.829835+09:00",
+  "boot": "61e8102b-c4fe-436f-a044-6e40ed9c7039",
+  "booted": "2026-12-04 00:24:05 KST",
+  "prior_last_journal": "2026-12-04 00:23:04 KST",
+  "prior_last_host_available": 6905159680,
+  "termination_cause": "confirmed system-wide OOM kernel panic",
+  "kernel_panic_on_oom": 1,
+  "runtime": {
+    "ControlGroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/dicow-nsf-b-bounded-1204.service",
+    "MemoryPeak": "8028676096",
+    "MemoryHigh": "9663676416",
+    "MemoryMax": "12884901888",
+    "BindsTo": "dicow-nsf-b-boot-guard-1204.service",
+    "ActiveState": "active",
+    "InvocationID": "1f0ded83ef174ce68d31719f7a502536"
+  },
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "mem_available_bytes": 45549604864,
+  "free_disk_bytes": 70147293184,
+  "restored_counts": {
+    "same-environment recovery": 32,
+    "raw": 3
+  },
+  "total_batches": 35,
+  "ntfs_mounted": false,
+  "protected_file_count": 100,
+  "termination_cause_at_00_55_KST": "unconfirmed",
+  "pstore_verification": {
+    "verified_at": "2026-12-04T04:25:45.474109+09:00",
+    "panic_at": "2026-12-04T00:23:18+09:00",
+    "panic_reason": "<0>[275914.878929] Kernel panic - not syncing: Out of memory: system-wide panic_on_oom is enabled",
+    "caller_context": "<4>[275914.878931] CPU: 10 UID: 0 PID: 5688 Comm: dockerd Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) ",
+    "call_trace": [
+      "dump_stack_lvl",
+      "dump_stack",
+      "vpanic",
+      "panic",
+      "out_of_memory",
+      "__alloc_pages_may_oom",
+      "__alloc_pages_slowpath.constprop.0",
+      "__alloc_frozen_pages_noprof",
+      "alloc_pages_mpol",
+      "folio_alloc_noprof",
+      "filemap_alloc_folio_noprof",
+      "__filemap_get_folio_mpol",
+      "filemap_fault",
+      "__do_fault",
+      "do_read_fault",
+      "do_fault",
+      "handle_pte_fault",
+      "__handle_mm_fault",
+      "handle_mm_fault",
+      "do_user_addr_fault",
+      "exc_page_fault",
+      "asm_exc_page_fault"
+    ],
+    "command": [
+      "journalctl",
+      "-b",
+      "61e8102bc4fe436fa0446e40ed9c7039",
+      "--no-pager",
+      "-o",
+      "json",
+      "-g",
+      "dmesg-efi_pstore-1796311398"
+    ],
+    "pieces": {
+      "21": {
+        "file": "dmesg-efi_pstore-179631139821001",
+        "sha256": "42793e5647f401c657e9c581d3550375f32c76b59a4da89c7818bd389e1533f2",
+        "bytes": 1699,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd7b;b=61e8102bc4fe436fa0446e40ed9c7039;m=51ba47;t=661bc59e7ad77;x=18404648ae204097"
+      },
+      "20": {
+        "file": "dmesg-efi_pstore-179631139820001",
+        "sha256": "dd8958d5dfef4c80b7179ef32d3ddccfbc7ef5d7921b63a372dabf75c6891381",
+        "bytes": 1591,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd7e;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bc2c;t=661bc59e7af5c;x=abcf9b22c1130e5d"
+      },
+      "19": {
+        "file": "dmesg-efi_pstore-179631139819001",
+        "sha256": "bc26ba715f44bfa5d2ff7e9c63e3f3cc59b34b931e325d1716f179157b85761d",
+        "bytes": 1603,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd7f;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bc52;t=661bc59e7af83;x=8df5f4d7ad111ba2"
+      },
+      "18": {
+        "file": "dmesg-efi_pstore-179631139818001",
+        "sha256": "f45a55d18d9ca6d7a783b4709176ae264461bc13f0fccd192be2087a6a537f60",
+        "bytes": 1604,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd80;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bc73;t=661bc59e7afa4;x=2b84cf92076fa978"
+      },
+      "17": {
+        "file": "dmesg-efi_pstore-179631139817001",
+        "sha256": "f76a3b49eec381a18c9d4d962b5eb704df543fa9195d57d64c7956dd7eb788e2",
+        "bytes": 1600,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd81;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bc91;t=661bc59e7afc2;x=24ea42c18a6bc427"
+      },
+      "16": {
+        "file": "dmesg-efi_pstore-179631139816001",
+        "sha256": "12e9f53911d78a2a5e632afabaf845ddb26e8e1f5b7c50c6a9d13982955ac5c5",
+        "bytes": 1593,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd82;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bcae;t=661bc59e7afdf;x=b44c862e8346c6ad"
+      },
+      "15": {
+        "file": "dmesg-efi_pstore-179631139815001",
+        "sha256": "b3a9c1bd1cb9a7c21cc498333b1b0057d7b76ab5f60e1c02469e3200c4fbc3d3",
+        "bytes": 1615,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd83;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bccc;t=661bc59e7affd;x=b8274655d7ea691b"
+      },
+      "14": {
+        "file": "dmesg-efi_pstore-179631139814001",
+        "sha256": "1c4e1034c7245d8217964227533846fe62d8b90259ffe4afd328369c36d6754e",
+        "bytes": 1693,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd84;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bce9;t=661bc59e7b01a;x=a7376f3f6508757a"
+      },
+      "13": {
+        "file": "dmesg-efi_pstore-179631139813001",
+        "sha256": "609b3d47c86e853875103a35c0f745f49dde59011229483595515352a45fa88e",
+        "bytes": 1676,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd85;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd06;t=661bc59e7b037;x=aea0ef0e7fab4b6d"
+      },
+      "12": {
+        "file": "dmesg-efi_pstore-179631139812001",
+        "sha256": "b9aa1590ffa4c920f19372c8052d0eef437557d411be80845325a0043e116542",
+        "bytes": 1682,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd86;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd23;t=661bc59e7b054;x=d2340670a21c650b"
+      },
+      "11": {
+        "file": "dmesg-efi_pstore-179631139811001",
+        "sha256": "432b380e7d1978fa9b92085785d348fe2a1e15a14251c43b79c48067231d2b1b",
+        "bytes": 1614,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd87;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd42;t=661bc59e7b072;x=1568d2c8f29cc504"
+      },
+      "10": {
+        "file": "dmesg-efi_pstore-179631139810001",
+        "sha256": "4684e9019fdf0a8406435ed241424ec351d4c9a9001c872d0922cd4da583e05b",
+        "bytes": 1570,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd88;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd5d;t=661bc59e7b08e;x=ebdd4cf7dbc3d6f7"
+      },
+      "9": {
+        "file": "dmesg-efi_pstore-179631139809001",
+        "sha256": "d778da26e26492ba342fa70aea748bec761729f4081083c932ef18afdba7dd03",
+        "bytes": 1578,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd89;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd7a;t=661bc59e7b0ab;x=528ef482452cbbd6"
+      },
+      "8": {
+        "file": "dmesg-efi_pstore-179631139808001",
+        "sha256": "0ded232b371d8b619a60d00f8cea46d6b799fcd862014c6773c8aadad3f14d75",
+        "bytes": 1663,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd8a;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bd97;t=661bc59e7b0c7;x=c55e81c1cc5ea76f"
+      },
+      "7": {
+        "file": "dmesg-efi_pstore-179631139807001",
+        "sha256": "cff85bae2fa9505adee0717c8951b613af7b1642e51f7a33f0b7c58891acc5c5",
+        "bytes": 1680,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd8b;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bdb5;t=661bc59e7b0e5;x=6ac392143e99c14b"
+      },
+      "6": {
+        "file": "dmesg-efi_pstore-179631139806001",
+        "sha256": "a9999fc5f089c39d2e490401e7c7dbbfbd3680ef48aa2c8eba9d3853eeb9970a",
+        "bytes": 1683,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd8f;b=61e8102bc4fe436fa0446e40ed9c7039;m=51bde7;t=661bc59e7b118;x=554895db1ac1c414"
+      },
+      "5": {
+        "file": "dmesg-efi_pstore-179631139805001",
+        "sha256": "797bc41b0ab4e60f5359d99aca05d3831e8be685084a228c7f76845b6a6000f4",
+        "bytes": 1679,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd90;b=61e8102bc4fe436fa0446e40ed9c7039;m=51be08;t=661bc59e7b138;x=57aec1fc05fbda9f"
+      },
+      "4": {
+        "file": "dmesg-efi_pstore-179631139804001",
+        "sha256": "96dc0e0ecb2d874ba9bff81551e551016f6dcd610e6b05171865ad2e3eb4a8a4",
+        "bytes": 1672,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd91;b=61e8102bc4fe436fa0446e40ed9c7039;m=51be24;t=661bc59e7b155;x=b4fb078059671158"
+      },
+      "3": {
+        "file": "dmesg-efi_pstore-179631139803001",
+        "sha256": "57f9ce03304a4d65379b16bb350d833c93bd64c5dfa3c6ec8091056d1521a6b5",
+        "bytes": 1684,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd92;b=61e8102bc4fe436fa0446e40ed9c7039;m=51be44;t=661bc59e7b175;x=fa753a7134a6f005"
+      },
+      "2": {
+        "file": "dmesg-efi_pstore-179631139802001",
+        "sha256": "3b940178c94ae1297dd7112c913411f895ce40584c24d0ca1cf8c3bfad574154",
+        "bytes": 1580,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd93;b=61e8102bc4fe436fa0446e40ed9c7039;m=51be5f;t=661bc59e7b190;x=d67f3350795b9968"
+      },
+      "1": {
+        "file": "dmesg-efi_pstore-179631139801001",
+        "sha256": "db305a1b5ef4bc62ba22cf84c905ca5f87169fc08599f13424a1627246711b81",
+        "bytes": 1687,
+        "journal_cursor": "s=df701b4a05cf4fba82258299fe24d7cc;i=10bbd94;b=61e8102bc4fe436fa0446e40ed9c7039;m=51be7a;t=661bc59e7b1ab;x=b6656bb97ba7400b"
+      }
+    },
+    "assembled_payload_sha256": "a735bb4f4902fe5b69e2822ecb1da71aafa4a2aa67e3154e7c7436adc073c9f8",
+    "assembled_bytes": 34140,
+    "page_bytes": 4096,
+    "intact_task_records": 245,
+    "largest_recorded_residents": [
+      {
+        "pid": 3979883,
+        "comm": "llama-server",
+        "rss_pages": 3860177,
+        "anon_pages": 3860175,
+        "file_pages": 2,
+        "shmem_pages": 0
+      },
+      {
+        "pid": 4023245,
+        "comm": "llama-server",
+        "rss_pages": 3859310,
+        "anon_pages": 3859308,
+        "file_pages": 2,
+        "shmem_pages": 0
+      },
+      {
+        "pid": 4023229,
+        "comm": "llama-server",
+        "rss_pages": 1046756,
+        "anon_pages": 1046754,
+        "file_pages": 2,
+        "shmem_pages": 0
+      },
+      {
+        "pid": 3972260,
+        "comm": "python",
+        "rss_pages": 799447,
+        "anon_pages": 799445,
+        "file_pages": 2,
+        "shmem_pages": 0
+      },
+      {
+        "pid": 4001131,
+        "comm": "python",
+        "rss_pages": 734058,
+        "anon_pages": 734056,
+        "file_pages": 2,
+        "shmem_pages": 0
+      },
+      {
+        "pid": 3988744,
+        "comm": "python",
+        "rss_pages": 294436,
+        "anon_pages": 294433,
+        "file_pages": 2,
+        "shmem_pages": 1
+      }
+    ],
+    "sysctls_read_this_boot": {
+      "vm.panic_on_oom": "1",
+      "kernel.panic": "10",
+      "kernel.panic_on_oops": "1",
+      "kernel.hardlockup_panic": "1",
+      "kernel.softlockup_panic": "1"
+    },
+    "interpretation": "System-wide OOM caused panic. The allocator call trace names dockerd, without attributing sole memory exhaustion to it or to an experiment. RSS values are a snapshot and may share physical pages.",
+    "kernel_docs": [
+      "https://docs.kernel.org/admin-guide/sysctl/vm.html#panic-on-oom",
+      "https://docs.kernel.org/admin-guide/sysctl/kernel.html#panic"
+    ]
+  },
+  "pre_panic_memory": {
+    "source": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/logs/resource-sampler-20261202.csv",
+    "source_sha256": "b5a9af76ad3d164a5743d8d198bf48f21b71336ee14a351662ff8460773ad6cf",
+    "sample_units": "collector floors kB/1024 to MiB",
+    "samples": [
+      {
+        "kst": "2026-12-04 00:18:13",
+        "available_MiB": 16631,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 47,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:18:29",
+        "available_MiB": 15441,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 46,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:18:44",
+        "available_MiB": 14022,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 47,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:18:59",
+        "available_MiB": 15969,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 45,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:19:14",
+        "available_MiB": 16645,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 49,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:19:29",
+        "available_MiB": 16203,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 46,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:19:44",
+        "available_MiB": 17650,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 47,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:20:00",
+        "available_MiB": 17395,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 45,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:20:15",
+        "available_MiB": 15592,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 45,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:20:30",
+        "available_MiB": 15765,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 47,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:20:45",
+        "available_MiB": 16217,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 46,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:21:00",
+        "available_MiB": 15229,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 45,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:21:16",
+        "available_MiB": 11566,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 46,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:21:31",
+        "available_MiB": 4303,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 40,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:21:46",
+        "available_MiB": 1657,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 38,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:22:02",
+        "available_MiB": 2126,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 38,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:22:17",
+        "available_MiB": 3073,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 38,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:22:33",
+        "available_MiB": 3255,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 38,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:22:48",
+        "available_MiB": 3887,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 38,
+        "disk_free_GiB_floor": 62
+      },
+      {
+        "kst": "2026-12-04 00:23:03",
+        "available_MiB": 1827,
+        "swap_free_MiB_floor": 0,
+        "gpu_temperature_C": 37,
+        "disk_free_GiB_floor": 62
+      }
+    ],
+    "sar_command": [
+      "sar",
+      "-S",
+      "-f",
+      "/var/log/sysstat/sa04",
+      "-s",
+      "00:00:00",
+      "-e",
+      "00:24:00"
+    ],
+    "independent_swap": [
+      {
+        "time": "00:10:06",
+        "free_KiB": 168,
+        "used_KiB": 8388436
+      },
+      {
+        "time": "00:20:07",
+        "free_KiB": 24,
+        "used_KiB": 8388580
+      }
+    ],
+    "seconds_last_sample_before_panic": 15,
+    "lowest_available_MiB": 1657
+  }
+}

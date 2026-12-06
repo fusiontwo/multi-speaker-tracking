@@ -86,6 +86,9 @@ do not define the following.
 
 ## SPATEX — https://github.com/Wenanzhi/SPATEX/issues
 
+**2026-12-03 update.** The authors supplied the seven two-second evaluation sets through Hugging Face. All seven archives, 3,500 scenes and 10,500 WAVs are already in the A/B evaluation. The earlier requests for evaluation audio and geometry below are closed. The remaining checkpoint request is the fixed-array-trained `97.pt`. For the 9–10 microphone unmatched dITD discrepancy, author per-scene scores or the enhanced audio used for the published 6.89 µs would allow direct comparison. The earlier correspondence below is retained as history. [Author release](https://huggingface.co/datasets/Heiheihaha17/SPATEX-testsets/tree/e644e8496c99e74b259bc01e1f098553ae0d0ef9) · [A/B evidence](../evidence/inputs/spatex-official-20261202.json)
+
+
 Checked 2026-11-29 12:30 KST: no new official material.
 - HEAD is still 9d0cd2d5, with 0 issues, tags or releases.
 - No copy of `data/Testset/seg_2s/*`, no scene manifest, no fixed-array `97.pt` and no 9-10 microphone assets on GitHub,
@@ -142,7 +145,7 @@ authors, with no internal file names.
 >
 > If it is possible to share the evaluation script used for Table 1, it would answer all of the above at once. Thank you!
 
-### SPATEX — new issue at https://github.com/Wenanzhi/SPATEX/issues
+### SPATEX — historical draft, superseded by the author release at https://github.com/Wenanzhi/SPATEX/issues
 
 **Title:** Saved two-second test sets used for Table 1 (`data/Testset/seg_2s`)
 

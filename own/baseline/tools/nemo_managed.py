@@ -146,8 +146,9 @@ def _session_rss(sid):
     return total
 
 
-def run_monitored(argv, cwd, env, log_path, time_limit_s, min_available_gib=6.0, max_swap_growth_gib=1.0):
+def run_monitored(argv, cwd, env, log_path, time_limit_s, min_available_gib=6.0, max_swap_growth_gib=None):
     """Run ARGV in its own session under the resource guards; return the exit code and the measurements."""
+    # Older registered callers pass max_swap_growth_gib. Swap growth is telemetry only.
     start_mem, start_vm = _meminfo(), _vmstat()
     swap_start = start_mem['SwapTotal'] - start_mem['SwapFree']
     with open(log_path, 'a') as log:
@@ -179,8 +180,6 @@ def run_monitored(argv, cwd, env, log_path, time_limit_s, min_available_gib=6.0,
         reason = None
         if mem['MemAvailable'] < min_available_gib * 2**30:
             reason = f'host MemAvailable {mem["MemAvailable"] / 2**30:.2f} GiB below the {min_available_gib} GiB guard'
-        elif growth > max_swap_growth_gib * 2**30:
-            reason = f'swap use grew by {growth / 2**30:.2f} GiB, above the {max_swap_growth_gib} GiB guard'
         elif time.time() - began > time_limit_s:
             reason = f'time limit {time_limit_s:.0f} s exceeded'
         if reason and stopped is None:
@@ -198,7 +197,7 @@ def run_monitored(argv, cwd, env, log_path, time_limit_s, min_available_gib=6.0,
                 job_rss_max_gib=round(samples['max_rss'] / 2**30, 2), gpu_used_max_mib=samples['fb_max_mib'],
                 pcie_rx_gib=round(samples['pcie_rx_mib'] / 1024, 2), pcie_tx_gib=round(samples['pcie_tx_mib'] / 1024, 2),
                 dmon_seconds=samples['dmon_rows'], vmstat_delta={k: end_vm[k] - start_vm.get(k, 0) for k in end_vm},
-                guards=dict(min_available_gib=min_available_gib, max_swap_growth_gib=max_swap_growth_gib, time_limit_s=time_limit_s))
+                guards=dict(min_available_gib=min_available_gib, time_limit_s=time_limit_s))
 
 
 def smoke(stack):

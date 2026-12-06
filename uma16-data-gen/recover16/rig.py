@@ -103,13 +103,13 @@ def samples(wv):
         raise RuntimeError(f"ffmpeg could not decode {wv}")
 
 
-def play(spec):
+def play(spec, *, timeout=None):
     """Play in a child process that locks its memory. spec: conf, inputs (one mono 48 kHz S16 file per ring
     speaker), gains {ring index: [[t0, t1, dB], ...]} in program seconds, delays {ring index: frames} (silence
     before that speaker's input, to line up a speaker that starts early).
     Returns aplay rc/stderr, spawn/end monotonic time, program frames played (the delay tail not counted)
     and SHA-256 of the exact stream played."""
-    r = subprocess.run([sys.executable, __file__, json.dumps(spec)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, __file__, json.dumps(spec)], capture_output=True, text=True, timeout=timeout)
     if r.returncode:
         return {"aplay_rc": -1, "aplay_stderr": r.stderr[-2000:]}
     return json.loads(r.stdout)

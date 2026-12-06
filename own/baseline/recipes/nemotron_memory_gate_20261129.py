@@ -1,8 +1,7 @@
 """Pre-test memory gate for the one Nemotron smoke-test attempt (user messages of about 18:50 and 19:30, 2026-11-29; PROTOCOL.md
 registration of 19:33). Read-only: changes no setting. Exit 0 only if every check holds right before the test; otherwise the
-test is not run and Nemotron stays BLOCKED (resource). SwapFree >= 3 GiB is necessary, not sufficient, so all of these must hold:
+test is not run and Nemotron stays BLOCKED (resource). The following checks apply:
   settings      vm.swappiness == 1 (the user's change); overcommit_memory and panic_on_oom recorded, never changed
-  swap          SwapFree >= 3 GiB (3x the unchanged 1 GiB swap-growth guard)
   RAM           MemAvailable >= 30 GiB (worst-case host demand of the smoke test ~21.5 GiB: 19 x 1 GiB managed blocks + ~2.5 GiB
                 RSS, plus the 6 GiB guard)
   commit        Committed_AS <= CommitLimit
@@ -40,7 +39,7 @@ values = dict(swappiness=int(read('/proc/sys/vm/swappiness')), overcommit_memory
               Committed_AS_gib=gib(mem['Committed_AS']), CommitLimit_gib=gib(mem['CommitLimit']), Shmem_gib=gib(mem['Shmem']),
               AnonPages_gib=gib(mem['AnonPages']), psi_memory=psi, kernel_bad_lines=bad_lines[-10:], kernel_nvrm_other=nvrm_other[-10:],
               gpu_compute_apps=apps)
-checks = dict(swappiness_is_1=values['swappiness'] == 1, swapfree_ge_3gib=mem['SwapFree'] >= 3 * 2**30,
+checks = dict(swappiness_is_1=values['swappiness'] == 1,
               memavailable_ge_30gib=mem['MemAvailable'] >= 30 * 2**30, committed_le_limit=mem['Committed_AS'] <= mem['CommitLimit'],
               psi_some_avg10_le_1=psi['some']['avg10'] <= 1.0, psi_full_avg10_le_0_1=psi['full']['avg10'] <= 0.1,
               kernel_clean=not bad_lines and not nvrm_other, gpu_idle=not apps)

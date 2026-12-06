@@ -1,0 +1,3 @@
+# Native full-meeting test representation and error decomposition
+
+Extend the existing whole dev probe to every test meeting. Keep its same folds, ten-frame eligibility and native S=5 model, and reuse all 18 dev receipts. Positive controls are one-hot true labels and the archived native binary predictions; cyclic shifts are the negative control. Require agreement on at least 99.9% of decisions for every test recording, and exact agreement of summed raw scorer components with the archived split score before joining results. Report the distribution across the complete roster, without attributing a delta from the paper to any recording. Stop on a failed cross-check. One CPU thread, 6 GiB RAM, estimated 10–30 minutes and under 5 MiB outputs.

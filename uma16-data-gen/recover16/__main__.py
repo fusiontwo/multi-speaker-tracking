@@ -10,6 +10,8 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
+import tempfile
 import shutil
 import subprocess
 import time
@@ -184,6 +186,10 @@ def finish(nd, prog, with_features=True):
         archive(nd)
 
 
+def planned_pairs(prog):
+    return round(6 * 3600 / (2 * prog["content_len_s"]))
+
+
 def report():
     """data/REPORT.md over all nights (slide 30): repeated capture vs unique conversation time and speakers,
     A/B pairs, QC pass rate, and each night's source (split by source, slide 37)."""
@@ -195,20 +201,22 @@ def report():
         ok = [e for e in m["episodes"].values() if e["status"] == "recorded"]
         good = sum(p["usable"] for p in m["pairs"])
         hours += len(ok) * prog["content_len_s"] / 3600
-        uniq[n["source"]] = prog["content_len_s"] / 3600
-        spk |= {p["id"] if "icsi" in prog["source"] else f"{n['source']}:{p['id']}" for p in prog["participants"]}
+        if ok:
+            uniq[n["source"]] = prog["content_len_s"] / 3600
+            spk |= {p["id"] if "icsi" in prog["source"] else f"{n['source']}:{p['id']}" for p in prog["participants"]}
         rec, passed = rec + len(ok), passed + sum(bool(e["qc"]) and e["qc"]["verdict"] == "pass" for e in ok)
-        usable, total = usable + good, total + len(m["pairs"])
+        planned = planned_pairs(prog)
+        usable, total = usable + good, total + planned
         active = sum(p["speech_s"] >= 10 for p in prog["participants"])
         rows.append(f"| {n['night']:02d} | {n['date']} | {n['source']} | {len(prog['participants'])} ({active} with >= 10 s) "
-                    f"| {len(ok)} | {good}/{len(m['pairs'])} |")
+                    f"| {len(ok)} | {good}/{planned} |")
     (DATA / "REPORT.md").write_text("\n".join([
         "# RECOVER-16 collection report", "",
         f"- repeated capture: {hours:.1f} h of content in recorded episodes",
         f"- unique conversation time: {sum(uniq.values()):.2f} h from {len(uniq)} sources; unique speakers: {len(spk)}",
-        f"- usable A/B pairs: {usable}/{total}; episode QC pass rate: {passed}/{rec}",
+        f"- usable A/B pairs / planned pairs for reported nights: {usable}/{total}; episode QC pass rate: {passed}/{rec}",
         "- split by source (slide 37): all nights of one source belong to the same train/dev/test split", "",
-        "| night | date | source | speakers | recorded episodes | usable pairs |", "|---|---|---|---|---|---|", *rows, ""]))
+        "| night | date | source | speakers | recorded episodes | usable / planned pairs |", "|---|---|---|---|---|---|", *rows, ""]))
 
 
 def run(date):
@@ -235,7 +243,7 @@ def run(date):
     st = {e.name: json.loads((e / "episode.json").read_text())["status"] for e in (nd / "episodes").glob("*")}
     good = sum(st.get(f"A{k}") == st.get(f"B{k}") == "recorded" for k in range(1, 99))
     k = max([int(n[1:]) for n in st] + [0]) + 1
-    pairs = round(6 * 3600 / (2 * prog["content_len_s"]))  # 45 min x 4 or 30 min x 6 = 6 h
+    pairs = planned_pairs(prog)  # 45 min x 4 or 30 min x 6 = 6 h
     ep_s, az0 = prog["duration_s"] + 20, (CFG["s01_uma_az_deg"] - night.get("uma_rotation_deg", 0)) % 360
     rings, fails = None, 0
     while good < pairs and k <= pairs + 3:
@@ -304,12 +312,40 @@ def check():
     shutil.rmtree(d)
 
 
+def playback_preflight(date):
+    """Exercise the planned speaker count and ALSA ring with silent PCM; leave mixer profiles alone."""
+    plan_path, = DATA.glob(f"N*_{date}/plan.json")
+    plan = json.loads(plan_path.read_text())
+    slots = sorted(set(plan["A"]["slots"]) | set(plan["B"]["slots"]))
+    speakers = rig.speakers()
+    receipt = {"date": str(date), "slots": slots, "jieli": speakers, "uma_ready": rig.uma_ready(),
+               "ring_write": "not attempted", "disk_free_bytes": shutil.disk_usage(DATA).free}
+    if len(speakers) >= len(slots) and speakers:
+        with tempfile.TemporaryDirectory() as tmp:
+            conf = Path(tmp) / "ring.conf"
+            rig.alsa_conf(conf, speakers)
+            channels = len(speakers) * 2
+            try:
+                proc = subprocess.run(
+                    ["aplay", "-q", "-N", "-D", "ring", "-t", "raw", "-f", "S16_LE",
+                     "-r", str(rig.FS_SPK), "-c", str(channels)],
+                    input=bytes(rig.FS_SPK // 4 * channels * 2), capture_output=True, timeout=5,
+                    env=dict(os.environ, ALSA_CONFIG_PATH=str(conf)))
+                receipt["ring_write"] = "ok" if proc.returncode == 0 else proc.stderr.decode(errors="replace")
+            except subprocess.TimeoutExpired:
+                receipt["ring_write"] = "timed out"
+    print(json.dumps(receipt, indent=2))
+    return receipt["uma_ready"] and receipt["ring_write"] == "ok"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["build", "run", "check", "probe", "restore"])
+    ap.add_argument("cmd", choices=["build", "run", "check", "probe", "playback-preflight", "restore"])
     ap.add_argument("dir", nargs="?", help="restore: a night or episode directory")
     ap.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
     a = ap.parse_args()
+    if a.cmd == "playback-preflight":
+        raise SystemExit(0 if playback_preflight(a.date) else 1)
     if a.cmd == "probe":
         d = DATA / "probe" / f"{now():%Y%m%d_%H%M%S}"
         d.mkdir(parents=True)

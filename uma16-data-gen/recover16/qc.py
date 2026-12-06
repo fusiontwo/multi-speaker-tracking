@@ -90,6 +90,8 @@ def probe(d, spk, az0):
     """Each connected speaker in turn: sweep + band noise. Measures audibility, direction (-> S-slot by the
     36-degree ring, S01 at az0 in the UMA frame), start offset (-> playback delay of an early speaker), mic health
     and the feature calibration. Writes probe.json."""
+    if not spk:
+        raise RuntimeError("no Jieli playback speakers detected")
     d.mkdir(parents=True)
     n, fs = len(spk), rig.FS_SPK
     sw, i = sweep(fs), np.arange(int(0.8 * fs))
@@ -102,10 +104,13 @@ def probe(d, spk, az0):
         sf.write(f, np.round(x * 32767).astype(np.int16), fs)
     rig.alsa_conf(d / "ring.conf", spk)
     rec, t_rec = rig.record(d / "uma16.wav", chunk_s=3600)
-    time.sleep(1.5)
-    res = rig.play({"conf": str(d / "ring.conf"), "inputs": [str(f) for f in inputs]})
-    time.sleep(1.0)
-    rig.stop(rec)
+    try:
+        time.sleep(1.5)
+        res = rig.play({"conf": str(d / "ring.conf"), "inputs": [str(f) for f in inputs]},
+                       timeout=PROBE_T0 + PROBE_STEP * n + 30)
+        time.sleep(1.0)
+    finally:
+        rig.stop(rec)
     for f in inputs:
         f.unlink()
     cap, problems = Capture(d), []
@@ -234,10 +239,13 @@ def summary(nd):
             pr["latency_diff_ms"] = {s: round(qb[s]["start_latency_ms"] - qa[s]["start_latency_ms"], 2) for s in qa if s in qb}
         pairs.append(pr)
     streams = {c: {e["stream_sha256"] for n, e in eps.items() if n[0] == c and e["status"] == "recorded"} for c in "AB"}
+    identical = all(len(v) <= 1 for v in streams.values())
+    if identical and not all(streams.values()):
+        identical = None
     man = {"night": nd.name, "episodes": eps, "pairs": pairs,  # every A (and every B) must have played the same stream
-           "identical_streams_per_condition": all(len(v) <= 1 for v in streams.values())}
+           "identical_streams_per_condition": identical}
     (nd / "manifest.json").write_text(json.dumps(man, indent=1))
-    lines = [f"# {nd.name}", "", f"- identical streams per condition: {man['identical_streams_per_condition']}"] + [
+    lines = [f"# {nd.name}", "", f"- identical streams per condition: {identical if identical is not None else 'insufficient recordings'}"] + [
         f"- {n}: {e['status']}, QC {e['qc'] and e['qc']['verdict']} {e['qc'] and e['qc']['issues'] or ''} {e['chunk_issues'] or ''}"
         for n, e in eps.items()]
     lines += [f"- pair {p['pair']}: {'USABLE' if p['usable'] else 'quarantined'} "

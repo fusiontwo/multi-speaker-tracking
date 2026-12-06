@@ -1,8 +1,10 @@
 # SPATEX native 9–10-microphone dITD
 
+Completed and verified on CPU at 16:09 KST on 2026-12-03. The independent native mean was **6.907639 µs** across all 1,000 scenes. The released lag scorer agreed on all 40,500 enhanced and target pairs. On the released fixed-four positive control, the CPU scores match all 500 public author scene scores and average **5.000000 µs**. [Full results](RESULTS.md) · [Verification checksums](SHA256SUMS)
+
 This audit addresses the variable-array epoch-85 row of Table 1. The paper prints **6.89 µs** for the pooled unmatched 9–10-mic condition. The two earlier local runs of the released evaluator return **7.930556 µs** for nine mics and **6.777778 µs** for ten, or **7.354167 µs** across 1,000 scenes. The absolute difference is 0.464167 µs (6.74% of the printed value). The two local exports agree on every scene. [Paper, Tables 1 and 3](https://arxiv.org/abs/2611.03119v1) · [Previous cell audit](../../evidence/inputs/spatex-paperfaithful-tolerance-20261202.json)
 
-The [per-scene comparison](scenes.csv) covers the full roster. It refreshes every minute during the job. A pending CPU score is blank. Each row distinguishes the paper aggregate, the public author scene score where one exists, local A/B evaluator scores, the FP32 prediction digest and any retained local WAV. [Measured progress and ETA](progress.json) · [Retained WAV inventory](retained.csv)
+The [per-scene comparison](scenes.csv) covers the full roster. Every CPU score is populated. Each row distinguishes the paper aggregate, the public author scene score where one exists, local A/B evaluator scores, the FP32 prediction digest and any retained local WAV. [Measured progress and ETA](progress.json) · [Retained WAV inventory](retained.csv)
 
 ## Evidence and interpretation
 

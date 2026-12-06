@@ -1,4 +1,78 @@
-# FINAL BASELINE REPRODUCTION REPORT (2026-12-02)
+# FINAL BASELINE REPRODUCTION REPORT (2026-12-04)
+
+## 12월 4일 09:00 KST 최종 결과
+
+**필수 구성요소 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 재현 0/8.** 대표 공개 구성 추론은 8/8이다. 00:55 인수 이후 새 Strict PASS는 0건, 새 핵심 학습 Gate 통과는 0건이다. 아래 수치는 같은 물리 호스트의 A/B 소프트웨어 설치와 별도 채점기의 결과다. 물리적으로 독립된 두 번째 장비 검증은 미완료다.
+
+| Model | Component | Previous status · 00:55 | Current status | Actual new result | Remaining blocker | Evidence |
+|---|---|---|---|---|---|---|
+| pyannote Community-1 | 공식 pipeline | 승인 READY, MSDWild 불일치 | 승인 READY | 2024 UEM 종료 규칙 A/B DER 23.331004%. 배포 사이에 바뀐 VBx의 화자 수 강제 KMeans 분기를 복수 화자 296/490개에서 배제. 나머지 194개에서도 유한 정규화 시 최대 혼합계수는 분기 임계값의 5,995배 이상 | 원래 DER 23.416193%, 카드 22.8%. benchmark 당시 UEM·clustering 및 RAMC 참조 규칙 필요 | [UEM 실측](audit/completion-20261203/community/clipped.json) · [VBx 분기](audit/completion-20261203/community/branch-scope.json) · [혼합계수 하한](audit/completion-20261203/community/vbx-normalization.json) |
+| DiariZen | s80-md·v2 | 승인 READY, AISHELL-4 12/20 | 승인 READY, 12/20 | 13번째 회의에서 segmentation 45/45, embedding 128/177배치의 입력 순서·출력 SHA 검증. 별도 RAMC에서 제3자 공개 RTTM 34/43 바이트 일치, 원음 길이 안 활동 40/43 일치 | 이 회의 embedding 49배치와 clustering/RTTM/DER, 나머지 7회의 | [13번째 회의](audit/completion-20261203/diarizen/meeting13-cache.json) · [RAMC 외부 43개](audit/completion-20261203/diarizen/ramc-external-provenance.json) |
+| Dixtral | Dixtral_QA | 승인 READY, 삽입 원인 미확정 | 승인 READY | 270개 저장 출력에서 어떤 화자 배정에서도 필요한 삽입은 AMI ≥321/2,510, NSF ≥4,206/11,328. 1,181개 화자 모두 채점기에 한 행씩 전달됨. Plaza 반복 3,953단어는 Beth 단일 행 내부에 존재. 원래 배치 재개 회귀 3/3 | NTFS 인증 또는 9.353 GB 공개 복사본, 원래 GPU 배치의 raw decoder token | [채점 전 행·단어 대조](audit/completion-20261203/dixtral/assembly.json) · [원래 배치 검사](audit/completion-20261203/acceptance/overnight-dixtral-batch.log) |
+| DiCoW v3.3 | NOTSOFAR-1 DiariZen B | 승인 READY, B 35/389 | 승인 READY, B 부분 완료 | +126배치로 161/389. 화자 입력 322/777개. 69/160개 녹음에서 A와 10,763개 구간의 시각·92,281개 정규화 단어 전부 일치. 7/8개 무전사 후보가 B에서도 제어 토큰만 출력 | 228배치와 전체 공식·독립 tcpWER, 마지막 무전사 트랙 | [구간·어휘 해시](audit/completion-20261203/dicow/track-coverage/prefix-words.json) · [화자 소속](audit/completion-20261203/dicow/track-coverage/prefix-tokens.json) |
+| NVIDIA Nemotron-3-Diarization | streaming CUDA | 첫 posterior부터 16/16 불일치 | 원본 전체 CUDA 0/24 | 별도 EN2002b 30.4초 첫 GELU의 9,799개 차이 전부를 CUDA별 erff 계산으로 재현. 환경별 778,240/778,240개 일치. 같은 trace의 후속 두 층에서 동일 입력의 차이 9,275/9,275개 설명 | 첫 CUDA 연산과 24조건 원본 실행. 현재 GPU 16 GB | [0.32초 posterior](audit/completion-20261203/nemotron/sdm-first.json) · [30.4초 수치 원인](audit/completion-20261203/nemotron/archived-gelu.json) |
+| LS-EEND | AMI 8 kHz checkpoint | eval/dev 불일치 | PAPER-FAITHFUL / MISMATCH | 현재 저자 배포 49,977,074바이트 SHA가 로컬과 일치. 가중치 최초 명시적 공개 링크 2025-08-26. 파일은 FP32 tensor 229개만 포함하며 학습 step·분할·resampler를 기록하지 않음 | 논문 당시 체크포인트 hash, 실제 8 kHz 변환과 회의별 출력 | [배포 이력](audit/completion-20261203/lseend/public-checkpoint.json) · [checkpoint 내부 구조](audit/completion-20261203/lseend/checkpoint-metadata.json) |
+| SPATEX | variable-array, 공개 85.pt | 9–10채널 dITD 불일치 | 공식 AMP 전수 측정, dITD 불일치 | 저자 신호 경로가 CUDA AMP FP16 batch 8임을 대조. 공식 경로 7세트 3,500장면·31개 A/B 지표 셀 일치. GPU batch 재개와 전체 신호 지표 누락 검출 수정, 9/9 회귀 통과 | GPU FP32로 dtype·장치·배치 영향 분리. dITD 사전 공차 없음 | [공식 경로](audit/completion-20261203/variable/release-protocol.json) · [1,000장면 FP32](audit/completion-20261203/variable/target-1000.json) · [재개·지표 회귀](audit/completion-20261203/acceptance/overnight-precision-cache.log) |
+| SPATEX | fixed-4 단일 목표 재학습 | Gate 3 7/16, Gate 4 미진입 | Gate 3 미통과 | Gate 4 샘플러의 첫 64개 순서를 0/64에서 64/64 일치로 복구. AMP skip, 중단 복원과 Gate 자동 인계 수정. 단일 목표 Adam 750→757에서 6개 DOA 층의 16,518개 성분 모두 새 gradient 근거, 16,517개 가중치 변화. 각도상 최근접 목표 6,000/6,000. 선형 배열의 직접경로 시간차는 23/6,000에서 간섭 화자가 더 가까움 | 단일 목표 원본·좌표수정 양쪽의 동일 예산, 역사·독립 holdout 전환/조용한 목표 각각 ≥12/16, Gate 4 | [학습 경로](audit/completion-20261203/spatex/single/continuation/overnight-resume.md) · [직접경로 대조](audit/completion-20261203/spatex/single/projected-cue.json) · [실제 가중치·Adam 변화](audit/completion-20261203/spatex/single/continuation/retained/branch-updates.json) |
+| PhaseCoder | 공개 6M encoder | 추론 가능, 공식 roster·mask 부재 | 부분 검증 | 공식 VAD 15개 중 순간 2인 발화가 있는 녹음 15개, 250 ms 전체가 2인인 녹음 12개, 최대 동시 인원 2명인 녹음 5개. 논문 14개 명단 미식별. 저자 프레임 선택기 중단 복원·파일 결합 검사 10/10 | 저자의 14개 녹음 명단, speech-frame 선택 및 RSL dev 정의 | [15개 녹음별 실측](audit/completion-20261203/phasecoder/locata-simultaneous.json) · [배포 명세](audit/completion-20261203/phasecoder/release-protocol.json) |
+| PhaseCoder | 1.5M encoder | 48k에서 +50° 고정 | G4·G5 미진입 | 화자 수와 elevation을 교차한 두 방향 진단 4개를 각각 600회 학습. 미사용 화자의 정답 22–25/48, 물리 대조 48/48. 고정 표현 AdamW는 중간 상수 방향 11/41개와 마지막 +50°에 일치 | 최초 붕괴 update 원인 미확정, 미지 배열 일반화 실패 | [학습 결과](audit/completion-20261203/phasecoder/diversity/elevation/result.json) · [시간축 대조](audit/completion-20261203/phasecoder/prior-timeline.json) · [기존 checkpoint 비교](audit/completion-20261203/phasecoder/history-panel.json) |
+| PhaseCoder | 실제 Gemma 3n-E4B-it | G1·G2 통과, G3 0/8 | G3 미통과 | 저장한 실제 생성·hook 33건을 검증. 음향 교차 T2에서 4쌍 중 3쌍의 답변 logit 차이가 변했으나 생성은 모두 yes/yes. 독립 0/4. 미지 4쌍에서 무음 패딩이 회전 전후 입력 제곱차의 0.55–19.18% | 공간 반전 시 양쪽 정답 생성, 논문 규모 SFT 및 공식 24셀 | [무음 패딩](audit/completion-20261203/gemma/t2-learning/padding.json) · [G3](audit/completion-20261203/gemma/g3-verdict.json) |
+
+### 요청 KPI 1–27
+
+| 번호 | 실측 판정 |
+|---|---|
+| 1–3 | 필수 구성요소 구현 6/8. 승인 범위 Strict READY 4/8. 논문 전체 필수 조건 Strict 재현 0/8. |
+| 4–6 | 전체 35/126 → 35/126 (+0). 승인 범위 27/35 → 27/35 (+0). 사후 등록 제외 전체 29/126 (+0), 승인 범위 21/35 (+0). 로컬 평가 경로 88/126, 측정 근거 88/88. |
+| 7 | DiCoW B 161/389. A의 62,578/235,740단어 오류, tcpWER 26.545347%와 짝지을 B의 전체 점수는 미산출. B와 같은 입력이 확인된 69개 녹음의 기존 A 소계는 26,205/99,607. |
+| 8 | SPATEX CUDA AMP 7.354167 µs, CPU FP32 A/B 6.907639 µs, 논문 6.89 µs. 공개 평가 코드의 CUDA AMP FP16·batch 8을 확인했다. 논문 표 생성 당시 저자 실행 명령은 미공개다. CPU GCC 상위 두 피크가 1% 이내인 마이크 쌍이 있는 장면은 152/320에서, 없는 장면은 111/680에서 AMP와 장면 점수가 달랐다. 장치·정밀도·배치의 개별 기여는 미확정. [동결 점수 교차검산](audit/completion-20261203/variable/archived-peaks.json) |
+| 9–10 | fixed-4 기존 Gate 3 7/16로 미통과(기준 12/16), Gate 4 미진입. 새 holdout 방향 전환은 단일 목표 4/16, paired 1/16, 활동 정답 수정 paired 0/16. 조용한 목표는 각각 5/16, 공개 85.pt는 양쪽 15/16. 다른 사전 고정 자연음량 명단에서 공개 85.pt는 두 지표 모두 16/16이었다. [별도 16개 양성 대조](audit/completion-20261203/spatex/single/continuation/independent-endpoints.json) |
+| 11–14 | +50° 붕괴 지속. 48k의 2,816개 대조와 기존 1,024개 모두 class 23. 최초 update의 직접 원인 미확정. 1k 간격 기록에서 3k가 +120° 상수 출력과, 16k가 +50° 상수 출력과 처음 양립. 미지 배열 MAE 85.71°, Acc@10 7.62%. G4·G5 미진입. |
+| 15–17 | 실제 Gemma G3 미통과. T1·T2·T3·T4 각 0/2, 전체 0/8. 추가 T2 학습 4/4, 독립 및 +10 dB 독립 모두 0/4. 공식 SFT 평가 0/24셀. |
+| 18–19 | Nemotron AMI SDM 0.32초 CUDA A/B 16/16에서 첫 posterior frame 불일치. 이 0.32초 조건의 최초 내부 연산 미확정. 별도 30.4초 첫 GELU의 9,799/9,799개와 후속 두 층의 9,275/9,275개 차이는 CUDA별 erff 연산으로 재현. 원본 CUDA 전체 0/24, 양쪽 필수 지표 동시 충족은 기존 경로 12/24. |
+| 20–23 | LS-EEND AMI eval 20.992594%, dev 21.451234%. Community-1 MSDWild DER 23.416193%. DiariZen 버전 비교 12/20. Dixtral 삽입 직접 원인 미확정. Plaza는 끝단 어휘 길이만으로 어떤 화자 배정에서도 ≥3,583/3,613 삽입이 필요하다. 표식 제거 시 AMI 오류 수 불변, NOTSOFAR-1에서 1단어 감소. |
+| 24–25 | 최신 전체 acceptance 256/266 (12월 3일). 12월 4일 별도 negative controls 73/73. 보호 파일 SHA-256 최근 대조 100/100. |
+| 26–27 | 인수 뒤 관측한 재부팅·OOM 0건. 인수 전 00:23:18 system-wide OOM kernel panic은 EFI pstore 21개 조각으로 확인. N03 예약은 01:00·01:05·01:10에 실행되었고 UMA-16 인식, Jieli 출력 0개로 녹음 0건, 사용 가능 0/4쌍. |
+
+DiCoW NOTSOFAR-1 oracle은 A/B 모두 37,482/235,740, 15.899720%로 16.0% ±0.1%p 경계를 0.000280%p 벗어났다. 판정은 Strict MISMATCH다. Libri3Mix both의 전체 3,000개 녹음·독립 채점은 oracle 27.701354%, DiariZen 38.583833%다. 두 조건은 사용자가 지정한 별도 검증 결과로 보존하며 Strict 변경에는 새 승인이 필요하다. NOTSOFAR-1 참조 38,662구간에서는 논문 시점 CHiME-8 정규화와 실제 사용 코드의 출력이 모두 같았다. 현재 확보한 DiariZen B 원시 전사 10,763구간에서도 차이가 없었다. DiCoW와 Dixtral의 160개 입력에서 원본 38,662개 구간은 모두 같았다. Dixtral의 `#ignore` 처리 분기가 6개 구간을 비워 두 배포본의 분모 차이 14단어 전부를 설명한다. 데이터 배포처의 2024년 코드와 원래 80개 회의 GT에서도 160개 녹음의 화자·시각·235,740단어가 모두 일치했다. Oracle 원시 디코더 토큰은 미확보다. [배포처 참조 대조](audit/completion-20261203/dicow/challenge-reference.json) · [두 배포본 전수 대조](audit/completion-20261203/dicow/cross-reference.json) [원본 정규화 비교](audit/completion-20261203/dicow/reference-normalization.json) [NOTSOFAR 판정](audit/completion-20261203/dicow/nsf-decisions.json) · [Libri3Mix 증거](audit/dicow-direct-reaudit-20261203/libri3-both-launcher.json)
+
+같은 16개 fixed-4 holdout 녹음에서 세 번째 방향까지 포함한 48개 실제 요청을 모델별로 대조했다. 세 방향을 모두 맞힌 녹음은 단일 목표·paired·활동 수정 paired 각각 0/16, 공개 85.pt는 12/16이었다. 세 화자 중 음량이 가장 작은 화자의 선택은 각각 1/16과 공개 14/16이었다. 단일 목표 모델은 48회 중 33회 가장 큰 화자를 선택했다. 이 검사는 기존 두 방향 Gate와 별도로 보존한다. [요청·음량 순위별 원본 선택](audit/completion-20261203/spatex/native-standard/three-requests.json)
+
+같은 9·10채널 파형 50개를 대상으로 CPU FP32와 CUDA AMP에서 계산한 7개 신호 지표를 대조했다. dITD 오차합이 달라진 장면은 11/50, 50개 장면의 SI-SNRi 차이 절댓값 평균은 0.018696 dB, PESQ는 0.000887, STOI는 0.001476이다. [50장면의 신호 지표](audit/completion-20261203/variable/perceptual-panel.json) · [Nemotron 두 층 추가 검증](audit/completion-20261203/nemotron/gelu-holdout.json) · [PhaseCoder 선택기 재개 검사](audit/completion-20261203/acceptance/overnight-phase-selection.log)
+
+실제 E4B의 기존 G3 8쌍에서 첫 번째로 다른 정답 토큰의 두 후보 logit을 대조했다. 회전만 바꾼 T1–T3 6쌍에서 공간 입력이 정답 방향으로 두 조건의 마진 차이를 늘린 사례는 1개, 줄인 사례는 2개, 동률은 3개였다. 같은 공간 입력에서 질문이 바뀐 T4는 증가·감소 각각 1개였다. 공간 입력을 0으로 만든 대조보다 양쪽 정답 마진이 모두 개선된 사례는 0/8이었다. [실제 G3 쌍별 logits·원본 결속](audit/completion-20261203/gemma/interaction.json)
+
+DiCoW 감시기와 새 대기열이 CUDA 등록 전에 서로 다른 잠금을 사용하던 경합을 수정했다. 디코더가 시작부터 종료까지 같은 GPU 잠금을 보유하며, 20초 연속 자원 검사부터 프로세스 시작까지 같은 잠금을 통해 다른 작업의 입장을 조정한다. 보호 조건·예외·161개 저장 배치 검사 5/5가 통과했고, 디코더가 정지한 상태에서 감시기를 교체해 실제 잠금 소유를 확인했다. Nemotron은 반환 시점에 입력을 읽어 중첩 호출·제자리 연산에서 최초 차이를 놓치던 추적기를 수정했다. 입력·출력을 실제 호출 순서로 구분하는 회귀 8/8을 통과했다. [DiCoW 보호 검사](audit/completion-20261203/acceptance/overnight-dicow-admission.log) · [Nemotron 추적기 검사](audit/completion-20261203/acceptance/overnight-nemotron-trace.log)
+
+### 마감 자원과 사용자 조치
+
+마감 시각 가용 RAM은 43.24 GiB, 녹음 볼륨 여유는 30.78 GB, swap 사용은 6.04 GiB, 메모리 full PSI avg10은 0.00%였다. 재개 기준인 디스크 43.50 GB까지 12.72 GB가 더 필요하고, swap은 2 GiB 미만으로 내려가야 한다. 09:00에 실제 디코더가 없는 것을 확인하고 이 실행의 대기 감시기 25개를 종료했다. DiCoW B는 161/389배치이며 162번째 배치(인덱스 161)에서 재개한다. 남은 228배치의 디코딩 추정은 2시간 6분–2시간 11분이다. 재시작·채점 시간은 별도다. 기존 Strict PASS 35개 조건의 A/B 실행 70건, 조건·환경별 녹음 항목 87,676건에서 예측·명단과 ASR 참조의 SHA-256이 이전 증거와 모두 일치했다. 마감 재검사에서 보호 SHA-256은 100/100 일치했다. 인수 후 새 재부팅·OOM은 관측되지 않았다. N03는 Jieli 출력 0개로 사용 가능 0/4쌍이었다. 다음 녹음에는 S01–S09 Jieli 출력 장치 9개를 물리적으로 연결하고 해당 예약의 사전 점검에서 각 출력을 확인해야 한다. Dixtral 가중치와 RSL 원본이 있는 NTFS는 소유자의 로컬 읽기 전용 마운트 인증이 필요하다. [마감 시각의 서버·프로세스 기록](audit/completion-20261203/resources/events.jsonl) · [배치별 잔여 시간 근거](audit/completion-20261203/dicow/recovery/remaining-runtime.json) · [보호 조건이 포함된 재개 명령](audit/completion-20261203/RESUME.md)
+
+### 학습 상태와 재개 지점
+
+이전 실행의 optimizer, GPU 메모리와 실제 경과 시간을 대조했다. 수치는 현재 하드웨어에서 얻은 계획용 관측치다. 현 Gate를 통과한 뒤 실제 구성으로 다시 측정한다. [측정 근거와 checkpoint 해시](audit/completion-20261203/resources/training-costs.json)
+
+| 학습 | 논문 optimizer step | 마지막 실제 checkpoint와 검증 | 실측 속도 및 남은 GPU 시간 | 보호된 재개 |
+|---|---:|---|---|---|
+| SPATEX fixed-4 | 0/125,000 | 단일 목표 CPU 원본 Adam 757, 방위 보정 750. [원본 resume.pt](.artifacts/outputs/spatex-fixed4-single-radial-20261203/bounded-epoch-2/original/resume.pt) · [공통 750 가중치](.artifacts/outputs/spatex-fixed4-retrain-20261202/run/1.pt). 별도 수정 paired 12회/24제시, 독립 방향 0/16 | 단일 목표 GPU의 실제 effective batch 8에서 750회, 평균 6.398 optimizer steps/min. 같은 훈련 속도면 125k 계산 325.6 GPU-h(검증 제외). 기존 별도 추정 226 GPU-h. Gate 4 재측정 대기 | 대기열의 `fixed-native-cuda`. 독립 통과하면 `training_route.py advance`에서 Gate 4와 본학습 연결 |
+| PhaseCoder 1.5M | 0/700,000 | [48k 진단 가중치](audit/phasecoder-continuous-rotation/final-params.npz). 과거 48k에는 중간 optimizer 없음. 미지 배열 85.71°/7.62% | 이전 독립 103,433회 학습 effective batch 512에서 1·2단계 각각 464.32·340.13 steps/min. 당시 속도로 670k+30k는 약 25.52 GPU-h. 논문 전체 RIR 준비·대기시간 제외 | 대기열의 `phase-replay`가 원래 seed·scheduler에서 시작. 추후 중간 Adam·양 RNG·sample cursor로 재개 |
+| PhaseCoder Gemma | 0/11,000 | [T2 축소 학습 step 13](.artifacts/outputs/phasecoder-llm-20261202/gemma-runs/t2-physical-20261203/resume.pt), 282,811,346바이트. 학습 4/4, 독립 0/4 | 실제 E4B 축소 CPU BF16 effective batch 8의 T2 추가 8회는 평균 309.3초/update. 공식 GPU SFT 속도·잔여 시간 미측정 | 대기열의 `gemma-modality`가 보존된 응답부터 재개. G3 통과 전 SFT 대기 |
+
+PhaseCoder의 16,000-step 진단 재생이 마지막 가중치·Adam·두 RNG를 저장하기 전에 완료를 기록하던 오류를 수정했다. 최종 상태를 저장한 뒤 완료 기록을 복원하는 검사와 변조 거부 등 6/6이 통과했다. [진단 재개 회귀 검사](audit/completion-20261203/acceptance/overnight-phase-replay.log)
+
+모델별 실행 환경과 자원 제한을 포함한 명령은 [복구 명령표](audit/completion-20261203/RESUME.md)에 있다. 조건별 검증·재개·실패 분기는 [126개 작업표](audit/completion-20261203/conditions.csv), 지표별 원래 명령과 공차는 [283행 조건 근거](research_baseline/paper_faithful/CONDITION_EVIDENCE_20261203.csv)에 있다. [최신 보호 파일 실측](audit/completion-20261203/acceptance/protected.json) · [전체 acceptance](evidence/inputs/acceptance-test-20261203-1206.json) · [N03 녹음 로그](../../uma16-data-gen/data/N03_2026-12-04/night.log)
+
+## 12월 4일 야간 실행 인수
+
+00:24 재부팅의 직접 원인은 **시스템 전체 OOM에 따른 kernel panic**이었다. 00:23:18의 EFI pstore 21개 조각을 저널에서 복원했다. 커널은 메모리 할당 실패로 `panic_on_oom` 경로에 들어갔다. 당시 세 `llama-server` 프로세스의 RSS는 각각 14.73, 14.72, 3.99 GiB였다. 직전 메모리를 소진한 단일 작업은 식별되지 않았다. [커널 원문·조각별 해시·재검증 명령](audit/completion-20261203/resources/boot-20261204.json).
+
+02:44 KST 중간 확인에서 신규 Strict 승격은 0개다. DiCoW B는 161/389배치를 저장했다. DiCoW A에서 전사 구간이 없는 8개 추정 트랙 전부에 실제 PCM 및 단어 주석과 겹치는 시간이 있었다. 9.100초 중 단어와 겹친 시간은 8.537초였고 다른 추정 트랙과 겹치지 않은 단어 시간은 0.187초였다. 회의 전체 단어 시간으로 계산한 최대 겹침 일대일 배정에서 8개 모두 미배정이었다. [원본 단어·파형, 독립 배정](audit/completion-20261203/dicow/track-coverage/word-coverage.json)
+
+MSDWild 490개에서 2024년의 UEM 종료점 규칙을 복원했다. 두 환경에서 같은 기존 예측에 이 규칙을 적용한 DER은 23.331004%, 기존 공식 경로는 23.416193%, 카드 목표는 22.8%다. LS-EEND 저자 저장소가 현재 배포하는 AMI checkpoint 49,977,074바이트와 기존 eval/dev에 쓴 파일의 SHA-256이 일치했다. [MSDWild 채점](audit/completion-20261203/community/clipped.json) · [LS-EEND 원격 파일 검증](audit/completion-20261203/lseend/public-checkpoint.json)
+
+PhaseCoder 1.5M의 두 방향 진단에서 학습 화자 수와 고도 정답을 교차해 네 경로를 각 600회 업데이트했다. 실제 고도 정답으로 학습한 16화자와 128화자 경로의 독립 화자 정답은 각각 22/48, 24/48이었다. 동일 파형의 시간차 관측기는 48/48이었다. 이는 논문 규모 학습 및 48k checkpoint의 붕괴 판정과 별개다. [네 경로의 예측](audit/completion-20261203/phasecoder/diversity/elevation/result.json) · [물리 대조](audit/completion-20261203/phasecoder/diversity/elevation/controls.json)
+
+12월 3일 10:53 이후 실제 Gemma 3n-E4B-it 가중치와 G1을 검증했고, KV 공유 오류를 수정한 실제 모델이 [전체 G2](audit/completion-20261203/gemma/kv/g2.json)를 통과했다. 수정본의 59개 정답 위치 전체 어휘 logits가 원본 캐시 경로와 일치했다. 40예제·5회 업데이트 후 실제 공간 대조 응답 50개를 독립 재채점했다. 회전·요청 화자 변경 양쪽에서 모두 정답을 선호한 사례는 0/8개로 [G3 미통과](audit/completion-20261203/gemma/g3-verdict.json)다. DiCoW·SPATEX·PhaseCoder의 현재 실행, 등록 공차 및 Gate 결과는 [후속 실행 결과](audit/completion-20261203/STATUS.md)와 [126개 조건별 대조표](audit/completion-20261203/conditions.csv)에 기록한다.
 
 ## 12월 3일 오전 후속 실행
 

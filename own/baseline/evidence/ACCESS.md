@@ -23,3 +23,38 @@ REPERE의 공식 pyannote 데이터 플러그인에서 Phase 2 시험 UEM과 화
 Ego4D 공식 오디오 챌린지의 v1 validation 클립 50개 ID와 순서는 pyannote 논문 저자의 개발 점수표와 전부 일치했습니다. 필요한 입력은 이 50개 클립과 화자 정답 `v1/annotations/av_val.json`입니다. 데이터셋 배포자가 지정한 취득 명령은 `--datasets clips annotations`와 `--video_uid_file data_preparation/clips_val.txt`를 사용합니다. [공식 레시피와 분할](https://github.com/EGO4D/audio-visual/blob/da19e63569758186bacfca4f53d92b211f6e373a/diarization/audio-only/README.md) · [클립별 검증 기록](inputs/community-repere-ego4d-protocols.json)
 
 DIHARD III의 정식 시험 259건 중 LDC가 예제로 배포한 DH_EVAL_0002의 49.31919초 원음, RTTM 31구간, SAD 13구간을 받았습니다. 정답 화자 시간 57.094초는 pyannote 3.1의 해당 녹음 공표값 57.09초와 반올림까지 같습니다. 남은 258개 원음·주석과 공식 full UEM은 미확보입니다. [LDC의 공개 예제](https://catalog.ldc.upenn.edu/LDC2022S14) · [입력 검증](inputs/dihard-public-recording.json) · [모델별 예제 실측](inputs/dihard-catalog-run-scores.json)
+
+## 외부 자산과 38개 조건 ID
+
+2026-12-04 고정표에서 외부 제약이 기록된 고유 condition ID를 집계했다. 수는 해당 자산이 필요한 조건 수다. 평가 완료와 Strict 승격은 별도 판정을 거친다. [조건별 원기록](../research_baseline/paper_faithful/CONDITION_EVIDENCE_20261203.csv)
+
+| 자산 | 조건 수 | condition ID | 접근 및 필요한 자료 |
+|---|---:|---|---|
+| DIHARD III eval | 9 | `community-fbd85f8256fce160`, `nemotron-d31386b979894984`, `nemotron-251622f1f2294bc8`, `nemotron-9f427fbd6fec2626`, `nemotron-95c14d80c54b7c77`, `lseend-c47552d29e65d09c`, `lseend-7be168968c6ba8a3`, `diarizen-bd7371d26da99560`, `diarizen-ebc490051d68c2cd` | LDC2022S14의 전체 eval 음원·RTTM·UEM·SAD, 기관 구독 또는 별도 라이선스. [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2022S14) |
+| CALLHOME Part 2 | 6 | `community-901e53f71a1ab960`, `nemotron-7fc4971429c8f655`, `nemotron-5892ae996035d450`, `nemotron-dd623964f83c57e1`, `nemotron-cbe174b353e648fd`, `lseend-009bf6388d389bab` | LDC2001S97 원음과 기존 250개 Part 2 명단의 결합, 기관 구독 또는 별도 라이선스. [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2001S97) |
+| DIHARD II eval | 2 | `lseend-ea6f19f0f79005c3`, `lseend-9915d95ab5e9f1e2` | LDC2022S06 및 LDC2022S07 두 배포본, 기관 구독 또는 별도 라이선스. [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2022S06) · [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2022S07) |
+| Ego4D v1 validation | 1 | `community-884baeb5e0ca68ce` | Lab22의 개인 또는 기관 라이선스 승인, 유효한 AWS 자격으로 v1 클립 50개와 av_val.json 확보. [취득·문의 경로](https://ego4d-data.org/docs/start-here/) |
+| REPERE Phase 2 | 1 | `community-40b1464a050e13fb` | ELRA-E0044 라이선스, Phase 2 평가 원음 및 실제 benchmark 명단 확정. [취득·문의 경로](https://catalogue.elra.info/en-us/repository/browse/ELRA-E0044/) |
+| Mixer 6 CH4 | 1 | `dixtral-6dd01eb03684eddb` | LDC2025S07 원음·주석과 저자의 mixer6_ch4_cutset_eval.jsonl.gz, 채널 4 매핑. [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2025S07) |
+| LS-EEND Sim1–Sim8 | 8 | `lseend-244665783b7e5c78`, `lseend-7dbd544e977cd044`, `lseend-0a450ab2aab63c2f`, `lseend-ebb09f06bb6df542`, `lseend-3508558bf8eb0931`, `lseend-d3a4fcb43f3acc8a`, `lseend-81e69982296a6142`, `lseend-a553a22e9706ae5b` | 저자 4,000개 시험 혼합 명단과 렌더링 조건 및 해당 원음에 대한 권한. [취득·문의 경로](https://github.com/Audio-WestlakeU/FS-EEND/issues) |
+| PhaseCoder 1.5M | 3 | `phasecoder-93edd60c57a3e67a`, `phasecoder-66dee0996bed961e`, `phasecoder-c683d08799e3d716` | 저자 학습 완료 1.5M 가중치 및 RSL·LOCATA 공식 명단과 speech mask. [취득·문의 경로](https://github.com/google-deepmind/phasecoder/issues) |
+| SPATEX fixed-4 | 4 | `spatex-1d27f9568767bd95`, `spatex-b8b4f563b8ed2b92`, `spatex-cf26221084c3e53e`, `spatex-3bac5049447a6a79` | 저자 Table 2 fixed-4 학습 97.pt. [취득·문의 경로](https://github.com/Wenanzhi/SPATEX/issues) |
+| Dixtral NSF-QA | 3 | `dixtral-6f3f095b1a5505e5`, `dixtral-a0625af29217bf40`, `dixtral-096dad640e311122` | 저자의 Gemini 2.5 Flash judge 프롬프트·판정 스크립트·실행 설정, 원문 응답에 적용할 승인된 실행 경로. [취득·문의 경로](https://huggingface.co/datasets/popcornell/NSF-QA/discussions) |
+
+브라우저에서 각 라이선스나 문의 경로를 열 때는 다음 명령을 사용한다. 로그인·계약·외부 메시지 발송은 소유자가 수행한다.
+
+```bash
+xdg-open 'https://catalog.ldc.upenn.edu/LDC2022S14'
+xdg-open 'https://catalog.ldc.upenn.edu/LDC2001S97'
+xdg-open 'https://catalog.ldc.upenn.edu/LDC2022S06'
+xdg-open 'https://catalog.ldc.upenn.edu/LDC2022S07'
+xdg-open 'https://ego4d-data.org/docs/start-here/'
+xdg-open 'https://catalogue.elra.info/en-us/repository/browse/ELRA-E0044/'
+xdg-open 'https://catalog.ldc.upenn.edu/LDC2025S07'
+xdg-open 'https://github.com/Audio-WestlakeU/FS-EEND/issues'
+xdg-open 'https://github.com/google-deepmind/phasecoder/issues'
+xdg-open 'https://github.com/Wenanzhi/SPATEX/issues'
+xdg-open 'https://huggingface.co/datasets/popcornell/NSF-QA/discussions'
+```
+
+현재 38개 가운데 Hugging Face 모델 약관 동의만으로 공식 조건의 모든 입력을 확보할 수 있다고 확인한 건은 0개다. PhaseCoder 6M 평가 명단·speech mask, Gemma 학습 완료 LoRA와 projector, LS-EEND 논문 체크포인트 이력 및 Nemotron용 24 GB 이상 GPU는 위 38개에 추가 합산하지 않는다.
