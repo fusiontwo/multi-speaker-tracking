@@ -1,0 +1,9 @@
+{
+ "recorded_at": 1796571706.2303572,
+ "parent_adam": 118656,
+ "updates": 1000,
+ "exposure": 512000,
+ "evidence": "On the shared first training microbatch, elevation and distance trunk gradient norms were 149.15 and 81.58 vs azimuth 10.16. The slower LR and elevation-only omission did not preserve development localization at +1000.",
+ "comparison": "Keep all original weights, parameter groups, Adam moments, schedule, audio, sampling and the three head losses. Train the encoder and shared readout on azimuth gradients; the existing elevation and distance heads receive their respective full native gradients. No encoder freezing, no reinitialized head.",
+ "evaluation": "Use the same direct and reverberant four-channel development examples at +1000; no independent or new formal Gate."
+}

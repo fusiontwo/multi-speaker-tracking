@@ -1,0 +1,119 @@
+"""Isolate cluster renumbering on the largest unexplained per-record error changes."""
+from pathlib import Path
+from contextlib import ExitStack
+import json
+import os
+import sys
+from unittest.mock import patch
+import time
+import numpy as np
+import torch
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'completion-20261203/community'))
+import august_full as old
+from pyannote.audio.pipelines.clustering import VBxClustering
+from pyannote.audio.pipelines.speaker_diarization import SpeakerDiarization
+
+OUT=HERE/'community'
+OUT.mkdir(exist_ok=True)
+torch.set_num_threads(2)
+assert not torch.cuda.is_available()
+fields=['missed detection','false alarm','confusion']
+def error(a):return sum(a[k] for k in fields)
+def segments(h):
+    return [(s.start,s.end,str(label)) for s,_,label in h.itertracks(yield_label=True)]
+ranks=[]
+for p in (old.BASE/'native-details').glob('*.json'):
+    release=old.read(p)['components']
+    august=old.read(old.OUT/p.name)['components']
+    ranks.append((error(release)-error(august),p.stem))
+with torch.serialization.safe_globals([old.Problem,old.Resolution,old.Specifications]):
+    model=old.Pipeline.from_pretrained(old.ART/'models/community')
+uem=old.load_uem(old.BASE/'protocol/test.uem')
+metric=old.DiarizationErrorRate(collar=0,skip_overlap=False)
+native=VBxClustering.__call__
+previous=set(old.read(old.HERE/'assignment.json')['rows'])
+cache=old.OUT.parent/'august-resume-batches'
+oldstage=old.ART/'outputs/community-first-score-01226-cpu-history'
+choices=sorted(ranks,reverse=True)[:8]
+if '--remaining' in sys.argv:
+    segment_diffs=old.read(HERE/'community-segment-changes.json')['recordings']
+    choices=sorted(((delta,uid) for delta,uid in ranks if abs(delta)>1e-6 and uid not in previous
+                    and not (OUT/(uid+'.json')).exists()),key=lambda pair:(
+                        not (cache/pair[1]).is_dir(),
+                        not segment_diffs.get(pair[1],{}).get('any_count_changed_s'),-abs(pair[0])))[:8]
+
+if '--count-change-only' in sys.argv:
+    choices=[r for r in ranks if r[1]=='02631']
+
+def reuse_layer(fn,stage,uid):
+    index=0
+    def replay(*args,**kwargs):
+        nonlocal index
+        path=cache/uid/f'{stage}-{index:06}.npy'
+        meta=old.read(path.with_suffix('.json'))
+        for arg,spec in zip(args,meta['inputs']['args'],strict=True):
+            assert list(arg.shape)==spec[0]
+        index+=1
+        return np.load(path,allow_pickle=False)
+    return replay
+
+for delta,uid in choices:
+    dest=OUT/(uid+'.json')
+    if dest.exists():continue
+    tick=time.monotonic()
+    actual={}
+    def cluster(obj,*args,**kw):
+        h,soft,cent=native(obj,*args,**kw)
+        actual['before']=h.copy()
+        return h,soft,cent
+    reconstruct=model.reconstruct
+    def capture(seg,hard,count):
+        if 'crossed' not in actual:
+            before=actual['before']
+            renum=np.unique(before,return_inverse=True)[1].reshape(before.shape)
+            inactive=seg.data.sum(axis=1)==0
+            alt=np.where(inactive,-2,renum)
+            actual['active_unassigned']=int(np.count_nonzero((before==-2)&~inactive))
+            discrete=reconstruct(seg,alt,count)
+            actual['crossed']=model.to_annotation(discrete,min_duration_on=0.,min_duration_off=model.segmentation.min_duration_off)
+        return reconstruct(seg,hard,count)
+    signal,rate=old.torchaudio.load(old.DATA/(uid+'.wav'))
+    reused=False
+    with ExitStack() as stack,patch.object(VBxClustering,'__call__',cluster),patch.object(model,'reconstruct',capture):
+        if (cache/uid).is_dir():
+            # Replay the recorded native outputs in order on precisely the same
+            # recording, with the original segmentation and embedding batch sizes.
+            segment=reuse_layer(model._segmentation.infer,'segmentation',uid)
+            embedding=reuse_layer(model._embedding,'embedding',uid)
+            stack.enter_context(patch.object(model._segmentation,'infer',segment))
+            stack.enter_context(patch.object(type(model._embedding),'__call__',lambda self,*args,**kwargs:embedding(*args,**kwargs)))
+            reused=True
+        elif uid=='01226':
+            info=old.read(oldstage/'recordings.json')
+            window=old.SlidingWindow(duration=model._segmentation.duration,step=model._segmentation.step)
+            seg=old.SlidingWindowFeature(old.cached_stage(oldstage,info,'segmentation'),window)
+            stack.enter_context(patch.object(model,'get_segmentations',return_value=seg))
+            stack.enter_context(patch.object(model,'get_embeddings',return_value=old.cached_stage(oldstage,info,'embeddings')))
+            reused=True
+        h=model({'uri':uid,'waveform':signal,'sample_rate':rate}).speaker_diarization
+    inference_seconds=time.monotonic()-tick
+    ref=old.load_rttm(old.BASE/'protocol/truth'/(uid+'.rttm'))[uid]
+    cmp=lambda hyp: metric.compute_components(ref,hyp,uem=uem[uid])
+    rel=old.read(old.BASE/'native-details'/(uid+'.json'))['components']
+    aug=old.read(old.OUT/(uid+'.json'))['components']
+    baseline=cmp(h)
+    crossed=cmp(actual['crossed'])
+    def canonical(tracks):
+        grouped={}
+        for left,right,label in tracks:grouped.setdefault(label,[]).append((left,right))
+        return sorted(tuple(sorted(v)) for v in grouped.values())
+    original_turns=old.read(old.OUT/(uid+'.json'))['segments']
+    archive_turns=[(s,e,str(speaker)) for s,e,_,speaker in original_turns]
+    exact_hypothesis=canonical(segments(actual['crossed']))==canonical(archive_turns)
+    old.store(dest,dict(uid=uid,august_turns_equal_after_global_relabel=exact_hypothesis,reused_stages=reused,inference_seconds=inference_seconds,seconds=time.monotonic()-tick,release_gpu=rel,august_cpu=aug,
+        release_cpu=baseline,release_cpu_plus_august_assignment=crossed,
+        renumber_delta_seconds=error(baseline)-error(crossed),
+        remaining_same_device_seconds=error(crossed)-error(aug),
+        release_gpu_minus_cpu_seconds=error(rel)-error(baseline),active_unassigned=actual['active_unassigned']))

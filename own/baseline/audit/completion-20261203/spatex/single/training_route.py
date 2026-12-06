@@ -69,6 +69,11 @@ def recipe(arm='radial'):
         src=src.replace(before,after)
     return src
 
+def bounded_foreground():
+    return (os.environ.get('BASELINE_WORKER_UNIT') == 'baseline-dec05-spgate6' and
+            'baseline-dec05-spgate6.service' in Path('/proc/self/cgroup').read_text())
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('operation',choices=['prepare','check','advance','gate4','full'])
@@ -100,7 +105,7 @@ def main():
         enqueue('fixed-gate4','gate4',arm)
         return
     if op=='gate4':
-        if 'baseline-fixed-gate4-1204.service' not in Path('/proc/self/cgroup').read_text():
+        if not bounded_foreground() and 'baseline-fixed-gate4-1204.service' not in Path('/proc/self/cgroup').read_text():
             enqueue('fixed-gate4','gate4',arm)
             return
         tree=prepare() if arm=='radial' else UPSTREAM
@@ -130,7 +135,7 @@ def main():
         values=report.get('val_si_snri',[])
         if required!=(200,600,2) or len(values)!=3 or not (values[0]<values[1]<values[2] and values[2]>=1):
             raise SystemExit('The Gate 4 receipt does not satisfy the registered 200-scene validation protocol.')
-        if 'baseline-fixed-full-1204.service' not in Path('/proc/self/cgroup').read_text():
+        if not bounded_foreground() and 'baseline-fixed-full-1204.service' not in Path('/proc/self/cgroup').read_text():
             enqueue('fixed-full','full',arm)
             return
         if report.get('start_sha256')!='35e6745b525d733f2cb791e4a48bdc78d66f94641e1d1fbc0cbfe5e6283ddbb6':
@@ -161,6 +166,9 @@ def main():
 
 
 def enqueue(unit, operation, arm):
+    if bounded_foreground():
+        subprocess.run([sys.executable, '-IB', str(Path(__file__).resolve()), operation, '--arm', arm], check=True)
+        return
     if os.environ.get('BASELINE_WORKER_UNIT') == 'baseline-dec05-g7':
         from datetime import datetime
         from zoneinfo import ZoneInfo

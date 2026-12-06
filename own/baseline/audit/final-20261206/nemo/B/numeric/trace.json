@@ -1,0 +1,110 @@
+{
+  "target": {
+    "call": 12,
+    "entry": 28,
+    "name": "encoder.layers.0.ffn.net.1",
+    "leaves": {
+      "inputs": {
+        "path": [
+          0,
+          0
+        ],
+        "bound": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0",
+          "sha256": "b859e2abef92acc253a76afe6b73c32515a55034ca1a2d4a4fbbe0614e04a9a4"
+        }
+      },
+      "output": {
+        "path": [],
+        "bound": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0",
+          "sha256": "06441b883f7c5cfa86ba8d66f025a3310b734775351afd6b0f7de7662bc3eac4"
+        }
+      }
+    }
+  },
+  "files": {
+    "inputs": "a2a0b684206f0d07f8ca8932bd6c90d3c882d845c60f520e1392965290e147f3",
+    "output": "5645df3970ab49d9577e7f313670428be5d92b2550aa0c448692958558bb3839"
+  },
+  "operation": {
+    "module": "torch.nn.modules.activation.GELU",
+    "directly_owned_tensors": {},
+    "training": false,
+    "autocast": true,
+    "input_layouts": [
+      {
+        "shape": [
+          16,
+          4,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "stride": [
+          8192,
+          2048,
+          1
+        ],
+        "storage_offset": 0,
+        "device": "cuda:0"
+      }
+    ],
+    "approximate": "none",
+    "eligible": true,
+    "cpu64": {
+      "output_sha256": "0f94494178a051aaf7af3ba634ac3fe73f062784f35e893e222ee1bc7e069ff7",
+      "layout": {
+        "shape": [
+          16,
+          4,
+          2048
+        ],
+        "dtype": "torch.float64",
+        "stride": [
+          8192,
+          2048,
+          1
+        ],
+        "storage_offset": 0,
+        "device": "cpu"
+      },
+      "native_abs_max": 0.004657959406675349,
+      "native_l2_relative": 0.0017021184939694396
+    },
+    "cuda32_tf32_disabled": {
+      "output_sha256": "850a342b4877babfe3463463ea04086c079b42773b8184497d6c2c4dfc1eac98",
+      "layout": {
+        "shape": [
+          16,
+          4,
+          2048
+        ],
+        "dtype": "torch.float32",
+        "stride": [
+          8192,
+          2048,
+          1
+        ],
+        "storage_offset": 0,
+        "device": "cuda:0"
+      },
+      "native_abs_max": 0.0046579837799072266,
+      "native_l2_relative": 0.0017021217887780709
+    },
+    "native_matmul_tf32": false,
+    "native_cudnn_tf32": true,
+    "observer_sha256": "92fc6e62fdcef7317c6edd361b13cdf26c237d3f626dcfe5682e5613dce3fc4d"
+  }
+}

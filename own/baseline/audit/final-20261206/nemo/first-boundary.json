@@ -1,0 +1,96 @@
+{
+  "first_different_module_output": {
+    "call": 12,
+    "name": "encoder.layers.0.ffn.net.1",
+    "module": "GELU",
+    "inputs_equal": true
+  },
+  "first_observed_module_boundary": {
+    "call": 12,
+    "name": "encoder.layers.0.ffn.net.1",
+    "module": "GELU",
+    "inputs_equal": true,
+    "group": "output",
+    "event": 29,
+    "entry": 28
+  },
+  "chunk_equal": true,
+  "equal_emitted": false,
+  "archive_matched": {
+    "A": 16,
+    "B": 16
+  },
+  "initial_equal": true,
+  "initial_by_input": {
+    "left_offset": true,
+    "processed_signal": true,
+    "processed_signal_length": true,
+    "right_offset": true,
+    "streaming_state": true,
+    "total_preds": true
+  },
+  "runtime": {
+    "A": {
+      "cuda": "13.2",
+      "cudnn": 92000,
+      "device": "NVIDIA GeForce RTX 5080",
+      "matmul_tf32": false,
+      "cudnn_tf32": true,
+      "autocast": true,
+      "deterministic": false,
+      "matmul_precision": "highest"
+    },
+    "B": {
+      "cuda": "12.9",
+      "cudnn": 91701,
+      "device": "NVIDIA GeForce RTX 5080",
+      "matmul_tf32": false,
+      "cudnn_tf32": true,
+      "autocast": true,
+      "deterministic": false,
+      "matmul_precision": "highest"
+    }
+  },
+  "module_groups": {
+    "GELU": {
+      "observed": 31,
+      "different": 31,
+      "first": {
+        "name": "encoder.layers.0.ffn.net.1",
+        "type": "GELU",
+        "entry": 28,
+        "inputs_equal": true
+      }
+    },
+    "normalization": {
+      "observed": 64,
+      "different": 61,
+      "first": {
+        "name": "encoder.layers.1.norm1",
+        "type": "LayerNorm",
+        "entry": 40,
+        "inputs_equal": false
+      }
+    },
+    "attention": {
+      "observed": 31,
+      "different": 30,
+      "first": {
+        "name": "encoder.layers.1.attn",
+        "type": "MultiHeadAttention",
+        "entry": 42,
+        "inputs_equal": false
+      }
+    },
+    "encoder_layer": {
+      "observed": 0,
+      "different": 0,
+      "first": null
+    },
+    "residual_named": {
+      "observed": 0,
+      "different": 0,
+      "first": null
+    }
+  }
+}

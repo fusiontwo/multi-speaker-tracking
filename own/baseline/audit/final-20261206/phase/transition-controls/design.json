@@ -1,0 +1,21 @@
+{
+ "recorded_at": 1796570946.4405212,
+ "parent_adam": 118656,
+ "selection_source": "repeat-acoustic development only, before rotation-pair results",
+ "baseline": "first 1000 repeat-acoustic updates (4 microphones, direct sound only)",
+ "observation": "Native 4-channel direct development Acc@10 fell from 12.60% to 5.17% at +1000 before changing the channel count or adding room reflections.",
+ "updates": 1000,
+ "global_batch": 512,
+ "arms": {
+  "slower-step": "Only the common AdamW learning-rate magnitude is multiplied by 0.1.",
+  "delay-elevation": "Only the elevation loss gradient is omitted for this 1000-update comparison. Audio and physical position targets still use full elevations."
+ },
+ "shared": [
+  "parent weights and Adam moments",
+  "microphone count and coordinates",
+  "speech, directions, distance, elevation and dropout",
+  "sampler and microbatch order",
+  "512000 exposures"
+ ],
+ "evaluation": "Fixed direct and reverberant 4-channel development at update 1000; no independent set and no formal Gate decision."
+}

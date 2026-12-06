@@ -14,6 +14,11 @@ worker = Path(overnight.__file__)
 reg = suite.load(suite.REG)
 ref_lines = (suite.DATA/'rttm').read_bytes().splitlines(keepends=True)
 
+def admissions_closed():
+    # The original job can publish its current meeting during final saving.
+    # This dated boundary applies only to the December 6 window.
+    return 1796583911 <= time.time() < 1796584511
+
 def share_new_powerset_files(attempt, cache):
     # Both native hooks serialize the same FP32 output. Preserve both paths and all bytes.
     for capture in sorted(attempt.glob('powerset-*.npy')):
@@ -30,6 +35,7 @@ def share_new_powerset_files(attempt, cache):
 with (suite.OUT/'job.lock').open('a') as lock:
     fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
     for uid in reg['run_order']:
+        if admissions_closed():sys.exit(0)
         folder = suite.OUT/uid
         if (folder/'stages.json').exists():
             continue
@@ -46,10 +52,12 @@ with (suite.OUT/'job.lock').open('a') as lock:
                 continue
             done=dest/'inference.json'
             if not done.exists():
+                if admissions_closed():sys.exit(0)
                 attempt=dest/('attempt-'+str(time.time_ns()))
                 attempt.mkdir()
                 with (attempt/'native.log').open('w') as f:
-                    child=subprocess.Popen([suite.python(side),'-IBu',worker,suite.REG,uid,side,attempt],stdout=f,stderr=subprocess.STDOUT)
+                    capture_storage=base/'audit/final-20261206/diarizen_capture.py'
+                    child=subprocess.Popen([suite.python(side),'-IBu',capture_storage,worker,suite.REG,uid,side,attempt],stdout=f,stderr=subprocess.STDOUT)
                     linked=False
                     while child.poll() is None:
                         stage=attempt/'progress.json'

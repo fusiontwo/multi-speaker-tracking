@@ -1,0 +1,292 @@
+"""Paper-duration T1-first Gemma SFT with dry speech and aligned frozen spatial features."""
+import json
+from difflib import SequenceMatcher
+import subprocess
+import os
+from pathlib import Path
+import random
+import signal
+import queue  # Bind the standard library before adding archived experiment paths.
+import sys
+import time
+
+import numpy as np
+import torch
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'followup-20261205'))
+import gemma_audio_stage as staging
+from counterfactual_train import G, actual, data, install, spatial_error
+import pllm_model as M
+import pllm_train as T
+
+OUT = HERE/'gemma'
+stop = False
+
+def interrupt(*_):
+    global stop
+    stop = True
+
+
+def sampler(store):
+    rng=random.Random(T.SEED)
+    pools=T.pools(store)
+    plan=T.make_plan(1.)
+    stages=[]
+    for st in plan['stages']:
+        cohort={t:rng.sample(pools[t],min(len(pools[t]),n)) for t,n in st['paper_samples'].items()}
+        size=st['steps']*8
+        counts={t:int(size*st['share'][t]) for t in cohort}
+        for t in sorted(cohort,key=lambda t:size*st['share'][t]-counts[t],reverse=True)[:size-sum(counts.values())]:
+            counts[t]+=1
+        schedule=[]
+        for t,p in cohort.items():
+            draws=[]
+            while len(draws)<counts[t]:
+                draws.extend(rng.sample(p,len(p)))
+            schedule+=draws[:counts[t]]
+        rng.shuffle(schedule)
+        stages.append(schedule)
+    return stages
+
+
+sys.path.insert(0,str(HERE))
+from lease import lease_end,room_for_checkpoint
+
+def run():
+    process_start=time.time()
+    deadline=lease_end()
+    OUT.mkdir(exist_ok=True)
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
+    torch.cuda.set_per_process_memory_fraction(.90)
+    random.seed(T.SEED)
+    np.random.seed(T.SEED)
+    torch.manual_seed(T.SEED)
+    dev=torch.device('cuda')
+    base,tok,fe,ids=staging.load_backbone(str(actual.SNAP),'cuda',True)
+    base.model.vision_tower.to('cpu')
+    torch.cuda.empty_cache()
+    base.eval()
+    fusion=G.SpatialGemma3n(base,lora=True)
+    lm=base.model.language_model
+    install(lm)
+    fusion.proj.cuda()
+    lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
+    lora={k:p for k,p in lm.named_parameters() if p.requires_grad}
+    groups=[list(lora.values()),list(fusion.proj.parameters())]
+    params=groups[0]+groups[1]
+    for p in params:
+        p.data=p.data.float()
+    opt=torch.optim.AdamW(params,lr=4e-5,betas=(.9,.999),eps=1e-8,weight_decay=.01)
+    train=M.Store('train')
+    val=M.Store('val')
+    stages=sampler(train)
+    roster=json.loads((data.HERE/'counterfactual-roster.json').read_bytes())['groups']
+    train_contrasts=json.loads((HERE/'gemma-pairs/roster.json').read_bytes())
+    history=[]
+    ck=OUT/'resume.pt'
+    if ck.exists():
+        saved=torch.load(ck,map_location='cpu',weights_only=False,mmap=True)
+        lm.load_state_dict(saved['lora'],strict=False)
+        fusion.proj.load_state_dict(saved['proj'])
+        opt.load_state_dict(saved['opt'])
+        G._restore_training_rng(saved['rng'],dev)
+        history=saved['history']
+        del saved
+    fd=os.open(OUT,os.O_RDONLY|os.O_DIRECTORY)
+    def acoustic(store,sid):
+        x,m=G.features(fe,store.dry_mono(sid))
+        return x.to(dev,base.dtype),m.to(dev)
+    def tokens(q,a):
+        prompt,answer=G.encode_example(tok,ids,data.C.PROMPTS[q['task']]['system'],q['user'],a)
+        return torch.tensor([prompt],device=dev),torch.tensor([answer],device=dev)
+    def ce(q,a,inputs,spatial,trace=None,diagnostic=None):
+        prompt,answer=tokens(q,a)
+        seq=torch.cat((prompt,answer),dim=1)
+        positions=torch.arange(prompt.shape[1]-1,seq.shape[1]-1,device=dev)
+        def keep(module,args,kw):
+            kw['logits_to_keep']=positions
+            return args,kw
+        with base.register_forward_pre_hook(keep,with_kwargs=True):
+            logits=fusion.forward(seq,torch.ones_like(seq),*inputs,spatial).logits[0].float()
+        if diagnostic is not None:
+            other,values=diagnostic
+            _,alternative=tokens(q,other)
+            pos=[]
+            for op,l,r,_,_ in SequenceMatcher(None,answer[0].tolist(),alternative[0].tolist(),autojunk=False).get_opcodes():
+                if op!='equal':pos.extend(range(l,r))
+            numeric=torch.zeros(answer.shape[-1],dtype=torch.bool,device=dev)
+            numeric[pos]=True
+            token_loss=torch.nn.functional.cross_entropy(logits.detach(),answer[0],reduction='none')
+            values.append(dict(changed_tokens=len(pos),ce_changed=float(token_loss[numeric].mean()) if pos else None,
+                               ce_unchanged=float(token_loss[~numeric].mean())))
+        if trace is None:return torch.nn.functional.cross_entropy(logits,answer[0])
+        losses=torch.nn.functional.cross_entropy(logits,answer[0],reduction='none')
+        trace.append((answer[0].tolist(),-losses))
+        return losses.mean()
+    def generate_reply(prompt,sp,acoustic_input):
+        fusion._spatial=(prompt==G.SPATIAL_PH,fusion.proj(sp).flatten(0,1))
+        try:
+            pred=base.generate(input_ids=prompt,attention_mask=torch.ones_like(prompt),input_features=acoustic_input[0],
+                input_features_mask=acoustic_input[1],max_new_tokens=160,do_sample=False,eos_token_id=ids['eot'],pad_token_id=0)
+        finally:
+            fusion._spatial=None
+        out_ids=pred[0,prompt.shape[1]:].tolist()
+        return dict(text=tok.decode(out_ids,skip_special_tokens=True),ended=out_ids[-1]==ids['eot'])
+
+    @torch.inference_mode()
+    def terminal_tasks(step):
+        from paired_verdict import pair
+        base.eval()
+        fusion.proj.eval()
+        folder=OUT/f'tasks-{step}'
+        folder.mkdir(exist_ok=True)
+        for task in ('T1','T2','T3','T4'):
+            for row in roster['val'][task]:
+                sid=row['id']
+                out=folder/(task+'-'+sid+'.json')
+                if out.exists():continue
+                tick=time.monotonic()
+                q=val.scenes[sid]['qa'][row['qi']]
+                ans=row['answers']
+                with np.load(data.OUT/(sid+'.npz')) as z:
+                    mono=z['mono'].astype('f4')*np.float32(10**.5)
+                    x=[torch.from_numpy(z[k].astype('f4'))[None].cuda() for k in ('native','rotated')]
+                f,mask=G.features(fe,mono)
+                acoustic_input=(f.to(dev,base.dtype),mask.to(dev))
+                with torch.autocast('cuda',dtype=torch.bfloat16):
+                    matrix=[[-float(ce(q,a,acoustic_input,sp)) for a in ans] for sp in x]
+                    prompt,_=tokens(q,ans[0])
+                    tf_time=time.monotonic()-tick
+                    generations=[generate_reply(prompt,sp,acoustic_input) for sp in x]
+                result=pair(task,*[dict(reference=a,prediction=g['text']) for a,g in zip(ans,generations)])
+                data.seal(out,dict(task=task,step=step,split='development',id=sid,reference=ans,
+                    input='channel mean of reverberant scene, +10 dB',logp=matrix,
+                    teacher_correct=matrix[0][0]>matrix[0][1] and matrix[1][1]>matrix[1][0],
+                    generated=generations,free_pair=result,teacher_seconds=tf_time,total_seconds=time.monotonic()-tick))
+    @torch.inference_mode()
+    def evaluate(step,generate):
+        directory=OUT/'matched-dev'
+        directory.mkdir(exist_ok=True)
+        dest=directory/f'dev-{step:05}.json'
+        if dest.exists():
+            return
+        base.eval()
+        fusion.proj.eval()
+        rows=[]
+        tick=time.monotonic()
+        for split,store in [('val',val),('train',train)]:
+            entries=roster[split]['T1'][:4] if split=='val' else train_contrasts
+            for entry in entries:
+                if split=='train':
+                    if entry['first_update']>step:continue
+                    assert any((entry['id'],entry['qi']) in [tuple(item) for item in batch['samples']] for batch in history[:step])
+                sid=entry['id']
+                q=store.scenes[sid]['qa'][entry['qi']]
+                ans=entry['answers']
+                directory=data.OUT if split=='val' else HERE/'gemma-pairs'
+                with np.load(directory/(sid+'.npz')) as z:
+                    x,y=[torch.from_numpy(z[k].astype('f4')).unsqueeze(0).cuda() for k in ('native','rotated')]
+                stored=store.spatial(sid)[None].cuda()
+                rerender_mae=float(torch.mean((stored-x).abs()))
+                acoustic_input=acoustic(store,sid)
+                results={}
+                variable_token_logp={}
+                tf_tick=time.monotonic()
+                with torch.autocast('cuda',dtype=torch.bfloat16):
+                    k=store.index[sid]['K']
+                    shuffled=x.clone()
+                    shuffled[:,:k]=x[:,torch.randperm(k,generator=torch.Generator().manual_seed(171))]
+                    for name,sp in [('native',x),('opposite',y),('stored_native',stored),('zero_encoder',torch.zeros_like(x)),('shuffled',shuffled)]:
+                        trace=[]
+                        results[name]=[-float(ce(q,a,acoustic_input,sp,trace)) for a in ans]
+                        matcher=SequenceMatcher(None,trace[0][0],trace[1][0],autojunk=False)
+                        pos=[[],[]]
+                        for op,l,r,ll,rr in matcher.get_opcodes():
+                            if op!='equal':
+                                pos[0].extend(range(l,r))
+                                pos[1].extend(range(ll,rr))
+                        variable_token_logp[name]=[float(v[ii].mean()) if ii else None for (_,v),ii in zip(trace,pos)]
+                    with fusion.proj.register_forward_hook(lambda module,args,value: torch.zeros_like(value)):
+                        results['zero_projected']=[-float(ce(q,a,acoustic_input,x)) for a in ans]
+                    teacher_seconds=time.monotonic()-tf_tick
+                    gen_tick=time.monotonic()
+                    response=[]
+                    if generate:
+                        prompt,_=tokens(q,ans[0])
+                        for sp in [x,y]:
+                            response.append(generate_reply(prompt,sp,acoustic_input))
+                rows.append(dict(split=split,id=sid,answer=ans,native_rerender_mae=rerender_mae,logp=results,changed_answer_token_logp=variable_token_logp,teacher_seconds=teacher_seconds,generation_seconds=time.monotonic()-gen_tick,generation=response))
+        data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick))
+    with (OUT/'timing.jsonl').open('a') as f:
+        print(json.dumps(dict(event='initialization',start=process_start,end=time.time())),file=f)
+    if history:
+        last=len(history)
+        ends=np.cumsum([len(stage)//8 for stage in stages]).tolist()
+        if last in (1,8,32) or last%128==0 or last in ends or not (OUT/'matched-dev').exists():
+            evaluate(last,last==32 or last%128==0 or last in ends)
+    for stage,examples in enumerate(stages):
+        n=len(examples)//8
+        origin=sum(len(s)//8 for s in stages[:stage])
+        for j in range(max(0,len(history)-origin),n):
+            if stop:
+                return
+            size=ck.stat().st_size if ck.exists() else sum(p.numel()*p.element_size()*3 for p in params)
+            if not room_for_checkpoint(OUT,size+1_048_576):
+                raise SystemExit(75)
+            if history and deadline-time.monotonic()<360:
+                final_step=len(history)
+                evaluate(final_step,True)
+                terminal_tasks(final_step)
+                tmp=OUT/'window-finished.pending'
+                tmp.write_text(json.dumps(dict(step=final_step,reason='end of current GPU lease',checkpoint=str(ck))))
+                tmp.replace(OUT/'window-finished.json')
+                return
+            step=origin+j+1
+            lm.train()
+            fusion.proj.train()
+            lr=4e-5*(1-j/n)
+            opt.param_groups[0]['lr']=lr
+            tick=time.monotonic()
+            batch=examples[j*8:j*8+8]
+            losses=[]
+            diagnostics=[]
+            probe=(step==33 or step%128==0)
+            for sid,qi in batch:
+                q=train.scenes[sid]['qa'][qi]
+                x=train.spatial(sid)[None].cuda()
+                with torch.autocast('cuda',dtype=torch.bfloat16):
+                    pair=data.targets(train.scenes[sid],q) if probe and q['task']=='T1' else None
+                    loss=ce(q,q['answer'],acoustic(train,sid),x,diagnostic=(pair[1],diagnostics) if pair else None)
+                losses.append(float(loss.detach()))
+                (loss/8).backward()
+            grad_norms=[float(torch.sqrt(sum(p.grad.detach().float().square().sum() for p in g if p.grad is not None))) for g in groups] if probe else []
+            global_norm=float(torch.nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True))
+            # A CPU copy of the trainable tensors leaves room for the 16 GiB backward path.
+            before=[[p.detach().to('cpu',copy=True) for p in group] for group in groups] if step in (1,8,32) or step%128==0 else []
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+            assert {int(v['step']) for v in opt.state.values()}=={step}
+            delta=[sum(float((p.detach().cpu()-old).square().sum()) for p,old in zip(g,prior))**.5
+                   for g,prior in zip(groups,before)]
+            history.append(dict(step=step,stage=stage+1,lr=lr,loss=losses,samples=batch,
+                                lora_projector_delta=delta,lora_projector_preclip_l2=grad_norms,preclip=global_norm,answer_token_diagnostics=diagnostics,seconds=time.monotonic()-tick))
+            tick=time.monotonic()
+            G._save_training_checkpoint(ck,dict(revision=actual.REV,global_step=step,next_sample=step*8,
+                lora={k:p.detach() for k,p in lora.items()},proj=fusion.proj.state_dict(),
+                opt=opt.state_dict(),rng=G._training_rng(dev),history=history),fd)
+            with (OUT/'commits.jsonl').open('a') as log:
+                print(json.dumps(dict(step=step,at=time.time(),train=history[-1]['seconds'],save=time.monotonic()-tick,
+                                      ce=float(np.mean(losses)))),file=log)
+            if step in (1,8,32) or step%128==0 or j+1==n:
+                evaluate(step,step==32 or step%128==0 or j+1==n)
+            if step==32 and not (HERE/'phase/carry/cursor.json').exists():
+                data.seal(OUT/'initial-tranche.json',dict(updates=32,checkpoint=str(ck)))
+                return
+    terminal_tasks(len(history))
+    os.close(fd)
+
+if __name__=='__main__':
+    signal.signal(signal.SIGTERM,interrupt)
+    run()

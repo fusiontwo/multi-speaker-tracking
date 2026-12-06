@@ -1,0 +1,304 @@
+{
+  "first_different_module_output": {
+    "call": 12,
+    "name": "encoder.layers.0.ffn.net.1",
+    "module": "GELU",
+    "inputs_equal": true
+  },
+  "first_observed_module_boundary": {
+    "call": 12,
+    "name": "encoder.layers.0.ffn.net.1",
+    "module": "GELU",
+    "inputs_equal": true,
+    "group": "output",
+    "event": 29,
+    "entry": 28
+  },
+  "chunk_equal": true,
+  "equal_emitted": false,
+  "archive_matched": {
+    "A": 16,
+    "B": 16
+  },
+  "initial_equal": true,
+  "initial_by_input": {
+    "left_offset": true,
+    "processed_signal": true,
+    "processed_signal_length": true,
+    "right_offset": true,
+    "streaming_state": true,
+    "total_preds": true
+  },
+  "runtime": {
+    "A": {
+      "cuda": "13.2",
+      "cudnn": 92000,
+      "device": "NVIDIA GeForce RTX 5080",
+      "matmul_tf32": false,
+      "cudnn_tf32": true,
+      "autocast": true,
+      "deterministic": false,
+      "matmul_precision": "highest"
+    },
+    "B": {
+      "cuda": "12.9",
+      "cudnn": 91701,
+      "device": "NVIDIA GeForce RTX 5080",
+      "matmul_tf32": false,
+      "cudnn_tf32": true,
+      "autocast": true,
+      "deterministic": false,
+      "matmul_precision": "highest"
+    }
+  },
+  "module_groups": {
+    "GELU": {
+      "observed": 31,
+      "different": 31,
+      "first": {
+        "name": "encoder.layers.0.ffn.net.1",
+        "type": "GELU",
+        "entry": 28,
+        "inputs_equal": true
+      }
+    },
+    "normalization": {
+      "observed": 64,
+      "different": 61,
+      "first": {
+        "name": "encoder.layers.1.norm1",
+        "type": "LayerNorm",
+        "entry": 40,
+        "inputs_equal": false
+      }
+    },
+    "attention": {
+      "observed": 31,
+      "different": 30,
+      "first": {
+        "name": "encoder.layers.1.attn",
+        "type": "MultiHeadAttention",
+        "entry": 42,
+        "inputs_equal": false
+      }
+    },
+    "encoder_layer": {
+      "observed": 0,
+      "different": 0,
+      "first": null
+    },
+    "residual_named": {
+      "observed": 0,
+      "different": 0,
+      "first": null
+    }
+  },
+  "first_operation": {
+    "A": {
+      "module": "torch.nn.modules.activation.GELU",
+      "directly_owned_tensors": {},
+      "training": false,
+      "autocast": true,
+      "input_layouts": [
+        {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cuda:0"
+        }
+      ],
+      "approximate": "none",
+      "eligible": true,
+      "cpu64": {
+        "output_sha256": "0f94494178a051aaf7af3ba634ac3fe73f062784f35e893e222ee1bc7e069ff7",
+        "layout": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.float64",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cpu"
+        },
+        "native_abs_max": 0.004657959406675349,
+        "native_l2_relative": 0.0017021184701825347
+      },
+      "cuda32_tf32_disabled": {
+        "output_sha256": "de5eb17e96e8f36a063a800f3ccb091d05eb5fe84e2a682996adf762979b0afe",
+        "layout": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.float32",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cuda:0"
+        },
+        "native_abs_max": 0.0046579837799072266,
+        "native_l2_relative": 0.001702121656328516
+      },
+      "native_matmul_tf32": false,
+      "native_cudnn_tf32": true,
+      "observer_sha256": "92fc6e62fdcef7317c6edd361b13cdf26c237d3f626dcfe5682e5613dce3fc4d"
+    },
+    "B": {
+      "module": "torch.nn.modules.activation.GELU",
+      "directly_owned_tensors": {},
+      "training": false,
+      "autocast": true,
+      "input_layouts": [
+        {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cuda:0"
+        }
+      ],
+      "approximate": "none",
+      "eligible": true,
+      "cpu64": {
+        "output_sha256": "0f94494178a051aaf7af3ba634ac3fe73f062784f35e893e222ee1bc7e069ff7",
+        "layout": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.float64",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cpu"
+        },
+        "native_abs_max": 0.004657959406675349,
+        "native_l2_relative": 0.0017021184939694396
+      },
+      "cuda32_tf32_disabled": {
+        "output_sha256": "850a342b4877babfe3463463ea04086c079b42773b8184497d6c2c4dfc1eac98",
+        "layout": {
+          "shape": [
+            16,
+            4,
+            2048
+          ],
+          "dtype": "torch.float32",
+          "stride": [
+            8192,
+            2048,
+            1
+          ],
+          "storage_offset": 0,
+          "device": "cuda:0"
+        },
+        "native_abs_max": 0.0046579837799072266,
+        "native_l2_relative": 0.0017021217887780709
+      },
+      "native_matmul_tf32": false,
+      "native_cudnn_tf32": true,
+      "observer_sha256": "92fc6e62fdcef7317c6edd361b13cdf26c237d3f626dcfe5682e5613dce3fc4d"
+    }
+  },
+  "native_difference": {
+    "inputs": {
+      "total": 131072,
+      "changed": 0,
+      "maximum": 0.0,
+      "mean": 0.0
+    },
+    "output": {
+      "total": 131072,
+      "changed": 1605,
+      "maximum": 1.52587890625e-05,
+      "mean": 1.521667059023457e-08
+    }
+  },
+  "actual_chunk_gelu_triples": {
+    "n": 131072,
+    "differences": 1605,
+    "known": [
+      {
+        "input_code": 49225,
+        "count": 111,
+        "predicted": 111,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49281,
+        "count": 185,
+        "predicted": 185,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49289,
+        "count": 227,
+        "predicted": 227,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49298,
+        "count": 256,
+        "predicted": 256,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49312,
+        "count": 277,
+        "predicted": 277,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49320,
+        "count": 289,
+        "predicted": 289,
+        "swap_matches": 0,
+        "contradicted": 0
+      },
+      {
+        "input_code": 49323,
+        "count": 260,
+        "predicted": 260,
+        "swap_matches": 0,
+        "contradicted": 0
+      }
+    ],
+    "unresolved_differences_on_other_inputs": 0
+  }
+}

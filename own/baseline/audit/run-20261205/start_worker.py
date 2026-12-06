@@ -16,7 +16,10 @@ args=['systemd-run','--user','--collect','--unit='+unit,'--working-directory='+o
       '-p','TimeoutStopSec=5','-p','OOMPolicy=stop','-p','Nice=10','-p','IOWeight=25',
       '-p','MemoryHigh='+high+'G','-p','MemoryMax='+limit+'G','-p','MemorySwapMax=0',
       '-p','RuntimeMaxSec='+str(remaining)]
-if device=='cpu' and name in ('c1','c2'):
+single_window=os.environ.get('BASELINE_SINGLE_WINDOW')=='1'
+if single_window:
+    args+=['--setenv=BASELINE_SINGLE_WINDOW=1']
+if device=='cpu' and name in ('c1','c2') and not single_window:
     args+=['-p','RestartForceExitStatus=75','-p','RestartSec=30']
 args+=['/usr/bin/python3','-IB','audit/completion-20261203/resources/bounded.py',name,
        '--high',high,'--limit',limit,'--stop',stop,'--start-ram',ram,'--floor',floor]

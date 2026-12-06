@@ -101,9 +101,10 @@ def run(args):
         used = int((group/'memory.current').read_text())
         owner='/'+str(group.relative_to('/sys/fs/cgroup'))
         other=guard['foreign_cuda'](owner) if args.gpu else []
-        cpu_pressure = args.name in ('c1','c2','c2score') and state['full_psi10'] >= 0.1
+        strict_pressure = args.name in ('c1','c2','c2score') or os.environ.get('BASELINE_SINGLE_WINDOW')=='1'
+        pressure_stop = strict_pressure and state['full_psi10'] >= 0.1
         disk_floor = unit.startswith('baseline-dec05-') and state['disk_free'] < 43_500_000_000
-        if cpu_pressure or disk_floor or guard['danger'](state) or used > args.stop*GIB or state['available'] <= args.floor*GIB or other:
+        if pressure_stop or disk_floor or guard['danger'](state) or used > args.stop*GIB or state['available'] <= args.floor*GIB or other:
             event(args.name, event='guard-stop', host=state, foreign_cuda=other, memory=used, peak=int((group/'memory.peak').read_text()))
             # systemd kills every remaining child even if the worker created a separate session.
             return 75
