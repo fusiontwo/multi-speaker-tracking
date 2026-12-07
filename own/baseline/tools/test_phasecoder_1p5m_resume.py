@@ -118,6 +118,27 @@ def worker(root, run, fault, minutes, cutoff):
     R.main()
 
 
+class FreeFieldLabelTest(unittest.TestCase):
+    def test_no_source_preserves_scene_and_rng(self):
+        import phasecoder_1p5m_gates_20261202 as gates
+
+        mics = gates._gate3d_microphones(np.random.default_rng(11), 16, 6)
+        pool = [np.zeros(2 * R.FRAME, dtype=np.int16), np.full(2 * R.FRAME, 7, dtype=np.int16)]
+        legacy_rng, corrected_rng = (np.random.default_rng(61) for _ in range(2))
+        old = gates._gate3d_source_scene(legacy_rng, mics, pool, R.grids())
+        new = gates._gate3d_source_scene(corrected_rng, mics, pool, R.grids(), label_empty_context=True)
+        self.assertEqual(legacy_rng.bit_generator.state, corrected_rng.bit_generator.state)
+        for left, right in zip(old[:3], new[:3], strict=True):
+            np.testing.assert_array_equal(left, right)
+        silent = ~np.any(new[0], axis=1)
+        self.assertTrue(silent.any() and (~silent).any())
+        self.assertTrue(np.all(old[3][silent, 0] != R.NO_AZ))
+        self.assertTrue(np.all(new[3][silent] == [R.NO_AZ, R.NO_EL, R.NO_DI]))
+        self.assertTrue(np.isnan(new[4][silent]).all())
+        for left, right in zip(old[3:], new[3:], strict=True):
+            np.testing.assert_array_equal(left[~silent], right[~silent])
+
+
 class RestartTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
