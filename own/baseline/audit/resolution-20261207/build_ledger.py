@@ -1,5 +1,6 @@
 """Publish one condition per row, retaining metric precision and provenance."""
 import csv
+import hashlib
 import io
 import json
 from collections import defaultdict
@@ -107,6 +108,37 @@ def main():
                 ("nemo-full-comparison.json","nemo-full-rttm.json","nemo-threshold.json",
                  "nemo-linear-cache/comparison.json","nemo-conv-cache/comparison.json")]
             measurement += "; separate controlled 16 GiB run in evidence (excluded from Strict values)"
+        if condition["model"] == "nemotron" and condition["dataset"].startswith("NOTSOFAR1 "):
+            verification = "audit/resolution-20261207/nemo-vram.json"
+            runs = json.loads((ROOT/verification).read_bytes())["native_runs"]
+            channel = {"NOTSOFAR1 SC":"nsf-sc", "NOTSOFAR1 MHM":"nsf-mhm"}[condition["dataset"]]
+            latency, unit = condition["condition"].split()
+            chosen = [r for r in runs if r["channel"] == channel and r["latency"] == latency]
+            assert unit == "s" and len(chosen) == 2 and {r["stack"] for r in chosen} == {"cu13","cu12"}
+            actual = {name:{} for name in names}
+            delta = {name:{} for name in names}
+            measured_evidence.append(verification)
+            for run in chosen:
+                path = ROOT/".artifacts"/run["source"]/"score.json"
+                raw = path.read_bytes()
+                assert hashlib.sha256(raw).hexdigest() == run["score_sha256"]
+                scores = json.loads(raw, parse_float=Decimal)
+                assert scores["recordings"] == run["recordings"] == 160
+                side = {"cu13":"A","cu12":"B"}[run["stack"]]
+                for item in items:
+                    key = item["metric"]
+                    actual[key][side] = str(scores[key])
+                    delta[key][side] = str(abs(scores[key] - Decimal(item["paper"])))
+                measured_evidence.append(str(path.relative_to(ROOT)))
+            final_values, errors = json.dumps(actual), json.dumps(delta)
+            measurement = ("Native CUDA card batch on 16 GB; 160 registered recordings per stack; "
+                           "full-precision archived scores verified by hash")
+            if channel == "nsf-mhm":
+                measurement += "; locally mixed headset inputs, author mixing manifest unverified"
+                next_action = "Obtain the headset mix manifest and preparation command used for the NVIDIA evaluation."
+            else:
+                next_action = ("Compare the author's per-recording posteriors or RTTMs with the native SC runs. "
+                               "See audit/nemo-phase-followup/section6/recordings.csv for recording-level attribution.")
         if condition["model"] == "dicow" and cid not in bound:
             nsl = condition["dataset"].startswith("NOTSOFAR")
             stage = "oracle" if condition["condition"].startswith("oracle") else "diar"
