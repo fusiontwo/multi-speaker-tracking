@@ -77,3 +77,5 @@ Gemma의 개발 위치 필드 대조는 `.artifacts/env/dixtral-gpu/bin/python -
 T4 훈련 질문의 중복 위치 복원은 `.artifacts/env/dixtral-gpu/bin/python -IB audit/resolution-20261207/gemma_question_binding.py`로 확인한다. 훈련용 SFT manifest는 기존 파일을 읽고, 6개 질문의 동일 화자·전사를 보존한 채 Appendix D의 상대 거리 질문을 적용한다. 현재 checkpoint의 sampler 이력에서 이전 노출을 검사한다.
 
 SPATEX 원래 역변환과 DC·Nyquist 교정의 직접 대조는 `.artifacts/env/spatex-gpu/bin/python -IB audit/resolution-20261207/spatex_inverse.py cuda`이다. AMP 대조는 `--amp`를 추가한다. `spatex_inverse_patch.py cpu` 및 `spatex_inverse_patch.py cuda`는 pinned 원본 파일에 별도 패치를 적용한 모델을 로드한다. GPU에서는 실제 평가에서 보존한 projected 출력 hash와 대조한다. Dixtral의 두 마이크 음향 교환은 읽기 전용 가중치 mount에서 `.artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/dixtral_exchange.py`로 재현한다. 각 GPU 명령은 통상 보호 wrapper에서 실행한다.
+
+Gemma 원문의 5단계 마지막 경계는 11,000 step이다. 실제 코드가 생성한 88,000회 샘플 제시의 첫 8,568개가 Adam 1,071의 모든 기록과 순서까지 일치했다. 3·5단계 T2는 논문 배정 2,500개에 대해 로컬 고유 질문 2,400개, 마지막 단계 T4는 논문 5,000개에 대해 3,000개다. 여섯 T4 질문 교정이 sampler에 처음 나타나는 update는 5,015다. [실제 sampler와 원문 표의 대조](audit/resolution-20261207/gemma-curriculum.json) · [논문 Appendix C](https://arxiv.org/html/2601.21124v2)

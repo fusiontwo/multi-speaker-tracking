@@ -79,6 +79,21 @@ def inverse(precision):
     temp.replace(here/"spatex-inverse-scores.json")
 
 
+def run_speech_control():
+    progress = here/"spatex-speech-resampling/progress.json"
+    done = here/"spatex-speech-resampling/dev-304.json"
+    command = [*dispatch.LOCK,"taskset","-c","4,5","env","PRA_NUM_THREADS=2","OMP_NUM_THREADS=2",
+        "OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2","TORIO_USE_FFMPEG_VERSION=5",
+        ".artifacts/env/spatex-train-gpu/bin/python","-IB",str(here/"spatex_speech_resample.py")]
+    def updates():
+        return json.loads(progress.read_bytes())["updates"] if progress.is_file() else 0
+    while not done.is_file():
+        before = updates()
+        run("spx6",60,command)
+        if updates() == before:
+            break
+
+
 def main():
     for name in dispatch.spec:
         wait(name)
@@ -96,6 +111,7 @@ def main():
     inverse("cuda-fp32")
     while gemma_step() < 2000 and replay_gemma():
         pass
+    run_speech_control()
     inverse("cuda-amp")
     run_cross(full=True)
     while gemma_step() < 11000 and replay_gemma():
