@@ -28,7 +28,7 @@ python3 -m research_baseline.inference spatex array-8k.wav target.wav --geometry
 python3 -m research_baseline.inference phasecoder array8-16k.wav angles.csv --geometry array8.json --gain raw
 ```
 
-DiCoW와 Dixtral의 RTTM recording ID는 WAV 파일의 stem과 같아야 한다. 배열 JSON의 mic_xyz는 파형 채널 순서의 미터 좌표다. PhaseCoder RAW는 250 ms 프레임, 클래스 37은 무출력이다. SPATEX의 CLI는 2–8채널이며 +y에서 +x로 향하는 방위각을 도 단위로 받는다. 9·10채널 공개 시험은 별도 공식 모델 설정을 사용한다.
+DiCoW와 Dixtral의 RTTM recording ID는 WAV 파일의 stem과 같아야 한다. 배열 JSON의 mic_xyz는 파형 채널 순서의 미터 좌표다. PhaseCoder RAW는 16 kHz로 준비한 3–8채널 파일을 받고 UMA16 직접 선택은 기존 8채널 순서를 사용한다. 출력은 250 ms 프레임, 클래스 37은 무출력이다. SPATEX의 CLI는 2–8채널이며 +y에서 +x로 향하는 방위각을 도 단위로 받는다. 9·10채널 공개 시험은 별도 공식 모델 설정을 사용한다.
 
 ```bash
 python3 -IB audit/resolution-20261207/build_ledger.py
@@ -79,3 +79,5 @@ T4 훈련 질문의 중복 위치 복원은 `.artifacts/env/dixtral-gpu/bin/pyth
 SPATEX 원래 역변환과 DC·Nyquist 교정의 직접 대조는 `.artifacts/env/spatex-gpu/bin/python -IB audit/resolution-20261207/spatex_inverse.py cuda`이다. AMP 대조는 `--amp`를 추가한다. `spatex_inverse_patch.py cpu` 및 `spatex_inverse_patch.py cuda`는 pinned 원본 파일에 별도 패치를 적용한 모델을 로드한다. GPU에서는 실제 평가에서 보존한 projected 출력 hash와 대조한다. Dixtral의 두 마이크 음향 교환은 읽기 전용 가중치 mount에서 `.artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/dixtral_exchange.py`로 재현한다. 각 GPU 명령은 통상 보호 wrapper에서 실행한다.
 
 Gemma 원문의 5단계 마지막 경계는 11,000 step이다. `.artifacts/env/dixtral-gpu/bin/python -IB audit/resolution-20261207/gemma_curriculum.py`는 현재 checkpoint의 모든 sampler 호출을 검증하고 추가 질문·원본 Appendix C·실제 학습 자료를 대조한다. 보완 후 3·5단계 T2 고유 QA는 각각 2,500개, 5단계 T4는 5,000개다. 전체 88,000회 제시 중 새 QA의 첫 update는 3,505이고 기존 여섯 T4 질문의 교정이 첫 반영되는 update는 5,767이다. [원문 표와 전수 대조](audit/resolution-20261207/gemma-curriculum.json) · [논문 Appendix C](https://arxiv.org/html/2601.21124v2)
+
+LS-EEND는 `python3 -m research_baseline.inference lseend recording-8k.wav streaming.rttm --streaming`으로 공개 recurrent decoder를 실행한다. 초기 CNN state와 녹음 끝의 지연 프레임 flush는 저자 구현을 사용한다. feature 추출은 전체 파일을 읽는다. [저자 streaming 코드](https://github.com/Audio-WestlakeU/FS-EEND/blob/adcdde1327bc731cc4e718aa009b8d78317388e5/LS-EEND/streaming_infer_dia.py)

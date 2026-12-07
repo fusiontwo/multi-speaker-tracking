@@ -44,6 +44,8 @@ def arguments():
                            help="native signal level or frozen research gain (default: causal)")
         if model == "nemotron":
             p.add_argument("--latency", choices=LATENCIES, default="30.4", help="input buffer in seconds")
+        if model == "lseend":
+            p.add_argument("--streaming", action="store_true", help="decode with the release's recurrent frame-by-frame encoder")
         if model in ("dicow", "dixtral"):
             p.add_argument("--activity-rttm", type=Path, required=True, help="speaker activity for this WAV")
             p.add_argument("--conditioning", choices=("oracle", "estimated"), required=True)
@@ -81,15 +83,18 @@ def prepare_audio(args, work):
         selected.parent.mkdir()
         subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", args.audio, "-af", filters,
                         "-c:a", codec, selected], check=True)
-        return selected
+        return selected, len(channels)
     if source_rate != rate:
         raise ValueError(f"{args.model} requires {rate} Hz audio")
     if args.model == "spatex":
         if not 2 <= count <= 8 or samples < 256:
             raise ValueError("SPATEX requires a prepared 2–8 channel scene of at least 256 samples")
-    elif count != (8 if args.model == "phasecoder" else 1):
+    elif args.model == "phasecoder":
+        if not 3 <= count <= 8:
+            raise ValueError("PhaseCoder requires a prepared 3–8 channel scene or eight selected UMA16 channels")
+    elif count != 1:
         raise ValueError(f"unexpected channel count for {args.model}; supply prepared audio or --uma16-channels")
-    return args.audio
+    return args.audio, count
 
 
 def diarization(args, audio, work):
@@ -123,8 +128,16 @@ def diarization(args, audio, work):
                                  frame_size=d["feat"]["win_length"], frame_shift=d["feat"]["hop_length"],
                                  subsampling=d["subsampling"])
         with torch.inference_mode():
-            logits, _, _ = load_model(cfg).test([features], [len(features)], d["max_speakers"] + 2)
-            post = logits[0][:, 1:-1].sigmoid()
+            model = load_model(cfg)
+            if args.streaming:
+                from streaming_infer_dia import build_streaming_cnn, streaming_predict
+                device = torch.device("cpu")
+                cnn = build_streaming_cnn(model, device)
+                logits = streaming_predict(model, cnn, features, d["max_speakers"] + 2, device)
+            else:
+                predictions, _, _ = model.test([features], [len(features)], d["max_speakers"] + 2)
+                logits = predictions[0]
+            post = logits[:, 1:-1].sigmoid()
         if post.shape != (len(features), 4) or not torch.isfinite(post).all():
             raise ValueError("invalid LS-EEND speaker posteriors")
         with h5py.File(work / (uid + ".h5"), "w") as store:
@@ -199,15 +212,15 @@ def extract_target(args, audio, work, geometry):
     return path
 
 
-def localize(args, audio, work, geometry):
+def localize(args, audio, work, geometry, channels):
     import csv
     import numpy as np
     import phasecoder_research_20261130 as phase
     from phasecoder_paperfaithful_20261202 import check_frozen_gain
 
     if "mic_mask" in geometry:
-        raise ValueError("PhaseCoder uses all eight selected microphone coordinates")
-    xyz = coordinates(geometry, 8)
+        raise ValueError("PhaseCoder uses all selected microphone coordinates")
+    xyz = coordinates(geometry, channels)
     if np.all(xyz == xyz[0]):
         raise ValueError("PhaseCoder requires spatially distinct microphone positions")
     design = check_frozen_gain()["design"] if args.gain == "causal" else None
@@ -226,13 +239,14 @@ def localize(args, audio, work, geometry):
     with path.open("w", newline="") as f, subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
         rows = csv.writer(f)
         rows.writerow(["start_s", "end_s", "class", "azimuth_deg", "gain_db"])
-        frame_bytes = phase.FRAME * 8 * np.dtype("<f4").itemsize
+        sample_bytes = channels * np.dtype("<f4").itemsize
+        frame_bytes = phase.FRAME * sample_bytes
         i = 0
         try:
             while pcm := decoder.stdout.read(frame_bytes):
-                if len(pcm) % 32:
-                    raise ValueError("incomplete eight-channel PCM sample")
-                frame = np.frombuffer(pcm, dtype="<f4").reshape(-1, 8)
+                if len(pcm) % sample_bytes:
+                    raise ValueError("incomplete multichannel PCM sample")
+                frame = np.frombuffer(pcm, dtype="<f4").reshape(-1, channels)
                 if not np.isfinite(frame).all():
                     raise ValueError("expected finite waveform")
                 if len(frame) < phase.FRAME:
@@ -273,22 +287,24 @@ def main():
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp)
         os.chdir(work)
-        audio = prepare_audio(args, work)
+        audio, channels = prepare_audio(args, work)
         if hasattr(args, "geometry"):
             geometry = json.loads(args.geometry.read_text())
             if not isinstance(geometry, dict):
                 raise ValueError('expected a geometry object containing "mic_xyz"')
             if args.uma16_channels and geometry.get("uma16_channels", args.uma16_channels) != args.uma16_channels:
                 raise ValueError("UMA16 channel order differs from the geometry file")
-            infer = localize if args.model == "phasecoder" else extract_target
-            result = infer(args, audio, work, geometry)
+            if args.model == "phasecoder":
+                result = localize(args, audio, work, geometry, channels)
+            else:
+                result = extract_target(args, audio, work, geometry)
         elif args.model in ("dicow", "dixtral"):
-            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            sys.path.insert(0, str(BASE))
             if args.model == "dicow":
-                from dicow_recording import transcribe
+                from research_baseline.inference.dicow_recording import transcribe
                 result = transcribe(audio, args.activity_rttm, args.conditioning, work, ART)
             else:
-                from dixtral_recording import run as transcribe
+                from research_baseline.inference.dixtral_recording import run as transcribe
                 # The release loads custom model code from its pinned HF snapshot.
                 os.environ["HF_MODULES_CACHE"] = str(work / "hf-modules")
                 transcript = transcribe(audio, args.activity_rttm, conditioning=args.conditioning)

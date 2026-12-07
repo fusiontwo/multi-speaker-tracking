@@ -11,7 +11,7 @@
 | Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA batching의 성능 미검증 |
 | LS-EEND | 예 | 완료 | 공개 AMI 체크포인트와 공식 scorer | 미달 | 미완 | 8 kHz diarization. AMI 및 oracle SAD의 DER 불일치 |
 | SPATEX | 예 | 부분 | variable-array epoch 85 | 미달 | 미완 | 주어진 배열·방위의 목표 파형. fixed-4 조용한 화자 추출 미검증 |
-| PhaseCoder | 예 | 부분 | 공개 6M RAW encoder | 미달 | 미완 | 8채널 방위 및 무출력 프레임. 1.5M·Gemma 전체 시스템 미검증 |
+| PhaseCoder | 예 | 부분 | 공개 6M RAW encoder | 미달 | 미완 | 3–8채널 방위 및 무출력 프레임. 1.5M·Gemma 전체 시스템 미검증 |
 
 현행 PASS는 35/126, 승인 조건 27/35다. 사후 결정을 제외하면 각각 29/126, 21/35다. Gemma 공식 평가 24셀은 126개 조건과 별도로 관리하며 완료 0/24다. 설치 A/B는 동일 물리 호스트를 사용한다. 공통 입력·체크포인트 파일의 해시, 설치별 환경 lock 및 출력별 독립 디렉터리는 원장에서 확인할 수 있다. [조건 원장](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma Table 3](research_baseline/paper_faithful/GEMMA_TABLE3_20261203.csv) · [CLI 입력 계약](research_baseline/README.md)
 
@@ -23,3 +23,5 @@
 연구 배포의 확인 범위는 위 표의 모델별 사용 범위 및 제한을 따른다. 전 조건·장시간·무제한 입력에서 논문 결과까지 검증한 모델은 0/8이다. 승인 범위 내 수치 재현 및 회귀 채점 완료 모델은 4/8이다. 추가 녹음 1건은 장시간 사용의 정확도 검증에 포함하지 않았다.
 
 Gemma Table 3의 요구 분모는 spatial SFT 24셀이다. 같은 표에 실린 untuned control 24셀은 이 분모에서 제외한다. Synthetic 12셀과 RSL2019 12셀 각각에 논문값·데이터·task·단위를 대응했다. 현재 E4B backbone은 로컬 훈련에 로드되며, 남은 의존성은 저자 SFT·학습 완료 adapter/projector와 공식 평가 자료다. [현재 24셀](FINAL_GEMMA_METRICS.csv)
+
+공개 PhaseCoder 6M의 3·4·5·6·7·8채널 입력을 같은 LOCATA 원음에서 좌표와 함께 선택했다. 공통 CLI와 공식 함수의 전체 150개 프레임 판정과 시간이 일치했다. 채널 수 순으로 25프레임 중 0·8·6·4·8·2개에서 방위를 출력했다. 기존 8채널 CSV의 SHA-256도 일치했다. [채널별 전수 대조](audit/resolution-20261207/phase-array-cli.json)

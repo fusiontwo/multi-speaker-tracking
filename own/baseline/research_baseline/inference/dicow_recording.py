@@ -1,32 +1,28 @@
 """DiCoW v3.3 on one recording with externally supplied speaker activity."""
 import hashlib
 import json
-import math
 import os
 import sys
 
+from .activity import read_turns
+
 
 def transcribe(audio, activity_rttm, conditioning, work, artifacts):
+    import soundfile as sf
+    raw = activity_rttm.read_bytes()
+    info = sf.info(audio)
+    turns = read_turns(raw, audio.stem, info.frames / info.samplerate)
     from pyannote.core import Annotation, Segment
-    from transformers import AutoFeatureExtractor, AutoTokenizer
 
     annotation = Annotation(uri=audio.stem)
-    raw = activity_rttm.read_bytes()
-    for line, text in enumerate(raw.decode().splitlines(), 1):
-        if not text.strip() or text.lstrip().startswith("#"):
-            continue
-        fields = text.split()
-        if len(fields) < 8 or fields[0] != "SPEAKER" or fields[1] != audio.stem or fields[2] != "1":
-            raise ValueError(f"RTTM line {line} must describe the selected mono recording {audio.stem}")
-        start, duration = map(float, fields[3:5])
-        if not (math.isfinite(start + duration) and start >= 0 and duration > 0):
-            raise ValueError(f"Invalid RTTM interval on line {line}")
-        annotation[Segment(start, start + duration), line] = fields[7]
+    for track, turn in enumerate(turns):
+        annotation[Segment(turn["start"], turn["end"]), track] = turn["speaker"]
     speakers = annotation.labels()
     result = dict(model="DiCoW v3.3", recording=audio.stem, conditioning=conditioning,
                   activity_sha256=hashlib.sha256(raw).hexdigest(), speakers=speakers, per_speaker={})
     if speakers:
         import torch
+        from transformers import AutoFeatureExtractor, AutoTokenizer
 
         sys.path.insert(0, str(artifacts / "src/dicow"))
         from inference import create_lower_uppercase_mapping

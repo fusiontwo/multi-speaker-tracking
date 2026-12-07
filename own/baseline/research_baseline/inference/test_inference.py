@@ -112,6 +112,18 @@ class InferenceSmoke(unittest.TestCase):
         self.infer("community", self.raw, out, "--uma16-channels", 7, error="already exists")
         self.assertEqual(out.read_text(), "existing result")
 
+    def test_activity_outside_recording(self):
+        mono = self.work / "activity-interval.wav"
+        ffmpeg("-i", self.raw, "-af", "pan=1c|c0=c7", mono)
+        activity = self.work / "activity-interval.rttm"
+        activity.write_text("SPEAKER activity-interval 1 4.0 1.0 <NA> <NA> target <NA> <NA>\n")
+        for model in ("dicow", "dixtral"):
+            with self.subTest(model=model):
+                dest = self.work / f"invalid-interval-{model}.json"
+                self.infer(model, mono, dest, "--activity-rttm", activity, "--conditioning", "estimated",
+                           error="outside the recording")
+                self.assertFalse(dest.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
