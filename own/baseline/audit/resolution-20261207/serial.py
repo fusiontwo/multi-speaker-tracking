@@ -121,16 +121,17 @@ def run_speech_control():
 def main():
     for name in dispatch.spec:
         wait(name)
-    def nemo_position():
-        scores = sum((here/"nemo-full"/s/"score.json").exists() for s in ("A","B"))
-        return scores, sum(json.loads(p.read_bytes())["committed"] for p in (here/"nemo-full").glob("*/progress.json"))
-    def nemo_full():
-        while nemo_position()[0] < 2:
-            before = nemo_position()
-            interrupted = run("nemo6", 90, ["bash", str(here/"nemo_full.sh")])
-            if nemo_position() == before and not interrupted:
+    def nemo_position(folder):
+        scores = sum((folder/s/"score.json").exists() for s in ("A","B"))
+        return scores, sum(json.loads(p.read_bytes())["committed"] for p in folder.glob("*/progress.json"))
+    def nemo_full(stable=False):
+        folder = here / ("nemo-stable-full" if stable else "nemo-full")
+        while nemo_position(folder)[0] < 2:
+            before = nemo_position(folder)
+            interrupted = run("nemo6", 90, ["bash", str(here/"nemo_full.sh"), *(["stable"] if stable else [])])
+            if nemo_position(folder) == before and not interrupted:
                 raise RuntimeError("No new Nemotron updates")
-        subprocess.run([sys.executable,"-IB",str(here/"nemo_full_compare.py")],check=True)
+        subprocess.run([sys.executable,"-IB",str(here/"nemo_full_compare.py"), *(["--stable"] if stable else [])],check=True)
 
     def gemma(target):
         while gemma_step() < target:
@@ -165,7 +166,7 @@ def main():
                           here/"dicow-full/all_decoder_attention_and_linear-comparison.json")),
         (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_cache_precision.sh"),"conv"],
                           here/"nemo-conv-cache/comparison.json")),
-        (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
+        (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:
         try:

@@ -1,6 +1,7 @@
 """Record cache and posterior hashes from the control's own normal checkpoint operations."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import sys
@@ -10,7 +11,7 @@ import torch
 here=Path(__file__).resolve().parent
 side=sys.argv[1]
 recordings=json.loads((here/"nemo-stream"/side/"trace.json").read_bytes())["ids"]
-folder=here/"nemo-full"/side/"steps"
+folder=here/("nemo-stable-full" if os.environ.get("NEMO_FULL_STABLE_KERNELS") == "1" else "nemo-full")/side/"steps"
 
 
 def signature(tensor):

@@ -1,4 +1,5 @@
 """Continue the two admitted CPU workloads in their original limited services."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 import json
 import os
@@ -61,14 +62,22 @@ if __name__ == "__main__":
           "CUDA_VISIBLE_DEVICES=","PYANNOTE_METRICS_ENABLED=0","HF_HUB_OFFLINE=1",
           ".artifacts/env/community/bin/python","-IB",str(here.parent/"final-20261206/community.py"),
           "--changed-partitions"],120)]
-    failures = []
-    for name,receipt,command,minutes in jobs:
-        try:
-            continue_job(name,receipt,command,minutes)
-            if receipt.name == "lseend-long-cli.json" and not json.loads(receipt.read_bytes())["byte_equal"]:
-                raise RuntimeError("Long-form CLI differed from native inference")
-        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
-            print(f"{receipt}: {error}",flush=True)
-            failures.append(str(error))
+    def sequence(queue):
+        failures = []
+        for name,receipt,command,minutes in queue:
+            try:
+                continue_job(name,receipt,command,minutes)
+                if receipt.name == "lseend-long-cli.json" and not json.loads(receipt.read_bytes())["byte_equal"]:
+                    raise RuntimeError("Long-form CLI differed from native inference")
+            except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+                print(f"{receipt}: {error}",flush=True)
+                failures.append(str(error))
+        return failures
+
+    # The registered CPU guard arbitrates a shared exclusive lease and gives c1 priority
+    # when its 46 GiB threshold is met. Let c2 use its own admitted windows in between.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        queues = [[job for job in jobs if job[0] == name] for name in ("c1", "c2")]
+        failures = [error for result in pool.map(sequence, queues) for error in result]
     if failures:
         raise RuntimeError("\n".join(failures))

@@ -7,18 +7,11 @@ import torch
 import torch.nn.functional as F
 
 
-def install(model, side, folder, leaves, dump, stable_head=False):
-    control = folder.parents[1]/"nemo-second/double-all"/side/"posterior.npy"
-    expected = np.load(control,allow_pickle=False)
-    native_update = model.forward_streaming_step
-    rows = []
-    active = False
-    first_cache = None
-
+def install_kernels(model, enabled, stable_head):
     def projection(module):
         native = module.forward
         def apply(x):
-            if not active:
+            if not enabled():
                 return native(x)
             dtype = torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else x.dtype
             with torch.autocast("cuda",enabled=False):
@@ -36,7 +29,7 @@ def install(model, side, folder, leaves, dump, stable_head=False):
         assert isinstance(head,torch.nn.Conv1d) and head.padding_mode=="zeros"
         native_head=head.forward
         def conv(x):
-            if not active:
+            if not enabled():
                 return native_head(x)
             dtype=torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else x.dtype
             with torch.autocast("cuda",enabled=False):
@@ -44,6 +37,17 @@ def install(model, side, folder, leaves, dump, stable_head=False):
                 b=head.bias.to(dtype).double() if head.bias is not None else None
                 return F.conv1d(x.to(dtype).double(),w,b,head.stride,head.padding,head.dilation,head.groups).to(dtype)
         head.forward=conv
+
+
+def install(model, side, folder, leaves, dump, stable_head=False):
+    control = folder.parents[1]/"nemo-second/double-all"/side/"posterior.npy"
+    expected = np.load(control,allow_pickle=False)
+    native_update = model.forward_streaming_step
+    rows = []
+    active = False
+    first_cache = None
+
+    install_kernels(model, lambda: active, stable_head)
 
     def capture(**inputs):
         nonlocal active,first_cache

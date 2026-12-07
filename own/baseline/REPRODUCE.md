@@ -114,3 +114,12 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=
 Gemma Adam 1,071의 LoRA·projector·optimizer·sampler·RNG를 담은 원본 checkpoint는 `audit/final-20261206/gemma/checkpoints/t1-first-01071.pt`에 보존했다. SHA-256은 `3201f57c6e03f29649654ee042e9cb04dc4ea12807a3de6a7cbe4143d6eb4dc8`이다. 같은 로컬 저장소에서 다음 update가 `resume.pt`를 원자적으로 교체해도 개발 평가와 연결된 checkpoint를 열 수 있다. [검증에 사용한 해시](audit/final-20261206/gemma/t1-controls-1071/summary.json)
 
 SPATEX fixed-4 발화 교체 실험은 304/304회에서 끝났다. 로컬 `.artifacts/outputs/spatex-speech-resampling-control/checkpoint.pt`의 SHA-256은 `89e9c8805c10f8ee187af5494036c7e754ab3da258f6081d29a2a2fdc3e71c2e`다. 저장된 두 예산의 개발 결과를 같은 장면·gain 단위로 다시 비교하려면 `python3 -IB audit/resolution-20261207/spatex_speech_compare.py`를 실행한다. [128회와 304회의 직접 비교](audit/resolution-20261207/spatex-speech-resampling/paired-development.json)
+
+Nemotron 0.32초 AMI SDM의 A/B 수치 대조에서 첫 90회와 첫 speaker-cache 갱신을 재현하는 명령은 아래와 같다. 전체 회의 길이에 적용하는 GPU 작업은 조정자가 기존 자원 제한 안에서 실행한다. 재개 시에는 해당 설치가 저장한 streaming state, 누적 출력, RNG 및 동일한 입력 해시를 사용한다. 90회 지점에서는 전체 길이 실행의 캐시와 posterior를 기존 실측값에 대조한다. [90회 결과](audit/resolution-20261207/nemo-conv-cache/comparison.json)
+
+```bash
+bash audit/resolution-20261207/nemo_cache_precision.sh conv
+python3 -IB audit/resolution-20261207/nemo_full_compare.py --stable
+```
+
+위의 전체 비교 명령은 두 설치의 `nemo-stable-full/{A,B}/score.json`이 생긴 뒤 실행한다.

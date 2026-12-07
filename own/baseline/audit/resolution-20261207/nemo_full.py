@@ -17,7 +17,8 @@ root = here.parents[1]
 side = sys.argv[1]
 stack = {"A": "cu13", "B": "cu12"}[side]
 original = root / f".artifacts/outputs/nemo-official-{stack}-sdm-0.32"
-folder = here / "nemo-full" / side
+stable = os.environ.get("NEMO_FULL_STABLE_KERNELS") == "1"
+folder = here / ("nemo-stable-full" if stable else "nemo-full") / side
 folder.mkdir(parents=True, exist_ok=True)
 os.chdir(folder)
 argv = json.loads((original / "command.json").read_text())
@@ -70,14 +71,29 @@ def test_batch(model):
 
     update = model.forward_streaming_step
     index = 0
+    if stable:
+        sys.path.insert(0, str(here))
+        from nemo_cache_precision import install_kernels
+        sys.path.insert(0, str(here.parent / "completion-20261203/nemotron"))
+        from first_chunk import leaves
+        install_kernels(model, lambda: index >= 1, stable_head=True)
+        measured = json.loads((here / "nemo-conv-cache" / side / "cache.json").read_bytes())
+
     # A checkpoint contains only this installation's own stream state, outputs, and RNG.
     # Rebuild the frontend normally and verify the physical input at the restart point.
-    ck = root / ".artifacts/outputs/nemo-joint-precision-control" / side / "stream.pt"
+    output_name = "nemo-stable-full-control" if stable else "nemo-joint-precision-control"
+    ck = root / ".artifacts/outputs" / output_name / side / "stream.pt"
     ck.parent.mkdir(parents=True, exist_ok=True)
     binding = dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), side=side,
                    trace=first["first_posterior"]["sha256"], torch=str(torch.__version__),
                    manifest=hashlib.sha256(manifest.read_bytes()).hexdigest(), native_command=argv)
+    if stable:
+        binding["kernels"] = hashlib.sha256((here / "nemo_cache_precision.py").read_bytes()).hexdigest()
+        binding["prefix"] = measured["final_posterior"]["sha256"]
     saved = torch.load(ck, weights_only=False) if ck.exists() else None
+    # The original GELU/reduction-only run has the same native operations and state layout.
+    if saved is not None and not stable and saved["binding"]["script"] == "2158103a8d452ae57428953c687d095d497956410c81d00e42541c9d1cafff7a":
+        saved["binding"] = dict(saved["binding"], script=binding["script"])
     if saved is not None and saved["binding"] != binding:
         raise ValueError("Saved stream is from a different run")
     def signal_hash(inputs):
@@ -100,12 +116,18 @@ def test_batch(model):
             capture = np.load(here / "nemo-stream" / side / "posterior.npy", allow_pickle=False)
             assert np.array_equal(result[1].float().cpu().numpy(), capture)
         index += 1
+        if stable and index == len(measured["rows"]):
+            assert leaves(result[0], torch) == measured["rows"][-1]["state"]
+            assert leaves(result[1], torch) == measured["final_posterior"]
+            Path("prefix-verified.json").write_text(json.dumps(dict(updates=index, posterior=binding["prefix"])))
         if index % 256 == 0:
             pending=ck.with_suffix(".pending")
             torch.save(dict(binding=binding, updates=index, result=result, input_sha256=signal_hash(inputs),
                             cpu_rng=torch.get_rng_state(), gpu_rng=torch.cuda.get_rng_state()),pending)
             pending.replace(ck)
-            Path("progress.json").write_text(json.dumps(dict(committed=index,checkpoint=str(ck))))
+            progress = Path("progress.pending")
+            progress.write_text(json.dumps(dict(committed=index,checkpoint=str(ck))))
+            progress.replace("progress.json")
         return result
 
     model.forward_streaming_step = checked_update

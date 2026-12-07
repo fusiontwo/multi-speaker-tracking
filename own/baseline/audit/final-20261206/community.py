@@ -2,6 +2,7 @@
 from pathlib import Path
 from contextlib import ExitStack
 import json
+import hashlib
 import os
 import sys
 from unittest.mock import patch
@@ -53,23 +54,39 @@ if partition_panel:
     partitions = old.read(resolution/'community-partitions.json')['rows']
     panel = {uid for uid,row in partitions.items() if row['partition']=='changed'}
     existing = {path.stem:path for path in OUT.glob('*.json')
-                if 'august_turns_equal_after_global_relabel' in old.read(path)}
+                if 'august_turns_equal_after_global_relabel' in old.read(path)
+                and not (cache/path.stem).is_dir()}
     OUT = resolution/'community-cross'
     OUT.mkdir(exist_ok=True)
     choices = sorted([(delta,uid) for delta,uid in ranks if uid in panel and uid not in existing],
                      key=lambda pair:(not (cache/pair[1]).is_dir() and pair[1]!='01226',
                                       not partitions[pair[1]]['same_components'],pair[1]))
 
-def reuse_layer(fn,stage,uid):
-    index=0
-    def replay(*args,**kwargs):
+def tensor_identity(tensor):
+    array = tensor.detach().cpu().contiguous().numpy()
+    return [list(array.shape), array.dtype.str, hashlib.sha256(memoryview(array).cast('B')).hexdigest()]
+
+
+def reuse_layer(fn, stage, uid, counts):
+    index = 0
+    run = old.sha(old.OUT/'run.json')
+    def replay(*args, **kwargs):
         nonlocal index
-        path=cache/uid/f'{stage}-{index:06}.npy'
-        meta=old.read(path.with_suffix('.json'))
-        for arg,spec in zip(args,meta['inputs']['args'],strict=True):
-            assert list(arg.shape)==spec[0]
-        index+=1
-        return np.load(path,allow_pickle=False)
+        path = cache/uid/f'{stage}-{index:06}.npy'
+        index += 1
+        inputs = dict(args=[tensor_identity(t) for t in args],
+                      kwargs={k:tensor_identity(t) if t is not None else None for k,t in kwargs.items()},
+                      run=run)
+        receipt = path.with_suffix('.json')
+        if receipt.is_file():
+            meta = old.read(receipt)
+            if meta['inputs'] == inputs:
+                output = np.load(path,allow_pickle=False)
+                assert hashlib.sha256(output.tobytes()).hexdigest() == meta['output']
+                counts[stage]['verified'] += 1
+                return output
+        counts[stage]['computed'] += 1
+        return fn(*args, **kwargs)
     return replay
 
 for delta,uid in choices:
@@ -94,15 +111,15 @@ for delta,uid in choices:
         return reconstruct(seg,hard,count)
     signal,rate=old.torchaudio.load(old.DATA/(uid+'.wav'))
     reused=False
+    counts={key:dict(verified=0,computed=0) for key in ("segmentation","embedding")}
     with ExitStack() as stack,patch.object(VBxClustering,'__call__',cluster),patch.object(model,'reconstruct',capture):
         if (cache/uid).is_dir():
             # Replay the recorded native outputs in order on precisely the same
             # recording, with the original segmentation and embedding batch sizes.
-            segment=reuse_layer(model._segmentation.infer,'segmentation',uid)
-            embedding=reuse_layer(model._embedding,'embedding',uid)
+            segment=reuse_layer(model._segmentation.infer,'segmentation',uid,counts)
+            embedding=reuse_layer(model._embedding.__call__,'embedding',uid,counts)
             stack.enter_context(patch.object(model._segmentation,'infer',segment))
             stack.enter_context(patch.object(type(model._embedding),'__call__',lambda self,*args,**kwargs:embedding(*args,**kwargs)))
-            reused=True
         elif uid=='01226':
             info=old.read(oldstage/'recordings.json')
             window=old.SlidingWindow(duration=model._segmentation.duration,step=model._segmentation.step)
@@ -111,6 +128,7 @@ for delta,uid in choices:
             stack.enter_context(patch.object(model,'get_embeddings',return_value=old.cached_stage(oldstage,info,'embeddings')))
             reused=True
         h=model({'uri':uid,'waveform':signal,'sample_rate':rate}).speaker_diarization
+    reused = reused or any(row["verified"] for row in counts.values())
     inference_seconds=time.monotonic()-tick
     ref=old.load_rttm(old.BASE/'protocol/truth'/(uid+'.rttm'))[uid]
     cmp=lambda hyp: metric.compute_components(ref,hyp,uem=uem[uid])
@@ -125,7 +143,7 @@ for delta,uid in choices:
     original_turns=old.read(old.OUT/(uid+'.json'))['segments']
     archive_turns=[(s,e,str(speaker)) for s,e,_,speaker in original_turns]
     exact_hypothesis=canonical(segments(actual['crossed']))==canonical(archive_turns)
-    old.store(dest,dict(uid=uid,august_turns_equal_after_global_relabel=exact_hypothesis,reused_stages=reused,inference_seconds=inference_seconds,seconds=time.monotonic()-tick,release_gpu=rel,august_cpu=aug,
+    old.store(dest,dict(uid=uid,august_turns_equal_after_global_relabel=exact_hypothesis,reused_stages=reused,batch_input_checks=counts,inference_seconds=inference_seconds,seconds=time.monotonic()-tick,release_gpu=rel,august_cpu=aug,
         release_cpu=baseline,release_cpu_plus_august_assignment=crossed,
         renumber_delta_seconds=error(baseline)-error(crossed),
         remaining_same_device_seconds=error(crossed)-error(aug),

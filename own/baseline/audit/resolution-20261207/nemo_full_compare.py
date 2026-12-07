@@ -1,6 +1,7 @@
 """Compare the two installations' native and controlled outputs for the same 16 full AMI meetings."""
 import hashlib
 import json
+import argparse
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -15,13 +16,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def main():
+def main(stable=False):
     original = [root / f".artifacts/outputs/nemo-official-{stack}-sdm-0.32" for stack in ("cu13","cu12")]
-    controls = [here / "nemo-full" / side for side in ("A","B")]
+    controls = [here / ("nemo-stable-full" if stable else "nemo-full") / side for side in ("A","B")]
     baseline = read(here / "nemo-stream/A/trace.json")["ids"]
     assert len(baseline) == 16 and baseline == read(here / "nemo-stream/B/trace.json")["ids"]
     scores = {}
-    for label, folders in (("native",original), ("joint_precision",controls)):
+    for label, folders in (("native",original), ("stable_kernels" if stable else "joint_precision",controls)):
         for side, folder in zip(("A","B"),folders,strict=True):
             data = read(folder / "score.json")
             assert data["recordings"] == 16
@@ -52,7 +53,10 @@ def main():
 
 
 if __name__ == "__main__":
-    output = here / "nemo-full-comparison.json"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--stable", action="store_true")
+    stable = parser.parse_args().stable
+    output = here / ("nemo-stable-full-comparison.json" if stable else "nemo-full-comparison.json")
     pending = output.with_suffix(".pending")
-    pending.write_text(json.dumps(main(),indent=1)+"\n")
+    pending.write_text(json.dumps(main(stable),indent=1)+"\n")
     pending.replace(output)
