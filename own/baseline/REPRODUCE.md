@@ -164,3 +164,17 @@ PhaseCoder 자유음장 좌표 수정의 독립 검증 명령은 `JAX_PLATFORMS=
 Community-1의 MSDWild 공개판 교차 적용은 `audit/final-20261206/community.py --changed-partitions`를 기존 Community CPU 실행 환경에서 사용한다. 보존한 259개 실행 파일의 SHA-256, 원래 490개 참조 시간과 각 녹음의 Miss·FA·confusion을 재검증하는 명령은 `python3 -IB audit/resolution-20261207/community_cross_score.py`다.
 
 평행이동 오류가 실제 모델에 미친 영향은 `JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_origin_predictions.py`로 확인한다. 회전 배열과 임의 배열 각각 같은 발화와 방위를 공개 6M과 두 1.5M 체크포인트에 넣고, 강제 방위와 무출력 허용 점수를 별도로 기록한다.
+
+동결된 인수 검사 `python3 -B tools/acceptance_test.py`는 원본 가중치를 전부 해시한다. 16 GB GPU 호스트에서 Gemma와 동시에 실행했을 때 두 작업 모두 기존 메모리 PSI 제한에 도달했다. 직렬 실행기는 Gemma optimizer를 저장한 뒤 동결 검사를 독점 실행한다. 현재 호스트의 읽기 캐시 사용을 재현하려면 아래와 같이 Ubuntu noble의 검증된 패키지를 프로젝트 안에만 풀고 `python3 -IB audit/resolution-20261207/package_acceptance.py`를 사용한다. 이 라이브러리는 검사 프로세스가 새로 읽고 닫은 파일 페이지에 POSIX 캐시 힌트를 준다.
+
+```bash
+mkdir -p .artifacts/outputs/acceptance-io-tools
+(
+  cd .artifacts/outputs/acceptance-io-tools
+  apt-get download nocache=1.1-1 &&
+    echo '5a3dbe6957d11dc5ea8f5ac21fe9e0fd85d1142e52ebbebb90a0e0d8902738b8  nocache_1.1-1_amd64.deb' | sha256sum -c - &&
+    dpkg-deb -x nocache_1.1-1_amd64.deb unpacked
+)
+```
+
+AISHELL-4 2화자 B의 최초 추론 명령은 프로젝트 심볼릭 링크를 통해 동일한 가상환경을 호출했다. 동결 검증기가 요구하는 절대 경로에서 보존한 20개 입력과 RTTM의 해시를 다시 확인하고, 해당 가설로 원본 dscore를 실행한 명령과 최초 명령을 함께 기록했다. 재개 후의 20개 회의 DER와 pooled DER는 전부 일치했다. pooled JER의 마지막 자리는 16.432652307460170%에서 16.432652307460174%로 달라졌다. 재개 묶음에는 새 inference가 0건이다. 기존 호스트에서는 `python3 -IB audit/resolution-20261207/diarizen_canonical_resume.py`로 발행한 묶음을 확인한다. [두 실행의 경로·해시·명령](audit/resolution-20261207/diarizen-canonical-resume.json)

@@ -1,6 +1,7 @@
 """Resume committed spatial comparisons and T1-first training under the original GPU resource guard."""
 from datetime import datetime, timedelta
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -152,7 +153,12 @@ def main():
         # Gemma triggered the existing host PSI guard in both jobs.
         result = here / "package-acceptance.json"
         if result.exists():
-            return
+            prior = json.loads(result.read_bytes())
+            if not prior["failures_approved"]:
+                return
+            repair = here / "diarizen-canonical-resume.json"
+            if not repair.exists() or hashlib.sha256(repair.read_bytes()).hexdigest() == prior.get("diarizen_canonical_resume_sha256"):
+                raise RuntimeError("The frozen checker has an unresolved approved-scope regression")
         wait("acceptance")
         cutoff = datetime.now().astimezone() + timedelta(minutes=60, seconds=10)
         env = dict(os.environ, BASELINE_SINGLE_WINDOW="1", BASELINE_CUTOFF=cutoff.isoformat())

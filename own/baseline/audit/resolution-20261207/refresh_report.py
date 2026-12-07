@@ -85,11 +85,6 @@ def measured():
     if p.exists():
         x=read(p)
         add(p,f"Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 {x['ended_by_160']}/{x['dev_responses']}개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 {x['limit_1024'].get('now_ended',0)}개였다.")
-    for step in (2000,11000):
-        p=here.parent/f"final-20261206/gemma/original-g3-{step}/g3-verdict.json"
-        if p.exists():
-            x=read(p)
-            add(p,f"Gemma T1-first Adam {step:,}의 원래 G3 방향·질문 대조는 {sum(x['hits'].values())}/8이었다.")
     p=here/"nemo-stable-full-comparison.json"
     if p.exists():
         x=read(p)["scores"]
