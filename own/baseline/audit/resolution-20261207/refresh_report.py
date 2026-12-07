@@ -102,6 +102,27 @@ def measured():
         x=read(p)["scores"]
         add(p,f"Nemotron의 16 GiB 고정밀 Linear·Conv1d 전체 AMI 실험에서 DER는 A {x['stable_kernels_A']['DER_percent']:.8f}%, B {x['stable_kernels_B']['DER_percent']:.8f}%였다.")
     gemma = here.parent / "final-20261206/gemma"
+    # The four recurring development pairs measure the training trajectory.
+    # Full development and original G3 use separate files and denominators.
+    sys.path.insert(0,str(here))
+    from gemma_bearing_scores import compare, parse_fields
+    for receipt in sorted((gemma/"matched-dev").glob("dev-*.json"), reverse=True):
+        saved = read(receipt)
+        dev = [row for row in saved["rows"] if row["split"] == "val"]
+        if len(dev) != 4 or any(len(row.get("generation", [])) != 2 for row in dev):
+            continue
+        totals = compare((r["id"],r["answer"],r["generation"]) for r in dev)["totals"]
+        fields = {(field, i) for i in (1,2) for field in ("azimuth_degrees","elevation_degrees","distance_meters")}
+        exact = 0
+        for r in dev:
+            for answer, prediction in zip(r["answer"], r["generation"], strict=True):
+                expected = parse_fields(answer)
+                assert expected.keys() == fields
+                exact += expected == parse_fields(prediction["text"])
+        add(receipt, f"Gemma Adam {saved['step']:,} 반복 개발 4쌍에서 두 방향의 절대 방위가 모두 정확한 화자는 "
+            f"{totals['exact_absolute_both']}/{totals['active_speakers']}, 정확히 180° 반응한 화자는 "
+            f"{totals['exact_180_response']}/{totals['active_speakers']}였다. 생성 답변의 여섯 위치 필드 완전 일치는 {exact}/8이었다.")
+        break
     for step in (2000, 11000):
         verdict_path = gemma / f"original-g3-{step}/g3-verdict.json"
         if not verdict_path.is_file():
