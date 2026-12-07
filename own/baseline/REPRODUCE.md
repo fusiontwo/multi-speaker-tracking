@@ -158,3 +158,5 @@ DiariZen에서 DiCoW·Dixtral로 추정 화자 활동을 전달할 때는 `pytho
 위와 같은 DiariZen 실행 환경에서 `diarization_rttm_bounds.py score`는 저자 dscore로 경계 처리 전후의 2·4화자 전체 결과를 대조한다. T1·T3 보조 채점의 이전 결과와 대조하려면 `OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/gemma_location_scores.py`를 실행한다. Dixtral의 마이크 동기 측정은 같은 환경에서 `audit/resolution-20261207/dixtral_acoustic_alignment.py`로 재현한다.
 
 Gemma 완료 기록이 atomic optimizer 저장 직후에 잘렸다면 정상 재개 명령이 optimizer에 포함된 sample history에서 해당 줄을 복원한다. 기존 Adam 1,071의 사본으로 이 동작을 독립적으로 확인하는 명령은 `CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/resolution-20261207/gemma_journal_replay.py`다. 복구한 update의 저장 지연은 알 수 없어 ETA 중앙값에서 제외한다.
+
+PhaseCoder 자유음장 좌표 수정의 독립 검증 명령은 `JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_freefield_origin.py`다. 원본 Git revision과 두 LibriSpeech split을 읽어 같은 입력의 JAX 파형과 과거 128장면 검증 입력 해시를 비교한다.

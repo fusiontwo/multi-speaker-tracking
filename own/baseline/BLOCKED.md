@@ -5,7 +5,7 @@
 | 대상 | 필요한 자료 또는 사용자 조치 |
 |---|---|
 | Nemotron 원본 CUDA 24조건 | VRAM 24 GB 이상 GPU에 대한 실행 권한. |
-| SPATEX | 저자의 학습 완료 fixed-4 `97.pt`와 배포 출처. Variable 평가에는 논문 당시 inference 명령과 batch·precision 설정. |
+| SPATEX | 저자 실험 `tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt`와 배포 출처. Variable 평가에는 논문 당시 inference 명령과 batch·precision 설정. |
 | PhaseCoder | 원래 1.5M 가중치, 학습 완료 Gemma adapter·projector 및 원저자 SFT 데이터. 6M의 LOCATA 판정에는 당시 녹음 명단·speech mask·채점 분모. |
 | DiCoW | 논문 실행의 sampler, rank, 마지막 batch 구성 자료. |
 | DiariZen·Community-1 | RAMC 논문 당시 RTTM·UEM. MSDWild에는 22.8%를 산출한 pipeline revision 또는 저자 실행 명세. |
