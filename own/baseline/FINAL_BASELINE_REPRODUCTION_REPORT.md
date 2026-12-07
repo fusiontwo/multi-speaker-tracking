@@ -13,7 +13,7 @@
 | SPATEX | 0/12 | 0 | 0/12 | 부분 | 공개 3,500장면에서 FP32 배치 간 dITD lag 차이 1,171쌍에서 0쌍. fixed-4의 무음 감독·분석식 지연 교정 | fixed-4 독립 방향 전환, 저자 97.pt, variable 논문 평가 명세 |
 | PhaseCoder | 0/7 | 0 | 0/7 | 부분 | 중심 좌표 NaN, 선택된 optimizer 소실, 무음 감독 수정. Gemma 질문·sampler 교정 및 32개 개발 장면 자유 생성 | 1.5M 임의 배열·잔향 일반화, 6M frame 명단·분모, Gemma SFT·공식 24셀 |
 
-공개 inference 8/8, 필수 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 완료 0/8이다. 126개 중 35개, 승인 조건 35개 중 27개가 Strict PASS다. 사후 결정을 제외하면 각각 29/126과 21/35다. 동일 물리 호스트에서 두 소프트웨어 설치의 기존 출력 70건을 다시 채점해 기존 PASS 35건을 확인했다. 이번에 새로 검증한 데이터·모델·학습 코드 결함 수정은 9종이다. 공식 Gemma 추가 평가 완료는 0/24다. 외부 의존성은 19개 요청 묶음, 내부 잔여 조사는 11개 작업 단위다.
+공개 inference 8/8, 필수 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 완료 0/8이다. 126개 중 35개, 승인 조건 35개 중 27개가 Strict PASS다. 사후 결정을 제외하면 각각 29/126과 21/35다. 동일 물리 호스트에서 두 소프트웨어 설치의 기존 출력 70건을 다시 채점해 기존 PASS 35건을 확인했다. 이번에 새로 검증한 데이터·모델·학습 코드 결함 수정은 9종이고 공통 inference 입력 검증 결함 1종도 수정했다. 공식 Gemma 추가 평가 완료는 0/24다. 외부 의존성은 19개 요청 묶음, 내부 잔여 조사는 11개 작업 단위다.
 
 [126개 개별 조건·가중치·명령](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma 24셀](FINAL_GEMMA_METRICS.csv) · [수정·개입·회귀 증거](ROOT_CAUSE_RESOLUTION.md) · [모델별 연구 사용 범위](FINAL_MODEL_READINESS.md) · [외부 의존성](BLOCKED.md) · [설치·재개·평가 명령](REPRODUCE.md)
 
