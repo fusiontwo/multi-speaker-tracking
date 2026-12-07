@@ -25,6 +25,7 @@
 | SPATEX fixed-4 single-target | Adam 3,400 | 독립 방향 전환 4/48, quiet-target 1/32 |
 | SPATEX paired / activity-corrected paired | 각각 Adam 3,400 | 각각 11/48·6/32, 4/48·2/32 |
 | SPATEX single-target, 매 update 새 발화 | Adam 3,096에서 304회 재개, 최종 3,400 | 같은 조건에서 5/48·0/32. G3 기록 7/16, 등록 기준 12/16. 공식 학습으로 인정한 update 0/125,000 |
+| SPATEX single-target, 매 update 새 발화와 방 | Adam 3,096에서 304회 재개, 최종 3,400 | 방향 전환 7/48, quiet-target 1/32. 음량이 다른 32장면 중 31개에서 두 방향 모두 큰 화자를 선택 |
 | PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
 | PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
 | PhaseCoder 1.5M 무음 정답 교정 대조 | 정상 98,656에서 출발, Adam 102,656 | 독립 512개 원본·교정 모두 단일 class 5, MAE 94.29°, Acc@10 3.52%. 첫 단일 클래스 배치는 2,503에서 2,506으로 이동 |
@@ -43,7 +44,8 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - 같은 PCM에서 powerset argmax 차이는 2/22,741,937개 창 내부 프레임(중첩 포함)이었다. 20개 회의 중 embedding 바이트가 같은 회의는 19개, 활성 슬롯의 화자 분할이 같은 회의는 20개였다. 회의별 중간 배열 비교는 각 녹음의 stages.json에 있다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/per-record.tsv)
 - diarizen의 repeatable SoX 20회의 두 설치 DER는 9.939412477943140%와 9.939412477943140%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
 - diarizen-v2의 repeatable SoX 20회의 두 설치 DER는 10.049998346158581%와 10.049998346158581%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
-- SPATEX의 발화·방위·학습량을 맞춘 Adam 3,224에서 같은 방을 쓰면 개발 방향 전환 3/48, quiet-target 0/32였고, 방·RIR을 새로 뽑으면 5/48, 0/32였다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-128.json)
+- SPATEX의 발화·방위·학습량을 맞춘 Adam 3,400에서 같은 방을 쓰면 개발 방향 전환 5/48, quiet-target 0/32였고, 방·RIR을 새로 뽑으면 7/48, 1/32였다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
+- 새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 0/16, 6/16, 1/16이었다. 음량이 다른 32개 장면 중 31개에서 두 방향 요청 모두 더 큰 화자를 선택했다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
 - PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)
 - Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 59/64개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 0개였다. [실행 증빙](audit/resolution-20261207/gemma-decode-1071/complete.json)
 - LS-EEND의 AMI TS3004b 전체 녹음에서 5슬롯을 사용한 공통 recurrent CLI의 698개 발화 구간은 보존한 5슬롯 posterior에서 만든 698개 구간과 바이트 단위로 달랐다. [실행 증빙](audit/resolution-20261207/lseend-s5-cli.json)

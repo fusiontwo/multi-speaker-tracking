@@ -65,6 +65,10 @@ def measured():
         x=read(p)
         a=x["fixed_room_control"]
         add(p,f"SPATEX의 발화·방위·학습량을 맞춘 Adam {x['adam']:,}에서 같은 방을 쓰면 개발 방향 전환 {a['joint']}/48, quiet-target {a['quiet']}/32였고, 방·RIR을 새로 뽑으면 {x['joint']}/48, {x['quiet']}/32였다.")
+        levels=[sum(r["joint"] for r in x["rows"] if r["level"]==gain) for gain in (-9,0,9)]
+        unequal=[r for r in x["rows"] if r["quiet_target"] is not None]
+        louder=sum(r["chosen"][:2]==[1-r["quiet_target"]]*2 for r in unequal)
+        add(p,f"새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 {levels[0]}/16, {levels[1]}/16, {levels[2]}/16이었다. 음량이 다른 {len(unequal)}개 장면 중 {louder}개에서 두 방향 요청 모두 더 큰 화자를 선택했다.")
     p=here/"phase-carry-silence.json"
     if p.exists():
         x=read(p)
