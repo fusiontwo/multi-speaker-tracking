@@ -269,3 +269,13 @@ Checked 2026-11-29 12:30 KST: no new official material.
 ### Nemotron 3 Diarization — https://huggingface.co/nvidia/ (model card discussion)
 > For AliMeeting: which microphone feeds the far-field condition, and how is the near-field headset mix built (sum, mean, or
 > per-channel)?
+
+## December 7 requests prepared for the authors
+
+**DiCoW v3.3 authors.** We are reproducing the NOTSOFAR-1 Small-SDM oracle and estimated-speaker results with the released checkpoint. For a Plaza speaker the collated target decoded alone produces the same output as the unpadded singleton. Decoding the same tensor alongside the other speaker changes a native segment timestamp by 20 ms. Could you share the paper run's ordered cut/speaker roster, sampler settings, per-device batch size, number of ranks, last-batch policy, and the exact generation configuration or command? A roster of identifiers and configuration is sufficient.
+
+**Dixtral_QA authors.** We reproduced the public decoder's 4,000-token continuation for the Plaza/Beth example, including the repeated raw token sequence. Could you share the generation configuration and ordered batch manifest used for the reported cpWER, together with the summary and QA evaluation manifests, reference-answer revision, microphone selection rule, prompts, judge revision and scoring script? We would use those to distinguish native decoding effects from differences in the published evaluation.
+
+**Community-1 authors.** Could you identify the pipeline commit, model revision and dependency lock used to produce the MSDWild value of 22.8, and share the corresponding RAMC recording list, RTTM/UEM filenames and protocol revision? Two public MSDWild pipeline versions score differently on the full 490-item roster.
+
+These additional drafts have not been sent.

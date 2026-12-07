@@ -1,0 +1,58 @@
+# 재현 명령과 checkpoint
+
+저장소의 이 디렉터리에서 실행한다. 모델별 환경 생성·패키지 설치 명령은 [설치 기록](README.md), 소스 커밋은 [locks/sources.json](locks/sources.json), 설치별 패키지는 [locks/environments](locks/environments), 가중치 경로와 해시는 [공식 자산 원장](official_protocol_manifest.json)에 있다. 인증된 연구 호스트의 .artifacts 경로를 사용한다. 기존 정상 checkpoint를 새 파일로 덮어쓰지 않는다.
+
+| 모델 | 설치 및 재실행에 사용할 기록 | 공식 채점과 남은 제한 |
+|---|---|---|
+| Community-1 | `python3 tools/reproduce.py community --dry-run` | 출력된 명령에 대응하는 manifest의 RTTM·UEM 및 pyannote.metrics |
+| DiariZen | `python3 tools/reproduce.py diarizen --dry-run` | dscore, collar 0, overlap 포함. 2/4-speaker 환경을 개별 실행 |
+| DiCoW | `python3 tools/reproduce.py dicow --dry-run` | oracle/estimated 각각 해당 cutset, meeteval tcpWER |
+| Dixtral | `python3 tools/reproduce.py dixtral --dry-run` | LibriSpeechMix cpWER. NSF의 요약 및 QA protocol 미확인 |
+| Nemotron-3 | `python3 tools/run_nemo_latencies.py sdm --latencies 0.32` | 전체 latency 및 corpus별 원본 명령은 manifest의 command.json. 원본 CUDA batch에는 더 큰 GPU 필요 |
+| LS-EEND | `PYTHONPATH="$PWD/.artifacts/env/lseend-lightning-overlay" .artifacts/env/lseend/bin/python recipes/lseend_official_test_step.py --split dev --full --output .artifacts/outputs/new-lseend-native-dev` | 원본 AMI 설정·SAD 적용 경로와 대응시켜 DER 검산 |
+| SPATEX | `python3 -IB audit/final-20261206/resume.py spx6 --minutes 240` | 기존 공통 예산 진단 재개. 공식 fixed-4 진입은 등록한 Gate 통과 후. 공개 variable 평가 명령은 조건 원장의 original_commands |
+| PhaseCoder | `python3 -IB audit/final-20261206/resume.py gemma6 --minutes 180` | T1-first resume.pt의 LoRA, projector, Adam, RNG, 샘플 순서를 복원. 6M LOCATA 또는 1.5M G4/G5의 공식 평가를 대신할 수 없음 |
+
+첫 네 모델의 dry-run은 실행할 명령을 출력한다. 실제 실행과 데이터별 scorer·설치 명령은 [모델별 재현 기록](reproduction_commands.md), 개별 조건의 원본 명령, manifest, 환경 A/B, 가중치 및 scorer 근거는 [126개 조건 원장](FINAL_REPRODUCTION_LEDGER.csv)에 있다. SPATEX epoch 85의 SHA-256은 `99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815`다. LS-EEND는 [기존 AMI checkpoint 검증](audit/completion-20261203/lseend/public-checkpoint.json)을 사용한다.
+
+공통 진입점의 연구용 입력 예시다. WAV는 해당 모델에 맞게 준비하고 출력은 새 경로를 지정한다.
+
+```bash
+python3 -m research_baseline.inference community meeting-16k.wav community.rttm
+python3 -m research_baseline.inference diarizen-v2 meeting-16k.wav diarizen.rttm
+python3 -m research_baseline.inference nemotron meeting-16k.wav nemo.rttm --latency 0.32
+python3 -m research_baseline.inference lseend meeting-8k.wav lseend.rttm
+python3 -m research_baseline.inference dicow meeting-16k.wav dicow.json --activity-rttm meeting.rttm --conditioning estimated
+python3 -m research_baseline.inference dixtral meeting-16k.wav dixtral.json --activity-rttm meeting.rttm --conditioning estimated
+python3 -m research_baseline.inference spatex array-8k.wav target.wav --geometry array.json --azimuth 45
+python3 -m research_baseline.inference phasecoder array8-16k.wav angles.csv --geometry array8.json --gain raw
+```
+
+DiCoW와 Dixtral의 RTTM recording ID는 WAV 파일의 stem과 같아야 한다. 배열 JSON의 mic_xyz는 파형 채널 순서의 미터 좌표다. PhaseCoder RAW는 250 ms 프레임, 클래스 37은 무출력이다. SPATEX의 CLI는 2–8채널이며 +y에서 +x로 향하는 방위각을 도 단위로 받는다. 9·10채널 공개 시험은 별도 공식 모델 설정을 사용한다.
+
+```bash
+python3 -IB audit/resolution-20261207/build_ledger.py
+python3 -IB audit/completion-20261203/acceptance/pass_bindings.py
+OMP_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB audit/resolution-20261207/spatex_arrival.py
+OMP_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB audit/resolution-20261207/spatex_activity.py
+OMP_NUM_THREADS=1 JAX_PLATFORMS=cpu .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_centroid.py
+OMP_NUM_THREADS=1 .artifacts/env/nemotron-official-cu13/bin/python -IB audit/resolution-20261207/nemo_reference.py
+```
+
+고정 경로와 정상 상태는 SPATEX [실행 결합 정보](audit/completion-20261203/spatex/single/matched-registration.md), PhaseCoder [branch별 상태](audit/final-20261206/phase), Gemma [실제 update별 commit 시각](audit/final-20261206/gemma/commits.jsonl)에 나뉘어 있다. CPU·GPU 실행에는 기존 메모리, 디스크, PSI, 직렬 GPU 점유 제한을 적용한다.
+
+7일 실험의 설치와 재개 지점은 아래와 같다. `serial.py`는 기존 GPU lock, cgroup, RAM·디스크·PSI 보호 조건을 적용하는 등록 worker를 실행한다. Gemma는 로컬 11,000-update 계획의 optimizer·projector·LoRA·RNG와 누적 sampler 이력을 복원한다.
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/lseend/bin/python -IB audit/resolution-20261207/lseend_oracle.py
+python3 -IB audit/resolution-20261207/causal_receipts.py
+python3 -IB audit/resolution-20261207/gemma_fields.py
+python3 -IB audit/resolution-20261207/serial.py
+python3 -IB audit/final-20261206/resume.py c1 --minutes 180
+```
+
+SPATEX fixed-4의 공식 규모는 10,000장면 × 100 epoch, 전역 batch 8에서 명목 125,000 optimizer step이다. 같은 수의 장면을 처리한 진단 분기를 이 값에 합산하지 않는다. PhaseCoder의 논문은 clean 670,000 step과 distractor 30,000 step, 전역 batch 512를 명시한다. 로컬 회전 checkpoint의 Adam 98,656은 해당 학습의 진행률에 포함하지 않는다. [SPATEX epoch 및 resume 명령](recipes/spatex_fixed4_full_20261202.sh) · [PhaseCoder 원문 §3.2](https://arxiv.org/html/2601.21124v2)
+
+AISHELL 실제 입력 재검증은 `.artifacts/env/community/bin/python -IB audit/resolution-20261207/diarizen_pcm.py`다. 60개의 보관 mono FLAC와 첫 설치의 20개 파일을 원래 hash에 결합한다. LS-EEND 분석은 HDF5 threshold와 원본 SAD를 고정하고 recording별 하나의 최적 화자 매핑을 고정한 뒤 경계·안정 구간의 오차를 합산한다. SPATEX 비교용 소스는 `python3 -IB audit/resolution-20261207/spatex_source.py`로 생성한다.
+
+[등록 전체 산출물 회귀 채점](audit/resolution-20261207/rescored) · [Dixtral 원본 두 shard](audit/completion-20261203/dixtral/public-copy.json) · [승인된 중복 부분 다운로드 정리 내역](audit/resolution-20261207/duplicate-part-removal.json)

@@ -1,10 +1,9 @@
 # 외부 자산 및 사용자 조치가 필요한 조건
 
-기존 38개 조건 ID와 필요한 자산의 대응은 [접근 원장](evidence/ACCESS.md)에 있다. 이전 실행에서 해소된 문제와 자원 대기 이력은 [12월 5일 실행 기록](audit/followup-20261205/BLOCKED-at-close.md)에 보존했다.
+기존 접근 조사에서 다룬 조건별 자산 대응은 [접근 원장](evidence/ACCESS.md)에 있다. 이전 실행에서 해소된 문제와 자원 대기 이력은 [12월 5일 실행 기록](audit/followup-20261205/BLOCKED-at-close.md)에 보존했다.
 
 | 대상 | 필요한 자료 또는 사용자 조치 |
 |---|---|
-| Dixtral Plaza/Beth | 원본 가중치가 있는 `/dev/nvme0n1p4`의 인증된 읽기 전용 마운트. 기존 로컬 명령은 `udisksctl mount -b /dev/nvme0n1p4 -o ro`다. |
 | Nemotron 원본 CUDA 24조건 | VRAM 24 GB 이상 GPU에 대한 실행 권한. |
 | SPATEX | 저자의 학습 완료 fixed-4 `97.pt`와 배포 출처. Variable 평가에는 논문 당시 inference 명령과 batch·precision 설정. |
 | PhaseCoder | 원래 1.5M 가중치, 학습 완료 Gemma adapter·projector 및 원저자 SFT 데이터. 6M의 LOCATA 판정에는 당시 녹음 명단·speech mask·채점 분모. |
@@ -12,3 +11,22 @@
 | DiariZen·Community-1 | RAMC 논문 당시 RTTM·UEM. MSDWild에는 22.8%를 산출한 pipeline revision 또는 저자 실행 명세. |
 | LS-EEND | 논문 당시 checkpoint·commit과 AMI 입력 변환·scorer 또는 회의별 출력을 연결하는 근거. |
 | Dixtral QA·요약 | 저자 judge prompt, scoring script, 사전에 적용한 마이크 선택 규칙. |
+
+
+## 12월 7일 확인한 자산과 재개 위치
+
+Dixtral의 원본 볼륨을 읽기 전용으로 마운트했고 두 shard가 고정한 Hugging Face LFS SHA-256과 일치했다. Plaza/Beth 원본 batch 실행에는 현재 사용자가 제공할 추가 자산이 없다. [원본 파일 검증](audit/completion-20261203/dixtral/public-copy.json)
+
+SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub 트리와 release 목록, SPATEX·PhaseCoder·Dixtral의 Hugging Face 모델·데이터 검색 결과를 보존했다. SPATEX에는 7개 공개 시험셋과 variable 체크포인트가 있다. PhaseCoder의 공식 공개 가중치는 v1 6M이다. 미공개 자료의 정확한 요청 내용과 저자 연락 초안은 [저자 요청서](research_baseline/AUTHOR_REQUESTS.md)에 있다. [공식 API 응답](audit/resolution-20261207/public-assets.json)
+
+| 필요한 자산 | 영향 | 최소 조치와 재개 위치 |
+|---|---|---|
+| CALLHOME Part 2, DIHARD II/III, REPERE, Ego4D, Mixer 6 및 LS-EEND 모의 혼합의 원본 음성 | corpus별 Community-1, DiariZen, Nemotron, LS-EEND, Dixtral 조건 | 승인된 라이선스 파일과 원래 split 제공. [접근 원장](evidence/ACCESS.md)의 조건 ID를 [조건별 명령](FINAL_REPRODUCTION_LEDGER.csv)의 original_commands에 대응 |
+| 원본 고메모리 CUDA batch용 GPU | Nemotron 공개 6 corpus × 4 latency | 24 GB 이상 승인 장비에서 해당 조건의 native_command 사용. [원본 실행 명령](audit/final-20261206/nemo/A/trace.json) |
+| 저자 fixed-4 97.pt와 출처 | SPATEX fixed-4 가중치를 사용하는 Table 3 및 Figure 2 | 저자 배포 경로·hash 수령 후 모델 및 config 검산. [가중치·시험셋 명세](audit/completion-20261203/spatex/author-release.json) |
+| 저자 1.5M checkpoint, RSL/LOCATA frame manifest 및 scoring | PhaseCoder Table 1의 7조건 중 해당 크기·셋 | 배포 commit과 체크포인트, 유효 프레임·no-output 집계 규칙 제공. [동일 예측 분모 분해](audit/final-20261206/locata-populations.json) |
+| 원저자 Gemma SFT·projector·LoRA·평가 script와 manifest | 126조건 외부 Table 3의 24셀 | 저자 asset 제공 후 [공식 셀 정의](research_baseline/paper_faithful/GEMMA_TABLE3_20261203.csv)로 대조 |
+| RAMC RTTM·UEM·시험 목록, MSDWild 파이프라인 revision | 두 시스템 RAMC, Community-1 MSDWild | 저자 채점 구간·release 제공. [RAMC 판본 조사](audit/completion-20261203/diarizen/ramc-external-provenance.json) |
+| 논문 실행과 연결된 AMI 평가 입력 또는 회의별 저자 산출물, DiCoW의 batch 명세, Dixtral 마이크·judge 설정 | 각각 LS-EEND 4조건, DiCoW NOTSOFAR, Dixtral 요약·QA | 기보유 동일 입력 비교·채점과 별개로 당시 공식 프로토콜 증빙 요청. 원장에 각 조건의 재현 명령과 개별 의존성 수록 |
+
+50개 BLOCKED 행은 등록 당시의 상태다. 동일 자료를 공유하는 행을 개별 장비 요청으로 합산하지 않는다. 실패한 개발 Gate, 현재 훈련 진척, 재실행 중인 부분 결과는 외부 자산 의존성에 포함하지 않는다.

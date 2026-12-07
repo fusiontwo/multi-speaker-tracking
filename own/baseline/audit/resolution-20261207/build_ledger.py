@@ -2,6 +2,7 @@
 import csv
 import json
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,10 +48,37 @@ def main():
                 assert report["passed"] and report["condition_id"] == cid
                 rescores[side] = dict(path=str(path.relative_to(ROOT)), score=report["rescored"])
 
+        final_values = values("strict_A","strict_B")
+        errors = values("absolute_difference_A","absolute_difference_B")
+        measurement = "frozen registered measurements"
+        measured_evidence = []
+        if condition["model"] == "dicow" and cid not in bound:
+            nsl = condition["dataset"].startswith("NOTSOFAR")
+            stage = "oracle" if condition["condition"].startswith("oracle") else "diar"
+            actual = {}
+            delta = {}
+            for side in ("A", "B"):
+                base = CONDITIONS.parent / "dicow"
+                if nsl and stage == "diar" and side == "B":
+                    path = base / "recovery/verified/nsf-diar-b.json"
+                else:
+                    path = base / (("nsf" if nsl else "libri3-both") + f"-{stage}-{side.lower()}.json")
+                record = json.loads(path.read_text())
+                score = Decimal(record["counts"]["errors"]) * 100 / Decimal(record["counts"]["length"])
+                assert record["sessions"] == (160 if nsl else 3000)
+                actual[side] = str(score)
+                delta[side] = str(abs(score - Decimal(items[0]["paper"])))
+                measured_evidence.append(str(path.relative_to(ROOT)))
+            final_values = json.dumps({"tcpWER_percent": actual})
+            errors = json.dumps({"tcpWER_percent": delta})
+            measurement = ("full measured direct run; outside numeric tolerance" if
+                           max(map(Decimal,delta.values())) > Decimal(items[0]["allowed_tolerance"])
+                           else "full measured direct run; numeric match; frozen protocol binding incomplete")
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
-            final_values=values("strict_A","strict_B"), absolute_error=values("absolute_difference_A","absolute_difference_B"),
+            final_values=final_values, absolute_error=errors, final_measurement_basis=measurement,
+            final_measurement_evidence=json.dumps(measured_evidence),
             tolerance=values("allowed_tolerance"), previous_status=condition["frozen_status"],
             final_status=condition["frozen_status"], registration=distinct("protocol_registration"),
             strict_pass_evidence=f"{BINDINGS.relative_to(ROOT)}#{cid}" if cid in bound else "",
