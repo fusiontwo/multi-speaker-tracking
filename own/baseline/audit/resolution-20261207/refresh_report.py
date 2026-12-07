@@ -113,6 +113,29 @@ def measured():
     return "\n".join(rows)
 
 
+def training_progress(head):
+    sys.path.insert(0,str(here.parent/"final-20261206"))
+    from gemma_journal import read_commits
+    commits=here.parent/"final-20261206/gemma/commits.jsonl"
+    # The training driver appends this record after the atomic checkpoint replacement.
+    rows, _, _ = read_commits(commits)
+    recent=rows[-50:]
+    if not recent:
+        return head
+    step=recent[-1]["step"]
+    head=re.sub(r"(\| Gemma T1-first \| Adam )[0-9,]+ 저장",lambda m:f"{m[1]}{step:,} 저장",head,count=1)
+    timed=[row for row in recent if row["save"] is not None]
+    seconds=median(row["train"]+row["save"] for row in timed) if timed else None
+    eta=[max(0,target-step)*seconds/3600 for target in (2000,11000)] if timed else []
+    runtime_text=(f"Gemma {step:,}에서 최근 {len(timed)}회 저장 포함 중앙값은 {seconds:.3f}초/update였다. "
+                  f"같은 처리량에서 단계 2,000까지 {eta[0]:.2f}, 로컬 11,000까지 {eta[1]:.2f} GPU시간이 필요하다."
+                  if timed else f"Gemma {step:,}에서 최근 50회의 저장 시간 측정이 없어 ETA를 산출할 수 없다.")
+    head=re.sub(r"Gemma [0-9,]+에서 .*?(?:GPU시간이 필요하다|ETA를 산출할 수 없다)\.",
+        runtime_text,
+        head,count=1)
+    return head
+
+
 def main():
     p=root/"FINAL_BASELINE_REPRODUCTION_REPORT.md"
     with (root/".artifacts/resolution-report.lock").open("a") as lock:
@@ -126,17 +149,7 @@ def main():
             marker="## 12월 4일 09:00 KST 최종 결과"
             head,tail=text.split(marker,1)
             tail=marker+tail
-        commits=here.parent/"final-20261206/gemma/commits.jsonl"
-        # The training driver appends this record after the atomic checkpoint replacement.
-        recent=[json.loads(line) for line in commits.read_bytes().splitlines(keepends=True) if line.endswith(b"\n")][-50:]
-        step=recent[-1]["step"]
-        head=re.sub(r"(\| Gemma T1-first \| Adam )[0-9,]+ 저장",lambda m:f"{m[1]}{step:,} 저장",head,count=1)
-        seconds=median(row["train"]+row["save"] for row in recent)
-        eta=[max(0,target-step)*seconds/3600 for target in (2000,11000)]
-        head=re.sub(r"Gemma [0-9,]+에서 .*?GPU시간이 필요하다\.",
-            f"Gemma {step:,}에서 최근 {len(recent)}회 저장 포함 중앙값은 {seconds:.3f}초/update였다. "
-            f"같은 처리량에서 단계 2,000까지 {eta[0]:.2f}, 로컬 11,000까지 {eta[1]:.2f} GPU시간이 필요하다.",
-            head,count=1)
+        head=training_progress(head)
         complete=here.parent/"diarizen-v2-followup/full-meeting/complete.json"
         if complete.exists():
             assert read(complete)["recordings"]==20

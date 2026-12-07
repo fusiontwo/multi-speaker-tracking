@@ -12,6 +12,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 sys.path.insert(0, str(here.parent / "final-20261206"))
 import dispatch
+from gemma_journal import read_commits
 sys.path.insert(0, str(here))
 from cpu_continuation import active, last_after, events
 
@@ -55,7 +56,8 @@ def resume_receipt(name, minutes, command, receipt):
 
 def gemma_step():
     log = here.parent / "final-20261206/gemma/commits.jsonl"
-    return json.loads(log.read_text().splitlines()[-1])["step"]
+    rows, _, _ = read_commits(log)
+    return rows[-1]["step"] if rows else 0
 
 
 def replay_gemma(target):

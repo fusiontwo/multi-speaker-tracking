@@ -216,7 +216,9 @@ def phase():
                 streams=get(D/'phase/stream-cursor-proof.json'))
 
 def gemma():
-    history=lines(D/'gemma/commits.jsonl')
+    sys.path.insert(0,str(D))
+    from gemma_journal import read_commits
+    history, _, _ = read_commits(D/'gemma/commits.jsonl')
     path=D/'gemma/resume.pt'
     probes={}
     metadata={}
@@ -229,7 +231,7 @@ def gemma():
         assert [v['step'] for v in history]==list(range(1,len(history)+1))
         if len(history)<step:
             for row in model['history'][len(history):]:
-                history.append(dict(step=row['step'],ce=mean(row['loss']),train=row['seconds'],save=0))
+                history.append(dict(step=row['step'],ce=mean(row['loss']),train=row['seconds'],save=None))
         assert len(history)==step
         for row in model['history']:
             if row.get('lora_projector_delta'):
@@ -278,7 +280,8 @@ def gemma():
                 native_answer_ce=-mean([v['logp']['native'][0] for v in rows]),correct_logp=mean(correct),
                 alternative_logp=mean(alternate),margin=mean(correct)-mean(alternate))
         output[r['step']]=dict(splits=groups,seconds=r['seconds'],same_renderer=r.get('matched_scene_renders',False))
-    return dict(optimizer=metadata,parameter_updates=probes,updates=len(history),training_seconds=sum(v['train'] for v in history),save_seconds=sum(v['save'] for v in history),
+    return dict(optimizer=metadata,parameter_updates=probes,updates=len(history),training_seconds=sum(v['train'] for v in history),save_seconds=sum(v['save'] for v in history if v['save'] is not None),
+        updates_without_save_timing=sum(v['save'] is None for v in history),
         first10=mean([v['ce'] for v in history[:10]]),last10=mean([v['ce'] for v in history[-10:]]),evals=output,
         init=lines(D/'gemma/timing.jsonl'),checkpoint=compact(D/'gemma/resume.pt') if (D/'gemma/resume.pt').exists() else None)
 

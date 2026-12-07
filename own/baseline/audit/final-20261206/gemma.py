@@ -121,6 +121,7 @@ def sampler(store):
 
 sys.path.insert(0,str(HERE))
 from lease import lease_end,room_for_checkpoint
+from gemma_journal import reconcile
 
 def run():
     process_start=time.time()
@@ -201,6 +202,8 @@ def run():
         fusion.proj.load_state_dict(saved['proj'])
         opt.load_state_dict(saved['opt'])
         G._restore_training_rng(saved['rng'],dev)
+        if not decode_replay and not final_local:
+            reconcile(OUT/'commits.jsonl', history)
         del saved
     fd=os.open(OUT,os.O_RDONLY|os.O_DIRECTORY)
     def acoustic(store,sid):
@@ -383,6 +386,7 @@ def run():
         terminal_tasks(len(history))
         os.close(fd)
         return
+    stage_cap = os.environ.get('GEMMA_STOP_AT_STAGE_END')
     if history:
         last=len(history)
         ends=np.cumsum([len(stage)//8 for stage in stages]).tolist()
@@ -390,6 +394,9 @@ def run():
             evaluate(last,last==32 or last%128==0 or last in ends)
         if last in ends or os.environ.get('GEMMA_COMPARE_INPUT_STEP') == str(last):
             terminal_tasks(last)
+        if stage_cap is not None and last >= int(stage_cap):
+            os.close(fd)
+            return
     for stage,examples in enumerate(stages):
         n=len(examples)//8
         origin=sum(len(s)//8 for s in stages[:stage])
@@ -406,7 +413,7 @@ def run():
                 tmp=OUT/'window-finished.pending'
                 tmp.write_text(json.dumps(dict(step=final_step,reason='end of current GPU lease',checkpoint=str(ck))))
                 tmp.replace(OUT/'window-finished.json')
-                return
+                raise SystemExit(75)
             step=origin+j+1
             lm.train()
             fusion.proj.train()
@@ -448,7 +455,7 @@ def run():
                 evaluate(step,step==32 or step%128==0 or j+1==n)
             if j+1==n:
                 terminal_tasks(step)
-                if os.environ.get("GEMMA_STOP_AT_STAGE_END")==str(step):
+                if stage_cap==str(step):
                     os.close(fd)
                     return
             if step==32 and not (HERE/'phase/carry/cursor.json').exists():
