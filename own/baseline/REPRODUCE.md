@@ -67,3 +67,7 @@ python3 -IB audit/resolution-20261207/spatex_score.py
 ```
 
 SPATEX의 선택 인자 `--attention-groups 4`는 같은 attention 연산의 독립 그룹을 나누어 계산한다. 각 그룹마다 모든 시간 token과 해당 장면의 마이크를 사용한다. PhaseCoder는 FFmpeg에서 한 번에 250 ms씩 읽으며 입력의 불완전한 마지막 프레임을 채점에서 제외한다. 두 경로의 원본 비교 및 적용 범위는 [원인별 기록](ROOT_CAUSE_RESOLUTION.md)에 있다.
+
+다음은 남은 GPU 시간을 추정하는 기준이다. SPATEX의 이전 effective batch 8 측정값은 분당 6.40 update였다. 동일 처리량에서 125,000 step은 학습만 약 326 GPU시간이다. 로컬 450·750 checkpoint와 3,400-step 진단 분기를 공식 step으로 인정한 수는 0이다. Gemma T1-first Adam 1,071일 때 최근 50회 중앙값은 저장 포함 9.295초/update였다. 같은 처리량이면 2,000까지 2.40시간, 로컬 11,000까지 25.64시간이며 개발 평가·자원 대기는 별도다. PhaseCoder 1.5M 공식 recipe에서 통과한 시작 checkpoint가 없어 진단 effective batch 처리량을 700,000-step 공식 실행 비용으로 외삽하지 않았다. [원래 처리량](audit/completion-20261203/resources/training-costs.json) · [Gemma 실측](audit/final-20261206/gemma/commits.jsonl)
+
+최근 연구 경로의 코드 커밋은 `298acbc2e`다. DiariZen의 역사적 입력 교차 대조는 `.artifacts/env/diarizen-gpu/bin/python -IB audit/resolution-20261207/diarizen_cross.py`이며, 전체 20개 회의는 `--all`을 추가한다. PhaseCoder 전환 재생은 저장된 Adam 98,656과 `phase/transition-streams.json`을 읽는 [스크립트](audit/resolution-20261207/phase_first_update.py)를 사용한다. 노드별 작업은 앞서 명시한 기존 GPU 직렬 실행기를 따른다.

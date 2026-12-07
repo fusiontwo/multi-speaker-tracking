@@ -48,3 +48,5 @@ LS-EEND oracle SAD의 경계 오차나 SPATEX 무음 activity 교정으로 논�
 동일 설치에서 L_R004S02C01의 역사적 A/B mono 입력만 교환한 실험을 두 모델 모두 완료했다. 원래 A와 B의 RTTM 4개가 각각 바이트 단위로 재현됐다. A/B 화자 수는 2-speaker powerset 모델에서 6/5명, 4-speaker 모델에서 5/6명이었다. 특히 4-speaker의 역사적 B 파일은 CPU에서 생성됐으나, 동일 PCM으로 이번 GPU 실행에서 같은 RTTM을 얻었다. 이 회의의 양쪽 차이는 원래 물리 입력을 고정하는 것으로 해소된다. [두 모델의 4개 교차 실행](audit/resolution-20261207/diarizen-cross)
 
 공통 연구 CLI의 PhaseCoder는 긴 입력에서도 FFmpeg 원시 파형을 한 프레임씩 읽는다. SPATEX의 CPU attention 그룹 분할 옵션은 실제 LOCATA 녹음 6.302667초를 기존 자원 제한 안에서 23.51초, peak RSS 1,286,528 KiB로 처리했다. 원본 전체 연산과 그룹 분할을 공개 장면과 LOCATA의 독립 2초 발췌에서 각각 비교했고 두 경우 모두 출력 PCM이 샘플 단위로 같았다. 원래 6.3초 CPU 연산은 memory pressure로 중단됐다. [단기 파형 동등성](audit/resolution-20261207/spatex-attention-groups.json) · [완료한 전체 녹음](audit/resolution-20261207/locata-cli/spatex.json)
+
+MSDWild 490개 녹음의 두 배포판 출력을 전체 UEM에 잘라 화자별 활동 구간을 합치고, 화자 이름을 바꿔도 같은 분할인지 확인했다. 231개는 이름만 달랐다. 259개는 활동 구간의 화자 분할이 실제로 달랐다. 그중 236개는 채점 성분에도 차이가 있었고, 23개는 분모·miss·false alarm·confusion이 모두 같았다. 490개 입력별 원본 산출물 해시를 보존했다. [전체 분할 대조](audit/resolution-20261207/community-partitions.json)

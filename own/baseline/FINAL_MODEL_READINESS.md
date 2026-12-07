@@ -21,3 +21,5 @@
 두 고정 음원의 LOCATA 개발 녹음 한 건을 공통 진입점으로 8/8 모델에서 끝까지 실행했다. Community-1, DiariZen v2, Nemotron은 각각 두 화자, LS-EEND는 발화 구간 0개를 반환했다. DiCoW와 Dixtral은 Community-1의 추정 RTTM에서 두 화자별 transcript를 생성했다. PhaseCoder RAW는 완전한 250 ms 프레임 25개 중 2개에서 방위를 출력했다. SPATEX는 4채널·8 kHz 파형 50,421샘플을 복원했다. 이 실행으로 측정한 것은 입출력 계약, 경과 시간, 메모리와 출력 무결성이다. 이 녹음에서 DER·WER나 위치 정확도는 산출하지 않았다. [모델별 실행 영수증](audit/resolution-20261207/locata-cli) · [공식 LOCATA 녹음 구성](https://www.lms.tf.fau.de/locata-datasets/)
 
 연구 배포의 확인 범위는 위 표의 모델별 사용 범위 및 제한을 따른다. 전 조건·장시간·무제한 입력에서 논문 결과까지 검증한 모델은 0/8이다. 승인 범위 내 수치 재현 및 회귀 채점 완료 모델은 4/8이다. 추가 녹음 1건은 장시간 사용의 정확도 검증에 포함하지 않았다.
+
+Gemma Table 3의 요구 분모는 spatial SFT 24셀이다. 같은 표에 실린 untuned control 24셀은 이 분모에서 제외한다. Synthetic 12셀과 RSL2019 12셀 각각에 논문값·데이터·task·단위를 대응했다. 현재 E4B backbone은 로컬 훈련에 로드되며, 남은 의존성은 저자 SFT·학습 완료 adapter/projector와 공식 평가 자료다. [현재 24셀](FINAL_GEMMA_METRICS.csv)
