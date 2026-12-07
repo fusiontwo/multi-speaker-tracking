@@ -49,7 +49,17 @@ def arguments():
         if model in ("dicow", "dixtral"):
             p.add_argument("--activity-rttm", type=Path, required=True, help="speaker activity for this WAV")
             p.add_argument("--conditioning", choices=("oracle", "estimated"), required=True)
-    return parser.parse_args()
+    argv = sys.argv[1:]
+    # An option with nargs="+" otherwise consumes a WAV path following the indices.
+    # Keep both "model --uma16-channels ... input output" and the trailing option form.
+    selector = "--uma16-channels"
+    if argv[:1] in (["phasecoder"], ["spatex"]) and selector in argv:
+        start = argv.index(selector)
+        end = start + 1
+        while end < len(argv) and argv[end].lstrip("+-").isdigit():
+            end += 1
+        argv = argv[:start] + argv[end:] + argv[start:end]
+    return parser.parse_args(argv)
 
 
 def prepare_audio(args, work):
