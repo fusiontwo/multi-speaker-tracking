@@ -56,3 +56,14 @@ SPATEX fixed-4의 공식 규모는 10,000장면 × 100 epoch, 전역 batch 8에�
 AISHELL 실제 입력 재검증은 `.artifacts/env/community/bin/python -IB audit/resolution-20261207/diarizen_pcm.py`다. 60개의 보관 mono FLAC와 첫 설치의 20개 파일을 원래 hash에 결합한다. LS-EEND 분석은 HDF5 threshold와 원본 SAD를 고정하고 recording별 하나의 최적 화자 매핑을 고정한 뒤 경계·안정 구간의 오차를 합산한다. SPATEX 비교용 소스는 `python3 -IB audit/resolution-20261207/spatex_source.py`로 생성한다.
 
 [등록 전체 산출물 회귀 채점](audit/resolution-20261207/rescored) · [Dixtral 원본 두 shard](audit/completion-20261203/dixtral/public-copy.json) · [승인된 중복 부분 다운로드 정리 내역](audit/resolution-20261207/duplicate-part-removal.json)
+
+
+추가 실제 녹음 검증에는 LOCATA dev Task 2 recording 1 전체 6.302667초와 OptiTrack에서 역산한 배열 좌표를 사용했다. 입력 생성과 출력 무결성 재검사는 다음 명령으로 실행한다. 이 호출의 ASR conditioning은 Community-1이 생성한 RTTM이다. 원본 48 kHz 데이터와 채널별 resample 명령은 [입력 기록](audit/resolution-20261207/locata-cli-input.json)에 있다. [모델별 출력·자원 기록](audit/resolution-20261207/locata-cli)
+
+```bash
+OPENBLAS_NUM_THREADS=1 .artifacts/env/community/bin/python -IB audit/resolution-20261207/locata_cli.py
+python3 -IB audit/resolution-20261207/locata_cli.py community diarizen-v2 lseend nemotron phasecoder spatex dicow dixtral
+python3 -IB audit/resolution-20261207/spatex_score.py
+```
+
+SPATEX의 선택 인자 `--attention-groups 4`는 같은 attention 연산의 독립 그룹을 나누어 계산한다. 각 그룹마다 모든 시간 token과 해당 장면의 마이크를 사용한다. PhaseCoder는 FFmpeg에서 한 번에 250 ms씩 읽으며 입력의 불완전한 마지막 프레임을 채점에서 제외한다. 두 경로의 원본 비교 및 적용 범위는 [원인별 기록](ROOT_CAUSE_RESOLUTION.md)에 있다.

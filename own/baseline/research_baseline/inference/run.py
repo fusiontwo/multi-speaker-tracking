@@ -38,6 +38,7 @@ def arguments():
             p.add_argument("--geometry", required=True, type=Path, help="JSON with ordered mic_xyz in metres")
         if model == "spatex":
             p.add_argument("--azimuth", required=True, type=float, help="static target angle in degrees, +y toward +x")
+            p.add_argument("--attention-groups", type=int, help="compute this many independent attention groups at once on CPU")
         if model == "phasecoder":
             p.add_argument("--gain", choices=["raw", "causal"], default="causal",
                            help="native signal level or frozen research gain (default: causal)")
@@ -144,6 +145,30 @@ def coordinates(geometry, count):
     return xyz
 
 
+def grouped_attention(forward, size):
+    """Keep the full token sequence and all microphones in each co-attention call."""
+    import torch
+
+    def grouped(x, coattention_context=None):
+        if coattention_context is None:
+            if x.shape[0] <= size:
+                return forward(x)
+            return torch.cat([forward(part) for part in x.split(size)], dim=0)
+        count = coattention_context["n_groups"]
+        if count <= size:
+            return forward(x, coattention_context=coattention_context)
+        b, m = coattention_context["batch_size"], coattention_context["n_mics"]
+        groups = x.reshape(b, m, count, *x.shape[1:])
+        parts = []
+        for part in groups.split(size, dim=2):
+            context = dict(coattention_context, n_groups=part.shape[2])
+            output = forward(part.flatten(0, 2), coattention_context=context)
+            parts.append(output.reshape(b, m, part.shape[2], *output.shape[1:]))
+        return torch.cat(parts, dim=2).flatten(0, 2)
+
+    return grouped
+
+
 def extract_target(args, audio, work, geometry):
     import math
     import soundfile as sf
@@ -152,11 +177,20 @@ def extract_target(args, audio, work, geometry):
 
     if not math.isfinite(args.azimuth):
         raise ValueError("SPATEX requires a finite oracle azimuth")
+    if args.attention_groups is not None and args.attention_groups < 1:
+        raise ValueError("--attention-groups must be a positive integer")
     x, rate = sf.read(audio, dtype="float32", always_2d=True)
     xyz = coordinates(geometry, x.shape[1])
     mask = torch.tensor(geometry["mic_mask"]) if "mic_mask" in geometry else None
     sys.path.insert(0, str(spatex.TREE))
     model = spatex.load(torch, "cpu")
+    if args.attention_groups is not None:
+        from src.training.network_DeFTAN2 import Attention
+        layers = [m for m in model.modules() if isinstance(m, Attention)]
+        if not layers:
+            raise ValueError("SPATEX model has no supported attention layers")
+        for layer in layers:
+            layer.forward = grouped_attention(layer.forward, args.attention_groups)
     y = spatex.extract(model, torch.from_numpy(x.T), torch.from_numpy(xyz), args.azimuth, mask)
     if y.T.shape != x.shape or not torch.isfinite(y).all():
         raise ValueError("invalid SPATEX output waveform")
@@ -176,13 +210,6 @@ def localize(args, audio, work, geometry):
     xyz = coordinates(geometry, 8)
     if np.all(xyz == xyz[0]):
         raise ValueError("PhaseCoder requires spatially distinct microphone positions")
-    pcm = subprocess.check_output(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", audio,
-                                   "-f", "f32le", "-"])
-    x = np.frombuffer(pcm, dtype="<f4").reshape(-1, 8)
-    if not np.isfinite(x).all():
-        raise ValueError("expected finite waveform")
-    if len(x) < phase.FRAME:
-        raise ValueError("PhaseCoder requires at least 4000 samples")
     design = check_frozen_gain()["design"] if args.gain == "causal" else None
     model = phase.pv.Model()
     # The release converts every row to spherical coordinates. At r=0 the
@@ -195,22 +222,39 @@ def localize(args, audio, work, geometry):
         raise ValueError("Non-finite PhaseCoder microphone embedding")
     history = deque(maxlen=design["M_frames"] + 1) if design else None
     path = work / "azimuth.csv"
-    with path.open("w", newline="") as f:
+    command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", audio, "-f", "f32le", "-"]
+    with path.open("w", newline="") as f, subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
         rows = csv.writer(f)
         rows.writerow(["start_s", "end_s", "class", "azimuth_deg", "gain_db"])
-        for i in range(len(x) // phase.FRAME):
-            frame = x[i * phase.FRAME:(i + 1) * phase.FRAME]
-            gain = 0.0
-            if design:
-                history.append(phase.frame_powers(frame, 1)[0])
-                gain = phase.causal_gain_db(np.asarray(history), design["G_max_db"])[-1]
-            features = model.features(frame[None] * np.float32(10 ** (gain / 20)))
-            post = np.asarray(model.checkpoint_utils.eval_step(model.model, features, embeddings)[0])
-            if post.shape != (1, 38) or not np.isfinite(post).all():
-                raise ValueError("invalid PhaseCoder azimuth posteriors")
-            label = post.argmax()
-            angle = "" if label == phase.NO_SOURCE else phase.pv.GRIDS["signed"](label)
-            rows.writerow([i * 0.25, (i + 1) * 0.25, label, angle, gain])
+        frame_bytes = phase.FRAME * 8 * np.dtype("<f4").itemsize
+        i = 0
+        try:
+            while pcm := decoder.stdout.read(frame_bytes):
+                if len(pcm) % 32:
+                    raise ValueError("incomplete eight-channel PCM sample")
+                frame = np.frombuffer(pcm, dtype="<f4").reshape(-1, 8)
+                if not np.isfinite(frame).all():
+                    raise ValueError("expected finite waveform")
+                if len(frame) < phase.FRAME:
+                    break
+                gain = 0.0
+                if design:
+                    history.append(phase.frame_powers(frame, 1)[0])
+                    gain = phase.causal_gain_db(np.asarray(history), design["G_max_db"])[-1]
+                features = model.features(frame[None] * np.float32(10 ** (gain / 20)))
+                post = np.asarray(model.checkpoint_utils.eval_step(model.model, features, embeddings)[0])
+                if post.shape != (1, 38) or not np.isfinite(post).all():
+                    raise ValueError("invalid PhaseCoder azimuth posteriors")
+                label = post.argmax()
+                angle = "" if label == phase.NO_SOURCE else phase.pv.GRIDS["signed"](label)
+                rows.writerow([i * 0.25, (i + 1) * 0.25, label, angle, gain])
+                i += 1
+        finally:
+            decoder.stdout.close()
+        if decoder.wait():
+            raise ValueError("FFmpeg failed to decode the input waveform")
+        if not i:
+            raise ValueError("PhaseCoder requires at least 4000 samples")
     return path
 
 

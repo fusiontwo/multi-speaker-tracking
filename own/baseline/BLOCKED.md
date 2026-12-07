@@ -30,3 +30,9 @@ SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub �
 | 논문 실행과 연결된 AMI 평가 입력 또는 회의별 저자 산출물, DiCoW의 batch 명세, Dixtral 마이크·judge 설정 | 각각 LS-EEND 4조건, DiCoW NOTSOFAR, Dixtral 요약·QA | 기보유 동일 입력 비교·채점과 별개로 당시 공식 프로토콜 증빙 요청. 원장에 각 조건의 재현 명령과 개별 의존성 수록 |
 
 50개 BLOCKED 행은 등록 당시의 상태다. 동일 자료를 공유하는 행을 개별 장비 요청으로 합산하지 않는다. 실패한 개발 Gate, 현재 훈련 진척, 재실행 중인 부분 결과는 외부 자산 의존성에 포함하지 않는다.
+
+## 공통 요청 수와 조건 수
+
+외부 의존성은 제공자와 필요한 자료를 기준으로 19개 요청 묶음으로 집계한다. 접근 원장의 10개 묶음은 DIHARD III, CALLHOME Part 2, DIHARD II, Ego4D, REPERE, Mixer 6 CH4, LS-EEND Sim1–Sim8 혼합, PhaseCoder 1.5M 가중치, SPATEX fixed-4 가중치, Dixtral QA judge다. 추가 9개는 Nemotron 고메모리 장비, SPATEX variable 평가 실행 명세, PhaseCoder 6M 평가 manifest·scorer, Gemma SFT·adapter·projector·평가 묶음, DiCoW 논문 batch 명세, RAMC 평가 reference, MSDWild pipeline revision, LS-EEND AMI 원본 입력·평가 명세, Dixtral 요약 마이크·prompt·scorer다. 같은 자산을 기다리는 여러 조건을 한 번만 센다. 미공개 가중치는 저자 체크포인트 재현의 의존성이고, 로컬 재학습은 별도로 진행할 수 있다.
+
+내부 미해결 작업은 11개 단위로 추적한다. SPATEX fixed-4와 variable dITD, PhaseCoder 1.5M·6M·Gemma, Nemotron 전 구간 streaming, LS-EEND AMI 차이, DiCoW batch 차이, Dixtral 반복 생성, DiariZen AISHELL-4, Community-1 판본별 partition 변화다. 이 수는 후속 조사를 배분하기 위한 작업 단위 수다.
