@@ -101,3 +101,7 @@ DiCoW는 decoder cross-attention만 화자별로 실행하면 Plaza의 대상 �
 Dixtral의 Plaza/Beth와 동일 회의 Meetup/Beth 사이에서 12개 음향 chunk를 하나씩 양방향 교환했다. 두 배치의 다른 행, STNO mask 및 prompt는 고정했다. Plaza의 chunk 0·1·2·3·4 중 하나만 바꾸면 100개 생성 token 안에서 기존 11-token 반복이 세 번 연속 나타나는 현상이 모두 사라졌다. 원래 출력에서 최초로 달라진 token index는 각각 0·3·21·43·45였다. 뒤의 일곱 chunk 중 하나만 바꾸면 100개 token이 전부 원래 Plaza와 같았고 index 47에서 같은 반복이 시작됐다. 역방향으로는 Plaza의 단일 chunk만으로 Meetup에 같은 반복을 만들 수 없었다. 100개 토큰 범위에서 관찰한 인과 효과이며, 원음의 공식 전사 점수는 그대로다. [28개 원본·교차 결과](audit/resolution-20261207/dixtral-chunks.json)
 
 SPATEX 원본 파일에 역변환 패치를 직접 적용한 모델을 CUDA에서 로드했다. 4채널 고정·10채널 unmatched에서 각각 8장면의 원본 모델과 독립적인 패치 로드 경로를 검증했고, 복원된 파형 16개의 SHA-256이 전수 평가의 projected 파형과 일치했다. 실행 당시 cuFFT 버전은 11303이었다. [패치·라이브러리·파형 해시](audit/resolution-20261207/spatex-inverse-patch-cuda.json)
+
+DiCoW의 두 연산 교정을 Plaza 전체 녹음의 모든 창에서 적용했다. 260번 timestamp와 전체 segment 수(55개), 모든 segment의 시각 및 회의별 오류 성분(303/1,360단어, I/D/S=57/130/116)이 singleton과 같아졌다. 594개 token 중 572번 하나가 다르며 52번 segment에서 ‘looking’이 ‘doing’으로 바뀌었다. 원래 batch의 302개 오류와도 구분된다. 원본 논문의 batch 명세를 확보하기 전까지 이 수정 경로는 별도 진단이다. [녹음 전체 token·segment 대조](audit/resolution-20261207/dicow-full/comparison.json)
+
+Nemotron 2번째 update에 두 설치의 같은 실제 입력을 넣었다. 들어오는 streaming state와 첫 posterior는 모두 같았다. 크기 [16, 7, 2048]인 동일 BF16 활성화에서 첫 FFN의 마지막 Linear가 서로 다른 결과를 돌려줬고, 이후까지 총 463/477개 모듈 반환값이 달랐다. 이 shape에서는 BF16 reduced-precision reduction 비활성화만으로 두 커널을 일치시킬 수 없었다. [입력부터 posterior까지 독립 대조](audit/resolution-20261207/nemo-second/comparison.json)

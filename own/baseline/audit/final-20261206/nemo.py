@@ -23,9 +23,13 @@ dispatch_check=os.environ.get('NEMO_DISPATCH_CHECK')
 trace_step=int(os.environ.get('NEMO_TRACE_STREAM_UPDATE','1'))
 if trace_step not in (1,2) or (trace_step!=1 and not dispatch_check):
     raise ValueError('The second-step replay requires the paired precision control')
+projection=os.environ.get('NEMO_SECOND_LINEAR')
+if projection and (projection not in ('first','all') or trace_step!=2 or not dispatch_check):
+    raise ValueError('Second-update projection requires the paired precision replay')
 if dispatch_check:
     assert not linear and not intervention and not os.environ.get('NEMO_NUMERIC_TARGET')
     folder=HERE.parent/'resolution-20261207'/('nemo-stream' if trace_step==1 else 'nemo-second')/side
+    if projection:folder=folder.parent/('double-'+projection)/side
 elif linear:
     folder=HERE/'nemo/linear'/side
     os.environ['NEMO_NUMERIC_TARGET']=(folder/'target.json').read_text()
@@ -110,7 +114,38 @@ if dispatch_check:
                 assert mod.approximate=='none'
                 mod.forward=gelu
         update=model.forward_streaming_step
+        second=False
+        if projection:
+            import torch.nn.functional as functional
+            observed=json.loads((folder.parents[1]/side/'trace.json').read_bytes())['calls'][14]
+            selected=observed['name']
+            def stable(module,name):
+                native=module.forward
+                def apply(x):
+                    if not second:
+                        return native(x)
+                    dtype=torch.get_autocast_dtype('cuda') if torch.is_autocast_enabled('cuda') else x.dtype
+                    with torch.autocast('cuda',enabled=False):
+                        cast=lambda v:v.to(dtype).double() if v is not None else None
+                        y=functional.linear(cast(x),cast(module.weight),cast(module.bias)).to(dtype)
+                    if name==selected:
+                        original=native(x)
+                        if projection=='first':
+                            assert trace.leaves(x,torch)==observed['inputs'][0][0]
+                            assert trace.leaves(original,torch)==observed['output']
+                        trace.study.dump(folder/'projection.json',dict(name=name,input=trace.leaves(x,torch),
+                            original=trace.leaves(original,torch),result=trace.leaves(y,torch),
+                            weight=trace.leaves(module.weight,torch),bias=trace.leaves(module.bias,torch),
+                            rounded_different=int(torch.count_nonzero(original!=y)),
+                            max_abs=float((original.float()-y.float()).abs().max())))
+                    return y
+                return apply
+            for name,module in model.named_modules():
+                if isinstance(module,torch.nn.Linear) and (projection=='all' or name==selected):
+                    module.forward=stable(module,name)
         def capture(**inputs):
+            nonlocal second
+            second=inputs['total_preds'].shape[1]==24
             result=update(**inputs)
             import numpy as np
             np.save(folder/'posterior.npy',result[1].detach().float().cpu().numpy(),allow_pickle=False)

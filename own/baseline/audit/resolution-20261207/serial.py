@@ -13,11 +13,11 @@ root = here.parents[1]
 sys.path.insert(0, str(here.parent / "final-20261206"))
 import dispatch
 sys.path.insert(0, str(here))
-from cpu_continuation import last_after, events
+from cpu_continuation import active, last_after, events
 
 
 def wait(name):
-    while dispatch.active(name):
+    while active(name):
         time.sleep(10)
 
 
@@ -136,6 +136,11 @@ def main():
         while gemma_step() < target:
             replay_gemma()
 
+    def evaluate_saved_gemma():
+        if gemma_step() == 1071:
+            resume_receipt("gemma6",45,["env","GEMMA_EVALUATE_SAVED_STEP=1071",*dispatch.SH("gemma")],
+                           here.parent/"final-20261206/gemma/t1-controls-1071/bearings-summary.json")
+
     def dix_chunks():
         if not dispatch.eligible_dix():
             raise RuntimeError("The approved read-only Dixtral weights mount is absent")
@@ -145,13 +150,14 @@ def main():
 
     tasks = [
         (nemo_full, ()), (resume_receipt, ("nemo6",25,["bash",str(here/"nemo_second.sh")],here/"nemo-second/comparison.json")),
+        (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_projection.sh")],here/"nemo-second/projection-comparison.json")),
         (resume_receipt, ("tail6",25,["bash",str(here/"dicow_decoder.sh")],here/"dicow-decoder/cross_and_linear/pair/forced-window.json")),
         (resume_receipt, ("stft6",20,[*dispatch.LOCK,"env","TORIO_USE_FFMPEG_VERSION=5","OMP_NUM_THREADS=1",
           "OPENBLAS_NUM_THREADS=1","PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",".artifacts/env/spatex-gpu/bin/python",
           "-IB",str(here/"spatex_inverse_patch.py"),"cuda"],here/"spatex-inverse-patch-cuda.json")),
         (dix_chunks, ()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh")],here/"dicow-full/comparison.json")),
-        (run_cross,()), (inverse,("cuda-fp32",)), (run_speech_control,()),
+        (run_cross,()), (inverse,("cuda-fp32",)), (evaluate_saved_gemma,()), (run_speech_control,()),
         (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:

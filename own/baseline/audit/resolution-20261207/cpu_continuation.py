@@ -12,8 +12,10 @@ events = root/"audit/completion-20261203/resources/bounded-events.jsonl"
 
 
 def active(name):
-    return subprocess.run(["systemctl", "--user", "is-active", "--quiet",
-                           f"baseline-dec05-{name}.service"]).returncode == 0
+    # --collect transient units keep their names until the last cgroup child is gone.
+    state = subprocess.run(["systemctl","--user","show",f"baseline-dec05-{name}.service",
+                            "-p","LoadState","--value"],capture_output=True,text=True,check=True)
+    return state.stdout.strip() == "loaded"
 
 
 def last_after(name, offset):

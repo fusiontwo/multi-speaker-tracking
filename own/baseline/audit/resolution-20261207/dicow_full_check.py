@@ -2,6 +2,7 @@
 from decimal import Decimal
 import hashlib
 import json
+from itertools import zip_longest
 from pathlib import Path
 import sys
 
@@ -33,10 +34,17 @@ def main():
     a,b=[trim(base['raw_tokens'][side]) for side in ('single','pair')]
     x=out['tokens'][0]
     target_only=[s for s in old if str(s['speaker'])==target]
+    token_changes=[dict(index=i,single=v,modified=w) for i,(v,w) in enumerate(zip_longest(a,x)) if v!=w]
+    segment_changes=[]
+    for i,(left,right) in enumerate(zip_longest(target_only,new,fillvalue={})):
+        changed={k:[left.get(k),right.get(k)] for k in sorted(left.keys()|right.keys()) if left.get(k)!=right.get(k)}
+        if changed:
+            segment_changes.append(dict(index=i,fields=changed))
     result=dict(target=base['target'],partner=base['partner'],native_single_tokens=len(a),native_pair_tokens=len(b),
                 modified_tokens=len(x),exact_single_tokens=a==x,exact_pair_tokens=b==x,
                 first_changed_single_token=next((i for i,(v,w) in enumerate(zip(a,x)) if v!=w),min(len(x),len(a)) if x!=a else None),
                 single_segments=len(target_only),modified_segments=len(new),exact_single_segments=new==target_only,
+                token_changes=token_changes,segment_changes=segment_changes,
                 per_session_counts=counts,singleton_counts=base['singleton_counts'],native_pair_counts=base['pair_counts'],
                 hypothesis=str(fresh.relative_to(here)),hypothesis_sha256=hashlib.sha256(fresh.read_bytes()).hexdigest())
     (here/'dicow-full/comparison.json').write_text(json.dumps(result,indent=1,default=str)+'\n')

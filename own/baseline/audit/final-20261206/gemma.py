@@ -338,6 +338,13 @@ def run():
         data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick))
     with (OUT/'timing.jsonl').open('a') as f:
         print(json.dumps(dict(event='initialization',start=process_start,end=time.time())),file=f)
+    endpoint = os.environ.get("GEMMA_EVALUATE_SAVED_STEP")
+    if endpoint is not None:
+        if not history or len(history) != int(endpoint):
+            raise ValueError(f"Requested Gemma checkpoint step {endpoint}, found {len(history)}")
+        terminal_tasks(len(history))
+        os.close(fd)
+        return
     if history:
         last=len(history)
         ends=np.cumsum([len(stage)//8 for stage in stages]).tolist()

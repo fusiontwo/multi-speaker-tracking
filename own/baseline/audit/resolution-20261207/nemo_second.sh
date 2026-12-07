@@ -4,7 +4,7 @@ exec 7<.artifacts/large-gpu.lock
 flock -n 7
 exec 8<.artifacts/dicow-second-gpu.lock
 flock -n 8
-export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export HYDRA_FULL_ERROR=1 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export NEMO_DISPATCH_CHECK=fp64-gelu-fp32-reduction NEMO_TRACE_STREAM_UPDATE=2
 for side in A B; do
   stack=cu13
