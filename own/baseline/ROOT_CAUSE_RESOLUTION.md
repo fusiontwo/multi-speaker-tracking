@@ -107,3 +107,7 @@ DiCoW의 두 연산 교정을 Plaza 전체 녹음의 모든 창에서 적용했�
 Nemotron 2번째 update에 두 설치의 같은 실제 입력을 넣었다. 들어오는 streaming state와 첫 posterior는 모두 같았다. 크기 [16, 7, 2048]인 동일 BF16 활성화에서 첫 FFN의 마지막 Linear가 서로 다른 결과를 돌려줬고, 이후까지 총 463/477개 모듈 반환값이 달랐다. 이 shape에서는 BF16 reduced-precision reduction 비활성화만으로 두 커널을 일치시킬 수 없었다. [입력부터 posterior까지 독립 대조](audit/resolution-20261207/nemo-second/comparison.json)
 
 Gemma T1-first Adam 1,021의 자유 생성 4쌍을 화자별로 다시 채점했다. 8명 모두 원래 답과 180° 교환 답을 각자 맞는 쪽에 더 가깝게 생성했다. 8명 중 예상한 180°만큼 정확히 이동한 화자는 6명, 절대 방위를 양쪽에서 정확히 생성한 화자는 4명이었다. 두 출력이 움직이는 현상, 실제 각도, 방위·고도·거리 여섯 필드의 일치를 각각 센다. 동일 채점기는 1,071의 전체 개발 32쌍에도 적용한다. [화자별 응답](audit/resolution-20261207/gemma-bearing-scores.json)
+
+Nemotron의 두 번째 AMI streaming update에서 실제 BF16 피연산자와 bias를 FP64로 곱한 뒤 출력 dtype으로 되돌렸다. 첫 FFN Linear만 교체하면 양쪽 설치의 해당 출력은 같아지지만 차이는 다음 encoder layer의 Linear(호출 29)로 이동했다. 두 설치에서 다른 posterior 원소는 1,740개에서 1,867개가 됐다. 같은 update의 모든 Linear에 적용하면 16개 회의 모두 posterior가 비트 단위로 같았고, 477개 모듈 중 최종 출력이 다른 곳은 speaker head의 subpixel Conv1d 한 곳이었다. 이 대조에서 첫 update의 posterior도 원래 저장값과 일치했다. 이 연산 변경으로 논문의 24개 CUDA 조건을 채점한 건수는 0이다. [두 제어의 직접 비교](audit/resolution-20261207/nemo-second/projection-comparison.json)
+
+SPATEX의 새 발화 single-target 분기는 Adam 3,224에서 독립 개발 방향 전환 3/48, quiet-target 0/32였다. 기존 훈련 장면에 매번 다른 발화·enrollment를 공급한 128회까지의 성능이다. 같은 304회 예산의 마지막 비교를 위해 해당 시점의 optimizer·RNG와 모델을 보관했다. [개발 48조건](audit/resolution-20261207/spatex-speech-resampling/dev-128.json) · [재개 hash](audit/resolution-20261207/spatex-speech-resampling/handoff-after-dev128.json)

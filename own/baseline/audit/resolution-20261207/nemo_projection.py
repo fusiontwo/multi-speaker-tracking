@@ -28,7 +28,10 @@ def main():
         pred=[np.load(p/'posterior.npy') for p in paths]
         for ref,out in zip(original,pred,strict=True):
             np.testing.assert_array_equal(out[:,:24],ref[:,:24])
+        changed = [a['name'] for a,b in zip(traces[0]['calls'],traces[1]['calls'],strict=True)
+                   if a['output']!=b['output']]
         results[mode]=dict(stages=first_chunk.compare(*traces),projection=probes,equality=equal,
+            unequal_module_outputs=len(changed),last_unequal_module=changed[-1] if changed else None,
             unequal_native=int(np.count_nonzero(original[0]!=original[1])),
             unequal_controlled=int(np.count_nonzero(pred[0]!=pred[1])),
             posterior_equal_meetings=int((pred[0]==pred[1]).all(axis=(1,2)).sum()))
