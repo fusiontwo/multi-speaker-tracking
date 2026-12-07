@@ -54,6 +54,18 @@ def transcribe(audio, activity_rttm, conditioning, work, artifacts, *, respect_f
         extractor = AutoFeatureExtractor.from_pretrained(root, local_files_only=True)
         pipe = DiCoWPipeline(model, diarization_pipeline=lambda _: annotation, feature_extractor=extractor,
                              tokenizer=tokenizer, device="cpu")
+        if respect_frame_mask and info.frames > extractor.n_samples:
+            # This demo processes one physical recording for all speaker rows. It
+            # replaces the feature extractor's mask with ones, including padded hops.
+            valid = (info.frames + extractor.hop_length - 1) // extractor.hop_length
+            native_preprocess = pipe.preprocess
+
+            def preprocess(*args, **kwargs):
+                for batch in native_preprocess(*args, **kwargs):
+                    batch["attention_mask"][:, valid:] = False
+                    yield batch
+
+            pipe.preprocess = preprocess
         # The upstream demo writes resampled.wav next to its input.
         private = work / "input"
         private.mkdir()

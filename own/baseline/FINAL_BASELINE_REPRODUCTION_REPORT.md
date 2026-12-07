@@ -6,7 +6,7 @@
 |---|---:|---:|---:|---|---|---|
 | Community-1 | 6/12 | 0 | 6/12 | 완료 | MSDWild 490개 중 231개는 화자 이름만 바뀌었고 259개는 실제 분할이 달라짐 | 논문 당시 pipeline revision과 RAMC RTTM·UEM |
 | DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM의 19번째 회의까지 RTTM 일치 | AISHELL-4 전체 동일 PCM 비교 및 역사적 입력의 2·4화자 전체 교차 평가 |
-| DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
+| DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거. 양 설치에서 160회의 oracle·estimated 전체 재채점 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
 | Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
 | Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. 추가 Linear·Conv1d 대조에서 첫 90/90 출력과 캐시 10필드 일치 | 논문 DER와 원본 24 GB 이상 GPU batching |
 | LS-EEND | 0/17 | 0 | 0/17 | 완료 | 34회의 raw·oracle 오류 성분 재채점. 공통 recurrent CLI의 49분 32초 출력이 원본 1,250구간과 바이트 일치 | AMI raw·oracle 4조건의 논문값과 해당 저자 입력·설정 |

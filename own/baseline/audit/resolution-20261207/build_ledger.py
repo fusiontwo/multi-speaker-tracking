@@ -106,7 +106,9 @@ def main():
             if nsl:
                 next_action = ("Recover the paper-time evaluation sampler and batch membership. "
                                "See audit/resolution-20261207/dicow-full/comparison.json for the diagnostic output.")
-                measured_evidence.append("audit/resolution-20261207/dicow-full/comparison.json")
+                measured_evidence.extend("audit/resolution-20261207/"+name for name in
+                    ("dicow-full/comparison.json","dicow-residual/comparison.json",
+                     "dicow-mask/comparison.json","dicow-mask-corpus.json"))
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),

@@ -131,3 +131,13 @@ DiCoW는 세 번째 개입으로 decoder Linear·cross-attention에 이어 self-
 PhaseCoder 무음 감독 수정 후, 마이크별 실제 RIR의 첫·마지막 비영 탭으로 250 ms 출력에 도달할 수 있는 dry 입력 구간을 다시 구했다. 기존 학습 입력 3,072개와 독립 개발 입력 3,072개 중 active로 남은 2,934개와 2,911개에 모두 해당 구간의 비영 음성이 있었다. 이 두 표본에서 RIR의 유한 길이로 추가 설명되는 무음 라벨은 0개였다. [마이크 개수별 실제 RIR 대조](audit/resolution-20261207/phase-rir-support.json)
 
 DiCoW Plaza의 마지막 잔차를 341.16초의 실제 decoder 창에서 재현했다. Transformers의 `_retrieve_max_frames_and_seek`가 장문 배치에서는 attention mask의 합을 사용하고 같은 녹음의 단독 실행에서는 패딩된 전체 폭을 사용했다. 목표 화자의 유효 35,869프레임과 STNO mask는 양쪽에서 같았지만 마지막 창의 음향 특징과 encoder 출력은 달랐다. 동일한 beam prefix에서 “looking”과 “doing”의 raw logits는 단독 [9.625, 9.1875], 실제 배치 [9.125, 9.0]이었다. 단독 장문에도 제공된 유효 길이를 적용하자, 앞서 decoder Linear·cross-attention의 계산 단위를 고정한 조건에서 전체 594토큰과 55개 구간이 모두 같아졌다. 교정을 해제하면 token 572가 다시 달라진다. 독립 AMI dev 두 녹음의 실제 음성으로 만든 마지막 창에서는 패딩으로 달라졌던 238,464개·307,968개 특징 값이 각각 0개가 됐다. 공통 CLI에는 이 동작을 명시적으로 선택하는 `--respect-frame-mask`를 추가했다. 원본 배치의 최초 timestamp 차이와 논문 batch 구성의 provenance는 별도 문제다. [같은 prefix의 실측](audit/resolution-20261207/dicow-residual/comparison.json) · [Plaza 전체 출력 대조](audit/resolution-20261207/dicow-mask/comparison.json) · [독립 개발 음성](audit/resolution-20261207/dicow-mask-dev.json)
+
+두 설치에서 decoder 연산을 원본으로 되돌리고 유효 길이 수정만 적용해 NOTSOFAR-1 추정 화자의 마지막 단독 행을 각각 재생성했다. 두 출력의 594토큰이 같았다. 각 설치에서 추정 화자의 777개 행 중 원래 388개 2행 배치는 같은 경로를 사용한다. Oracle 758개 행은 전부 2행 배치다. 보존한 다른 예측과 reference 해시를 검증한 뒤, 두 설치 × 두 조건의 매 회의에서 시간 제약 화자 대응·오류 수를 재계산했다. 160회의 추정 결과는 양쪽 62,578/235,740 단어, oracle은 양쪽 37,482/235,740 단어였다. Oracle의 16.0% 대비 오차는 0.100279969457877…%p로 유지된다. 운영체제·CUDA가 다른 물리 호스트를 사용한 실험은 없다. [설치별 640개 회의 점수](audit/resolution-20261207/dicow-mask-corpus.json)
+
+| 검증한 코드 결함 | 수정 커밋 |
+|---|---|
+| SPATEX 분석식 지연 부호와 무음 activity 라벨, PhaseCoder 중심 마이크 임베딩 | `f7a00b913` |
+| SPATEX 역변환 DC·Nyquist 허수부 | `256148401` |
+| PhaseCoder 선택한 optimizer 이력, 완전 무음 감독 | `ae917d4cd`, `e510b19bc` |
+| Gemma T4 중복 위치, SFT sampler 모집단 | `c86c1e791`, `ff0ca1e64` |
+| DiCoW 장문 단독 입력의 실제 유효 길이 | `064cc9134` |
