@@ -203,7 +203,9 @@ def main():
                           "cuda","--amp","--cross-residuals"],here/"spatex-amp-cross/complete.json")),
         (resume_receipt, ("gemma6",60,["env","GEMMA_REPLAY_1071_DECODE=1",*dispatch.SH("gemma")],
                           here/"gemma-decode-1071/complete.json")),
-        (gemma,(2000,)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
+        (gemma,(2000,)),
+        (resume_receipt, ("tail6",60,["bash",str(here/"diarizen_repeatable.sh")],here/"diarizen-repeatable.json")),
+        (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:
         try:

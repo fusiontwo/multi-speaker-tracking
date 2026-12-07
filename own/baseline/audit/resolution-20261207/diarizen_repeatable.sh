@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+exec 7<.artifacts/large-gpu.lock
+flock -n 7
+exec 8<.artifacts/dicow-second-gpu.lock
+flock -n 8
+export HF_HUB_OFFLINE=1 PYANNOTE_METRICS_ENABLED=0 TORIO_USE_FFMPEG_VERSION=5
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+python3 -IB audit/resolution-20261207/diarizen_repeatable.py prepare
+taskset -c 6,7 .artifacts/env/diarizen-independent/bin/python -B recipes/ami.py diarizen aishell4 \
+  .artifacts/outputs/diarizen-independent-aishell4-soxr --diarizen-batch 4 --sox-repeatable \
+  --share-identical-mono .artifacts/outputs/diarizen-aishell4-soxr --resume
+python3 -IB audit/resolution-20261207/diarizen_repeatable.py summarize
