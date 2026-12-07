@@ -913,8 +913,9 @@ def recover_checkpoint_files(state):
     for key in ('params', 'opt'):
         if not (TRAIN / last[key]).is_file():
             raise FileNotFoundError(f"Cannot resume {last['tag']}: missing committed {key} file {last[key]}")
-    # A crash can strand an unpublished payload (possibly at a step we never revisit), or the old optimizer.
-    live = {c['params'] for c in checkpoints} | {c['opt'] for c in checkpoints if not c.get('opt_deleted')}
+    # Only unpublished payloads are disposable. An earlier selected checkpoint
+    # may need its original Adam moments at the clean-to-noisy handoff.
+    live = {c[key] for c in checkpoints for key in ('params', 'opt')}
     for path in TRAIN.iterdir():
         if path.name not in live and re.fullmatch(r'(params|opt)-s[12]-[0-9]{6,}\.npz(\.tmp)?', path.name):
             path.unlink()
@@ -1021,16 +1022,11 @@ def train_segment(args):
         pfile, ofile = f'params-{tag}.npz', f'opt-{tag}.npz'
         tree_save(TRAIN / pfile, params)
         tree_save(TRAIN / ofile, opt_state)
-        previous = state['checkpoints'][-1] if state['checkpoints'] else None
-        if previous:
-            previous['opt_deleted'] = True
         state['checkpoints'].append(dict(tag=tag, stage=state['stage'], step_in_stage=state['step_in_stage'],
                                          data_step=state['data_step'], params=pfile, opt=ofile,
                                          params_digest=params_digest(params), opt_digest=params_digest(opt_state), kst=now_kst(), val=val,
                                          recovery_only=recovery_only))
         write_json(state_p, state)
-        if previous:
-            (TRAIN / previous['opt']).unlink(missing_ok=True)
         publish_progress(state)
 
     def validate():
@@ -1106,11 +1102,14 @@ def train_segment(args):
             state['final_note'] = 'Stage 2 skipped (no distractor set); final = best Stage-1 checkpoint'
         else:
             params = tree_load(TRAIN / best['params'], params)
-            if best.get('opt_deleted'):
-                state['stage2_note'] = 'optimizer moments of the selected checkpoint were not kept; Stage 2 starts with fresh AdamW moments'
-                opt_state = tx.init(params)
-            else:
-                opt_state = tree_load(TRAIN / best['opt'], opt_state)
+            if params_digest(params) != best['params_digest']:
+                raise ValueError(f"Parameter digest mismatch for selected checkpoint {best['tag']}")
+            opt_path = TRAIN / best['opt']
+            if not opt_path.is_file():
+                raise FileNotFoundError(f"Stage 2 requires the selected clean checkpoint's Adam state: {opt_path}")
+            opt_state = tree_load(opt_path, opt_state)
+            if 'opt_digest' in best and params_digest(opt_state) != best['opt_digest']:
+                raise ValueError(f"Optimizer digest mismatch for selected checkpoint {best['tag']}")
             state['stage'], state['step_in_stage'] = 2, 0
             save('s2-000000', validate())          # the selected Stage-1 weights: the next segment resumes from here
     elif state['step_in_stage'] >= stage_len:

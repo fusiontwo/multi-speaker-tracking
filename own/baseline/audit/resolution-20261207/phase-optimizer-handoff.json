@@ -1,0 +1,84 @@
+{
+  "stage1_selected": "s1-084000",
+  "stage2_note": "optimizer moments of the selected checkpoint were not kept; Stage 2 starts with fresh AdamW moments",
+  "final": "s2-004433",
+  "data_step": 103433,
+  "historical_state": ".artifacts/outputs/phasecoder-1p5m-retrain-20261202/train/state.json",
+  "historical_state_sha256": "3f706f1de6b14c112604aa6eb9b56adaf7ccae7c45f38050dcef5f174360f2c2",
+  "transition_receipts": [
+    {
+      "tag": "s1-084000",
+      "stage": 1,
+      "step_in_stage": 84000,
+      "data_step": 84000,
+      "params": "params-s1-084000.npz",
+      "opt": "opt-s1-084000.npz",
+      "params_digest": "7dc7ed5adcc09c9bc58b643e31c76e67a1d258cbd239dfde99e649aa6cda2f2c",
+      "kst": "2026-12-02T14:19:23+09:00",
+      "val": {
+        "clean": {
+          "loss": 6.59066915512085,
+          "az_mae37": 89.42141461115763,
+          "az_acc10_37": 5.799861416855926
+        },
+        "noisy": {
+          "loss": 9.883049011230469,
+          "az_mae37": 89.85475921056143,
+          "az_acc10_37": 5.8850859826227255
+        }
+      },
+      "opt_deleted": true
+    },
+    {
+      "tag": "s1-099000",
+      "stage": 1,
+      "step_in_stage": 99000,
+      "data_step": 99000,
+      "params": "params-s1-099000.npz",
+      "opt": "opt-s1-099000.npz",
+      "params_digest": "36097f19344bdd7eb95a5b827da54a1062891af7ddf758cf350d52a8d9ef62d5",
+      "kst": "2026-12-02T14:44:14+09:00",
+      "val": {
+        "clean": {
+          "loss": 6.612346649169922,
+          "az_mae37": 91.85803576302807,
+          "az_acc10_37": 4.363516332310906
+        },
+        "noisy": {
+          "loss": 9.917896270751953,
+          "az_mae37": 88.75186768452714,
+          "az_acc10_37": 5.671828552752459
+        }
+      },
+      "opt_deleted": true
+    },
+    {
+      "tag": "s2-000000",
+      "stage": 2,
+      "step_in_stage": 0,
+      "data_step": 99000,
+      "params": "params-s2-000000.npz",
+      "opt": "opt-s2-000000.npz",
+      "params_digest": "7dc7ed5adcc09c9bc58b643e31c76e67a1d258cbd239dfde99e649aa6cda2f2c",
+      "kst": "2026-12-02T14:44:14+09:00",
+      "val": {
+        "clean": {
+          "loss": 6.59066915512085,
+          "az_mae37": 89.42141461115763,
+          "az_acc10_37": 5.799861416855926
+        },
+        "noisy": {
+          "loss": 9.883049011230469,
+          "az_mae37": 89.85475921056143,
+          "az_acc10_37": 5.8850859826227255
+        }
+      },
+      "opt_deleted": true
+    }
+  ],
+  "test": {
+    "command": "taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py",
+    "log": "phase-restart-test.log",
+    "log_sha256": "0adc84d052b4cbf1481118643eb7560faf5d9292a66f118dcac2e331235e7b03"
+  }
+}

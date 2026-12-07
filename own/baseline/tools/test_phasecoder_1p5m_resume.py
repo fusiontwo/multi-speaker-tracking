@@ -181,7 +181,7 @@ class RestartTest(unittest.TestCase):
                     self.assertEqual(a[key].dtype, b[key].dtype)
                     self.assertEqual(a[key].shape, b[key].shape)
                     self.assertEqual(a[key].tobytes(), b[key].tobytes(), key)
-        self.assertEqual(len(list(split_dir.glob('opt-*.npz'))), 1)
+        self.assertEqual({p.name for p in split_dir.glob('opt-*.npz')}, {c['opt'] for c in final['checkpoints']})
 
         def trace(run):
             return [json.loads(line) for line in (self.root / run / 'trace.jsonl').read_text().splitlines()]
@@ -207,6 +207,26 @@ class RestartTest(unittest.TestCase):
         self.assertEqual(read(folder / 'plan.json')['stage2_steps'], 1)
         final = self.launch('cutoff', 10)
         self.assertEqual((final['data_step'], final['final']), (2, 's2-000001'))
+
+    def test_selected_clean_checkpoint_retains_moments(self):
+        state = self.launch('selected', 91, 'after-s1-000005')
+        folder = self.root / 'selected/train'
+        # Exercise a nonterminal validation winner, irrespective of the tiny fixture's scores.
+        winner = next(c for c in state['checkpoints'] if c['tag']=='s1-000002')
+        winner['val']['clean']['loss'] = -1
+        R.write_json(folder/'state.json', state)
+        state = self.launch('selected', 0)
+        handoff = state['checkpoints'][-1]
+        self.assertEqual(state['stage1_selected'],winner['tag'])
+        self.assertEqual(handoff['tag'],'s2-000000')
+        for field in ('params_digest','opt_digest'):
+            self.assertEqual(handoff[field],winner[field])
+        with np.load(folder/winner['opt']) as a, np.load(folder/handoff['opt']) as b:
+            self.assertEqual(a.files,b.files)
+            for key in a.files:
+                np.testing.assert_array_equal(a[key],b[key])
+        print(json.dumps(dict(selected_clean=winner['tag'], transition=handoff['tag'],
+            optimizer_sha256=handoff['opt_digest'], parameters_sha256=handoff['params_digest'])))
 
     def test_legacy_sampler(self):
         state = self.launch('legacy', 0, minutes=0)
