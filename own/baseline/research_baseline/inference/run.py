@@ -45,6 +45,8 @@ def arguments():
         if model == "nemotron":
             p.add_argument("--latency", choices=LATENCIES, default="30.4", help="input buffer in seconds")
         if model == "lseend":
+            p.add_argument("--max-speakers", type=int,
+                           help="speaker slots passed to the native decoder (default: released AMI inference config)")
             p.add_argument("--streaming", action="store_true", help="decode with the release's recurrent frame-by-frame encoder")
         if model == "dicow":
             p.add_argument("--respect-frame-mask", action="store_true",
@@ -169,21 +171,27 @@ def diarization(args, audio, work):
 
         cfg = hyperpyyaml.load_hyperpyyaml((SOURCE / "conf/spk_onl_conformer_retention_enc_dec_nonautoreg_ami_infer.yaml").read_text())
         d = cfg["data"]
+        speaker_slots = d["max_speakers"] if args.max_speakers is None else args.max_speakers
+        if speaker_slots < 1:
+            raise ValueError("--max-speakers must be positive")
         features = extract_fbank(str(audio), context_size=d["context_recp"], input_transform=d["feat_type"],
                                  frame_size=d["feat"]["win_length"], frame_shift=d["feat"]["hop_length"],
                                  subsampling=d["subsampling"])
         with torch.inference_mode():
             model = load_model(cfg)
+            capacity = model.dec.pos_enc.pe.shape[1] - 2
+            if speaker_slots > capacity:
+                raise ValueError(f"--max-speakers exceeds the decoder capacity of {capacity}")
             if args.streaming:
                 from streaming_infer_dia import build_streaming_cnn, streaming_predict
                 device = torch.device("cpu")
                 cnn = build_streaming_cnn(model, device)
-                logits = streaming_predict(model, cnn, features, d["max_speakers"] + 2, device)
+                logits = streaming_predict(model, cnn, features, speaker_slots + 2, device)
             else:
-                predictions, _, _ = model.test([features], [len(features)], d["max_speakers"] + 2)
+                predictions, _, _ = model.test([features], [len(features)], speaker_slots + 2)
                 logits = predictions[0]
             post = logits[:, 1:-1].sigmoid()
-        if post.shape != (len(features), 4) or not torch.isfinite(post).all():
+        if post.shape != (len(features), speaker_slots) or not torch.isfinite(post).all():
             raise ValueError("invalid LS-EEND speaker posteriors")
         with h5py.File(work / (uid + ".h5"), "w") as store:
             store["T_hat"] = post.numpy()
