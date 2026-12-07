@@ -12,6 +12,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 sys.path.insert(0, str(here.parent / "final-20261206"))
 import dispatch
+from cpu_continuation import last_after, events
 
 
 def wait(name):
@@ -28,10 +29,27 @@ def run(name, minutes, command):
     seconds = minutes * 60
     cutoff = datetime.now().astimezone() + timedelta(seconds=seconds + 10)
     env = dict(os.environ, BASELINE_SINGLE_WINDOW="1", BASELINE_CUTOFF=cutoff.isoformat())
+    offset = events.stat().st_size
+    started = time.monotonic()
     subprocess.run(["python3", "-IB", "audit/run-20261205/start_worker.py", name,
                     *map(str, [high, limit, stop, 36, floor, seconds]), "gpu", *command],
                    cwd=root, env=env, check=True)
     wait(name)
+    last = last_after(name, offset)
+    interrupted = (last.get("event") == "guard-stop" or last.get("rc") == 75
+                   or (last.get("event") in (None,"start") and time.monotonic()-started >= seconds-10))
+    if interrupted:
+        print(f"{name} resource window interrupted, retaining its saved state", flush=True)
+    elif last.get("event") != "exit" or last.get("rc") != 0:
+        raise RuntimeError(f"{name} did not finish its worker: {last}")
+    return interrupted
+
+
+def resume_receipt(name, minutes, command, receipt):
+    while not receipt.is_file():
+        interrupted = run(name, minutes, command)
+        if not interrupted and not receipt.is_file():
+            raise RuntimeError(f"{name} returned without {receipt}")
 
 
 def gemma_step():
@@ -41,8 +59,9 @@ def gemma_step():
 
 def replay_gemma():
     before = gemma_step()
-    run("gemma6", 180, ["env", "GEMMA_COMPARE_INPUT_STEP=1071", *dispatch.SH("gemma")])
-    return gemma_step() > before
+    interrupted = run("gemma6", 180, ["env", "GEMMA_COMPARE_INPUT_STEP=1071", *dispatch.SH("gemma")])
+    if gemma_step() <= before and not interrupted:
+        raise RuntimeError(f"Gemma exited without advancing step {before}")
 
 
 def run_cross(full=False):
@@ -55,9 +74,9 @@ def run_cross(full=False):
                    ".artifacts/env/diarizen-gpu/bin/python", "-IB", str(here/"diarizen_cross.py")]
         while done() < target:
             before = done()
-            run("tail6", 45, command + (["--all"] if full else []))
-            if done() == before:
-                break
+            interrupted = run("tail6", 45, command + (["--all"] if full else []))
+            if done() == before and not interrupted:
+                raise RuntimeError("DiariZen worker produced no new meeting")
 
 
 def inverse(precision):
@@ -66,12 +85,16 @@ def inverse(precision):
            "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1", ".artifacts/env/spatex-gpu/bin/python",
            "-IB", str(here/"spatex_inverse.py"), "cuda", *options]
     folder = here/"spatex-inverse"/precision
-    count = lambda: len(list(folder.glob("*.json")))
+    def count():
+        groups = list(folder.glob("*.json"))
+        if not options:
+            return len(groups)
+        return sum("release_ditd_us" in json.loads(p.read_bytes())["scenes"][0]["b1"]["native"] for p in groups)
     while count() < 441:
         before = count()
-        run("stft6", 20, gpu)
-        if count() == before:
-            break
+        interrupted = run("stft6", 20, gpu)
+        if count() == before and not interrupted:
+            raise RuntimeError(f"Missing {precision} dITD groups after worker exit")
     # Publication is atomic even when a lease ends partway through a subset.
     temp = here/"spatex-inverse-scores.pending"
     with temp.open("w") as stream:
@@ -89,9 +112,9 @@ def run_speech_control():
         return json.loads(progress.read_bytes())["updates"] if progress.is_file() else 0
     while not done.is_file():
         before = updates()
-        run("spx6",60,command)
-        if updates() == before:
-            break
+        interrupted = run("spx6",60,command)
+        if updates() == before and not interrupted and not done.exists():
+            raise RuntimeError("SPATEX worker produced no new checkpoint")
 
 
 def main():
@@ -100,22 +123,42 @@ def main():
     def nemo_position():
         scores = sum((here/"nemo-full"/s/"score.json").exists() for s in ("A","B"))
         return scores, sum(json.loads(p.read_bytes())["committed"] for p in (here/"nemo-full").glob("*/progress.json"))
-    while nemo_position()[0] < 2:
-        before = nemo_position()
-        run("nemo6", 90, ["bash", str(here/"nemo_full.sh")])
-        if nemo_position() == before:
-            break
-    if nemo_position()[0] == 2:
+    def nemo_full():
+        while nemo_position()[0] < 2:
+            before = nemo_position()
+            interrupted = run("nemo6", 90, ["bash", str(here/"nemo_full.sh")])
+            if nemo_position() == before and not interrupted:
+                raise RuntimeError("No new Nemotron updates")
         subprocess.run([sys.executable,"-IB",str(here/"nemo_full_compare.py")],check=True)
-    run_cross()
-    inverse("cuda-fp32")
-    while gemma_step() < 2000 and replay_gemma():
-        pass
-    run_speech_control()
-    inverse("cuda-amp")
-    run_cross(full=True)
-    while gemma_step() < 11000 and replay_gemma():
-        pass
+
+    def gemma(target):
+        while gemma_step() < target:
+            replay_gemma()
+
+    def dix_chunks():
+        if not dispatch.eligible_dix():
+            raise RuntimeError("The approved read-only Dixtral weights mount is absent")
+        cmd = [*dispatch.LOCK, "env","DIXTRAL_PROBE_CHUNKS=1","OMP_NUM_THREADS=1","OPENBLAS_NUM_THREADS=1",
+               ".artifacts/env/dixtral/bin/python","-IB",str(here/"dixtral_exchange.py")]
+        resume_receipt("dix6",20,cmd,here/"dixtral-chunks.json")
+
+    tasks = [
+        (nemo_full, ()), (resume_receipt, ("nemo6",25,["bash",str(here/"nemo_second.sh")],here/"nemo-second/comparison.json")),
+        (resume_receipt, ("tail6",25,["bash",str(here/"dicow_decoder.sh")],here/"dicow-decoder/cross_and_linear/pair/forced-window.json")),
+        (resume_receipt, ("stft6",20,[*dispatch.LOCK,"env","TORIO_USE_FFMPEG_VERSION=5","OMP_NUM_THREADS=1",
+          "OPENBLAS_NUM_THREADS=1","PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",".artifacts/env/spatex-gpu/bin/python",
+          "-IB",str(here/"spatex_inverse_patch.py"),"cuda"],here/"spatex-inverse-patch-cuda.json")),
+        (dix_chunks, ()), (run_cross,()), (inverse,("cuda-fp32",)), (gemma,(2000,)),
+        (run_speech_control,()), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
+    errors = []
+    for fn, args in tasks:
+        try:
+            fn(*args)
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+            errors.append(f"{fn.__name__}{args}: {error}")
+            print(errors[-1], file=sys.stderr, flush=True)
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 
 if __name__ == "__main__":

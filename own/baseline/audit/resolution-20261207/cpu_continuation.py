@@ -42,12 +42,27 @@ def continue_job(name, receipt, command, minutes):
 
 
 if __name__ == "__main__":
-    continue_job("c1", root/"audit/diarizen-v2-followup/full-meeting/complete.json",
-                 ["python3","-IB","audit/final-20261206/resume.py","c1","--minutes","180"],180)
-    report = here/"lseend-long-cli.json"
-    continue_job("c2", report,
-        ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","5400","cpu",
-         "taskset","-c","6,7","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1",
-         ".artifacts/env/lseend/bin/python","-IB",str(here/"lseend_long_cli.py")],90)
-    if not json.loads(report.read_bytes())["byte_equal"]:
-        raise RuntimeError("Long-form CLI differed from native inference")
+    jobs = [
+        ("c1", root/"audit/diarizen-v2-followup/full-meeting/complete.json",
+         ["python3","-IB","audit/final-20261206/resume.py","c1","--minutes","180"],180),
+        ("c2", here/"lseend-long-cli.json",
+         ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","5400","cpu",
+          "taskset","-c","6,7","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1",
+          ".artifacts/env/lseend/bin/python","-IB",str(here/"lseend_long_cli.py")],90),
+        ("c2", here/"community-cross/complete.json",
+         ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","7200","cpu",
+          "taskset","-c","8,9","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=1",
+          "CUDA_VISIBLE_DEVICES=","PYANNOTE_METRICS_ENABLED=0","HF_HUB_OFFLINE=1",
+          ".artifacts/env/community/bin/python","-IB",str(here.parent/"final-20261206/community.py"),
+          "--changed-partitions"],120)]
+    failures = []
+    for name,receipt,command,minutes in jobs:
+        try:
+            continue_job(name,receipt,command,minutes)
+            if receipt.name == "lseend-long-cli.json" and not json.loads(receipt.read_bytes())["byte_equal"]:
+                raise RuntimeError("Long-form CLI differed from native inference")
+        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+            print(f"{receipt}: {error}",flush=True)
+            failures.append(str(error))
+    if failures:
+        raise RuntimeError("\n".join(failures))

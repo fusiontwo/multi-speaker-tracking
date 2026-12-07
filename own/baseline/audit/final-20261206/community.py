@@ -47,6 +47,19 @@ if '--remaining' in sys.argv:
 if '--count-change-only' in sys.argv:
     choices=[r for r in ranks if r[1]=='02631']
 
+partition_panel = '--changed-partitions' in sys.argv
+if partition_panel:
+    resolution = HERE.parent/'resolution-20261207'
+    partitions = old.read(resolution/'community-partitions.json')['rows']
+    panel = {uid for uid,row in partitions.items() if row['partition']=='changed'}
+    existing = {path.stem:path for path in OUT.glob('*.json')
+                if 'august_turns_equal_after_global_relabel' in old.read(path)}
+    OUT = resolution/'community-cross'
+    OUT.mkdir(exist_ok=True)
+    choices = sorted([(delta,uid) for delta,uid in ranks if uid in panel and uid not in existing],
+                     key=lambda pair:(not (cache/pair[1]).is_dir() and pair[1]!='01226',
+                                      not partitions[pair[1]]['same_components'],pair[1]))
+
 def reuse_layer(fn,stage,uid):
     index=0
     def replay(*args,**kwargs):
@@ -117,3 +130,15 @@ for delta,uid in choices:
         renumber_delta_seconds=error(baseline)-error(crossed),
         remaining_same_device_seconds=error(crossed)-error(aug),
         release_gpu_minus_cpu_seconds=error(rel)-error(baseline),active_unassigned=actual['active_unassigned']))
+
+if partition_panel:
+    receipts = {uid:existing.get(uid,OUT/(uid+'.json')) for uid in sorted(panel)}
+    results = {uid:old.read(path) for uid,path in receipts.items()}
+    assert len(results)==259
+    old.store(OUT/'complete.json',dict(
+        changed_partitions=len(results),
+        crossed_matches=sum(row['august_turns_equal_after_global_relabel'] for row in results.values()),
+        equal_component_subset={uid:results[uid]['august_turns_equal_after_global_relabel']
+                                for uid in results if partitions[uid]['same_components']},
+        receipts={uid:dict(path=str(path.relative_to(resolution.parents[1])),sha256=old.sha(path))
+                  for uid,path in receipts.items()}))
