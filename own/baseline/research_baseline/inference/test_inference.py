@@ -113,6 +113,13 @@ class InferenceSmoke(unittest.TestCase):
         self.infer("community", self.raw, out, "--uma16-channels", 7, error="already exists")
         self.assertEqual(out.read_text(), "existing result")
 
+    def test_invalid_wave_header(self):
+        wav = self.work / "truncated-header.wav"
+        wav.write_bytes(b"RIFF")
+        out = self.work / "rejected-header.rttm"
+        self.infer("community", wav, out, error="cannot read input WAV")
+        self.assertFalse(out.exists())
+
     def test_nonfinite_float_wav(self):
         def make_wav(stem, channels, rate, bits, index, value):
             encoding = f"f{bits}le"

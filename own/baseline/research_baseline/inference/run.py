@@ -91,11 +91,14 @@ def validate_float_samples(path, stream, channels):
 
 
 def prepare_audio(args, work):
-    header = json.loads(subprocess.check_output([
+    probe = subprocess.run([
         "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
         "format=format_name:stream=codec_name,channels,sample_rate,duration_ts", "-of", "json", args.audio,
-    ]))
-    if header["format"]["format_name"] != "wav" or not header["streams"]:
+    ], capture_output=True, text=True)
+    if probe.returncode:
+        raise ValueError(f"cannot read input WAV: {probe.stderr.strip() or args.audio}")
+    header = json.loads(probe.stdout)
+    if header.get("format", {}).get("format_name") != "wav" or not header.get("streams"):
         raise ValueError("expected a nonempty WAV")
     stream = header["streams"][0]
     samples = int(stream.get("duration_ts", 0))
