@@ -1,4 +1,22 @@
-# FINAL BASELINE REPRODUCTION REPORT (2026-12-04)
+# 베이스라인 재현 결과
+
+## 2026년 12월 7일 검증 상태
+
+| 모델 | 08:38 Strict PASS | 신규 | 검증 후 Strict PASS | 필수 구성요소 | 이번에 확인한 결과 | 남은 문제 |
+|---|---:|---:|---:|---|---|---|
+| Community-1 | 6/12 | 0 | 6/12 | 완료 | MSDWild 490개 중 231개는 화자 이름만 바뀌었고 259개는 실제 분할이 달라짐 | 논문 당시 pipeline revision과 RAMC RTTM·UEM |
+| DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM의 19번째 회의까지 RTTM 일치 | AISHELL-4 전체 동일 PCM 비교 및 역사적 입력의 2·4화자 전체 교차 평가 |
+| DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza 전체의 batch 내 연산 단위를 바꿔 55개 세그먼트 시각 복원. 594토큰 중 한 단어 차이 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
+| Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
+| Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄인 진단 경로 검증 | 논문 DER와 원본 24 GB 이상 GPU batching |
+| LS-EEND | 0/17 | 0 | 0/17 | 완료 | 34회의 raw·oracle 오류 성분 재채점. 공통 recurrent CLI의 49분 32초 출력이 원본 1,250구간과 바이트 일치 | AMI raw·oracle 4조건의 논문값과 해당 저자 입력·설정 |
+| SPATEX | 0/12 | 0 | 0/12 | 부분 | 공개 3,500장면에서 FP32 배치 간 dITD lag 차이 1,171쌍에서 0쌍. fixed-4의 무음 감독·분석식 지연 교정 | fixed-4 독립 방향 전환, 저자 97.pt, variable 논문 평가 명세 |
+| PhaseCoder | 0/7 | 0 | 0/7 | 부분 | 중심 좌표 NaN, 선택된 optimizer 소실, 무음 감독 수정. Gemma 질문·sampler 교정 및 32개 개발 장면 자유 생성 | 1.5M 임의 배열·잔향 일반화, 6M frame 명단·분모, Gemma SFT·공식 24셀 |
+
+공개 inference 8/8, 필수 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 완료 0/8이다. 126개 중 35개, 승인 조건 35개 중 27개가 Strict PASS다. 사후 결정을 제외하면 각각 29/126과 21/35다. 동일 물리 호스트에서 두 소프트웨어 설치의 기존 출력 70건을 다시 채점해 기존 PASS 35건을 확인했다. 이번에 새로 검증한 데이터·모델·학습 코드 결함 수정은 8종이다. 공식 Gemma 추가 평가 완료는 0/24다. 외부 의존성은 19개 요청 묶음, 내부 잔여 조사는 11개 작업 단위다.
+
+[126개 개별 조건·가중치·명령](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma 24셀](FINAL_GEMMA_METRICS.csv) · [수정·개입·회귀 증거](ROOT_CAUSE_RESOLUTION.md) · [모델별 연구 사용 범위](FINAL_MODEL_READINESS.md) · [외부 의존성](BLOCKED.md) · [설치·재개·평가 명령](REPRODUCE.md)
+
 
 ## 12월 4일 09:00 KST 최종 결과
 
