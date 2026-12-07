@@ -28,7 +28,7 @@
 | PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
 | PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
 | PhaseCoder 1.5M 무음 정답 교정 대조 | 정상 98,656에서 출발, Adam 102,656 | 독립 512개 원본·교정 모두 단일 class 5, MAE 94.29°, Acc@10 3.52%. 첫 단일 클래스 배치는 2,503에서 2,506으로 이동 |
-| Gemma T1-first | Adam 1,139 저장, 독립 평가 Adam 1,071. optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
+| Gemma T1-first | Adam 1,141 저장, 독립 평가 Adam 1,071. optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
 | Gemma mixed-task | Adam 133 | T1-first와 분리해 보존 |
 
 SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,071에서 현재 처리량으로 단계 2,000까지 약 2.4 GPU시간, 로컬 11,000까지 약 25.6 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)
@@ -39,6 +39,7 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - SPATEX GPU AMP 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,169개, DC/Nyquist 교정 후 22개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - AMP 교정 후 남은 22쌍 중 스펙트럼을 따르는 쌍은 22개, 역변환 배치 크기를 따르는 쌍은 0개였다. [실행 증빙](audit/resolution-20261207/spatex-amp-cross/complete.json)
+- PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)
 - Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 59/64개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 0개였다. [실행 증빙](audit/resolution-20261207/gemma-decode-1071/complete.json)
 <!-- end-validated-long-runs -->
 

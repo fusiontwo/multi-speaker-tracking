@@ -1,6 +1,7 @@
 """Update the Korean handoff from completed native measurements across the two queues."""
 import fcntl
 import json
+import re
 from pathlib import Path
 
 here=Path(__file__).resolve().parent
@@ -46,6 +47,16 @@ def measured():
     if p.exists():
         x=read(p)
         add(p,f"Community-1 MSDWild 화자 분할이 바뀐 {x['changed_partitions']}개 녹음 중 clustering 교차 적용 후 8월 판본의 분할이 복원된 녹음은 {x['crossed_matches']}개였다.")
+    p=here/"spatex-room-resampling/dev-304.json"
+    if p.exists():
+        x=read(p)
+        a=x["fixed_room_control"]
+        add(p,f"SPATEX의 발화·방위·학습량을 맞춘 Adam 3,400에서 같은 방을 쓰면 개발 방향 전환 {a['joint']}/48, quiet-target {a['quiet']}/32였고, 방·RIR을 새로 뽑으면 {x['joint']}/48, {x['quiet']}/32였다.")
+    p=here/"phase-carry-silence.json"
+    if p.exists():
+        x=read(p)
+        target=x["independent_utterances_512"]["corrected"]
+        add(p,f"PhaseCoder Adam {x['endpoint_adam']:,}에서 무음 입력 {x['corrected_waveforms']}개의 정답을 교정한 뒤 독립 512개 Acc@10은 {target['acc10']}%였고, 방위 클래스 {sum(n>0 for n in target['class_histogram'])}종을 출력했다.")
     p=here/"gemma-decode-1071/complete.json"
     if p.exists():
         x=read(p)
@@ -78,6 +89,19 @@ def main():
             marker="## 12월 4일 09:00 KST 최종 결과"
             head,tail=text.split(marker,1)
             tail=marker+tail
+        commits=here.parent/"final-20261206/gemma/commits.jsonl"
+        # The training driver appends this record after the atomic checkpoint replacement.
+        step=next(json.loads(line)["step"] for line in reversed(commits.read_bytes().splitlines(keepends=True)) if line.endswith(b"\n"))
+        head=re.sub(r"(\| Gemma T1-first \| Adam )[0-9,]+ 저장",lambda m:f"{m[1]}{step:,} 저장",head,count=1)
+        complete=here.parent/"diarizen-v2-followup/full-meeting/complete.json"
+        if complete.exists():
+            assert read(complete)["recordings"]==20
+            head=head.replace("4화자 동일 PCM의 19번째 회의까지 RTTM 일치",
+                              "4화자 동일 PCM 20회의 전 단계·RTTM·pooled DER 비교 완료")
+            head=head.replace("AISHELL-4 전체 동일 PCM 비교 및 역사적 입력의 2·4화자 전체 교차 평가",
+                              "역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이")
+        if (here/"diarizen-cross/complete.json").exists():
+            head=head.replace("역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이","논문 당시 PCM 및 AISHELL-4 DER 차이")
         updated=head+section+tail
         if text!=updated:
             temp=p.with_suffix(".pending")
