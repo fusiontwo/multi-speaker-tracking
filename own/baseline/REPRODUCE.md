@@ -131,3 +131,7 @@ python3 -m research_baseline.inference dicow input.wav output.json --activity-rt
 .artifacts/env/dicow-independent/bin/python -IB audit/resolution-20261207/dicow_mask_dev.py
 python3 -IB audit/resolution-20261207/dicow_mask_compare.py
 ```
+
+LS-EEND의 기존 matched-device 비교를 복구할 때는 `python3 -IB audit/resolution-20261207/lseend_device_recover.py --check`로 등록된 선행 작업의 마지막 상태, 시스템 저널의 invocation과 이전 부팅 ID를 대조한다. 직렬 coordinator가 기존 4 GiB 상한·CPU 한 개·원래 2개 GPU lock과 현재 호스트 guard 안에서 원래 worker를 실행한다. 결과 경로는 `audit/lseend-background-followup/block3-attribution/device-pair/outcome.json`이다.
+
+Gemma의 등록 개발 대조는 160개 생성 토큰, 논문 평가는 greedy 1,024개 생성 토큰을 사용한다. Adam 1,071의 동일 개발 응답 64개 중 5개가 160개에서 종료 토큰을 내지 않았다. `gemma-decode-1071` 대조는 저장 checkpoint로 이 응답과 이미 종료된 대조 응답을 다시 생성하고 기존 160-token prefix를 확인한다. 공개된 논문 평가 규칙은 기존 공식 평가 드라이버에도 반영돼 있다. [논문 §4.2](https://arxiv.org/html/2601.21124v2) · [평가 드라이버](recipes/phasecoder_llm_20261202/pllm_gemma_run.py)

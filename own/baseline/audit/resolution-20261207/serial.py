@@ -154,7 +154,27 @@ def main():
                ".artifacts/env/dixtral/bin/python","-IB",str(here/"dixtral_exchange.py")]
         resume_receipt("dix6",20,cmd,here/"dixtral-chunks.json")
 
+    def ls_device():
+        source = here.parent/"lseend-background-followup/block3-attribution/device-pair"
+        outcome = source/"outcome.json"
+        name = "lseenddev"
+        # Keep the matched-device registration's 4 GiB max, single CPU and GPU fraction.
+        # The current small GPU worker guard also enforces its original host and disk limits.
+        while not outcome.exists():
+            if not active(name):
+                subprocess.run(["bash", str(here/"lseend_device.sh")], cwd=root, check=True)
+            wait(name)
+            if (source/"claim.json").exists() and not outcome.exists():
+                if (source/"result.json").exists():
+                    continue
+                raise RuntimeError("LS-EEND worker interrupted after its one permitted device dispatch")
+            if not outcome.exists() and last_after(name,0).get("rc") not in (None,75):
+                raise RuntimeError("LS-EEND device worker failed before dispatch")
+        if json.loads(outcome.read_bytes())["phase"] != "complete":
+            raise RuntimeError(str(outcome))
+
     tasks = [
+        (ls_device,()),
         (nemo_full, ()), (resume_receipt, ("nemo6",25,["bash",str(here/"nemo_second.sh")],here/"nemo-second/comparison.json")),
         (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_projection.sh")],here/"nemo-second/projection-comparison.json")),
         (resume_receipt, ("tail6",25,["bash",str(here/"dicow_decoder.sh")],here/"dicow-decoder/cross_and_linear/pair/forced-window.json")),
@@ -181,6 +201,8 @@ def main():
                           "OPENBLAS_NUM_THREADS=1","PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
                           ".artifacts/env/spatex-gpu/bin/python","-IB",str(here/"spatex_inverse.py"),
                           "cuda","--amp","--cross-residuals"],here/"spatex-amp-cross/complete.json")),
+        (resume_receipt, ("gemma6",60,["env","GEMMA_REPLAY_1071_DECODE=1",*dispatch.SH("gemma")],
+                          here/"gemma-decode-1071/complete.json")),
         (gemma,(2000,)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:

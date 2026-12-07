@@ -158,7 +158,8 @@ def run():
     roster=json.loads((data.HERE/'counterfactual-roster.json').read_bytes())['groups']
     train_contrasts=json.loads((HERE/'gemma-pairs/roster.json').read_bytes())
     history=[]
-    ck=OUT/'resume.pt'
+    decode_replay = os.environ.get('GEMMA_REPLAY_1071_DECODE') == '1'
+    ck = OUT/'checkpoints/t1-first-01071.pt' if decode_replay else OUT/'resume.pt'
     if not ck.exists() and (OUT/'commits.jsonl').is_file():
         raise FileNotFoundError(f'Training history exists but the resume checkpoint is missing: {ck}')
     if ck.exists():
@@ -229,15 +230,18 @@ def run():
         losses=torch.nn.functional.cross_entropy(logits,answer[0],reduction='none')
         trace.append((answer[0].tolist(),-losses))
         return losses.mean()
-    def generate_reply(prompt,sp,acoustic_input):
+    def generate_reply(prompt,sp,acoustic_input,limit=160,save_ids=False):
         fusion._spatial=(prompt==G.SPATIAL_PH,fusion.proj(sp).flatten(0,1))
         try:
             pred=base.generate(input_ids=prompt,attention_mask=torch.ones_like(prompt),input_features=acoustic_input[0],
-                input_features_mask=acoustic_input[1],max_new_tokens=160,do_sample=False,eos_token_id=ids['eot'],pad_token_id=0)
+                input_features_mask=acoustic_input[1],max_new_tokens=limit,do_sample=False,eos_token_id=ids['eot'],pad_token_id=0)
         finally:
             fusion._spatial=None
         out_ids=pred[0,prompt.shape[1]:].tolist()
-        return dict(text=tok.decode(out_ids,skip_special_tokens=True),ended=out_ids[-1]==ids['eot'])
+        reply = dict(text=tok.decode(out_ids,skip_special_tokens=True),ended=out_ids[-1]==ids['eot'])
+        if save_ids:
+            reply['ids'] = out_ids
+        return reply
 
     @torch.inference_mode()
     def score_tasks(step, dry_mono):
@@ -336,6 +340,15 @@ def run():
                             response.append(generate_reply(prompt,sp,acoustic_input))
                 rows.append(dict(split=split,id=sid,answer=ans,native_rerender_mae=rerender_mae,logp=results,changed_answer_token_logp=variable_token_logp,teacher_seconds=teacher_seconds,generation_seconds=time.monotonic()-gen_tick,generation=response))
         data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick))
+    if decode_replay:
+        from paired_verdict import pair
+        sys.path.insert(0,str(HERE.parent/'resolution-20261207'))
+        from gemma_decode_limit import evaluate as replay_decoding
+        assert len(history)==1071
+        replay_decoding(ck,base,fusion.proj,OUT,roster['val'],val,data,acoustic,tokens,
+                        lambda mono:G.features(fe,mono),generate_reply,tok,dev,pair)
+        os.close(fd)
+        return
     with (OUT/'timing.jsonl').open('a') as f:
         print(json.dumps(dict(event='initialization',start=process_start,end=time.time())),file=f)
     endpoint = os.environ.get("GEMMA_EVALUATE_SAVED_STEP")

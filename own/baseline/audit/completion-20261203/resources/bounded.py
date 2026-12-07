@@ -34,7 +34,9 @@ def run(args):
     if (unit + '.service') not in Path('/proc/self/cgroup').read_text():
         raise RuntimeError('start in the corresponding systemd service with KillMode=control-group')
     group = Path('/sys/fs/cgroup') / Path('/proc/self/cgroup').read_text().strip().split('::')[-1].lstrip('/')
-    assert int((group/'memory.max').read_text()) == args.limit*GIB
+    unit_limit = args.limit if args.existing_unit_limit is None else args.existing_unit_limit
+    assert 0 < unit_limit <= args.limit
+    assert int((group/'memory.max').read_text()) == unit_limit*GIB
     assert int((group/'memory.high').read_text()) == args.high*GIB
     assert int((group/'memory.swap.max').read_text()) == 0
     def dependencies_ready():
@@ -119,6 +121,7 @@ if __name__ == '__main__':
     parser.add_argument('name')
     parser.add_argument('--high', type=int, required=True)
     parser.add_argument('--limit', type=int, required=True)
+    parser.add_argument('--existing-unit-limit', type=int, help='Retain the lower MemoryMax of an existing registered service')
     parser.add_argument('--stop', type=float, required=True)
     parser.add_argument('--start-ram', type=float, default=36)
     parser.add_argument('--floor', type=float, default=24)
