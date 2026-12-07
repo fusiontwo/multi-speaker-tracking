@@ -61,6 +61,49 @@ def archive(temp):
     return rows
 
 
+
+def score(temp):
+    reference = art/"src/diarizen/recipes/diar_ssl/data/AMI_AliMeeting_AISHELL4/test/AISHELL4/rttm"
+    scorer = art/"src/diarizen/dscore/score.py"
+    evidence = json.loads((here/"diarization-rttm-archive.json").read_bytes())
+    result = {}
+    def ders(table, keys):
+        lines = [line.split() for line in table.splitlines()]
+        by_uri = {row[0]:float(row[1]) for row in lines if row and row[0] in keys}
+        assert set(by_uri) == keys
+        overall, = [float(row[3]) for row in lines if row[:3]==["***","OVERALL","***"]]
+        return overall, by_uri
+    for model in ("diarizen","diarizen-v2"):
+        folder = art/"outputs"/(model+"-aishell4-sox")
+        dest = temp/model
+        dest.mkdir()
+        original = sorted(folder.glob("*.rttm"))
+        assert len(original)==20
+        inputs = []
+        for raw in original:
+            info = soundfile.info(raw.with_suffix(".flac"))
+            bounded = dest/raw.name
+            clip_rttm(raw,bounded,info.frames,info.samplerate)
+            known = evidence[model+"-"+raw.stem]
+            assert sha(raw)==known["native_sha256"] and sha(bounded)==known["bounded_sha256"]
+            inputs.append(bounded)
+        native = folder/"dscore-precise.txt"
+        if not native.exists():
+            native = folder/"dscore.txt"
+        cmd = [str(art/"env/diarizen-gpu/bin/python"),str(scorer),"-r",str(reference),"-s",
+               *map(str,inputs),"--collar","0","--n_digits","15"]
+        scored = subprocess.run(cmd,check=True,capture_output=True,text=True)
+        keys = {p.stem for p in original}
+        before, old = ders(native.read_text(),keys)
+        after, new = ders(scored.stdout,keys)
+        result[model] = dict(recordings=len(keys),native_der=before,bounded_der=after,
+                             der_change_pp=after-before,changed_meetings={
+                                 k:[old[k],new[k]] for k in sorted(keys) if old[k]!=new[k]},
+                             original_table_sha256=sha(native),bounded_table_sha256=hashlib.sha256(scored.stdout.encode()).hexdigest(),
+                             reference_sha256=sha(reference),score_py_sha256=sha(scorer))
+    return result
+
+
 def cli(temp):
     cases = [("ami",art/"src/diarizen/example/EN2002a_30s.wav","3.06"),
              ("locata",art/"outputs/locata-research-cli-20261207/1-16000/locata-task2-dev1.wav","5.55")]
@@ -82,10 +125,10 @@ def cli(temp):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind",choices=("archive","cli"))
+    parser.add_argument("kind",choices=("archive","cli","score"))
     kind=parser.parse_args().kind
     with TemporaryDirectory() as directory:
-        result=(archive if kind=="archive" else cli)(Path(directory))
+        result={"archive":archive,"cli":cli,"score":score}[kind](Path(directory))
     path=here/f"diarization-rttm-{kind}.json"
     pending=path.with_suffix(".pending")
     pending.write_text(json.dumps(result,indent=1)+"\n")

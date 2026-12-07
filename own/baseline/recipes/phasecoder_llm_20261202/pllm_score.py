@@ -3,7 +3,7 @@
 Task 1 / Task 3 localization: slots _1/_2 matched to the chronological sources (the format's definition; PRIMARY); MAE over
   slots where a source exists AND the output has a number: azimuth circular |error| (deg), elevation |pred - true polar angle|
   (deg; 090 = horizontal), distance |pred_dm / 10 - true m|. Coverage = such slots / slots with a source. SECONDARY: the slot
-  assignment that minimises the summed azimuth error (nearest-source reading of Sec. 4.1).
+  assignment that matches the available numeric azimuths and minimises their summed error (nearest-source reading of Sec. 4.1).
   Source-count / no-source handling: predicted count = slots with a number; exact-count accuracy; all-none rate on 0-speaker
   scenes; misses and false alarms per slot.
 Task 2: accuracy = first word of the output (lower case, punctuation stripped) equals the reference yes/no; anything else wrong.
@@ -58,7 +58,8 @@ def loc_errors(pred, P, permute=False):
             errs.append((C.circ_diff(az, src['az']), abs(el - src['polar']) if isinstance(el, float) else None,
                          abs(di / 10.0 - src['dist']) if isinstance(di, float) else None))
         tot = sum(e[0] for e in errs)
-        if best is None or tot < best[0] - 1e-9:
+        if (best is None or len(errs) > len(best[1]) or
+                (len(errs) == len(best[1]) and tot < best[0] - 1e-9)):
             best = (tot, errs)
     return best[1], sum(numeric)
 
@@ -90,7 +91,9 @@ def score_loc(rows, scenes, permute=False):
             fa += int(has_num and not has_src)
         if not P:
             zero_scenes += 1
-            zero_allnone += int(n_pred == 0)
+            zero_allnone += all((field, slot) in pred and pred[field, slot] is None
+                                for slot in (1, 2)
+                                for field in ('azimuth_degrees', 'elevation_degrees', 'distance_meters'))
     return dict(mae_az_deg=float(np.mean(az)) if az else None, mae_el_deg=float(np.mean(el)) if el else None,
                 mae_dist_m=float(np.mean(di)) if di else None, n_az=len(az), n_el=len(el), n_dist=len(di),
                 coverage=len(az) / slots_with_src if slots_with_src else None, count_accuracy=count_ok / n if n else None,

@@ -128,7 +128,8 @@ def loc(rows, scenes, best=False):
                 e.append((angdiff(p[0], s['az']), abs(p[1] - s['polar']) if isinstance(p[1], float) else None,
                           abs(p[2] / 10.0 - s['dist']) if isinstance(p[2], float) else None))
             tot = sum(x[0] for x in e)
-            if chosen is None or tot < chosen_sum - 1e-9:
+            if (chosen is None or len(e) > len(chosen) or
+                    (len(e) == len(chosen) and tot < chosen_sum - 1e-9)):
                 chosen, chosen_sum = e, tot
         for x in chosen:
             az.append(x[0])
