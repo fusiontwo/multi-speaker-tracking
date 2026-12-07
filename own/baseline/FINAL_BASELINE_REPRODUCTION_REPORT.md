@@ -30,6 +30,7 @@ SPATEX 개발에서 두 화자의 끝단 마이크 직접파 lag가 다른 quiet
 | SPATEX paired / activity-corrected paired | 각각 Adam 3,400 | 각각 11/48·6/32, 4/48·2/32 |
 | SPATEX single-target, 매 update 새 발화 | Adam 3,096에서 304회 재개, 최종 3,400 | 같은 조건에서 5/48·0/32. G3 기록 7/16, 등록 기준 12/16. 공식 학습으로 인정한 update 0/125,000 |
 | SPATEX single-target, 매 update 새 발화와 방 | Adam 3,096에서 304회 재개, 최종 3,400 | 방향 전환 7/48, quiet-target 1/32. 음량이 다른 32장면 중 31개에서 두 방향 모두 큰 화자를 선택 |
+| SPATEX single-target, 매 update 새 발화·방·방위 | Adam 3,096에서 독립 재개, 최종 3,400 | 훈련 방위 360개. 같은 개발 장면에서 방향 전환 3/48, quiet-target 0/32 |
 | PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
 | PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
 | PhaseCoder 1.5M 무음 정답 교정 대조 | 정상 98,656에서 출발, Adam 102,656 | 독립 512개 원본·교정 모두 단일 class 5, MAE 94.29°, Acc@10 3.52%. 첫 단일 클래스 배치는 2,503에서 2,506으로 이동 |
@@ -53,6 +54,7 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - Community-1 MSDWild 화자 분할이 바뀐 259개 녹음 중 clustering 교차 적용 후 8월 판본의 분할이 복원된 녹음은 259개였다. [실행 증빙](audit/resolution-20261207/community-cross/complete.json)
 - SPATEX의 발화·방위·학습량을 맞춘 Adam 3,400에서 같은 방을 쓰면 개발 방향 전환 5/48, quiet-target 0/32였고, 방·RIR을 새로 뽑으면 7/48, 1/32였다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
 - 새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 0/16, 6/16, 1/16이었다. 음량이 다른 32개 장면 중 31개에서 두 방향 요청 모두 더 큰 화자를 선택했다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
+- 같은 방·음원·음량의 Adam 3,400 대조에서 훈련 방위를 새로 뽑아 360개 방위를 사용했다. 개발 방향 전환은 고정 방위 7/48, 새 방위 3/48이고 quiet-target은 각각 1/32, 0/32였다. [실행 증빙](audit/resolution-20261207/spatex-direction-resampling/dev-304.json)
 - PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)
 - Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 59/64개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 0개였다. [실행 증빙](audit/resolution-20261207/gemma-decode-1071/complete.json)
 - Gemma Adam 2,000 반복 개발 4쌍에서 두 방향의 절대 방위가 모두 정확한 화자는 6/8, 정확히 180° 반응한 화자는 7/8였다. 생성 답변의 여섯 위치 필드 완전 일치는 0/8이었다. [실행 증빙](audit/final-20261206/gemma/matched-dev/dev-02000.json)
