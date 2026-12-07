@@ -94,6 +94,27 @@ def measured():
     if p.exists():
         x=read(p)["scores"]
         add(p,f"Nemotron의 16 GiB 고정밀 Linear·Conv1d 전체 AMI 실험에서 DER는 A {x['stable_kernels_A']['DER_percent']:.8f}%, B {x['stable_kernels_B']['DER_percent']:.8f}%였다.")
+    gemma = here.parent / "final-20261206/gemma"
+    for step in (2000, 11000):
+        verdict_path = gemma / f"original-g3-{step}/g3-verdict.json"
+        if not verdict_path.is_file():
+            continue
+        verdict = read(verdict_path)
+        assert verdict["step"] == step and verdict["official_sft_measured_cells"] == 0
+        tags = ("T1", "T2", "T3", "T4")
+        hits = [verdict["hits"][task] for task in tags]
+        assert all(len(verdict["cases"][task]) == 2 for task in tags)
+        add(verdict_path, f"Gemma T1-first Adam {step:,}에서 기존 G3 방향 대조는 {sum(hits)}/8이었다. "
+            + "T1–T4 순으로 " + "·".join(f"{n}/2" for n in hits) + "였다.")
+        dry = gemma / f"tasks-dry-{step}"
+        counts = []
+        for task in tags:
+            results = [read(path) for path in sorted(dry.glob(f"{task}-*.json"))]
+            assert len({row["id"] for row in results}) == len(results) == 4
+            assert all(row["step"] == step and row["task"] == task for row in results)
+            counts.append(sum(row["free_pair"]["strictly_prefers_own_on_both"] for row in results))
+        add(dry, f"같은 Adam {step:,}의 dry mono 개발 자유 생성에서 양쪽 실제 위치를 선호한 쌍은 T1–T4 순으로 "
+            + "·".join(f"{n}/4" for n in counts) + "였다.")
     p=here/"gemma-local-final.json"
     if p.exists():
         cells=read(p)["local_cells"]
