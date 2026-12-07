@@ -19,13 +19,16 @@ def sha(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def main():
+def main(repeat=False):
     reg = json.loads((here.parent / "nemo-phase-followup/card-gpu/registration.json").read_bytes())
     recording, = [r for r in reg["channels"]["sdm"]["rows"] if r["id"] == "IS1009a"]
     audio = root / ".artifacts/outputs/nemo-official-cu13-sdm-30.4/IS1009a.wav"
     assert sha(audio) == recording["audio_sha256"]
     dest = here / "nemo-single-cpu"
     dest.mkdir(exist_ok=True)
+    if repeat:
+        previous = json.loads((dest/"result.json").read_bytes())
+        assert previous["audio_sha256"] == sha(audio) and previous["rttm_sha256"] == sha(dest/"IS1009a.rttm")
     with TemporaryDirectory(dir=dest) as temporary:
         tmp = Path(temporary)
         output = tmp / "IS1009a.rttm"
@@ -55,10 +58,20 @@ def main():
                       turns=len(turns), speakers=len(speakers), last_turn_end=end,
                       seconds_beyond_audio=max(0.,end-recording["duration"]),
                       comparison_to_archived_gpu_batch=dict(gpu_rttm=str(gpu.relative_to(root)), **comparison))
+        if repeat:
+            report["repeat_of"] = sha(dest/"result.json")
+            report["byte_equal_to_first_cpu_run"] = output.read_bytes() == published.read_bytes()
+            report["comparison_to_first_cpu_run"] = compare([published,output], (0,micros(recording["duration"])))
+            published = dest/"repeat"/output.name
+            report["command"][-3] = str(published.relative_to(root))
+        published.parent.mkdir(exist_ok=True)
         (tmp / "result.json").write_text(json.dumps(report,indent=2) + "\n")
         output.replace(published)
-        (tmp / "result.json").replace(dest / "result.json")
+        (tmp / "result.json").replace(published.parent / "result.json")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repeat", action="store_true", help="compare a new process to the saved CPU run")
+    main(parser.parse_args().repeat)

@@ -46,7 +46,7 @@ Gemma T1-first 첫 단계는 Adam 2,000에서 완료됐다. 보존한 `audit/fin
 
 AMI 원본 전처리는 가장 긴 첫 12개 회의의 STFT를 함께 계산한다. 이 단계의 측정 피크는 21.444 GiB였으며 target을 포함한 원본 예상치는 21.506 GiB다. 메모리 절약 구현은 대기 중인 파형을 호스트에 두고 전처리 임시 버퍼를 먼저 해제한다. NOTSOFAR-1 SC는 두 설치의 30.4초와 1.04초에서 녹음당 posterior가 원본과 일치했다. 이번에 해당 네 실행의 RTTM 640개와 점수를 직접 재대조했다. AMI·AliMeeting의 가장 큰 묶음에는 전체 원본 CUDA 출력을 직접 대조할 24 GB급 장비가 필요하다. [VRAM·출력 검증](audit/resolution-20261207/nemo-vram.json) · [연산별 대조 범위](evidence/inputs/nemotron-patch-diff-table-20261202.md) · [원본 측정과 예상치](audit/nemotron-strict-analysis-20261201/out/memory_decomposition.json)
 
-GPU가 SPATEX를 학습하는 동안 공통 CLI로 같은 IS1009a의 단일 파일을 CPU에서 끝까지 처리했다. 30.4초 latency 설정으로 4개 화자와 395개 RTTM 구간을 얻었다. 단일 파일 CPU와 저장된 GPU 배치 결과를 회의당 최적 화자 대응으로 비교하면 총 4.94초에서 활동 판정이 달랐다. [실행 시간·메모리·입출력 해시](audit/resolution-20261207/nemo-single-cpu/result.json)
+GPU가 SPATEX를 학습하는 동안 공통 CLI로 같은 IS1009a의 단일 파일을 별도 CPU 프로세스에서 두 번 처리했다. 30.4초 latency 설정에서 42.80초와 41.63초가 걸렸고, 두 RTTM의 4개 화자·395개 구간이 바이트 단위로 일치했다. 단일 파일 CPU와 저장된 GPU 배치 결과를 회의당 최적 화자 대응으로 비교하면 총 4.94초에서 활동 판정이 달랐다. [실행 시간·메모리·입출력 해시](audit/resolution-20261207/nemo-single-cpu/result.json) · [두 번째 CPU 실행](audit/resolution-20261207/nemo-single-cpu/repeat/result.json)
 
 AMI SDM 16회의의 5.62 GiB 경로와 13.89 GiB 경로에서 패딩을 포함한 posterior 저장 영역 152,179,200바이트, 16개 RTTM과 점수가 모두 일치했다. 아래 첫 명령은 CPU에서 이를 검산한다. 두 번째는 AMI SDM의 16 GB 실행 명령이다. 완료한 점수가 있으면 기존 실행을 유지하고, 새 추론이 필요하면 공유 GPU가 빌 때까지 기다린다. 모델 배치 크기는 32이며 전처리 시간 예산만 3,000초로 설정한다.
 
