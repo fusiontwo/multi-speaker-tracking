@@ -17,6 +17,36 @@ def read(p):
     return json.loads(p.read_bytes())
 
 
+def dry_task_hits(gemma, step):
+    counts = []
+    for task in ("T1","T2","T3","T4"):
+        results = [read(path) for path in (gemma/f"tasks-dry-{step}").glob(f"{task}-*.json")]
+        assert len({row["id"] for row in results}) == len(results) == 4
+        assert all(row["step"] == step and row["task"] == task for row in results)
+        counts.append(sum(row["free_pair"]["strictly_prefers_own_on_both"] for row in results))
+    return "·".join(f"{n}/4" for n in counts)
+
+
+def development_summary(gemma, step):
+    from gemma_bearing_scores import parse_fields
+    folder = gemma/f"t1-controls-{step}"
+    summary = read(folder/"summary.json")
+    rows = [read(path) for path in folder.glob("val-t1-*.json")]
+    assert len({row["id"] for row in rows}) == len(rows) == summary["n"] == 32
+    assert all(row["step"] == step and row["checkpoint"] == summary["checkpoint"] for row in rows)
+    totals = [0,0]
+    hits = [0,0]
+    for row in rows:
+        expected = parse_fields(row["reference"])
+        assert len(expected) == 6
+        voiced = any(value is not None for value in expected.values())
+        totals[voiced] += 1
+        hits[voiced] += expected == parse_fields(row["predictions"]["native"]["text"])
+    assert sum(hits) == summary["results"]["all"]["native"]["all_fields_correct"]
+    return (f"개발 dry T1–T4 자유 생성 {dry_task_hits(gemma, step)}. 전체 개발 32장면 중 위치 여섯 필드가 "
+            f"모두 맞은 사례는 무음 {hits[0]}/{totals[0]}, 유성 {hits[1]}/{totals[1]}")
+
+
 def measured():
     rows=[]
     def add(p, message):
@@ -135,14 +165,8 @@ def measured():
         add(verdict_path, f"Gemma T1-first Adam {step:,}에서 기존 G3 방향 대조는 {sum(hits)}/8이었다. "
             + "T1–T4 순으로 " + "·".join(f"{n}/2" for n in hits) + "였다.")
         dry = gemma / f"tasks-dry-{step}"
-        counts = []
-        for task in tags:
-            results = [read(path) for path in sorted(dry.glob(f"{task}-*.json"))]
-            assert len({row["id"] for row in results}) == len(results) == 4
-            assert all(row["step"] == step and row["task"] == task for row in results)
-            counts.append(sum(row["free_pair"]["strictly_prefers_own_on_both"] for row in results))
         add(dry, f"같은 Adam {step:,}의 dry mono 개발 자유 생성에서 양쪽 실제 위치를 선호한 쌍은 T1–T4 순으로 "
-            + "·".join(f"{n}/4" for n in counts) + "였다.")
+            + dry_task_hits(gemma, step) + "였다.")
     p=here/"gemma-local-final.json"
     if p.exists():
         cells=read(p)["local_cells"]
@@ -173,6 +197,13 @@ def training_progress(head):
         return head
     step=recent[-1]["step"]
     head=re.sub(r"(\| Gemma T1-first \| Adam )[0-9,]+ 저장",lambda m:f"{m[1]}{step:,} 저장",head,count=1)
+    for tested in (11000,2000,1071):
+        if (commits.parent/f"t1-controls-{tested}/summary.json").is_file():
+            result = development_summary(commits.parent, tested)
+            head=re.sub(r"(\| Gemma T1-first \| Adam [0-9,]+ 저장, )독립 평가 Adam [^\n]+",
+                        lambda m: f"{m[1]}독립 평가 Adam {tested:,}. optimizer·sampler·RNG 보존 | {result} |",
+                        head, count=1)
+            break
     timed=[row for row in recent if row["save"] is not None]
     seconds=median(row["train"]+row["save"] for row in timed) if timed else None
     eta=[max(0,target-step)*seconds/3600 for target in (2000,11000)] if timed else []

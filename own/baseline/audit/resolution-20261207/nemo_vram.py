@@ -3,6 +3,7 @@ from functools import cache
 import hashlib
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
@@ -55,6 +56,37 @@ def check_run(job, registration):
                                           for p in outputs).encode()).hexdigest())
 
 
+def ami_routes():
+    runs = archive / "outputs"
+    small = runs / "nemo-card-control-default-cu13-sdm-30.4"
+    lean = runs / "nemotron-paperfaithful-20261202/card-lean-cu13-sdm-30.4"
+    results = []
+    for run in (small, lean):
+        settings = dict(s.split("=", 1) for s in read(run / "command.json")[2:])
+        assert settings["batch_size"] == "32" and settings["precision"] == "bf16"
+        assert int(settings.get("max_batch_dur", "36000")) == (3000 if run == small else 36000)
+        # The two torch archives use different filenames and metadata. Compare the
+        # packed tensor storage itself, including padding, without loading torch.
+        with ZipFile(run / "predictions.pt") as saved:
+            storage, = [n for n in saved.namelist() if "/data/" in n]
+            with saved.open(storage) as data:
+                storage_hash = hashlib.file_digest(data, "sha256").hexdigest()
+            size = saved.getinfo(storage).file_size
+        reference = read(run / "compare-stored.json")
+        assert reference["identical"] and reference["bitwise_recordings"] == 16
+        results.append(dict(source=str(run.relative_to(archive)), command_sha256=digest(run / "command.json"),
+                            recorded_comparison_sha256=digest(run / "compare-stored.json"),
+                            allocated_peak_gib=read(run / "memory.json")["allocated_peak"],
+                            storage_bytes=size, storage_sha256=storage_hash))
+    assert results[0]["storage_bytes"] == results[1]["storage_bytes"] > 0
+    assert results[0]["storage_sha256"] == results[1]["storage_sha256"]
+    names = {p.name for p in (small / "rttm").glob("*.rttm")}
+    assert len(names) == 16 and names == {p.name for p in (lean / "rttm").glob("*.rttm")}
+    assert all(digest(small / "rttm" / n) == digest(lean / "rttm" / n) for n in names)
+    assert read(small / "score.json") == read(lean / "score.json")
+    return results
+
+
 def main():
     reg = here.parent / "nemo-phase-followup/card-gpu/registration.json"
     registration = read(reg)
@@ -80,6 +112,7 @@ def main():
                               archived_posterior_comparison_sha256=digest(compared),
                               allocated_peak_gib=[read(d / "memory.json")["allocated_peak"] for d in (default, lean)]))
     receipt = dict(registration_sha256=digest(reg), native_runs=native, native_vs_lean=pairs,
+                   ami_sdm_cu13_30_4_reduced_budget_vs_lean=ami_routes(),
                    scope="Archived inference; freshly checked command, inputs, RTTMs and score files. "
                          "No new inference or Strict decision.")
     (here / "nemo-vram.json").write_text(json.dumps(receipt, indent=2) + "\n")
