@@ -37,6 +37,7 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 
 - SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - SPATEX GPU AMP 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,169개, DC/Nyquist 교정 후 22개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
+- AMP 교정 후 남은 22쌍 중 스펙트럼을 따르는 쌍은 22개, 역변환 배치 크기를 따르는 쌍은 0개였다. [실행 증빙](audit/resolution-20261207/spatex-amp-cross/complete.json)
 <!-- end-validated-long-runs -->
 
 ## 12월 4일 09:00 KST 최종 결과

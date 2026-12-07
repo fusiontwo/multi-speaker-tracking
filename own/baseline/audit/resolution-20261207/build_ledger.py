@@ -73,7 +73,8 @@ def main():
         if released_spatex:
             measured_evidence.extend(["audit/resolution-20261207/spatex-inverse-scores.json",
                                       "audit/resolution-20261207/spatex-author-lags.json",
-                                      "audit/resolution-20261207/spatex-author-amp.json"])
+                                      "audit/resolution-20261207/spatex-author-amp.json",
+                                      "audit/resolution-20261207/spatex-amp-cross/complete.json"])
             next_action = ("Confirm the authors' batch, precision and scoring conventions for the published row. "
                            "Use REPRODUCE.md for the registered native and separate endpoint-projected inverse runs.")
         if condition["model"]=="lseend" and condition["dataset"].startswith("AMI"):
