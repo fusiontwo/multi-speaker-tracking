@@ -83,3 +83,5 @@ Gemma 원문의 5단계 마지막 경계는 11,000 step이다. `.artifacts/env/d
 LS-EEND는 `python3 -m research_baseline.inference lseend recording-8k.wav streaming.rttm --streaming`으로 공개 recurrent decoder를 실행한다. 초기 CNN state와 녹음 끝의 지연 프레임 flush는 저자 구현을 사용한다. feature 추출은 전체 파일을 읽는다. [저자 streaming 코드](https://github.com/Audio-WestlakeU/FS-EEND/blob/adcdde1327bc731cc4e718aa009b8d78317388e5/LS-EEND/streaming_infer_dia.py)
 
 PhaseCoder 1.5M의 stage 간 optimizer 보존은 `taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py`로 검증한다. 과거 축소 학습에서 소실된 moments가 필요한 경우 복구 가능한 마지막 짝에서 다시 계산해야 한다. 새 checkpoint의 경우 선택된 clean 상태에서 AdamW count도 이어진다. [검증 내역](audit/resolution-20261207/phase-optimizer-handoff.json)
+
+T1-first의 Adam 1,071·2,000·11,000에서는 전체 원래 개발 T1 32개를 동일 dry mono로 자유 생성한다. native, 공간 projection 영점화, 유효 160 ms 슬롯 순서 교환을 비교하고 기존 4개 대조와 나머지 28개를 별도 집계한다. 각 출력은 checkpoint SHA-256, 발화 ID, 정답, 생성 결과 및 필드별 오차와 저장한다. 이 개발 채점은 논문 24셀의 분모와 별개다. [평가 코드](audit/final-20261206/gemma_t1_controls.py)
