@@ -189,3 +189,7 @@ Community-1 MSDWild 490개 중 화자 이름만 달랐던 231개는 평가 성�
 Adam 1,408에서도 같은 개발 화자 8/8명이 두 방향 각각에서 자기 방위를 선호했다. 절대 방위가 양쪽에서 정확한 화자는 6/8, 양측 추정의 간격이 정확히 180°인 화자는 7/8이었고, 위치 여섯 필드 전체 정답은 0/8이었다. [Adam 1,408 개발 자유 생성](audit/final-20261206/gemma/matched-dev/dev-01408.json)
 
 현 checkout에서 동결 패키지를 다시 검사했을 때 AISHELL-4 재개 코드가 승인된 DiariZen 실행 파일의 SHA-256을 바꾼 문제를 발견했다. 커밋 `3dab4513a`는 검증된 20개 입력을 처음 실행 명령과 연결하는 작업을 AISHELL-4 진단 실행기로 옮겼다. 패키지의 `recipes/ami.py` SHA-256은 원래 등록값 `94a7e62cebe8469fa2bfff88d84996b09bcfe9b027f6a2d9919f8e331aeec3b0`과 일치한다. 기존 실제 전체 명령과 PCM을 재검증했고 잘못된 명령 또는 출처가 연결되지 않은 가설을 거부하는 동작도 확인했다. 동결 인수 검사기 자체의 고장 주입 73개는 모두 기대 판정을 반환했다. [실행기](audit/resolution-20261207/diarizen_repeatable.py) · [73개 음성·양성 대조](evidence/inputs/acceptance-negative-tests-20261207-1648.json)
+
+DiariZen 동결 검증기의 나머지 실패는 2화자 AISHELL-4 재실행에 쓴 Python 경로 표기였다. 프로젝트 심볼릭 링크와 등록한 절대 경로가 같은 실행 파일 및 같은 가상환경을 가리키는 것을 확인했다. `096217a0a`는 최초 명령과 추론 산출물을 그대로 보관하고, 별도의 디렉터리에서 원본 실행기의 정상 재개 경로로 20개 PCM과 RTTM을 검증하고 다시 채점했다. 회의별 20행과 pooled DER 한 행의 모든 인쇄 자리가 같았고 pooled JER만 약 4×10⁻¹⁵%p 달랐다. 해당 재개에서 새로 실행한 모델 추론은 0건이다. [원래 명령·재개 명령·검증 해시](audit/resolution-20261207/diarizen-canonical-resume.json)
+
+동결 인수 패키지의 승인 검사는 223/223, 범위 밖 검사는 33/43으로 전체 256/266이었다. 12월 3일과 266개 항목의 판정이 모두 같았다. 범위 밖 10개 중 6개는 RAMC 참조 출처, 4개는 Community-1의 MSDWild·RAMC 재채점이었다. 검증기의 고장 주입 대조 73개도 모두 검출했다. [항목별 결과](evidence/inputs/acceptance-test-20261207-1710.json) · [이전 검사와 차이](audit/resolution-20261207/package-acceptance.json)

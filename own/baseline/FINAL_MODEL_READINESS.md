@@ -16,6 +16,8 @@
 현행 PASS는 35/126, 승인 조건 27/35다. 사후 결정을 제외하면 각각 29/126, 21/35다. Gemma 공식 평가 24셀은 126개 조건과 별도로 관리하며 완료 0/24다. 설치 A/B는 동일 물리 호스트를 사용한다. 공통 입력·체크포인트 파일의 해시, 설치별 환경 lock 및 출력별 독립 디렉터리는 원장에서 확인할 수 있다. [조건 원장](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma Table 3](research_baseline/paper_faithful/GEMMA_TABLE3_20261203.csv) · [CLI 입력 계약](research_baseline/README.md)
 
 
+동결 인수 패키지의 승인 검사는 223/223, 범위 밖 검사는 33/43으로 전체 256/266이었다. 12월 3일과 266개 항목의 판정이 모두 같았다. 범위 밖 10개 중 6개는 RAMC 참조 출처, 4개는 Community-1의 MSDWild·RAMC 재채점이었다. 검증기의 고장 주입 대조 73개도 모두 검출했다. [항목별 결과](evidence/inputs/acceptance-test-20261207-1710.json) · [이전 검사와 차이](audit/resolution-20261207/package-acceptance.json)
+
 ## 실제 다중화자 녹음의 공통 CLI 검증
 
 두 고정 음원의 LOCATA 개발 녹음 한 건을 공통 진입점으로 8/8 모델에서 끝까지 실행했다. Community-1, DiariZen v2, Nemotron은 각각 두 화자, LS-EEND는 발화 구간 0개를 반환했다. DiCoW와 Dixtral은 Community-1의 추정 RTTM에서 두 화자별 transcript를 생성했다. PhaseCoder RAW는 완전한 250 ms 프레임 25개 중 2개에서 방위를 출력했다. SPATEX는 4채널·8 kHz 파형 50,421샘플을 복원했다. 이 실행으로 측정한 것은 입출력 계약, 경과 시간, 메모리와 출력 무결성이다. 이 녹음에서 DER·WER나 위치 정확도는 산출하지 않았다. [모델별 실행 영수증](audit/resolution-20261207/locata-cli) · [공식 LOCATA 녹음 구성](https://www.lms.tf.fau.de/locata-datasets/)
