@@ -5,7 +5,7 @@
 | 모델 | 08:38 Strict PASS | 신규 | 검증 후 Strict PASS | 필수 구성요소 | 이번에 확인한 결과 | 남은 문제 |
 |---|---:|---:|---:|---|---|---|
 | Community-1 | 6/12 | 0 | 6/12 | 완료 | MSDWild 490개 중 231개는 화자 이름만 바뀌었고 259개는 실제 분할이 달라짐 | 논문 당시 pipeline revision과 RAMC RTTM·UEM |
-| DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM의 19번째 회의까지 RTTM 일치 | AISHELL-4 전체 동일 PCM 비교 및 역사적 입력의 2·4화자 전체 교차 평가 |
+| DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM 20회의 전 단계·RTTM·pooled DER 비교 완료 | 역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이 |
 | DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거. 양 설치에서 160회의 oracle·estimated 전체 재채점 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
 | Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
 | Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. 추가 Linear·Conv1d 대조에서 첫 90/90 출력과 캐시 10필드 일치 | 논문 DER와 원본 24 GB 이상 GPU batching |
@@ -39,6 +39,8 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - SPATEX GPU AMP 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,169개, DC/Nyquist 교정 후 22개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - AMP 교정 후 남은 22쌍 중 스펙트럼을 따르는 쌍은 22개, 역변환 배치 크기를 따르는 쌍은 0개였다. [실행 증빙](audit/resolution-20261207/spatex-amp-cross/complete.json)
+- DiariZen v2 동일 PCM 20회의 RTTM 바이트 일치는 20/20, 두 설치의 pooled DER는 10.05004196%와 10.05004196%였다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/complete.json)
+- 같은 PCM에서 powerset argmax 차이는 2/22,741,937개 창 내부 프레임(중첩 포함)이었다. 20개 회의 중 embedding 바이트가 같은 회의는 19개, 활성 슬롯의 화자 분할이 같은 회의는 20개였다. 회의별 중간 배열 비교는 각 녹음의 stages.json에 있다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/per-record.tsv)
 - diarizen의 repeatable SoX 20회의 두 설치 DER는 9.939412477943140%와 9.939412477943140%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
 - diarizen-v2의 repeatable SoX 20회의 두 설치 DER는 10.049998346158581%와 10.049998346158581%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
 - PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)

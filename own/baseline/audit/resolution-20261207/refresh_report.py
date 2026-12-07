@@ -35,6 +35,14 @@ def measured():
         a,b=(x["pooled"][side]["DER_percent"] for side in ("release","comparison"))
         tab=(p.parent/"per-record.tsv").read_text().splitlines()[1:]
         add(p,f"DiariZen v2 동일 PCM 20회의 RTTM 바이트 일치는 {sum(line.split(chr(9))[-1]=='True' for line in tab)}/20, 두 설치의 pooled DER는 {a:.8f}%와 {b:.8f}%였다.")
+        roster=read(p.parent/"preregistration.json")["native_roster"]
+        recordings=[read(p.parent/uid/"stages.json")["stages"] for uid in roster]
+        powerset=[s for meeting in recordings for key,s in meeting.items() if key.startswith("powerset-")]
+        changed=sum(s["argmax_mismatches"] for s in powerset)
+        frames=sum(s["shape"][0][0]*s["shape"][0][1] for s in powerset)
+        embeddings=sum(s["embeddings"]["byte_equal"] for s in recordings)
+        partition=sum(s["active_assignments"]["same_partition"] for s in recordings)
+        add(p.parent/"per-record.tsv",f"같은 PCM에서 powerset argmax 차이는 {changed:,}/{frames:,}개 창 내부 프레임(중첩 포함)이었다. 20개 회의 중 embedding 바이트가 같은 회의는 {embeddings}개, 활성 슬롯의 화자 분할이 같은 회의는 {partition}개였다. 회의별 중간 배열 비교는 각 녹음의 stages.json에 있다.")
     p=here/"diarizen-repeatable.json"
     if p.exists():
         for model,x in read(p).items():
@@ -73,6 +81,11 @@ def measured():
     p=here/"gemma-local-final.json"
     if p.exists():
         add(p,f"Gemma 완성된 로컬 checkpoint의 재구성 데이터 평가에서 {len(read(p)['local_cells'])}개 metric cell을 산출했다. 저자 공식 셀 완료 수는 0/24다.")
+    p=here/"lseend-s5-cli.json"
+    if p.exists():
+        x=read(p)
+        equality="일치했다" if x["byte_equal"] else "달랐다"
+        add(p,f"LS-EEND의 AMI TS3004b 전체 녹음에서 5슬롯을 사용한 공통 recurrent CLI의 {x['cli_turns']:,}개 발화 구간은 보존한 5슬롯 posterior에서 만든 {x['native_turns']:,}개 구간과 바이트 단위로 {equality}.")
     return "\n".join(rows)
 
 

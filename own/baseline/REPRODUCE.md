@@ -2,6 +2,8 @@
 
 저장소의 이 디렉터리에서 실행한다. 모델별 환경 생성·패키지 설치 명령은 [설치 기록](README.md), 소스 커밋은 [locks/sources.json](locks/sources.json), 설치별 패키지는 [locks/environments](locks/environments), 가중치 경로와 해시는 [공식 자산 원장](official_protocol_manifest.json)에 있다. 인증된 연구 호스트의 .artifacts 경로를 사용한다. 기존 정상 checkpoint를 새 파일로 덮어쓰지 않는다.
 
+소프트웨어 설치 A/B는 같은 호스트와 GPU를 사용한다. Community-1 두 venv가 같은 inode로 참조한 파일은 대조한 26,544개 중 26,178개였다. DiariZen의 torch 2.8 두 venv는 공통 26,780개 중 26,518개를 공유한다. LS-EEND는 패키지 22,458개 및 overlay 1,195개, Nemotron은 파일 28,816개와 Python 인터프리터를 공유한다. Nemotron의 torch·CUDA·NeMo 파일은 두 설치가 개별 보유한다. DiCoW의 DiariZen 전처리용 설치도 일부 의존성을 공유한다. AISHELL-4의 별도 CPU 단계 비교는 등록한 torch 2.11과 2.8 설치를 사용했다. [Community-1 파일 대조](audit/reaudit-community/env_check.json) · [DiariZen 파일 대조](audit/reaudit-diarizen/out/env_check.json) · [LS-EEND와 Nemotron 설치 점검](PROTOCOL.md) · [DiCoW 설치 구성](audit/dicow-direct-20261203/README.md) · [AISHELL-4 별도 등록](audit/diarizen-v2-followup/full-meeting/preregistration.json)
+
 | 모델 | 설치 및 재실행에 사용할 기록 | 공식 채점과 남은 제한 |
 |---|---|---|
 | Community-1 | `python3 tools/reproduce.py community --dry-run` | 출력된 명령에 대응하는 manifest의 RTTM·UEM 및 pyannote.metrics |
