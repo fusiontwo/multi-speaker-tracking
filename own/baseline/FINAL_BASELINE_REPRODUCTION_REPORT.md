@@ -32,6 +32,12 @@
 
 SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,071에서 현재 처리량으로 단계 2,000까지 약 2.4 GPU시간, 로컬 11,000까지 약 25.6 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)
 
+<!-- validated-long-runs -->
+### 완료된 전체 평가와 등록 대조
+
+- SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
+<!-- end-validated-long-runs -->
+
 ## 12월 4일 09:00 KST 최종 결과
 
 **필수 구성요소 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 재현 0/8.** 대표 공개 구성 추론은 8/8이다. 00:55 인수 이후 새 Strict PASS는 0건, 새 핵심 학습 Gate 통과는 0건이다. 아래 수치는 같은 물리 호스트의 A/B 소프트웨어 설치와 별도 채점기의 결과다. 물리적으로 독립된 두 번째 장비 검증은 미완료다.

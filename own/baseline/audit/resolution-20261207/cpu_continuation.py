@@ -79,6 +79,7 @@ if __name__ == "__main__":
         for name,receipt,command,minutes in queue:
             try:
                 continue_job(name,receipt,command,minutes)
+                subprocess.run(["python3","-IB",str(here/"refresh_report.py")],check=True)
                 if receipt.name == "lseend-long-cli.json" and not json.loads(receipt.read_bytes())["byte_equal"]:
                     raise RuntimeError("Long-form CLI differed from native inference")
             except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:

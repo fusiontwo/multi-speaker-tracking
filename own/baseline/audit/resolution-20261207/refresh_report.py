@@ -1,0 +1,88 @@
+"""Update the Korean handoff from completed native measurements across the two queues."""
+import fcntl
+import json
+from pathlib import Path
+
+here=Path(__file__).resolve().parent
+root=here.parents[1]
+begin="<!-- validated-long-runs -->"
+end="<!-- end-validated-long-runs -->"
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def measured():
+    rows=[]
+    def add(p, message):
+        rows.append(f"- {message} [실행 증빙]({p.relative_to(root)})")
+    p=here/"spatex-inverse-scores.json"
+    for name,label in (("cuda-fp32","FP32"),("cuda-amp","AMP")):
+        score=read(p).get(name,{})
+        if score.get("complete"):
+            native,projected=(score["changes"][key] for key in ("native","projected"))
+            add(p,f"SPATEX GPU {label} 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 {native['changed_pairs']:,}개, DC/Nyquist 교정 후 {projected['changed_pairs']:,}개였다.")
+    p=here/"spatex-amp-cross/complete.json"
+    if p.exists():
+        x=read(p)
+        add(p,f"AMP 교정 후 남은 {x['affected_pairs']}쌍 중 스펙트럼을 따르는 쌍은 {x['lag_tracks_spectrum']}개, 역변환 배치 크기를 따르는 쌍은 {x['lag_tracks_inverse_batch']}개였다.")
+    p=here.parent/"diarizen-v2-followup/full-meeting/complete.json"
+    if p.exists():
+        x=read(p)
+        assert x["recordings"]==20
+        a,b=(x["pooled"][side]["DER_percent"] for side in ("release","comparison"))
+        tab=(p.parent/"per-record.tsv").read_text().splitlines()[1:]
+        add(p,f"DiariZen v2 동일 PCM 20회의 RTTM 바이트 일치는 {sum(line.split(chr(9))[-1]=='True' for line in tab)}/20, 두 설치의 pooled DER는 {a:.8f}%와 {b:.8f}%였다.")
+    p=here/"diarizen-repeatable.json"
+    if p.exists():
+        for model,x in read(p).items():
+            add(p,f"{model}의 repeatable SoX 20회의 두 설치 DER는 {x['der'][0]}%와 {x['der'][1]}%, 바이트 일치 RTTM은 {x['byte_identical']}/20이었다.")
+    p=here/"diarizen-cross/complete.json"
+    if p.exists():
+        parts=[f"{k} {v['recovered_partitions']}/20" for k,v in read(p).items()]
+        add(p,"DiariZen 과거 PCM 재주입 후 원래 화자 분할을 복원한 회의 수는 "+", ".join(parts)+"였다.")
+    p=here/"community-cross/complete.json"
+    if p.exists():
+        x=read(p)
+        add(p,f"Community-1 MSDWild 화자 분할이 바뀐 {x['changed_partitions']}개 녹음 중 clustering 교차 적용 후 8월 판본의 분할이 복원된 녹음은 {x['crossed_matches']}개였다.")
+    p=here/"gemma-decode-1071/complete.json"
+    if p.exists():
+        x=read(p)
+        add(p,f"Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 {x['ended_by_160']}/{x['dev_responses']}개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 {x['limit_1024'].get('now_ended',0)}개였다.")
+    for step in (2000,11000):
+        p=here.parent/f"final-20261206/gemma/original-g3-{step}/g3-verdict.json"
+        if p.exists():
+            x=read(p)
+            add(p,f"Gemma T1-first Adam {step:,}의 원래 G3 방향·질문 대조는 {sum(x['hits'].values())}/8이었다.")
+    p=here/"nemo-stable-full-comparison.json"
+    if p.exists():
+        x=read(p)["scores"]
+        add(p,f"Nemotron의 16 GiB 고정밀 Linear·Conv1d 전체 AMI 실험에서 DER는 A {x['stable_kernels_A']['DER_percent']:.8f}%, B {x['stable_kernels_B']['DER_percent']:.8f}%였다.")
+    p=here/"gemma-local-final.json"
+    if p.exists():
+        add(p,f"Gemma 완성된 로컬 checkpoint의 재구성 데이터 평가에서 {len(read(p)['local_cells'])}개 metric cell을 산출했다. 저자 공식 셀 완료 수는 0/24다.")
+    return "\n".join(rows)
+
+
+def main():
+    p=root/"FINAL_BASELINE_REPRODUCTION_REPORT.md"
+    with (root/".artifacts/resolution-report.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        text=p.read_text()
+        section=begin+"\n### 완료된 전체 평가와 등록 대조\n\n"+measured()+"\n"+end+"\n\n"
+        if begin in text:
+            head,remaining=text.split(begin,1)
+            _,tail=remaining.split(end+"\n\n",1)
+        else:
+            marker="## 12월 4일 09:00 KST 최종 결과"
+            head,tail=text.split(marker,1)
+            tail=marker+tail
+        updated=head+section+tail
+        if text!=updated:
+            temp=p.with_suffix(".pending")
+            temp.write_text(updated)
+            temp.replace(p)
+
+if __name__=="__main__":
+    main()

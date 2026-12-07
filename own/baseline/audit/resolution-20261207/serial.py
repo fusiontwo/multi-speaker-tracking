@@ -222,6 +222,7 @@ def main():
     for fn, args in tasks:
         try:
             fn(*args)
+            subprocess.run([sys.executable,"-IB",str(here/"refresh_report.py")],check=True)
         except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
             errors.append(f"{fn.__name__}{args}: {error}")
             print(errors[-1], file=sys.stderr, flush=True)
