@@ -147,6 +147,26 @@ def main():
             resume_receipt("gemma6",90,["env",f"GEMMA_EVALUATE_SAVED_STEP={target}",*dispatch.SH("gemma")],
                            here.parent/f"final-20261206/gemma/original-g3-{target}/g3-verdict.json")
 
+    def package_acceptance():
+        # The frozen checker hashes multi-GB shards in RAM. Running it next to
+        # Gemma triggered the existing host PSI guard in both jobs.
+        result = here / "package-acceptance.json"
+        if result.exists():
+            return
+        wait("acceptance")
+        cutoff = datetime.now().astimezone() + timedelta(minutes=60, seconds=10)
+        env = dict(os.environ, BASELINE_SINGLE_WINDOW="1", BASELINE_CUTOFF=cutoff.isoformat())
+        subprocess.run(["python3", "-IB", "audit/run-20261205/start_worker.py", "acceptance", "7", "11",
+                        "9.5", "36", "36", "3600", "cpu", "taskset", "-c", "8,9", "env",
+                        "CUDA_VISIBLE_DEVICES=", "HF_HUB_OFFLINE=1", "OMP_NUM_THREADS=2", "OPENBLAS_NUM_THREADS=1",
+                        "MKL_NUM_THREADS=2", "python3", "-IB", str(here / "package_acceptance.py")],
+                       check=True, cwd=root, env=env)
+        wait("acceptance")
+        if not result.exists():
+            raise RuntimeError("The registered resource guard ended the frozen acceptance window before publication")
+        if json.loads(result.read_bytes())["failures_approved"]:
+            raise RuntimeError("The frozen checker found approved-scope regressions")
+
     def score_gemma():
         result=here.parent/"final-20261206/gemma/original-g3-11000/g3-verdict.json"
         verdict=json.loads(result.read_bytes())
@@ -228,7 +248,7 @@ def main():
                            "OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2",
                            "TORIO_USE_FFMPEG_VERSION=5",".artifacts/env/spatex-train-gpu/bin/python","-IB",
                            str(here/"spatex_room_resample.py")],here/"spatex-room-resampling/dev-304.json")),
-        (gemma,(2000,)),
+        (package_acceptance,()), (gemma,(2000,)),
         (resume_receipt, ("spx6",90,[*dispatch.LOCK,"taskset","-c","4,5","env","PRA_NUM_THREADS=2",
                            "OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2",
                            "TORIO_USE_FFMPEG_VERSION=5",".artifacts/env/spatex-train-gpu/bin/python","-IB",
