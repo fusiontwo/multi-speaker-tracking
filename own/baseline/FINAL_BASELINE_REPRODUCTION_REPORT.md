@@ -6,14 +6,14 @@
 |---|---:|---:|---:|---|---|---|
 | Community-1 | 6/12 | 0 | 6/12 | 완료 | MSDWild 490개 중 231개는 화자 이름만 바뀌었고 259개는 실제 분할이 달라짐 | 논문 당시 pipeline revision과 RAMC RTTM·UEM |
 | DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM의 19번째 회의까지 RTTM 일치 | AISHELL-4 전체 동일 PCM 비교 및 역사적 입력의 2·4화자 전체 교차 평가 |
-| DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza 전체의 batch 내 연산 단위를 바꿔 55개 세그먼트 시각 복원. 594토큰 중 한 단어 차이 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
+| DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
 | Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
 | Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. 추가 Linear·Conv1d 대조에서 첫 90/90 출력과 캐시 10필드 일치 | 논문 DER와 원본 24 GB 이상 GPU batching |
 | LS-EEND | 0/17 | 0 | 0/17 | 완료 | 34회의 raw·oracle 오류 성분 재채점. 공통 recurrent CLI의 49분 32초 출력이 원본 1,250구간과 바이트 일치 | AMI raw·oracle 4조건의 논문값과 해당 저자 입력·설정 |
 | SPATEX | 0/12 | 0 | 0/12 | 부분 | 공개 3,500장면에서 FP32 배치 간 dITD lag 차이 1,171쌍에서 0쌍. fixed-4의 무음 감독·분석식 지연 교정 | fixed-4 독립 방향 전환, 저자 97.pt, variable 논문 평가 명세 |
 | PhaseCoder | 0/7 | 0 | 0/7 | 부분 | 중심 좌표 NaN, 선택된 optimizer 소실, 무음 감독 수정. Gemma 질문·sampler 교정 및 32개 개발 장면 자유 생성 | 1.5M 임의 배열·잔향 일반화, 6M frame 명단·분모, Gemma SFT·공식 24셀 |
 
-공개 inference 8/8, 필수 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 완료 0/8이다. 126개 중 35개, 승인 조건 35개 중 27개가 Strict PASS다. 사후 결정을 제외하면 각각 29/126과 21/35다. 동일 물리 호스트에서 두 소프트웨어 설치의 기존 출력 70건을 다시 채점해 기존 PASS 35건을 확인했다. 이번에 새로 검증한 데이터·모델·학습 코드 결함 수정은 8종이다. 공식 Gemma 추가 평가 완료는 0/24다. 외부 의존성은 19개 요청 묶음, 내부 잔여 조사는 11개 작업 단위다.
+공개 inference 8/8, 필수 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 완료 0/8이다. 126개 중 35개, 승인 조건 35개 중 27개가 Strict PASS다. 사후 결정을 제외하면 각각 29/126과 21/35다. 동일 물리 호스트에서 두 소프트웨어 설치의 기존 출력 70건을 다시 채점해 기존 PASS 35건을 확인했다. 이번에 새로 검증한 데이터·모델·학습 코드 결함 수정은 9종이다. 공식 Gemma 추가 평가 완료는 0/24다. 외부 의존성은 19개 요청 묶음, 내부 잔여 조사는 11개 작업 단위다.
 
 [126개 개별 조건·가중치·명령](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma 24셀](FINAL_GEMMA_METRICS.csv) · [수정·개입·회귀 증거](ROOT_CAUSE_RESOLUTION.md) · [모델별 연구 사용 범위](FINAL_MODEL_READINESS.md) · [외부 의존성](BLOCKED.md) · [설치·재개·평가 명령](REPRODUCE.md)
 
@@ -27,7 +27,7 @@
 | SPATEX single-target, 매 update 새 발화 | Adam 3,096에서 304회 재개, 최종 3,400 | 같은 조건에서 5/48·0/32. G3 기록 7/16, 등록 기준 12/16. 공식 학습으로 인정한 update 0/125,000 |
 | PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
 | PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
-| Gemma T1-first | Adam 1,071, optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
+| Gemma T1-first | Adam 1,136 저장, 독립 평가 Adam 1,071. optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
 | Gemma mixed-task | Adam 133 | T1-first와 분리해 보존 |
 
 SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,071에서 현재 처리량으로 단계 2,000까지 약 2.4 GPU시간, 로컬 11,000까지 약 25.6 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)

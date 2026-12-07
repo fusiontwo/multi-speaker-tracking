@@ -166,7 +166,9 @@ def main(argv=None):
     for model, datasets in DATASETS.items():
         sub = models.add_parser(model, allow_abbrev=False,
             epilog=(f"For one recording use {model} WAV OUTPUT.json --activity-rttm SPEAKERS.rttm "
-                    "--conditioning oracle|estimated. Add --uma16-channels INDEX for a 16-channel WAV."))
+                    "--conditioning oracle|estimated. Add --uma16-channels INDEX for a 16-channel WAV."
+                    + (" For an explicitly masked long-form single recording, use --respect-frame-mask."
+                       if model == "dicow" else "")))
         sub.add_argument("dataset", choices=sorted(datasets))
         modes = ("oracle", "estimated") if model == "dicow" else ("oracle",)
         sub.add_argument("--conditioning", required=True, choices=modes)

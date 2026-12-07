@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|
 | Community-1 | 예 | 완료 | 승인 조건 | 예 | 미완 | 단일채널 RTTM. MSDWild 판본과 RAMC 채점 구간 미확인 |
 | DiariZen | 예 | 완료 | 승인 조건, 2·4-speaker powerset | 예 | 미완 | 단일채널 RTTM. AISHELL-4의 설치 간 차이 미해결 |
-| DiCoW v3.3 | 예 | 완료 | 승인 oracle/estimated 경로 | 예 | 미완 | 시간·화자별 ASR. NOTSOFAR의 batch 동등성 미확인 |
+| DiCoW v3.3 | 예 | 완료 | 승인 oracle/estimated 경로 | 예 | 미완 | 시간·화자별 ASR. Plaza에서 연구용 마스크·decoder 개입 후 594/594토큰 일치. 논문 batch 명세 미확인 |
 | Dixtral_QA | 예 | 완료 | 승인 cpWER 경로 | 예 | 미완 | 등록한 LibriSpeechMix 조건. 긴 요약·QA 공식 채점 미검증 |
 | Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA batching의 성능 미검증 |
 | LS-EEND | 예 | 완료 | 공개 AMI 체크포인트와 공식 scorer | 미달 | 미완 | 8 kHz diarization. AMI 및 oracle SAD의 DER 불일치 |

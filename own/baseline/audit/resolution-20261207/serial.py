@@ -166,7 +166,12 @@ def main():
                           here/"dicow-full/all_decoder_attention_and_linear-comparison.json")),
         (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_cache_precision.sh"),"conv"],
                           here/"nemo-conv-cache/comparison.json")),
-        (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
+        (resume_receipt, ("tail6",35,["env","DICOW_RESIDUAL_WINDOW=1","bash",str(here/"dicow_full.sh")],
+                          here/"dicow-residual/comparison.json")),
+        (resume_receipt, ("tail6",35,["env","DICOW_RESIDUAL_WINDOW=1","DICOW_RESPECT_FRAME_MASK=1",
+                          "bash",str(here/"dicow_full.sh")],here/"dicow-mask/comparison.json")),
+        (resume_receipt, ("tail6",45,["bash",str(here/"dicow_mask_singletons.sh")],here/"dicow-mask-corpus.json")),
+        (inverse,("cuda-amp",)), (gemma,(2000,)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:
         try:

@@ -46,6 +46,9 @@ def arguments():
             p.add_argument("--latency", choices=LATENCIES, default="30.4", help="input buffer in seconds")
         if model == "lseend":
             p.add_argument("--streaming", action="store_true", help="decode with the release's recurrent frame-by-frame encoder")
+        if model == "dicow":
+            p.add_argument("--respect-frame-mask", action="store_true",
+                           help="use the valid frame mask for singleton long-form decoding (research variant)")
         if model in ("dicow", "dixtral"):
             p.add_argument("--activity-rttm", type=Path, required=True, help="speaker activity for this WAV")
             p.add_argument("--conditioning", choices=("oracle", "estimated"), required=True)
@@ -314,7 +317,8 @@ def main():
             sys.path.insert(0, str(BASE))
             if args.model == "dicow":
                 from research_baseline.inference.dicow_recording import transcribe
-                result = transcribe(audio, args.activity_rttm, args.conditioning, work, ART)
+                result = transcribe(audio, args.activity_rttm, args.conditioning, work, ART,
+                                    respect_frame_mask=args.respect_frame_mask)
             else:
                 from research_baseline.inference.dixtral_recording import run as transcribe
                 # The release loads custom model code from its pinned HF snapshot.

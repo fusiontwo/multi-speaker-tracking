@@ -13,7 +13,9 @@ import tempfile
 here=Path(__file__).resolve().parent
 root=here.parents[1]
 target=json.loads((here.parent/"final-20261206/dicow/comparison.json").read_text())
-receipt=json.loads((here.parent/"completion-20261203/dicow/recovery/verified/nsf-diar-b.json").read_text())
+installation=os.environ.get("DICOW_REPLAY_INSTALLATION","b")
+assert installation in ("a","b")
+receipt=json.loads((here.parent/"completion-20261203/dicow/recovery/verified"/f"nsf-diar-{installation}.json").read_text())
 idx=target["raw_tokens"]["first_different_token"]
 prefix=target["raw_tokens"]["single"][:idx]
 choices=[target["raw_tokens"][k][idx] for k in ("single","pair")]
@@ -41,6 +43,8 @@ def observe(view):
     step=CustomTrainer.prediction_step
     target_window={}
     full_decoder=os.environ.get("DICOW_FULL_DECODER")=="1"
+    residual=os.environ.get("DICOW_RESIDUAL_WINDOW")=="1"
+    segments=json.loads((here/"dicow-prefix/single/native-segments.json").read_bytes()) if residual else None
     targeted=os.environ.get("DICOW_FORCE_WINDOW")=="1" or full_decoder
     def capture(trainer,model,inputs,*a,**kw):
         if view=="padded_single":
@@ -48,6 +52,10 @@ def observe(view):
             for k,v in list(inputs.items()):
                 if hasattr(v,"shape") and v.ndim and v.shape[0]==2 or isinstance(v,(list,tuple)) and len(v)==2:
                     inputs[k]=v[:1]
+        if os.environ.get("DICOW_RESPECT_FRAME_MASK")=="1":
+            sys.path.insert(0,str(root))
+            from research_baseline.inference.dicow_recording import respect_longform_frame_mask
+            respect_longform_frame_mask(model)
         if targeted:
             import inspect
             fallback=model.generate_with_fallback
@@ -56,7 +64,12 @@ def observe(view):
                 values=signature.bind(*a,**kw).arguments
                 rows=values["batch_idx_map"]
                 seek=values["seek"]
-                match=int(rows[0])==0 and int(seek[0])==11484
+                wanted_seek=11484
+                if residual:
+                    segment=segments[52]
+                    begin=values["generation_config"].no_timestamps_token_id+1
+                    wanted_seek=round(100*(segment["start"]-.02*(segment["tokens"][0]-begin)))
+                match=int(rows[0])==0 and int(seek[0])==wanted_seek
                 target_window.clear()
                 if match:
                     prompt=values["decoder_input_ids"]
@@ -64,9 +77,23 @@ def observe(view):
                     assert prompt[0].tolist()==[50258,50259,50360]
                     def sha(v):
                         return hashlib.sha256(v.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
-                    target_window.update(prompt=prompt[0].tolist(),seek=11484,
+                    target_window.update(prompt=prompt[0].tolist(),seek=wanted_seek,
                                          features_sha256=sha(values["segment_input"][0]),steps=[])
                 with ExitStack() as handlers:
+                    if residual and match:
+                        target_window["word_beams"]=[]
+                        target_window["attention_frames"]=values["attention_mask"].sum(-1).cpu().tolist()
+                        valid=min(values["segment_input"].shape[-1],target_window["attention_frames"][0]-wanted_seek)
+                        acoustic=values["segment_input"][0]
+                        target_window["valid_features_sha256"]=sha(acoustic[:,:valid])
+                        target_window["pad_features_sha256"]=sha(acoustic[:,valid:])
+                        target_window["pad_nonzero"]=int(torch.count_nonzero(acoustic[:,valid:]))
+                        prepare=model.prepare_kwargs_for_generate
+                        def track_mask(*args,**kwargs):
+                            prepared,mask=prepare(*args,**kwargs)
+                            target_window["stno_mask_sha256"]=sha(prepared["stno_mask"][0])
+                            return prepared,mask
+                        handlers.enter_context(patch.object(model,"prepare_kwargs_for_generate",track_mask))
                     if (match or full_decoder) and os.environ.get("DICOW_LINEAR_PROBE"):
                         variant=os.environ["DICOW_LINEAR_PROBE"]
                         assert variant in ("native","per_speaker","cross_attention","cross_and_linear","all_decoder_attention_and_linear")
@@ -166,6 +193,18 @@ def observe(view):
             return native(self,ids,scores,**kw)
         if targeted:
             context=sys._getframe(1).f_locals
+            if residual and target_window:
+                suffix=segments[52]["tokens"][:3]
+                relevant=[i for i in range(min(5,len(ids))) if ids[i,-len(suffix):].tolist()==suffix]
+                if relevant:
+                    words=[1237,884]
+                    values=native(self,ids,scores,**kw)
+                    for i in relevant:
+                        beam=context["running_beam_scores"].reshape(-1)[i]
+                        target_window["word_beams"].append(dict(prefix=ids[i].tolist(),
+                            beam_index=i,running_score=float(beam),word_ids=words,
+                            raw=context["logits"][i,words].tolist(),processed=values[i,words].tolist()))
+                    return values
             if target_window and ids.shape[-1]==len(target_window["prompt"]):
                 margin_ids=[50377,50378]
                 raw=context["logits"][0,margin_ids].tolist()
@@ -214,18 +253,22 @@ def main():
     import subprocess
     sys.path.insert(0,str(here.parent/"dicow-direct-20261203"))
     import direct
-    tree,_,_=direct.install("b")
+    tree,_,_=direct.install(installation)
     variant=os.environ.get("DICOW_LINEAR_PROBE")
-    for view in (("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear","all_decoder_attention_and_linear") else ("single","pair") if variant else views):
+    residual=os.environ.get("DICOW_RESIDUAL_WINDOW")=="1"
+    for view in (("single",) if os.environ.get("DICOW_MASK_SINGLETON_ONLY")=="1" else ("single","pair") if residual else ("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear","all_decoder_attention_and_linear") else ("single","pair") if variant else views):
         folder=(here/"dicow-decoder"/variant/view) if variant else here/"dicow-prefix"/view
         if os.environ.get("DICOW_FULL_DECODER")=="1":
-            folder=here/"dicow-full"/variant/view
+            group="dicow-mask" if os.environ.get("DICOW_RESPECT_FRAME_MASK")=="1" else "dicow-residual" if residual else "dicow-full"
+            if os.environ.get("DICOW_MASK_SINGLETON_ONLY")=="1":
+                group=f"dicow-mask-native-{installation}"
+            folder=here/group/variant/view
             if (folder/"full-tokens.json").exists() and any(folder.rglob("tcp_wer_hyp.json")):continue
         elif os.environ.get("DICOW_FORCE_WINDOW")=="1":
             if (folder/"forced-window.json").exists():continue
         elif (folder/"decision.json").exists() and (folder/"native-segments.json").exists():continue
         folder.mkdir(parents=True,exist_ok=True)
-        environment=direct.environment(tree,"b",folder)
+        environment=direct.environment(tree,installation,folder)
         with tempfile.TemporaryDirectory(prefix="dcP-") as tmp,(folder/"decode.log").open("w") as log:
             environment.update(TMPDIR=tmp,CUDA_VISIBLE_DEVICES="0")
             subprocess.run([receipt["command"][0],str(Path(__file__).resolve()),view],cwd=folder,env=environment,

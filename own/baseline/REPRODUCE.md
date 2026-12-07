@@ -123,3 +123,11 @@ python3 -IB audit/resolution-20261207/nemo_full_compare.py --stable
 ```
 
 위의 전체 비교 명령은 두 설치의 `nemo-stable-full/{A,B}/score.json`이 생긴 뒤 실행한다.
+
+DiCoW의 단독 장문 입력에서 유효 길이 마스크를 적용하려면 단일 녹음 명령에 `--respect-frame-mask`를 추가한다. 이 연구용 옵션은 attention mask가 있는 단독 장문에서만 작동한다. NOTSOFAR-1의 원본 평가에는 당시 코드와 설정을 사용한다. Plaza 전체 594토큰 복원은 decoder의 Linear 및 cross-attention 계산 단위도 동일하게 맞춘 진단 결과다. [전체 구간 A/B](audit/resolution-20261207/dicow-mask/comparison.json)
+
+```bash
+python3 -m research_baseline.inference dicow input.wav output.json --activity-rttm activity.rttm --conditioning estimated --respect-frame-mask
+.artifacts/env/dicow-independent/bin/python -IB audit/resolution-20261207/dicow_mask_dev.py
+python3 -IB audit/resolution-20261207/dicow_mask_compare.py
+```

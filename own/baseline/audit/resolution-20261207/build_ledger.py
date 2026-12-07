@@ -52,6 +52,7 @@ def main():
         errors = values("absolute_difference_A","absolute_difference_B")
         measurement = "frozen registered measurements"
         measured_evidence = []
+        next_action = condition["next_command_or_external_dependency"]
         final_status = condition["frozen_status"]
         tracks = {row["component_track"] for row in items}
         released_spatex = tracks == {"released evaluation scenes / variable array"}
@@ -69,9 +70,15 @@ def main():
                            if released_spatex else
                            "released 6M RAW; speech frames with a direction, averaged per recording; "
                            "paper recording list, validity mask and aggregation unverified")
+        if released_spatex:
+            measured_evidence.extend(["audit/resolution-20261207/spatex-inverse-scores.json",
+                                      "audit/resolution-20261207/spatex-author-lags.json"])
+            next_action = ("Confirm the authors' batch, precision and scoring conventions for the published row. "
+                           "Use REPRODUCE.md for the registered native and separate endpoint-projected inverse runs.")
         if cid == "nemotron-302d0ae782bd5f43":
             measured_evidence += ["audit/resolution-20261207/"+name for name in
-                ("nemo-full-comparison.json","nemo-full-rttm.json","nemo-threshold.json")]
+                ("nemo-full-comparison.json","nemo-full-rttm.json","nemo-threshold.json",
+                 "nemo-linear-cache/comparison.json","nemo-conv-cache/comparison.json")]
             measurement += "; separate controlled 16 GiB run in evidence (excluded from Strict values)"
         if condition["model"] == "dicow" and cid not in bound:
             nsl = condition["dataset"].startswith("NOTSOFAR")
@@ -96,6 +103,10 @@ def main():
             final_status = "MISMATCH" if outside else "PROTOCOL_UNVERIFIED"
             measurement = ("full measured direct run; outside numeric tolerance" if outside else
                            "full measured direct run; numeric match; frozen protocol binding incomplete")
+            if nsl:
+                next_action = ("Recover the paper-time evaluation sampler and batch membership. "
+                               "See audit/resolution-20261207/dicow-full/comparison.json for the diagnostic output.")
+                measured_evidence.append("audit/resolution-20261207/dicow-full/comparison.json")
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
@@ -112,7 +123,7 @@ def main():
             evidence=condition["evidence"], metric_evidence=distinct("evidence_path"),
             followup_measurements=values("followup_A","followup_B","followup_status"),
             followup_evidence=values("followup_evidence_A","followup_evidence_B"),
-            next_action=condition["next_command_or_external_dependency"]))
+            next_action=next_action))
     with (ROOT / "FINAL_REPRODUCTION_LEDGER.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=result[0], lineterminator="\n")
         writer.writeheader()
