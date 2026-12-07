@@ -37,3 +37,5 @@ DiCoW의 `--respect-frame-mask`를 실제 독립 AMI 개발 발췌 31.25초에�
 LS-EEND 공통 CLI에서 `--max-speakers 5 --frontend kaldi-file`로 같은 AMI checkpoint의 5슬롯 입력 계약을 검증했다. TS3004b(37분 26초, 698구간), 별도 IB4001(29분 41초, 631구간) 모두 batch와 recurrent decoder에서 보존된 원본 RTTM과 바이트 단위로 일치했다. 기본 WAV 판독으로 실행하면 TS3004b의 한 화자 구간이 100 ms 짧았다. 이 녹음의 다섯 번째 슬롯은 1프레임 활성이다. [8개 조합의 출력](audit/resolution-20261207/lseend-frontends/complete.json)
 
 DiariZen 원본 AISHELL-4 출력 중 M_R003S05C01의 마지막 발화가 녹음 끝을 각각 118 ms, 97 ms 넘어서 DiCoW·Dixtral 활동 입력 판독기가 거부했다. 공통 diarization CLI에 `--clip-to-audio`를 추가해 녹음 길이 안의 RTTM을 별도로 내보낼 수 있다. 실제 두 모델 40개 결과에서 모두 ASR 활동 판독을 통과했고, 원래 구간이 녹음 내에 있던 38개 파일은 바이트가 같았다. [녹음별 원본·변환 해시 및 마지막 구간](audit/resolution-20261207/diarization-rttm-archive.json)
+
+DiariZen v2에서 AMI EN2002a의 3.06초와 LOCATA의 5.55초 녹음을 기본 설정과 `--clip-to-audio`로 각각 추론했다. 기본 RTTM은 녹음 끝을 각각 52 ms와 103 ms 넘어 추정 화자 입력 검사에서 거부되었다. 경계 처리를 켠 두 RTTM은 각각 2개·4개 발화 구간을 보존하고 검사를 통과했다. [공통 CLI 실행 결과](audit/resolution-20261207/diarization-rttm-cli.json)
