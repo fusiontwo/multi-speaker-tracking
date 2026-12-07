@@ -27,6 +27,18 @@ def measured():
         if score.get("complete"):
             native,projected=(score["changes"][key] for key in ("native","projected"))
             add(p,f"SPATEX GPU {label} 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 {native['changed_pairs']:,}개, DC/Nyquist 교정 후 {projected['changed_pairs']:,}개였다.")
+    p=here/"spatex-mirror-cues/complete.json"
+    if p.exists():
+        for split, label in (("train","훈련"),("dev","개발")):
+            totals = read(p)
+            fixed = totals[f"{split}-single_adam_3400"]["all"]
+            public = totals[f"{split}-variable_epoch_85"]["all"]
+            assert fixed["requests"] == public["requests"] == 32
+            add(p,f"SPATEX {label} 고정 파형에서 실제 방위와 거울 방위 입력의 quiet-target 성공은 "
+                  f"fixed-4 {fixed['actual']['quiet_hit']}/32·{fixed['mirror']['quiet_hit']}/32, "
+                  f"공개 epoch 85 {public['actual']['quiet_hit']}/32·{public['mirror']['quiet_hit']}/32였다. "
+                  f"실제 방위의 CPU FP32 두 목표 선택이 기존 GPU AMP와 모두 같은 요청은 모델별 "
+                  f"{fixed['cpu_gpu_native_equal']}/32·{public['cpu_gpu_native_equal']}/32였다.")
     p=here/"spatex-amp-cross/complete.json"
     if p.exists():
         x=read(p)

@@ -180,3 +180,5 @@ mkdir -p .artifacts/outputs/acceptance-io-tools
 AISHELL-4 2화자 B의 최초 추론 명령은 프로젝트 심볼릭 링크를 통해 동일한 가상환경을 호출했다. 동결 검증기가 요구하는 절대 경로에서 보존한 20개 입력과 RTTM의 해시를 다시 확인하고, 해당 가설로 원본 dscore를 실행한 명령과 최초 명령을 함께 기록했다. 재개 후의 20개 회의 DER와 pooled DER는 전부 일치했다. pooled JER의 마지막 자리는 16.432652307460170%에서 16.432652307460174%로 달라졌다. 재개 묶음에는 새 inference가 0건이다. 기존 호스트에서는 `python3 -IB audit/resolution-20261207/diarizen_canonical_resume.py`로 발행한 묶음을 확인한다. [두 실행의 경로·해시·명령](audit/resolution-20261207/diarizen-canonical-resume.json)
 
 고정 선형 배열의 거울 대칭과 개발 32개 quiet-target 요청의 끝단 마이크 지연 차이는 `CUDA_VISIBLE_DEVICES= TORIO_USE_FFMPEG_VERSION=5 PRA_NUM_THREADS=2 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=2 .artifacts/env/spatex-train-gpu/bin/python -IB audit/resolution-20261207/spatex_linear_array.py`로 검증한다. 이 명령은 원래 preflight와 같은 두 renderer thread를 사용해 원래 RIR과 source 파형의 해시를 대조한다.
+
+선형 배열에서 실제 방위와 거울 방위를 비교하는 명령은 위와 같은 CPU 환경에서 `.artifacts/env/spatex-train-gpu/bin/python -IB audit/resolution-20261207/spatex_mirror_cues.py`다. 각 장면의 모델 가중치와 파형을 고정하고 두 방향 입력만 교환한다. 두 모델의 CPU FP32 원래 선택을 보존한 GPU AMP 선택과 대조하며, 전체 결과는 64개의 장면별 파일이 모두 검증된 후 `spatex-mirror-cues/complete.json`에 기록한다.

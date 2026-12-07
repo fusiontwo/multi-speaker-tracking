@@ -46,6 +46,11 @@ def continue_job(name, receipt, command, minutes):
 
 if __name__ == "__main__":
     jobs = [
+        ("c2", here/"spatex-mirror-cues/complete.json",
+         ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","5400","cpu",
+          "taskset","-c","8,9","env","CUDA_VISIBLE_DEVICES=","TORIO_USE_FFMPEG_VERSION=5","PRA_NUM_THREADS=2",
+          "OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2",
+          ".artifacts/env/spatex-train-gpu/bin/python","-IB",str(here/"spatex_mirror_cues.py")],90),
         ("c2", here/"lseend-long-cli.json",
          ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","5400","cpu",
           "taskset","-c","6,7","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1",
