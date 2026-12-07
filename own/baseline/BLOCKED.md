@@ -35,7 +35,7 @@ SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub �
 
 외부 의존성은 제공자와 필요한 자료를 기준으로 19개 요청 묶음으로 집계한다. 접근 원장의 10개 묶음은 DIHARD III, CALLHOME Part 2, DIHARD II, Ego4D, REPERE, Mixer 6 CH4, LS-EEND Sim1–Sim8 혼합, PhaseCoder 1.5M 가중치, SPATEX fixed-4 가중치, Dixtral QA judge다. 추가 9개는 Nemotron 고메모리 장비, SPATEX variable 평가 실행 명세, PhaseCoder 6M 평가 manifest·scorer, Gemma SFT·adapter·projector·평가 묶음, DiCoW 논문 batch 명세, RAMC 평가 reference, MSDWild pipeline revision, LS-EEND AMI 원본 입력·평가 명세, Dixtral 요약 마이크·prompt·scorer다. 같은 자산을 기다리는 여러 조건을 한 번만 센다. 미공개 가중치는 저자 체크포인트 재현의 의존성이고, 로컬 재학습은 별도로 진행할 수 있다.
 
-내부 미해결 작업은 11개 단위로 추적한다. SPATEX fixed-4와 variable dITD, PhaseCoder 1.5M·6M·Gemma, Nemotron 전 구간 streaming, LS-EEND AMI 차이, DiCoW batch 차이, Dixtral 반복 생성, DiariZen AISHELL-4, Community-1 판본별 partition 변화다. 이 수는 후속 조사를 배분하기 위한 작업 단위 수다.
+내부 미해결 작업은 10개 단위로 추적한다. SPATEX fixed-4와 variable dITD, PhaseCoder 1.5M·6M·Gemma, Nemotron 전 구간 streaming, LS-EEND AMI 차이, DiCoW batch 차이, Dixtral 반복 생성, DiariZen AISHELL-4다. Community-1 두 공개판의 화자 분할 차이는 490개 전수 대조로 확인했다. 이 수는 후속 조사를 배분하기 위한 작업 단위 수다.
 
 ### 저자 가중치 입수 직후의 무결성 검사
 

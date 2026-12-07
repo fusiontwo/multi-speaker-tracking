@@ -137,6 +137,20 @@ def main():
                     ("dicow-full/comparison.json","dicow-residual/comparison.json",
                      "dicow-mask/comparison.json","dicow-mask-corpus.json"))
         followup = json.loads(values("followup_A","followup_B","followup_status"))
+        if cid == "community-f71bf35e7f4007f1":
+            score_path = ROOT / "audit/resolution-20261207/community-cross-score.json"
+            if score_path.is_file():
+                score = json.loads(score_path.read_bytes())
+                assert score["recordings"] == 490 and score["crossed"] == 259
+                followup["DER_percent"]["published_pipeline_comparison"] = {
+                    "release": score["percentage_points"]["release"],
+                    "august": score["percentage_points"]["august"],
+                    "crossed_matches": score["crossed"] - len(score["differences"]["partitions"]),
+                    "changed_partitions": score["crossed"],
+                    "paper_pipeline_revision": score["paper_pipeline_revision"],
+                }
+                measured_evidence.append(str(score_path.relative_to(ROOT)))
+                next_action = "Obtain the pipeline revision used to publish 22.8% and its environment from the authors."
         if cid == "nemotron-302d0ae782bd5f43":
             for name, label in (("nemo-full-comparison.json", "joint_precision"),
                                 ("nemo-stable-full-comparison.json", "stable_kernels")):
