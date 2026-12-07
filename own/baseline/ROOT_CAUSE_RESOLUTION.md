@@ -52,3 +52,5 @@ LS-EEND oracle SAD의 경계 오차나 SPATEX 무음 activity 교정으로 논�
 MSDWild 490개 녹음의 두 배포판 출력을 전체 UEM에 잘라 화자별 활동 구간을 합치고, 화자 이름을 바꿔도 같은 분할인지 확인했다. 231개는 이름만 달랐다. 259개는 활동 구간의 화자 분할이 실제로 달랐다. 그중 236개는 채점 성분에도 차이가 있었고, 23개는 분모·miss·false alarm·confusion이 모두 같았다. 490개 입력별 원본 산출물 해시를 보존했다. [전체 분할 대조](audit/resolution-20261207/community-partitions.json)
 
 SPATEX의 세 분기를 동일 Adam 3,400에서 평가했다. 같은 16개 훈련 장면과 세 레벨에서 모두 방향 전환 48/48, quiet-target 32/32였다. 독립 개발의 방향 전환 및 quiet-target 결과는 공식 single objective 4/48·1/32, paired 11/48·6/32, activity-corrected paired 4/48·2/32였다. 앞선 handoff의 7/48·6/48·2/48은 이전 평가 시점의 값이다. 등록 holdout은 열지 않았다. [Adam 3,400에서 평가한 세 분기](audit/resolution-20261207/spatex-3400)
+
+Gemma Adam 1,071의 projector 앞뒤에서 방위·고도·거리를 독립적으로 예측했다. 학습 384장면 629음원에서 고정 ridge를 적합하고 화자가 겹치지 않는 개발 128장면 228음원 전체에서 검증했다. 정답 화자 구간 안에 온전히 포함된 250 ms 창만 사용했다. encoder의 평균절대오차는 방위 7.85°, 고도 7.63°, 거리 0.976 m였다. projector 출력에서는 6.62°, 6.63°, 1.019 m였고 훈련 평균을 예측한 거리 오차는 0.993 m였다. 이 개발셋에서 방향은 projector 뒤에서도 읽을 수 있었지만 거리의 선형 예측은 평균 기준과 비슷했다. 이 검사는 화자 구간을 제공하므로 자유 생성 성능은 별도다. [전체 입력 해시와 음원별 결과](audit/resolution-20261207/gemma-spatial-fields.json)

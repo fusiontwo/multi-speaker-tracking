@@ -2,19 +2,25 @@
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
-import re
+import sys
 
 here=Path(__file__).resolve().parent
 base=here.parent/"final-20261206/gemma"
-field=re.compile(r"\b(azimuth_degrees|elevation_degrees|distance_(?:deci)?meters)_([12])\s*=\s*(\d+|none)\b",re.I)
+sys.path.insert(0,str(here.parents[1]/"recipes/phasecoder_llm_20261202"))
+import pllm_common as C
 
 def parse(text):
     entries={}
-    for name,i,value in field.findall(text):
-        key=(name,i)
+    for name,i,value in C.FIELD_RE.findall(text):
+        if name.lower()=="transcript":
+            continue
+        key=("distance_meters" if name.lower().startswith("distance") else name.lower(),i)
         if key in entries:
             raise ValueError(f"Duplicate generated field {key}")
-        entries[key]=None if value.lower()=="none" else int(value)
+        if value.lower()=="none":
+            entries[key]=None
+        elif not value.startswith("["):
+            entries[key]=float(value)
     return entries
 
 def evaluate(folder):
@@ -38,7 +44,7 @@ def evaluate(folder):
                     exact+=value==target
                     if target is not None and value is not None:
                         err=abs(target-value)
-                        counts["absolute_error_in_printed_units"]+=(min(err,360-err) if key.startswith("azimuth") else err)
+                        counts["absolute_error_in_printed_units"]+=(C.circ_diff(target,value) if key.startswith("azimuth") else err)
                         counts["numeric_pairs"]+=1
                 rows.append(dict(scene=d["id"],variant=i,fields_correct=exact,complete=exact==6,ended=prediction["ended"]))
     return dict(input=d["input"],answers=len(rows),exact_all=sum(r["complete"] for r in rows),fields=stats,rows=rows)

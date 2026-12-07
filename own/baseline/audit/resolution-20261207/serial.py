@@ -20,7 +20,10 @@ def wait(name):
 
 
 def run(name, minutes, command):
-    wait(name)
+    # The guard counts admission time against RuntimeMaxSec. Adopt existing GPU leases
+    # before reserving a fresh window, including workers published outside this process.
+    for existing in dispatch.spec:
+        wait(existing)
     _, high, limit, stop, floor, _ = dispatch.spec[name]
     seconds = minutes * 60
     cutoff = datetime.now().astimezone() + timedelta(seconds=seconds + 10)
@@ -57,27 +60,43 @@ def run_cross(full=False):
                 break
 
 
-def main():
-    # Adopt all submitted workers before making another GPU reservation.
-    for name in ("spx6","tail6","nemo6","stft6","gemma6"):
-        wait(name)
-    if not (here/"nemo-full/B/score.json").exists():
-        run("nemo6", 90, ["bash", str(here/"nemo_full.sh")])
-    run_cross()
+def inverse(precision):
+    options = ["--amp"] if precision == "cuda-amp" else []
     gpu = [*dispatch.LOCK, "env", "TORIO_USE_FFMPEG_VERSION=5", "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
            "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1", ".artifacts/env/spatex-gpu/bin/python",
-           "-IB", str(here/"spatex_inverse.py"), "cuda"]
-    for precision, total, opts in (("cuda-amp",7,["--amp","--groups","1"]), ("cuda-fp32",441,[])):
-        folder = here/"spatex-inverse"/precision
-        count = lambda: len(list(folder.glob("*.json")))
-        while count() < total:
-            before = count()
-            run("stft6", 20, [*gpu,*opts])
-            if count() == before:
-                break
-    # Give the T1 milestone first access before the multi-hour full AISHELL-4 replay.
+           "-IB", str(here/"spatex_inverse.py"), "cuda", *options]
+    folder = here/"spatex-inverse"/precision
+    count = lambda: len(list(folder.glob("*.json")))
+    while count() < 441:
+        before = count()
+        run("stft6", 20, gpu)
+        if count() == before:
+            break
+    # Publication is atomic even when a lease ends partway through a subset.
+    temp = here/"spatex-inverse-scores.pending"
+    with temp.open("w") as stream:
+        subprocess.run([sys.executable,"-IB",str(here/"spatex_score.py")],stdout=stream,check=True)
+    temp.replace(here/"spatex-inverse-scores.json")
+
+
+def main():
+    for name in dispatch.spec:
+        wait(name)
+    def nemo_position():
+        scores = sum((here/"nemo-full"/s/"score.json").exists() for s in ("A","B"))
+        return scores, sum(json.loads(p.read_bytes())["committed"] for p in (here/"nemo-full").glob("*/progress.json"))
+    while nemo_position()[0] < 2:
+        before = nemo_position()
+        run("nemo6", 90, ["bash", str(here/"nemo_full.sh")])
+        if nemo_position() == before:
+            break
+    if nemo_position()[0] == 2:
+        subprocess.run([sys.executable,"-IB",str(here/"nemo_full_compare.py")],check=True)
+    run_cross()
+    inverse("cuda-fp32")
     while gemma_step() < 2000 and replay_gemma():
         pass
+    inverse("cuda-amp")
     run_cross(full=True)
     while gemma_step() < 11000 and replay_gemma():
         pass

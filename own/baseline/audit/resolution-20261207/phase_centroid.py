@@ -12,7 +12,7 @@ import soundfile as sf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT / "recipes"), str(ROOT / ".artifacts/src/phasecoder")]
+sys.path[:0] = [str(ROOT / "recipes"), str(ROOT / ".artifacts/src/phasecoder-pristine-7db2e47c")]
 import phasecoder_1p5m_retrain_20261202 as training
 from phasecoder_jax import phasecoder_model as official
 
