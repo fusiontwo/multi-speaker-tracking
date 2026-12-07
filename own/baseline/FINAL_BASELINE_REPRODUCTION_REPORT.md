@@ -8,7 +8,7 @@
 | DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM 20회의 전 단계·RTTM·pooled DER 비교 완료 | 역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이 |
 | DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거. 양 설치에서 160회의 oracle·estimated 전체 재채점 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
 | Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
-| Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. 추가 Linear·Conv1d 대조에서 첫 90/90 출력과 캐시 10필드 일치 | 논문 DER와 원본 24 GB 이상 GPU batching |
+| Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. NOTSOFAR-1 SC·MHM 8조건에서 두 설치의 원본 배치 실행을 검산 | 논문 DER와 AMI·AliMeeting 최대 묶음의 원본 CUDA 출력 |
 | LS-EEND | 0/17 | 0 | 0/17 | 완료 | 34회의 raw·oracle 오류 성분 재채점. 두 AMI 개발 회의에서 CPU·CUDA decoder 활동 판정 10,000/10,000 일치. 공통 recurrent CLI의 49분 32초 출력이 원본 1,250구간과 바이트 일치 | AMI raw·oracle 4조건의 논문값과 해당 저자 입력·설정 |
 | SPATEX | 0/12 | 0 | 0/12 | 부분 | 공개 3,500장면에서 FP32 배치 간 dITD lag 차이 1,171쌍에서 0쌍. fixed-4의 무음 감독·분석식 지연 교정 | fixed-4 독립 방향 전환, 저자 97.pt, variable 논문 평가 명세 |
 | PhaseCoder | 0/7 | 0 | 0/7 | 부분 | 중심 좌표 NaN, 선택된 optimizer 소실, 무음 감독 및 평행이동한 배열의 직접파 지연 수정. Gemma 질문·sampler 교정 및 32개 개발 장면 자유 생성 | 1.5M 임의 배열·잔향 일반화, 6M frame 명단·분모, Gemma SFT·공식 24셀 |
@@ -33,10 +33,10 @@ SPATEX 개발에서 두 화자의 끝단 마이크 직접파 lag가 다른 quiet
 | PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
 | PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
 | PhaseCoder 1.5M 무음 정답 교정 대조 | 정상 98,656에서 출발, Adam 102,656 | 독립 512개 원본·교정 모두 단일 class 5, MAE 94.29°, Acc@10 3.52%. 첫 단일 클래스 배치는 2,503에서 2,506으로 이동 |
-| Gemma T1-first | Adam 1,665 저장, 독립 평가 Adam 1,071. optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
+| Gemma T1-first | Adam 1,821 저장, 독립 평가 Adam 1,071. optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
 | Gemma mixed-task | Adam 133 | T1-first와 분리해 보존 |
 
-SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,665에서 최근 50회 저장 포함 중앙값은 9.908초/update였다. 같은 처리량에서 단계 2,000까지 0.92, 로컬 11,000까지 25.69 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)
+SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,821에서 최근 50회 저장 포함 중앙값은 10.006초/update였다. 같은 처리량에서 단계 2,000까지 0.50, 로컬 11,000까지 25.51 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)
 
 <!-- validated-long-runs -->
 ### 완료된 전체 평가와 등록 대조
@@ -53,7 +53,7 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - 새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 0/16, 6/16, 1/16이었다. 음량이 다른 32개 장면 중 31개에서 두 방향 요청 모두 더 큰 화자를 선택했다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
 - PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)
 - Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 59/64개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 0개였다. [실행 증빙](audit/resolution-20261207/gemma-decode-1071/complete.json)
-- Gemma Adam 1,664 반복 개발 4쌍에서 두 방향의 절대 방위가 모두 정확한 화자는 5/8, 정확히 180° 반응한 화자는 6/8였다. 생성 답변의 여섯 위치 필드 완전 일치는 0/8이었다. [실행 증빙](audit/final-20261206/gemma/matched-dev/dev-01664.json)
+- Gemma Adam 1,792 반복 개발 4쌍에서 두 방향의 절대 방위가 모두 정확한 화자는 6/8, 정확히 180° 반응한 화자는 8/8였다. 생성 답변의 여섯 위치 필드 완전 일치는 0/8이었다. [실행 증빙](audit/final-20261206/gemma/matched-dev/dev-01792.json)
 - LS-EEND의 AMI TS3004b 전체 녹음에서 5슬롯을 사용한 공통 recurrent CLI의 698개 발화 구간은 보존한 5슬롯 posterior에서 만든 698개 구간과 바이트 단위로 달랐다. [실행 증빙](audit/resolution-20261207/lseend-s5-cli.json)
 - LS-EEND TS3004b에서 원본 AMI RTTM과 바이트 일치한 decoder는 단일 WAV 판독 시 0/2개, 공식 Kaldi 일반 파일 판독 시 2/2개였다. [실행 증빙](audit/resolution-20261207/lseend-frontends/complete.json)
 - LS-EEND IB4001에서 원본 AMI RTTM과 바이트 일치한 decoder는 단일 WAV 판독 시 2/2개, 공식 Kaldi 일반 파일 판독 시 2/2개였다. [실행 증빙](audit/resolution-20261207/lseend-frontends/complete.json)

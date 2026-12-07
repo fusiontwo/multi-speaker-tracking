@@ -4,7 +4,7 @@
 
 | 대상 | 필요한 자료 또는 사용자 조치 |
 |---|---|
-| Nemotron 원본 CUDA 24조건 | VRAM 24 GB 이상 GPU에 대한 실행 권한. |
+| Nemotron 원본 CUDA 배치 | AMI·AliMeeting의 4채널 조건 × 4 latency의 최대 묶음을 원본 CUDA 출력과 직접 대조할 때 24 GB급 GPU, 실행 직전 가용 22 GiB 이상 필요. NOTSOFAR-1의 두 채널 조건 × 4 latency는 기존 16 GB 장비에서 원본 실행 완료. |
 | SPATEX | 저자 실험 `tac_deftan2_mimo_tse/mctatt_logit_mean_fixed4_3090/97.pt`와 배포 출처. Variable 평가에는 논문 당시 inference 명령과 batch·precision 설정. |
 | PhaseCoder | 원래 1.5M 가중치, 학습 완료 Gemma adapter·projector 및 원저자 SFT 데이터. 6M의 LOCATA 판정에는 당시 녹음 명단·speech mask·채점 분모. |
 | DiCoW | 논문 실행의 sampler, rank, 마지막 batch 구성 자료. |
@@ -22,7 +22,7 @@ SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub �
 | 필요한 자산 | 영향 | 최소 조치와 재개 위치 |
 |---|---|---|
 | CALLHOME Part 2, DIHARD II/III, REPERE, Ego4D, Mixer 6 및 LS-EEND 모의 혼합의 원본 음성 | corpus별 Community-1, DiariZen, Nemotron, LS-EEND, Dixtral 조건 | 승인된 라이선스 파일과 원래 split 제공. [접근 원장](evidence/ACCESS.md)의 조건 ID를 [조건별 명령](FINAL_REPRODUCTION_LEDGER.csv)의 original_commands에 대응 |
-| 원본 고메모리 CUDA batch용 GPU | Nemotron 공개 6 corpus × 4 latency | 24 GB 이상 승인 장비에서 해당 조건의 native_command 사용. [원본 실행 명령](audit/final-20261206/nemo/A/trace.json) |
+| 원본 고메모리 CUDA batch용 GPU | AMI SDM·MHM 및 AliMeeting Far·Near의 16개 조건에서 최대 묶음의 직접 대조. 등록된 전체 24조건 새 장비 시험도 같은 장비를 사용 | 현재 16 GB 경로로 연구 추론과 평가는 계속할 수 있다. 승인 장비 확보 시 `python3 -IB audit/nemo-phase-followup/card-gpu/launch.py run --gpu 0 --output /path/to/new-results`. [16 GB 원본 실행 8조건](audit/resolution-20261207/nemo-vram.json) · [장비 조건·원본 명령](audit/nemo-phase-followup/card-gpu/README.md) |
 | 저자 fixed-4 97.pt와 출처 | SPATEX fixed-4 가중치를 사용하는 Table 3 및 Figure 2 | 저자 배포 경로·hash 수령 후 모델 및 config 검산. [가중치·시험셋 명세](audit/completion-20261203/spatex/author-release.json) |
 | 저자 1.5M checkpoint, RSL/LOCATA frame manifest 및 scoring | PhaseCoder Table 1의 7조건 중 해당 크기·셋 | 배포 commit과 체크포인트, 유효 프레임·no-output 집계 규칙 제공. [동일 예측 분모 분해](audit/final-20261206/locata-populations.json) |
 | 원저자 Gemma SFT·projector·LoRA·평가 script와 manifest | 126조건 외부 Table 3의 24셀 | 저자 asset 제공 후 [공식 셀 정의](research_baseline/paper_faithful/GEMMA_TABLE3_20261203.csv)로 대조 |

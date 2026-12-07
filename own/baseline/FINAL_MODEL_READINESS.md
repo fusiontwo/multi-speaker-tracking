@@ -8,7 +8,7 @@
 | DiariZen | 예 | 완료 | 승인 조건, 2·4-speaker powerset | 예 | 미완 | 단일채널 RTTM. AISHELL-4의 repeatable SoX 입력에서 두 모델 모두 설치 간 20/20 RTTM 바이트 일치. 논문 당시 PCM 미확인 |
 | DiCoW v3.3 | 예 | 완료 | 승인 oracle/estimated 경로 | 예 | 미완 | 시간·화자별 ASR. Plaza에서 연구용 마스크·decoder 개입 후 594/594토큰 일치. 논문 batch 명세 미확인 |
 | Dixtral_QA | 예 | 완료 | 승인 cpWER 경로 | 예 | 미완 | 등록한 LibriSpeechMix 조건. 긴 요약·QA 공식 채점 미검증 |
-| Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA batching의 성능 미검증 |
+| Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA 배치는 NOTSOFAR-1 SC·MHM의 8조건에서 실행했다. AMI·AliMeeting 16조건에서 최대 묶음의 원본 CUDA 출력 대조가 남았다. [실행 증빙](audit/resolution-20261207/nemo-vram.json) |
 | LS-EEND | 예 | 완료 | 공개 AMI 체크포인트와 공식 scorer | 승인 조건 0개 | 미완 | 8 kHz diarization. AMI 및 oracle SAD의 DER 불일치 |
 | SPATEX | 예 | 부분 | variable-array epoch 85 | 승인 조건 0개 | 미완 | 주어진 배열·방위의 목표 파형. fixed-4 조용한 화자 추출 미검증 |
 | PhaseCoder | 예 | 부분 | 공개 6M RAW encoder | 승인 조건 0개 | 미완 | 3–8채널 방위 및 무출력 프레임. 1.5M·Gemma 전체 시스템 미검증 |

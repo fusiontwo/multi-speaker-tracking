@@ -10,7 +10,7 @@
 | DiariZen | `python3 tools/reproduce.py diarizen --dry-run` | dscore, collar 0, overlap 포함. 2/4-speaker 환경을 개별 실행 |
 | DiCoW | `python3 tools/reproduce.py dicow --dry-run` | oracle/estimated 각각 해당 cutset, meeteval tcpWER |
 | Dixtral | `python3 tools/reproduce.py dixtral --dry-run` | LibriSpeechMix cpWER. NSF의 요약 및 QA protocol 미확인 |
-| Nemotron-3 | `python3 tools/run_nemo_latencies.py sdm --latencies 0.32` | 전체 latency 및 corpus별 원본 명령은 manifest의 command.json. 원본 CUDA batch에는 더 큰 GPU 필요 |
+| Nemotron-3 | `python3 tools/run_nemo_latencies.py sdm --latencies 0.32 --stack cu13` | 16 GB에서 AMI·AliMeeting 평가 가능. 원본 명령 그대로 실행할 때의 메모리와 검증 범위는 아래 표 참조 |
 | LS-EEND | `PYTHONPATH="$PWD/.artifacts/env/lseend-lightning-overlay" .artifacts/env/lseend/bin/python recipes/lseend_official_test_step.py --split dev --full --output .artifacts/outputs/new-lseend-native-dev` | 원본 AMI 설정·SAD 적용 경로와 대응시켜 DER 검산 |
 | SPATEX | `python3 -IB audit/final-20261206/resume.py spx6 --minutes 240` | 기존 공통 예산 진단 재개. 공식 fixed-4 진입은 등록한 Gate 통과 후. 공개 variable 평가 명령은 조건 원장의 original_commands |
 | PhaseCoder | `python3 -IB audit/final-20261206/resume.py gemma6 --minutes 180` | T1-first resume.pt의 LoRA, projector, Adam, RNG, 샘플 순서를 복원. 6M LOCATA 또는 1.5M G4/G5의 공식 평가를 대신할 수 없음 |
@@ -31,6 +31,24 @@ python3 -m research_baseline.inference phasecoder array8-16k.wav angles.csv --ge
 ```
 
 DiCoW와 Dixtral의 RTTM recording ID는 WAV 파일의 stem과 같아야 한다. 배열 JSON의 mic_xyz는 파형 채널 순서의 미터 좌표다. PhaseCoder RAW는 16 kHz로 준비한 3–8채널 파일을 받고 UMA16 직접 선택은 지정한 3–8개 하드웨어 채널과 그 순서를 사용한다. 출력은 250 ms 프레임, 클래스 37은 무출력이다. SPATEX의 CLI는 2–8채널이며 +y에서 +x로 향하는 방위각을 도 단위로 받는다. 9·10채널 공개 시험은 별도 공식 모델 설정을 사용한다.
+
+### Nemotron의 16 GB 실행
+
+| 입력과 실행 방식 | 관측 VRAM | 검증 범위 |
+|---|---:|---|
+| 단일 회의, 위 공통 CLI | 약 1.5 GiB | AMI 한 스트림 실행 시 프로세스 사용량 |
+| AMI SDM 16회의, 전처리 묶음 3,000초 | 5.62 GiB | 30.4초 latency, cu13 전체 실행 중 PyTorch 최대 할당량 |
+| 같은 AMI 16회의, 전처리 묶음 36,000초, 메모리 절약 구현 | 13.89 GiB | 30.4초 latency, cu13. 원본과 같은 묶음·순서·정밀도 유지 |
+| NOTSOFAR-1 SC·MHM 각 160녹음, 원본 기본 설정 | 9.06–9.07 GiB | 2채널 조건 × 4 latency × 2설치의 저장된 16회 실행을 확인 |
+
+AMI 원본 전처리는 가장 긴 첫 12개 회의의 STFT를 함께 계산한다. 이 단계의 측정 피크는 21.444 GiB였으며 target을 포함한 원본 예상치는 21.506 GiB다. 메모리 절약 구현은 대기 중인 파형을 호스트에 두고 전처리 임시 버퍼를 먼저 해제한다. NOTSOFAR-1 SC는 두 설치의 30.4초와 1.04초에서 녹음당 posterior가 원본과 일치했다. 이번에 해당 네 실행의 RTTM 640개와 점수를 직접 재대조했다. AMI·AliMeeting의 가장 큰 묶음에는 전체 원본 CUDA 출력을 직접 대조할 24 GB급 장비가 필요하다. [VRAM·출력 검증](audit/resolution-20261207/nemo-vram.json) · [연산별 대조 범위](evidence/inputs/nemotron-patch-diff-table-20261202.md) · [원본 측정과 예상치](audit/nemotron-strict-analysis-20261201/out/memory_decomposition.json)
+
+아래 첫 명령은 CPU에서 기존 증빙을 검산한다. 두 번째는 AMI SDM의 16 GB 실행 명령이다. 완료한 점수가 있으면 기존 실행을 유지하고, 새 추론이 필요하면 공유 GPU가 빌 때까지 기다린다. 모델 배치 크기는 32이며 전처리 시간 예산만 3,000초로 설정한다.
+
+```bash
+python3 -IB audit/resolution-20261207/nemo_vram.py
+python3 tools/run_nemo_latencies.py sdm --latencies 30.4 --stack cu13
+```
 
 ```bash
 python3 -IB audit/resolution-20261207/build_ledger.py
