@@ -61,7 +61,7 @@ def run_cross(full=False):
 
 
 def inverse(precision):
-    options = ["--amp"] if precision == "cuda-amp" else []
+    options = ["--amp","--release-scorer"] if precision == "cuda-amp" else []
     gpu = [*dispatch.LOCK, "env", "TORIO_USE_FFMPEG_VERSION=5", "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
            "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1", ".artifacts/env/spatex-gpu/bin/python",
            "-IB", str(here/"spatex_inverse.py"), "cuda", *options]

@@ -28,6 +28,13 @@ def summarize(folder):
                 b1_ditd_us=mean(s["b1"][mode]["ditd_us"] for s in scenes.values()),
                 batch_ditd_us=mean(s["batched"][mode]["ditd_us"] for s in scenes.values()),
                 waveform_max_abs=max(s["waveform_max_abs_b1_vs_group"][mode] for s in scenes.values()))
+            measured = [s for s in scenes.values() if "release_ditd_us" in s["b1"][mode]]
+            if measured:
+                report[mode]["release_scoring"] = dict(scenes=len(measured),
+                    b1_us=mean(s["b1"][mode]["release_ditd_us"] for s in measured),
+                    batch_us=mean(s["batched"][mode]["release_ditd_us"] for s in measured),
+                    largest_difference_from_signed_lag_score_us=max(abs(s[key][mode]["release_ditd_us"]-s[key][mode]["ditd_us"])
+                        for s in measured for key in ("b1","batched")))
         if len(scenes) == 500:
             assert set(scenes) == {f"{i:06}" for i in range(500)}
         result[subset] = dict(scenes=len(scenes), **report)

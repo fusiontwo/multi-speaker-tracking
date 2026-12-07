@@ -16,6 +16,7 @@ import batch_eight as release
 parser = argparse.ArgumentParser()
 parser.add_argument("device", choices=("cpu", "cuda"))
 parser.add_argument("--amp", action="store_true")
+parser.add_argument("--release-scorer", action="store_true", help="also run the published per-pair torch dITD function")
 parser.add_argument("--groups", type=int, default=63, help="Number of eight-scene groups from each complete 500-scene manifest")
 args = parser.parse_args()
 assert 1 <= args.groups <= 63 and (not args.amp or args.device == "cuda")
@@ -50,6 +51,11 @@ def infer(model, items):
     with torch.inference_mode(), torch.autocast(args.device, enabled=args.amp), patch.object(torch, "istft", paired):
         wave = model(mix, None, en, cue, mic_mask=mask, mic_xyz=xyz)
     assert len(projected) == 1 and torch.isfinite(wave).all() and torch.isfinite(projected[0]).all()
+    release_scores = {}
+    if args.release_scorer:
+        for name, estimate in (("native",wave),("projected",projected[0])):
+            release_scores[name] = release._spatial_metric_values(
+                release.itd_gccphat, estimate.float(), target.float(), mask, release.score.FS)
     ret = []
     for i, info in enumerate(meta):
         active = mask[i].bool()
@@ -62,6 +68,8 @@ def infer(model, items):
             ests[name] = dict(lag=lag.tolist(), tie_count=int(ties.sum()),
                               ditd_us=float(125 * np.abs(lag - target_lag).mean()),
                               waveform_sha256=hashlib.sha256(x.tobytes()).hexdigest())
+            if release_scores:
+                ests[name]["release_ditd_us"] = release_scores[name][i]
         ret.append((dict(uid=str(info["sample_id"]).zfill(6), active_channels=int(active.sum()),
                          truth=target_lag.tolist(), **ests), audio[1], audio[2]))
     return ret
@@ -78,9 +86,11 @@ def evaluate(subset):
     model = None
     for start in range(0,min(8 * args.groups, len(ds)),8):
         output = dest / f"{subset}-{start:03d}.json"
-        if output.exists():
-            assert [r["uid"] for r in json.loads(output.read_text())["scenes"]] == ds.indices[start:start + 8]
-            continue
+        previous = json.loads(output.read_text()) if output.exists() else None
+        if previous:
+            assert [r["uid"] for r in previous["scenes"]] == ds.indices[start:start + 8]
+            if not args.release_scorer or "release_ditd_us" in previous["scenes"][0]["b1"]["native"]:
+                continue
         if model is None:
             model = release.load_model(str(cfg), str(release.score.TREE / "checkpoints/spatex_variable.pt"), args.device).eval()
         items = [ds[i] for i in range(start,min(start + 8, len(ds)))]
@@ -94,6 +104,15 @@ def evaluate(subset):
             results.append(dict(uid=single[0]["uid"], b1=single[0], batched=group[0],
                                 waveform_max_abs_b1_vs_group={k:float(np.max(abs(single[j]-group[j])))
                                     for k,j in (("native",1),("projected",2))}))
+        if previous:
+            # Verify all pre-existing waveforms and signed lags before adding the release scores.
+            import copy
+            prior_fields = copy.deepcopy(results)
+            for scene in prior_fields:
+                for batch in ("b1","batched"):
+                    for variant in ("native","projected"):
+                        del scene[batch][variant]["release_ditd_us"]
+            assert previous["scenes"] == prior_fields
         tmp=output.with_suffix(".pending")
         tmp.write_text(json.dumps(dict(subset=subset,batch=len(items),scenes=results,torch=str(torch.__version__),
                                        cuda=torch.version.cuda,precision=dest.name,config=str(cfg),

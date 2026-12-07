@@ -68,13 +68,13 @@ def observe(view):
                 with ExitStack() as handlers:
                     if match and os.environ.get("DICOW_LINEAR_PROBE"):
                         variant=os.environ["DICOW_LINEAR_PROBE"]
-                        assert variant in ("native","per_speaker")
+                        assert variant in ("native","per_speaker","cross_attention","cross_and_linear")
                         group_size=values["generation_config"].num_beams
                         assert group_size==5
                         target_window.update(beam_group_size=group_size,linear_mode=variant,linear_calls=[])
                         def instrument(layer_name,original):
                             def call(x):
-                                split=(variant=="per_speaker" and x.ndim==3 and x.shape[0]>group_size
+                                split=(variant in ("per_speaker","cross_and_linear") and x.ndim==3 and x.shape[0]>group_size
                                        and x.shape[0]%group_size==0)
                                 out=torch.cat([original(z) for z in x.split(group_size)],0) if split else original(x)
                                 if not target_window["steps"]:
@@ -82,6 +82,40 @@ def observe(view):
                                         split=split,input_sha256=sha(x[0]),output_sha256=sha(out[0])))
                                 return out
                             return call
+                        if variant in ("cross_attention","cross_and_linear"):
+                            from transformers.models.whisper import modeling_whisper as whisper
+                            cross={m for n,m in model.named_modules() if n.endswith(".encoder_attn") and ".decoder." in n}
+                            assert cross and all(isinstance(m,whisper.WhisperAttention) for m in cross)
+                            target_window["cross_attention_calls"]=[]
+                            def grouped_attention(fn,backend):
+                                def apply(module,q,k,v,mask,**opts):
+                                    if module not in cross or q.shape[0]<=group_size:
+                                        return fn(module,q,k,v,mask,**opts)
+                                    assert q.shape[0]==k.shape[0]==v.shape[0] and q.shape[0]%group_size==0
+                                    assert not opts.get("output_attentions") and opts.get("head_mask") is None
+                                    outputs=[];weights=[]
+                                    for off in range(0,q.shape[0],group_size):
+                                        ix=slice(off,off+group_size)
+                                        subset=mask
+                                        if mask is not None and mask.shape[0]!=1:
+                                            assert mask.shape[0]==q.shape[0]
+                                            subset=mask[ix]
+                                        value,w=fn(module,q[ix],k[ix],v[ix],subset,**opts)
+                                        outputs.append(value)
+                                        if w is not None:weights.append(w)
+                                    if not target_window["steps"]:
+                                        target_window["cross_attention_calls"].append(dict(backend=backend,
+                                            q=sha(q[0]),k=sha(k[0]),v=sha(v[0]),mask=sha(mask[0]) if mask is not None else None,
+                                            output=sha(outputs[0][0])))
+                                    return torch.cat(outputs,0),torch.cat(weights,0) if weights else None
+                                return apply
+                            interface=whisper.ALL_ATTENTION_FUNCTIONS
+                            class GroupedInterfaces:
+                                def __getitem__(self,key):
+                                    return grouped_attention(interface[key],key)
+                            handlers.enter_context(patch.object(whisper,"ALL_ATTENTION_FUNCTIONS",GroupedInterfaces()))
+                            handlers.enter_context(patch.object(whisper,"eager_attention_forward",grouped_attention(
+                                whisper.eager_attention_forward,"eager")))
                         for name,module in model.named_modules():
                             if isinstance(module,torch.nn.Linear) and ("decoder." in name or name.endswith("proj_out")):
                                 handlers.enter_context(patch.object(module,"forward",instrument(name,module.forward)))
@@ -164,7 +198,7 @@ def main():
     import direct
     tree,_,_=direct.install("b")
     variant=os.environ.get("DICOW_LINEAR_PROBE")
-    for view in (("pair",) if variant=="per_speaker" else ("single","pair") if variant else views):
+    for view in (("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear") else ("single","pair") if variant else views):
         folder=(here/"dicow-decoder"/variant/view) if variant else here/"dicow-prefix"/view
         if os.environ.get("DICOW_FORCE_WINDOW")=="1":
             if (folder/"forced-window.json").exists():continue
