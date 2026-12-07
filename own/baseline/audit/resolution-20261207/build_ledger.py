@@ -69,6 +69,10 @@ def main():
                            if released_spatex else
                            "released 6M RAW; speech frames with a direction, averaged per recording; "
                            "paper recording list, validity mask and aggregation unverified")
+        if cid == "nemotron-302d0ae782bd5f43":
+            measured_evidence += ["audit/resolution-20261207/"+name for name in
+                ("nemo-full-comparison.json","nemo-full-rttm.json","nemo-threshold.json")]
+            measurement += "; separate controlled 16 GiB run in evidence (excluded from Strict values)"
         if condition["model"] == "dicow" and cid not in bound:
             nsl = condition["dataset"].startswith("NOTSOFAR")
             stage = "oracle" if condition["condition"].startswith("oracle") else "diar"

@@ -43,12 +43,12 @@ def continue_job(name, receipt, command, minutes):
 
 if __name__ == "__main__":
     jobs = [
-        ("c1", root/"audit/diarizen-v2-followup/full-meeting/complete.json",
-         ["python3","-IB","audit/final-20261206/resume.py","c1","--minutes","180"],180),
         ("c2", here/"lseend-long-cli.json",
          ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","5400","cpu",
           "taskset","-c","6,7","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1",
           ".artifacts/env/lseend/bin/python","-IB",str(here/"lseend_long_cli.py")],90),
+        ("c1", root/"audit/diarizen-v2-followup/full-meeting/complete.json",
+         ["python3","-IB","audit/final-20261206/resume.py","c1","--minutes","180"],180),
         ("c2", here/"community-cross/complete.json",
          ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","7200","cpu",
           "taskset","-c","8,9","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=1",

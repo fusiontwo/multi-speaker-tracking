@@ -148,7 +148,9 @@ def main():
         (resume_receipt, ("stft6",20,[*dispatch.LOCK,"env","TORIO_USE_FFMPEG_VERSION=5","OMP_NUM_THREADS=1",
           "OPENBLAS_NUM_THREADS=1","PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",".artifacts/env/spatex-gpu/bin/python",
           "-IB",str(here/"spatex_inverse_patch.py"),"cuda"],here/"spatex-inverse-patch-cuda.json")),
-        (dix_chunks, ()), (run_cross,()), (inverse,("cuda-fp32",)), (gemma,(2000,)),
+        (dix_chunks, ()),
+        (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh")],here/"dicow-full/comparison.json")),
+        (run_cross,()), (inverse,("cuda-fp32",)), (gemma,(2000,)),
         (run_speech_control,()), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:

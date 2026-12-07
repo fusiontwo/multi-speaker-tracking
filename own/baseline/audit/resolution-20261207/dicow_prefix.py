@@ -40,7 +40,8 @@ def observe(view):
 
     step=CustomTrainer.prediction_step
     target_window={}
-    targeted=os.environ.get("DICOW_FORCE_WINDOW")=="1"
+    full_decoder=os.environ.get("DICOW_FULL_DECODER")=="1"
+    targeted=os.environ.get("DICOW_FORCE_WINDOW")=="1" or full_decoder
     def capture(trainer,model,inputs,*a,**kw):
         if view=="padded_single":
             # Apply the original collator to the real pair, then decode its target row alone.
@@ -66,18 +67,19 @@ def observe(view):
                     target_window.update(prompt=prompt[0].tolist(),seek=11484,
                                          features_sha256=sha(values["segment_input"][0]),steps=[])
                 with ExitStack() as handlers:
-                    if match and os.environ.get("DICOW_LINEAR_PROBE"):
+                    if (match or full_decoder) and os.environ.get("DICOW_LINEAR_PROBE"):
                         variant=os.environ["DICOW_LINEAR_PROBE"]
                         assert variant in ("native","per_speaker","cross_attention","cross_and_linear")
                         group_size=values["generation_config"].num_beams
                         assert group_size==5
-                        target_window.update(beam_group_size=group_size,linear_mode=variant,linear_calls=[])
+                        if match:
+                            target_window.update(beam_group_size=group_size,linear_mode=variant,linear_calls=[])
                         def instrument(layer_name,original):
                             def call(x):
                                 split=(variant in ("per_speaker","cross_and_linear") and x.ndim==3 and x.shape[0]>group_size
                                        and x.shape[0]%group_size==0)
                                 out=torch.cat([original(z) for z in x.split(group_size)],0) if split else original(x)
-                                if not target_window["steps"]:
+                                if match and not target_window["steps"]:
                                     target_window["linear_calls"].append(dict(name=layer_name,shape=list(x.shape),
                                         split=split,input_sha256=sha(x[0]),output_sha256=sha(out[0])))
                                 return out
@@ -86,7 +88,8 @@ def observe(view):
                             from transformers.models.whisper import modeling_whisper as whisper
                             cross={m for n,m in model.named_modules() if n.endswith(".encoder_attn") and ".decoder." in n}
                             assert cross and all(isinstance(m,whisper.WhisperAttention) for m in cross)
-                            target_window["cross_attention_calls"]=[]
+                            if match:
+                                target_window["cross_attention_calls"]=[]
                             def grouped_attention(fn,backend):
                                 def apply(module,q,k,v,mask,**opts):
                                     if module not in cross or q.shape[0]<=group_size:
@@ -103,7 +106,7 @@ def observe(view):
                                         value,w=fn(module,q[ix],k[ix],v[ix],subset,**opts)
                                         outputs.append(value)
                                         if w is not None:weights.append(w)
-                                    if not target_window["steps"]:
+                                    if match and not target_window["steps"]:
                                         target_window["cross_attention_calls"].append(dict(backend=backend,
                                             q=sha(q[0]),k=sha(k[0]),v=sha(v[0]),mask=sha(mask[0]) if mask is not None else None,
                                             output=sha(outputs[0][0])))
@@ -123,7 +126,8 @@ def observe(view):
                 if match:
                     target_window["selected_tokens"]=result[0][0].tolist()
                     Path("forced-window.json").write_text(json.dumps(target_window))
-                    raise SystemExit(0)
+                    if not full_decoder:
+                        raise SystemExit(0)
                 return result
             model.generate_with_fallback=window
         original=model._fix_timestamps_from_segmentation
@@ -137,6 +141,17 @@ def observe(view):
         model._fix_timestamps_from_segmentation=record_segments
         loss,tokens,labels=step(trainer,model,inputs,*a,**kw)
         sequence=tokens[0].detach().cpu().tolist()
+        if full_decoder:
+            raw = tokens.detach().cpu().tolist()
+            finished = []
+            eos = model.generation_config.eos_token_id
+            end_ids = set(eos if isinstance(eos,list) else [eos])
+            for row in raw:
+                end = next((n+1 for n,v in enumerate(row) if v in end_ids),len(row))
+                finished.append(row[:end])
+            Path("full-tokens.json").write_text(json.dumps(dict(target=target["target"],partner=target["partner"],
+                tokenizer_eos=sorted(end_ids),tokens=finished)))
+            return loss,tokens,labels
         if view in ("single","pair"):
             assert sequence[:idx+1]==target["raw_tokens"][view][:idx+1]
         Path("decision.json").write_text(json.dumps(dict(target=target["target"],token=sequence[idx],prefix_equal=sequence[:idx]==prefix,
@@ -146,6 +161,8 @@ def observe(view):
     CustomTrainer.prediction_step=capture
     native=LogitsProcessorList.__call__
     def observe_scores(self,ids,scores,**kw):
+        if full_decoder and not target_window:
+            return native(self,ids,scores,**kw)
         if targeted:
             context=sys._getframe(1).f_locals
             if target_window and ids.shape[-1]==len(target_window["prompt"]):
@@ -200,7 +217,10 @@ def main():
     variant=os.environ.get("DICOW_LINEAR_PROBE")
     for view in (("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear") else ("single","pair") if variant else views):
         folder=(here/"dicow-decoder"/variant/view) if variant else here/"dicow-prefix"/view
-        if os.environ.get("DICOW_FORCE_WINDOW")=="1":
+        if os.environ.get("DICOW_FULL_DECODER")=="1":
+            folder=here/"dicow-full"/variant/view
+            if (folder/"full-tokens.json").exists() and any(folder.rglob("tcp_wer_hyp.json")):continue
+        elif os.environ.get("DICOW_FORCE_WINDOW")=="1":
             if (folder/"forced-window.json").exists():continue
         elif (folder/"decision.json").exists() and (folder/"native-segments.json").exists():continue
         folder.mkdir(parents=True,exist_ok=True)

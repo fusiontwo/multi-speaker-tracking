@@ -1,0 +1,38 @@
+{
+ "recording": "EN2002c",
+ "seconds": 2972.256,
+ "input_sha256": "47482618d16008f09d328f0b66bf3a79be61b3143d7b1dee0fc0b5c1c271f440",
+ "native_posterior_sha256": "0425e32074f430ddded3e3df8e5c9bfe3fa6207dad8bf0139bc133adb62cf2fd",
+ "native_frames": 29723,
+ "byte_equal": true,
+ "native_rttm_sha256": "c714892e73fb937b2410f0291c3c2c7aea95d35b80de801bac461900ba15d2dc",
+ "cli_rttm_sha256": "c714892e73fb937b2410f0291c3c2c7aea95d35b80de801bac461900ba15d2dc",
+ "turns": 1250,
+ "unique_native_turns_only": 0,
+ "unique_cli_turns_only": 0,
+ "elapsed_seconds": 67.3,
+ "peak_rss_kib": 1091100,
+ "raw_sha256": "a057708b3adb553f709fcde97d2af8e0455076bc3f88c250975227433d6e0270",
+ "render_command": [
+  "ffmpeg",
+  "-nostdin",
+  "-loglevel",
+  "error",
+  "-i",
+  "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/data/ami/ihm/EN2002c.Mix-Headset.wav",
+  "-af",
+  "aresample=8000:resampler=soxr",
+  "-c:a",
+  "pcm_s16le",
+  "EN2002c.wav"
+ ],
+ "command": [
+  "python3",
+  "-Bm",
+  "research_baseline.inference",
+  "lseend",
+  "EN2002c.wav",
+  "EN2002c.rttm",
+  "--streaming"
+ ]
+}

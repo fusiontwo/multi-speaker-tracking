@@ -14,7 +14,10 @@ art = root / ".artifacts"
 
 def digest(path):
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream,"sha256").hexdigest()
+        h = hashlib.sha256()
+        for block in iter(lambda:stream.read(1048576),b""):
+            h.update(block)
+        return h.hexdigest()
 
 
 def verify():

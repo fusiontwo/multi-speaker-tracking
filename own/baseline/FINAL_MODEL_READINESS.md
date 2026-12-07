@@ -27,3 +27,5 @@ Gemma Table 3의 요구 분모는 spatial SFT 24셀이다. 같은 표에 실린 
 공개 PhaseCoder 6M의 3·4·5·6·7·8채널 입력을 같은 LOCATA 원음에서 좌표와 함께 선택했다. 공통 CLI와 공식 함수의 전체 150개 프레임 판정과 시간이 일치했다. 채널 수 순으로 25프레임 중 0·8·6·4·8·2개에서 방위를 출력했다. 기존 8채널 CSV의 SHA-256도 일치했다. [채널별 전수 대조](audit/resolution-20261207/phase-array-cli.json)
 
 16 kHz UMA16 실녹음에서 3·5·8개 마이크를 비연속 순서로 선택해 PhaseCoder CLI에 직접 전달했다. 동일 물리 채널을 PCM에서 먼저 선택한 WAV와 각 8프레임의 CSV가 바이트 단위로 일치했다. 2개와 9개를 요청하면 입력 오류를 반환했다. [녹음·채널 순서·출력 해시](audit/resolution-20261207/phase-uma-subsets.json)
+
+LS-EEND 공통 CLI의 recurrent 경로로 49분 32.256초의 AMI EN2002c 전체 녹음을 처리했다. 원본 두 대역폭 파일의 해시를 검증했고, 29,723프레임 원래 posterior에서 만든 1,250개 구간의 RTTM과 CLI 결과가 바이트 단위로 일치했다. 이 호스트 CPU에서 67.30초, peak RSS 1,091,100 KiB였다. 이 검증의 기준은 공개 recurrent decoder의 원래 출력이다. [장시간 실측](audit/resolution-20261207/lseend-long-cli.json)
