@@ -37,12 +37,39 @@ def observe(view):
     local_datasets.LhotseLongFormDataset=Cuts
 
     step=CustomTrainer.prediction_step
+    target_window={}
+    targeted=os.environ.get("DICOW_FORCE_WINDOW")=="1"
     def capture(trainer,model,inputs,*a,**kw):
         if view=="padded_single":
             # Apply the original collator to the real pair, then decode its target row alone.
             for k,v in list(inputs.items()):
                 if hasattr(v,"shape") and v.ndim and v.shape[0]==2 or isinstance(v,(list,tuple)) and len(v)==2:
                     inputs[k]=v[:1]
+        if targeted:
+            import inspect
+            fallback=model.generate_with_fallback
+            signature=inspect.signature(fallback)
+            def window(*a,**kw):
+                values=signature.bind(*a,**kw).arguments
+                rows=values["batch_idx_map"]
+                seek=values["seek"]
+                match=int(rows[0])==0 and int(seek[0])==11484
+                target_window.clear()
+                if match:
+                    prompt=values["decoder_input_ids"]
+                    # This is the actual prefix explicitly forced by the native long-form driver.
+                    assert prompt[0].tolist()==[50258,50259,50360]
+                    def sha(v):
+                        return hashlib.sha256(v.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
+                    target_window.update(prompt=prompt[0].tolist(),seek=11484,
+                                         features_sha256=sha(values["segment_input"][0]),steps=[])
+                result=fallback(*a,**kw)
+                if match:
+                    target_window["selected_tokens"]=result[0][0].tolist()
+                    Path("forced-window.json").write_text(json.dumps(target_window))
+                    raise SystemExit(0)
+                return result
+            model.generate_with_fallback=window
         original=model._fix_timestamps_from_segmentation
         def record_segments(output):
             records=[]
@@ -63,6 +90,20 @@ def observe(view):
     CustomTrainer.prediction_step=capture
     native=LogitsProcessorList.__call__
     def observe_scores(self,ids,scores,**kw):
+        if targeted:
+            context=sys._getframe(1).f_locals
+            if target_window and ids.shape[-1]==len(target_window["prompt"]):
+                margin_ids=[50377,50378]
+                raw=context["logits"][0,margin_ids].tolist()
+                initial=scores[0,margin_ids].tolist()
+                processed=native(self,ids,scores,**kw)
+                encoder=context["model_inputs"]["encoder_outputs"].last_hidden_state[0]
+                raw_encoder=encoder.detach().contiguous().view(torch.uint8).cpu().numpy()
+                target_window["steps"].append(dict(prefix=ids[0].tolist(),timestamp_ids=margin_ids,
+                    raw=raw,logp=initial,processed=processed[0,margin_ids].tolist(),
+                    encoder_sha256=hashlib.sha256(raw_encoder.tobytes()).hexdigest()))
+                return processed
+            return native(self,ids,scores,**kw)
         # Long-form generation re-tokenizes global timestamps after beam decoding.
         # Timestamp IDs in a window may differ from their final global representations.
         lookup=torch.where((ids[:,-1]>=50364) | (ids[:,-1]==prefix[-2]))[0].tolist()
@@ -102,7 +143,9 @@ def main():
     tree,_,_=direct.install("b")
     for view in views:
         folder=here/"dicow-prefix"/view
-        if (folder/"decision.json").exists() and (folder/"native-segments.json").exists():continue
+        if os.environ.get("DICOW_FORCE_WINDOW")=="1":
+            if (folder/"forced-window.json").exists():continue
+        elif (folder/"decision.json").exists() and (folder/"native-segments.json").exists():continue
         folder.mkdir(parents=True,exist_ok=True)
         environment=direct.environment(tree,"b",folder)
         with tempfile.TemporaryDirectory(prefix="dcP-") as tmp,(folder/"decode.log").open("w") as log:
