@@ -3,6 +3,7 @@ import csv
 import json
 import math
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -111,6 +112,30 @@ class InferenceSmoke(unittest.TestCase):
         out.write_text("existing result")
         self.infer("community", self.raw, out, "--uma16-channels", 7, error="already exists")
         self.assertEqual(out.read_text(), "existing result")
+
+    def test_nonfinite_float_wav(self):
+        def make_wav(stem, channels, rate, bits, index, value):
+            encoding = f"f{bits}le"
+            frame = bytearray(channels * (bits // 8))
+            struct.pack_into("<f" if bits == 32 else "<d", frame, index * (bits // 8), value)
+            path = self.work / (stem + ".wav")
+            # Place the invalid frame beyond the first read block.
+            pcm = bytes(len(frame) * 8201) + frame
+            subprocess.run(["ffmpeg", "-v", "error", "-f", encoding, "-ar", str(rate), "-ac",
+                            str(channels), "-i", "-", "-c:a", "pcm_" + encoding, path], input=pcm, check=True)
+            return path
+
+        mono = make_wav("bad-f64", 1, 16000, 64, 0, float("nan"))
+        raw = make_wav("bad-uma", 16, 16000, 32, 4, float("inf"))
+        sad = self.work / "blank.rttm"
+        sad.write_text("")
+        out = self.work / "float-contract.json"
+        options = ("--activity-rttm", sad, "--conditioning", "estimated")
+        self.infer("dicow", mono, out, *options, error="non-finite samples")
+        self.infer("dicow", raw, out, "--uma16-channels", 4, *options, error="non-finite samples")
+        self.assertFalse(out.exists())
+        self.infer("dicow", raw, out, "--uma16-channels", 0, *options)
+        self.assertTrue(out.is_file())
 
     def test_activity_outside_recording(self):
         mono = self.work / "activity-interval.wav"

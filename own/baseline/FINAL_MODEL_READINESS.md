@@ -31,3 +31,5 @@ Gemma Table 3의 요구 분모는 spatial SFT 24셀이다. 같은 표에 실린 
 LS-EEND 공통 CLI의 recurrent 경로로 49분 32.256초의 AMI EN2002c 전체 녹음을 처리했다. 원본 두 대역폭 파일의 해시를 검증했고, 29,723프레임 원래 posterior에서 만든 1,250개 구간의 RTTM과 CLI 결과가 바이트 단위로 일치했다. 이 호스트 CPU에서 67.30초, peak RSS 1,091,100 KiB였다. 이 검증의 기준은 공개 recurrent decoder의 원래 출력이다. [장시간 실측](audit/resolution-20261207/lseend-long-cli.json)
 
 DiCoW의 `--respect-frame-mask`를 실제 독립 AMI 개발 발췌 31.25초에서 공통 CLI로 실행했다. Oracle RTTM의 단일 화자로 전사했으며 최종 timestamp는 31.24초였다. [입력 해시·실행 시간·RSS](audit/resolution-20261207/dicow-mask-recording.json)
+
+공통 CLI에서 실제 부동소수점 WAV의 NaN·무한대를 추론 전에 검사한다. 수정 전에는 NaN이 들어 있는 16 kHz 음성과 빈 추정 RTTM으로 DiCoW가 정상 종료하여 JSON을 게시했다. 수정 후 같은 입력은 오류로 종료했다. 각 모델의 채널 수·표본율을 맞춘 별도 WAV로 8/8 모델 모두 오류와 결과 파일 미생성을 확인했다. UMA16에서 사용하지 않는 채널만 무한대인 경우에는 선택한 정상 채널의 추론이 완료됐다. [모델별 입력 해시와 실제 오류](audit/resolution-20261207/nonfinite-cli.json)

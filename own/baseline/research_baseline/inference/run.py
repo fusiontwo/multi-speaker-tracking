@@ -65,10 +65,35 @@ def arguments():
     return parser.parse_args(argv)
 
 
+def validate_float_samples(path, stream, channels):
+    formats = {"pcm_f32le": "<f4", "pcm_f64le": "<f8", "pcm_f32be": ">f4", "pcm_f64be": ">f8"}
+    dtype = formats.get(stream.get("codec_name"))
+    if dtype is None:
+        return
+    import numpy as np
+
+    # Inspect the source values before resampling or converting them to integer PCM.
+    # Copying the selected audio stream preserves NaNs and infinities in the WAV.
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-map", "0:a:0", "-c:a", "copy", "-f", "data", "-"]
+    count = stream["channels"]
+    frame_bytes = count * np.dtype(dtype).itemsize
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as decode:
+        while raw := decode.stdout.read(8192 * frame_bytes):
+            if len(raw) % frame_bytes:
+                raise ValueError("incomplete floating-point WAV frame")
+            samples = np.frombuffer(raw, dtype=dtype).reshape(-1, count)
+            if channels is not None:
+                samples = samples[:, channels]
+            if not np.isfinite(samples).all():
+                raise ValueError("WAV contains non-finite samples in an input channel")
+        if decode.wait():
+            raise ValueError(f"cannot read floating-point WAV samples from {path}")
+
+
 def prepare_audio(args, work):
     header = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
-        "format=format_name:stream=channels,sample_rate,duration_ts", "-of", "json", args.audio,
+        "format=format_name:stream=codec_name,channels,sample_rate,duration_ts", "-of", "json", args.audio,
     ]))
     if header["format"]["format_name"] != "wav" or not header["streams"]:
         raise ValueError("expected a nonempty WAV")
@@ -88,6 +113,7 @@ def prepare_audio(args, work):
             raise ValueError("SPATEX needs 2–8 selected channels and at least 512 UMA16 samples")
         if args.model == "phasecoder" and not 3 <= len(channels) <= 8:
             raise ValueError("PhaseCoder needs 3–8 selected UMA16 channels")
+        validate_float_samples(args.audio, stream, channels)
         mapping = "|".join(f"c{i}=c{source}" for i, source in enumerate(channels))
         filters = f"pan={len(channels)}c|{mapping}"
         codec = "pcm_s32le"
@@ -109,6 +135,7 @@ def prepare_audio(args, work):
             raise ValueError("PhaseCoder requires a prepared 3–8 channel scene or 3–8 selected UMA16 channels")
     elif count != 1:
         raise ValueError(f"unexpected channel count for {args.model}; supply prepared audio or --uma16-channels")
+    validate_float_samples(args.audio, stream, None)
     return args.audio, count
 
 
