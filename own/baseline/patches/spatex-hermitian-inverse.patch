@@ -1,0 +1,13 @@
+--- a/src/training/network_TACDeFTAN2.py
++++ b/src/training/network_TACDeFTAN2.py
+@@ -427,6 +427,10 @@
+             spec = spec_bm.reshape(b * m, 2, frames, n_freqs)
+         spec = spec.permute(0, 3, 2, 1).type(input.type())
+         istft_input = torch.complex(spec[..., 0], spec[..., 1])
++        # A one-sided C2R transform requires real self-conjugate frequency bins.
++        istft_input.imag[:, 0] = 0
++        if self.win % 2 == 0:
++            istft_input.imag[:, -1] = 0
+         wav = torch.istft(istft_input, n_fft=self.win, hop_length=self.hop,
+                           window=torch.hann_window(self.win).type(input.type()), return_complex=False)
+         output = wav[:, self.hop:-(rest + self.hop)].view(b, m, -1) * mix_std

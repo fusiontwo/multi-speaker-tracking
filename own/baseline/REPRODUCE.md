@@ -75,3 +75,5 @@ SPATEX의 선택 인자 `--attention-groups 4`는 같은 attention 연산의 독
 Gemma의 개발 위치 필드 대조는 `.artifacts/env/dixtral-gpu/bin/python -IB audit/resolution-20261207/gemma_spatial_fields.py`가 현재 T1-first checkpoint에서 실행한다. 저장한 실험에는 실행 당시 checkpoint SHA-256, 원본 embedding·index 해시, 학습·개발 음원 수 및 개발 예측이 있다. 장기 실행기는 `systemctl --user status baseline-resolution-coordinator`에서 확인할 수 있으며, 각 계산은 기존 보호 서비스에서 실행한다.
 
 T4 훈련 질문의 중복 위치 복원은 `.artifacts/env/dixtral-gpu/bin/python -IB audit/resolution-20261207/gemma_question_binding.py`로 확인한다. 훈련용 SFT manifest는 기존 파일을 읽고, 6개 질문의 동일 화자·전사를 보존한 채 Appendix D의 상대 거리 질문을 적용한다. 현재 checkpoint의 sampler 이력에서 이전 노출을 검사한다.
+
+SPATEX 원래 역변환과 DC·Nyquist 교정의 직접 대조는 `.artifacts/env/spatex-gpu/bin/python -IB audit/resolution-20261207/spatex_inverse.py cuda`이다. AMP 대조는 `--amp`를 추가한다. `spatex_inverse_patch.py cpu` 및 `spatex_inverse_patch.py cuda`는 pinned 원본 파일에 별도 패치를 적용한 모델을 로드한다. GPU에서는 실제 평가에서 보존한 projected 출력 hash와 대조한다. Dixtral의 두 마이크 음향 교환은 읽기 전용 가중치 mount에서 `.artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/dixtral_exchange.py`로 재현한다. 각 GPU 명령은 통상 보호 wrapper에서 실행한다.

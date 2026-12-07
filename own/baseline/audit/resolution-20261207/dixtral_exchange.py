@@ -15,7 +15,8 @@ prior=here.parent/"completion-20261203/dixtral"
 folder=Path(json.loads((prior/"result.json").read_bytes())["path"])
 captured=json.loads((folder/"observed-inputs.json").read_bytes())
 returned=[json.loads(s) for s in (folder/"generated.jsonl").read_text().splitlines()]
-result=here/"dixtral-exchange.json"
+chunk_probe = os.environ.get("DIXTRAL_PROBE_CHUNKS") == "1"
+result=here/("dixtral-chunks.json" if chunk_probe else "dixtral-exchange.json")
 
 
 def observe():
@@ -55,29 +56,39 @@ def observe():
         controls={}
         for idx,slot in sides:
             other,target=sides[1-idx]
-            for swapped in (False,True):
+            stride=panels[idx]["input_features"].shape[0]//2
+            assert stride==12
+            variants=[("native",[]),("exchange",list(range(stride)))]
+            if chunk_probe:
+                variants += [(f"only_{chunk:02d}",[chunk]) for chunk in range(stride)]
+            for name,chunks in variants:
                 inputs=dict(kwargs,**panels[idx])
                 inputs["max_new_tokens"]=100
-                if swapped:
+                if chunks:
                     values=inputs["input_features"].clone()
-                    stride=values.shape[0]//2
-                    assert stride==12
-                    values[slot*stride:(slot+1)*stride]=panels[other]["input_features"][target*stride:(target+1)*stride]
+                    for k in chunks:
+                        values[slot*stride+k]=panels[other]["input_features"][target*stride+k]
                     inputs["input_features"]=values
                 with torch.inference_mode():
                     answer=original(model,**inputs)
                 gen=answer[slot,inputs["input_ids"].shape[1]:].tolist()
                 assert len(gen)==100
-                if not swapped:assert gen==native_tokens[idx][:100]
+                if not chunks:assert gen==native_tokens[idx][:100]
                 other_row=1-slot
                 unchanged=answer[other_row,inputs["input_ids"].shape[1]:].tolist()
                 expected=returned[2*idx+other_row]["continuation"][:100]
-                controls[f"{idx}_{'exchange' if swapped else 'native'}"]=dict(
-                    matched_own_first100=gen==native_tokens[idx][:100],
-                    matched_other_first100=gen==native_tokens[other][:100],
-                    unchanged_row_equal=unchanged==expected,
+                assert unchanged==expected
+                control=dict(matched_own_first100=gen==native_tokens[idx][:100],
+                    matched_other_first100=gen==native_tokens[other][:100],unchanged_row_equal=True,
                     matches_plaza_loop_47_to_99=gen[47:]==native_tokens[1][47:100],
                     sha256=hashlib.sha256(np.asarray(gen,dtype="<i8").tobytes()).hexdigest())
+                if chunk_probe:
+                    cycle=native_tokens[1][47:58]
+                    assert cycle*3==native_tokens[1][47:80]
+                    starts=[j for j in range(len(gen)-3*len(cycle)+1) if gen[j:j+3*len(cycle)]==cycle*3]
+                    control.update(exchanged_chunks=chunks,three_plaza_cycles_at=starts[:1],
+                                   first_change=next((i for i,(a,b) in enumerate(zip(gen,native_tokens[idx])) if a!=b),None))
+                controls[f"{idx}_{name}"]=control
         data=dict(source_sha256=hashlib.sha256((folder/"observed-inputs.json").read_bytes()).hexdigest(),
             speakers=captured["native_batches"][:2],differences=differences,
             order="0 is Meetup/Beth row 0, 1 is Plaza/Beth row 1",controls=controls)
