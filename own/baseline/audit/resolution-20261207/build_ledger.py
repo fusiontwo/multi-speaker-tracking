@@ -52,6 +52,23 @@ def main():
         errors = values("absolute_difference_A","absolute_difference_B")
         measurement = "frozen registered measurements"
         measured_evidence = []
+        final_status = condition["frozen_status"]
+        tracks = {row["component_track"] for row in items}
+        released_spatex = tracks == {"released evaluation scenes / variable array"}
+        released_phase = tracks == {"PAPER_FAITHFUL_RAW"} and condition["model"] == "phasecoder"
+        if released_spatex or released_phase:
+            assert final_status == "BLOCKED_ASSET"
+            assert all(row["component_A"] and row["component_B"] for row in items)
+            final_values = values("component_A", "component_B")
+            errors = values("component_abs_difference_A", "component_abs_difference_B")
+            measured_evidence = list(dict.fromkeys(
+                path for row in items for path in row["component_evidence"].split("; ") if path))
+            final_status = "PROTOCOL_UNVERIFIED"
+            measurement = ("released 85.pt; original author evaluation scenes; native A/B; "
+                           "unverified paper batching and post-hoc metric judgments"
+                           if released_spatex else
+                           "released 6M RAW; speech frames with a direction, averaged per recording; "
+                           "paper recording list, validity mask and aggregation unverified")
         if condition["model"] == "dicow" and cid not in bound:
             nsl = condition["dataset"].startswith("NOTSOFAR")
             stage = "oracle" if condition["condition"].startswith("oracle") else "diar"
@@ -71,16 +88,17 @@ def main():
                 measured_evidence.append(str(path.relative_to(ROOT)))
             final_values = json.dumps({"tcpWER_percent": actual})
             errors = json.dumps({"tcpWER_percent": delta})
-            measurement = ("full measured direct run; outside numeric tolerance" if
-                           max(map(Decimal,delta.values())) > Decimal(items[0]["allowed_tolerance"])
-                           else "full measured direct run; numeric match; frozen protocol binding incomplete")
+            outside = max(map(Decimal,delta.values())) > Decimal(items[0]["allowed_tolerance"])
+            final_status = "MISMATCH" if outside else "PROTOCOL_UNVERIFIED"
+            measurement = ("full measured direct run; outside numeric tolerance" if outside else
+                           "full measured direct run; numeric match; frozen protocol binding incomplete")
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
             final_values=final_values, absolute_error=errors, final_measurement_basis=measurement,
             final_measurement_evidence=json.dumps(measured_evidence),
             tolerance=values("allowed_tolerance"), previous_status=condition["frozen_status"],
-            final_status=condition["frozen_status"], registration=distinct("protocol_registration"),
+            final_status=final_status, registration=distinct("protocol_registration"),
             strict_pass_evidence=f"{BINDINGS.relative_to(ROOT)}#{cid}" if cid in bound else "",
             archived_output_rescore=json.dumps(rescores) if rescores else "",
             revision=distinct("source_commit"), checkpoint_revision=distinct("checkpoint_revision"),

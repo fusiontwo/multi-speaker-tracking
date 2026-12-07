@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pyroomacoustics as pra
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pllm_common as C  # noqa: E402
@@ -41,6 +40,7 @@ def load_pool(split):
 
 
 def sample_room(rng):
+    import pyroomacoustics as pra
     while True:
         L = np.array([rng.uniform(3, 10.5), rng.uniform(3, 10.5), rng.uniform(2.5, 5.0)])
         rt60 = float(np.clip(rng.gamma(4.0, 0.47 / 4.0), 0.08, 1.42))
@@ -133,25 +133,31 @@ def t2_truth(cat, P, thr):
     raise KeyError(cat)
 
 
+def t2_question(rng, sc, cat, want_yes):
+    thr = None
+    if 'distance' in cat and cat.startswith('Single'):
+        thr = float(T2_DIST_THR[int(rng.integers(len(T2_DIST_THR)))])
+    elif 'within' in cat or 'outside' in cat:
+        thr = float(T2_ANGLE_THR[int(rng.integers(len(T2_ANGLE_THR)))])
+    if t2_truth(cat, present(sc), thr) != want_yes:
+        return None
+    prompts = C.PROMPTS['T2']['user'][cat]
+    tmpl = prompts[int(rng.integers(len(prompts)))]
+    user = tmpl.replace('{distance}', f'{thr:.1f}' if thr is not None else '').replace(
+        '{angle}', f'{int(thr)}' if thr is not None else '')
+    return dict(task='T2', category=cat, threshold=thr, user=user, answer='yes' if want_yes else 'no')
+
+
 def make_t2(rng, pool, sid, want_yes):
     cats = list(C.PROMPTS['T2']['user'])
     for _ in range(1000):
         cat = cats[int(rng.integers(len(cats)))]
         n_spk = 1 if cat.startswith('Single') else 2
         sc = sample_scene(rng, pool, n_spk, sid)
-        P = present(sc)
-        thr = None
-        if 'distance' in cat and cat.startswith('Single'):
-            thr = float(T2_DIST_THR[int(rng.integers(len(T2_DIST_THR)))])
-        elif 'within' in cat or 'outside' in cat:
-            thr = float(T2_ANGLE_THR[int(rng.integers(len(T2_ANGLE_THR)))])
-        if t2_truth(cat, P, thr) != want_yes:
-            continue
-        tmpl = C.PROMPTS['T2']['user'][cat][int(rng.integers(len(C.PROMPTS['T2']['user'][cat])))]
-        user = tmpl.replace('{distance}', f'{thr:.1f}' if thr is not None else '').replace(
-            '{angle}', f'{int(thr)}' if thr is not None else '')
-        sc['qa'] = [dict(task='T2', category=cat, threshold=thr, user=user, answer='yes' if want_yes else 'no')]
-        return sc
+        question = t2_question(rng, sc, cat, want_yes)
+        if question is not None:
+            sc['qa'] = [question]
+            return sc
     raise RuntimeError('T2 sampling failed')
 
 

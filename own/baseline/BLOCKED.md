@@ -29,7 +29,7 @@ SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub �
 | RAMC RTTM·UEM·시험 목록, MSDWild 파이프라인 revision | 두 시스템 RAMC, Community-1 MSDWild | 저자 채점 구간·release 제공. [RAMC 판본 조사](audit/completion-20261203/diarizen/ramc-external-provenance.json) |
 | 논문 실행과 연결된 AMI 평가 입력 또는 회의별 저자 산출물, DiCoW의 batch 명세, Dixtral 마이크·judge 설정 | 각각 LS-EEND 4조건, DiCoW NOTSOFAR, Dixtral 요약·QA | 기보유 동일 입력 비교·채점과 별개로 당시 공식 프로토콜 증빙 요청. 원장에 각 조건의 재현 명령과 개별 의존성 수록 |
 
-50개 BLOCKED 행은 등록 당시의 상태다. 동일 자료를 공유하는 행을 개별 장비 요청으로 합산하지 않는다. 실패한 개발 Gate, 현재 훈련 진척, 재실행 중인 부분 결과는 외부 자산 의존성에 포함하지 않는다.
+등록 당시 BLOCKED 50행 중 공개 평가셋·공개 가중치로 끝까지 실행한 12행의 현재 상태는 PROTOCOL_UNVERIFIED다. 현재 BLOCKED_ASSET 18행과 BLOCKED_ACCESS 20행이 남는다. 동일 자료를 공유하는 행을 개별 장비 요청으로 합산하지 않는다. 실패한 개발 Gate, 현재 훈련 진척, 재실행 중인 부분 결과는 외부 자산 의존성에 포함하지 않는다.
 
 ## 공통 요청 수와 조건 수
 

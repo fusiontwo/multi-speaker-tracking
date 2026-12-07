@@ -1,6 +1,6 @@
 # 원인 개입 및 독립 검증 기록
 
-기준은 2026-12-07 08:38 KST의 35/126이다. 등록 판정 변경 0건이다. 이 문서는 각 원인이 설명하는 범위, 실제 개입 결과와 남은 연구 문제를 구분한다.
+기준은 2026-12-07 08:38 KST의 35/126이다. 기존 Strict PASS 35건을 보존했다. 현재 실측 상태와 등록 당시 판정은 원장의 별도 열에 있다. 이 문서는 각 원인이 설명하는 범위, 실제 개입 결과와 남은 연구 문제를 구분한다.
 
 | 모델 | 확인된 최초 실패·개입 결과 | 독립 검증·남은 문제 |
 |---|---|---|
@@ -70,3 +70,9 @@ DiCoW의 동일 prefix에서 첫 decoder layer의 self-attention과 cross-attent
 SPATEX에서 훈련 화자와 훈련 방을 그대로 두고 같은 화자의 다른 발화만 쓰면 방향 전환 10/32, quiet-target 12/32였다. 원래 두 발화를 정반대 RIR 위치로 바꾸면 둘 다 0/32였다. 공개 모델은 두 실험 모두 두 지표가 32/32였다. 학습한 고정 배열 모델이 발화와 위치 간의 기존 대응에 의존한다는 대조다. [발화만 변경](audit/resolution-20261207/spatex-crossed-scenes/train_room-train_speech-new_utterance.json) · [위치 교환](audit/resolution-20261207/spatex-crossed-scenes/train_room-train_speech-swapped.json)
 
 DiariZen 동일 PCM의 18번째 회의 M_R003S05C01을 마쳤다. 두 설치의 powerset 확률에는 미세한 차이가 있었지만, 모든 1,455개 chunk의 argmax와 최종 RTTM은 일치했다. 두 환경의 회의 DER는 모두 15.052971931144048%였다. 남은 두 회의는 등록한 순서에서 이어진다. [단계별 대조](audit/diarizen-v2-followup/full-meeting/M_R003S05C01/stages.json) · [점수](audit/diarizen-v2-followup/full-meeting/per-record.tsv)
+
+## 원장의 실측 상태와 등록 판정
+
+공개된 가중치와 평가 입력으로 실제 계산한 SPATEX variable 8조건·PhaseCoder 6M RAW 4조건은 현재 PROTOCOL_UNVERIFIED다. SPATEX는 당시 batch·precision 명세와 사후 공차, PhaseCoder는 frame 모집단·녹음 명단·평균 방식에 제약이 있다. DiCoW 전체 4조건 중 NOTSOFAR oracle은 MISMATCH, 나머지 3조건은 PROTOCOL_UNVERIFIED다. 이전 승인 범위와 동결 판정은 그대로 조회할 수 있다. 현재 상태는 PASS 35, MISMATCH 19, PROVISIONAL 11, PROTOCOL_UNVERIFIED 23, BLOCKED_ASSET 18, BLOCKED_ACCESS 20이다. [126조건 원장](FINAL_REPRODUCTION_LEDGER.csv)
+
+Gemma 로컬 sampler의 `min(pool, requested)`가 Appendix C보다 작은 질문 모집단을 조용히 허용했다. 같은 training scene의 실제 좌표·발화·speaker dropout과 Appendix D 템플릿에서 T2 100개와 T4 2,000개 질문을 복원했다. T2 추가분의 yes/no는 50/50이며 2,500개 장면에 서로 다른 질문 2,500개를 연결했다. 마지막 단계의 T4는 서로 다른 두 발화를 배치한 녹음 3,924개에서 5,000개 질문을 쓴다. 한 녹음에 두 번째 질문을 만드는 경우 다른 공간 단서와 다른 정답을 요구한다. 다섯 단계 모두 원문의 task별 고유 QA 수와 일치하고 현재 checkpoint의 8,568개 호출 이력이 일치한다. 새 질문의 첫 학습은 update 3,505다. 수치 검증 범위는 학습 샘플 구성까지이며, 새 질문을 학습한 이후의 자유 생성 성능은 아직 측정하지 않았다. [수정 전](audit/resolution-20261207/gemma-curriculum-prior.json) · [수정 후](audit/resolution-20261207/gemma-curriculum.json)

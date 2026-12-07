@@ -20,6 +20,7 @@ import gemma_audio_stage as staging
 from counterfactual_train import G, actual, data, install, spatial_error
 import pllm_model as M
 import pllm_train as T
+import pllm_specs as specs
 
 OUT = HERE/'gemma'
 stop = False
@@ -29,13 +30,80 @@ def interrupt(*_):
     stop = True
 
 
+def repair_training_questions(store):
+    repaired = {}
+    for sid, scene in store.scenes.items():
+        for qi, original in enumerate(scene['qa']):
+            question = data.C.unique_training_question(scene,original)
+            if question is not original:
+                scene['qa'][qi] = question
+                repaired[(sid,qi)] = [original,question]
+    return repaired
+
+
+def complete_training_pools(store):
+    """Bind extra Appendix-D QA pairs to existing physical training scenes."""
+    if store.split != 'train':
+        raise ValueError('Curriculum completion requires the training split')
+    stages = T.make_plan(1.)['stages']
+    pools = T.pools(store)
+    rng = np.random.default_rng(T.SEED)
+    additions = {}
+    for task in ('T2', 'T4'):
+        needed = max(stage['paper_samples'].get(task, 0) for stage in stages) - len(pools[task])
+        if needed <= 0:
+            continue
+        # Prefer recordings that have never been queried for this task. A second
+        # T4 question must select a different answer and use a different cue.
+        ids = list(store.scenes)
+        rng.shuffle(ids)
+        queried = {sid for sid, _ in pools[task]}
+        ids.sort(key=lambda sid: sid in queried)
+        added = 0
+        for sid in ids:
+            scene = store.scenes[sid]
+            if len(scene['sources']) != 2:
+                continue
+            old = [q for q in scene['qa'] if q['task'] == task]
+            present = specs.present(scene)
+            if task == 'T2':
+                if old or not present:
+                    continue
+                cats = [c for c in specs.C.PROMPTS['T2']['user'] if c.startswith('Single') == (len(present) == 1)]
+                question = None
+                for cat in rng.permutation(cats):
+                    question = specs.t2_question(rng,scene,str(cat),added%2 == 0)
+                    if question is not None:
+                        break
+                if question is None:
+                    continue
+            else:
+                if old and not present:
+                    continue
+                for _ in range(32):
+                    question = specs.t4_question(rng,scene)
+                    if all(question['category'] != q['category'] and question['answer'] != q['answer'] for q in old):
+                        break
+                else:
+                    continue
+            key = (sid,len(scene['qa']))
+            scene['qa'].append(question)
+            additions[key] = question
+            added += 1
+            if added == needed:
+                break
+        if added != needed:
+            raise ValueError(f'{task}: could only bind {added}/{needed} new training questions')
+    return additions
+
+
 def sampler(store):
     rng=random.Random(T.SEED)
     pools=T.pools(store)
     plan=T.make_plan(1.)
     stages=[]
     for st in plan['stages']:
-        cohort={t:rng.sample(pools[t],min(len(pools[t]),n)) for t,n in st['paper_samples'].items()}
+        cohort={t:rng.sample(pools[t],n) for t,n in st['paper_samples'].items()}
         size=st['steps']*8
         counts={t:int(size*st['share'][t]) for t in cohort}
         for t in sorted(cohort,key=lambda t:size*st['share'][t]-counts[t],reverse=True)[:size-sum(counts.values())]:
@@ -81,14 +149,10 @@ def run():
         p.data=p.data.float()
     opt=torch.optim.AdamW(params,lr=4e-5,betas=(.9,.999),eps=1e-8,weight_decay=.01)
     train=M.Store('train')
-    repaired_questions = {}
-    for sid,scene in train.scenes.items():
-        for qi,original in enumerate(scene['qa']):
-            question = data.C.unique_training_question(scene,original)
-            if question is not original:
-                scene['qa'][qi] = question
-                repaired_questions[(sid,qi)] = [original,question]
+    repaired_questions = repair_training_questions(train)
     repair_digest = hashlib.sha256(json.dumps(sorted(repaired_questions.items()),sort_keys=True).encode()).hexdigest()
+    additions = complete_training_pools(train)
+    pool_digest = hashlib.sha256(json.dumps(sorted(additions.items()),sort_keys=True).encode()).hexdigest()
     val=M.Store('val')
     stages=sampler(train)
     roster=json.loads((data.HERE/'counterfactual-roster.json').read_bytes())['groups']
@@ -115,6 +179,8 @@ def run():
                 raise ValueError('Historical checkpoint already trained on an ambiguous T4 question')
         elif previous_repair != repair_digest:
             raise ValueError('T4 training question revision differs from the saved one')
+        if saved.get('curriculum_pool_sha256',pool_digest) != pool_digest:
+            raise ValueError('Curriculum QA bindings differ from the saved checkpoint')
         moments=saved['opt']['state']
         # Shared KV layers read a donor's projections. Adam never creates
         # moments for their own unused k_proj/v_proj LoRA parameters.
@@ -321,7 +387,8 @@ def run():
             history.append(dict(step=step,stage=stage+1,lr=lr,loss=losses,samples=batch,
                                 lora_projector_delta=delta,lora_projector_preclip_l2=grad_norms,preclip=global_norm,answer_token_diagnostics=diagnostics,seconds=time.monotonic()-tick))
             tick=time.monotonic()
-            G._save_training_checkpoint(ck,dict(revision=actual.REV,t4_training_repair_sha256=repair_digest,global_step=step,next_sample=step*8,
+            G._save_training_checkpoint(ck,dict(revision=actual.REV,t4_training_repair_sha256=repair_digest,
+                curriculum_pool_sha256=pool_digest,global_step=step,next_sample=step*8,
                 lora={k:p.detach() for k,p in lora.items()},proj=fusion.proj.state_dict(),
                 opt=opt.state_dict(),rng=G._training_rng(dev),history=history),fd)
             with (OUT/'commits.jsonl').open('a') as log:
