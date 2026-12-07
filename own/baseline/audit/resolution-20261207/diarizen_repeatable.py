@@ -1,4 +1,5 @@
 """Reuse the B installation's verified SoX -R PCM to complete the missing s80 inference."""
+import fcntl
 import hashlib
 import json
 import os
@@ -16,6 +17,22 @@ destination = outputs / "diarizen-independent-aishell4-soxr"
 def sha(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def bind_prepared_command(folder, command):
+    """Bind freshly verified inputs before the frozen AMI runner first enters resume mode."""
+    command_path = folder / "command.json"
+    with (folder.parent / ("." + folder.name + ".start.lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if command_path.exists():
+            if json.loads(command_path.read_bytes()) != command:
+                raise ValueError(f"Unexpected saved command in {folder}")
+            return
+        if (folder/"recordings.json").exists() or any(folder.glob("*.rttm")):
+            raise ValueError(f"Unbound inference outputs in {folder}")
+        pending = command_path.with_suffix(".pending")
+        pending.write_text(json.dumps(command, indent=2) + "\n")
+        pending.replace(command_path)
 
 
 def prepare():
@@ -42,6 +59,10 @@ def prepare():
         pending.write_bytes(original.read_bytes())
         pending.replace(target)
     assert sha(target)==sha(original)
+    python, script, model, mode, folder, *options = sys.argv[2:]
+    assert Path(folder).resolve() == destination.resolve() and (model, mode) == ("diarizen", "aishell4")
+    assert Path(script).resolve() == root / "recipes/ami.py"
+    bind_prepared_command(destination, [str(Path(python).absolute()), script, model, mode, folder, *options])
 
 
 def summarize():

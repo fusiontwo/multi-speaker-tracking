@@ -54,16 +54,12 @@ with (args.output.parent/('.'+args.output.name+'.start.lock')).open('a') as star
         sys.exit(os.EX_TEMPFAIL)
     # a run from before command.json was recorded (diarizen-gpu-batch4-sdm) may only be verified, never extended
     legacy = args.resume and not command_path.is_file() and (args.output / 'recordings.json').is_file()
-    if args.resume and command_path.is_file():
+    if args.resume and not legacy:
         previous = json.loads(command_path.read_text())
         if previous[0] != command[0] or previous[2:] != command[2:] or Path(previous[1]).resolve() != Path(command[1]).resolve():
             raise ValueError(f'The requested run differs from the command saved in {command_path}')
-    elif not legacy:  # Verified preprocessing can precede the first model invocation.
-        if args.resume and any(args.output.glob('*.rttm')):
-            raise RuntimeError(f'{args.output} has unbound hypotheses without a command or recordings manifest')
-        pending = command_path.with_suffix('.pending')
-        pending.write_text(json.dumps(command, indent=2) + '\n')
-        pending.replace(command_path)
+    elif not legacy:  # a legacy run gets no command.json: its original command was never recorded
+        command_path.write_text(json.dumps(command, indent=2) + '\n')
 def sha(path):
     with path.open('rb') as stream:
         digest = hashlib.sha256()
