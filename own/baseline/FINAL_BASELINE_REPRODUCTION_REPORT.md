@@ -18,6 +18,20 @@
 [126개 개별 조건·가중치·명령](FINAL_REPRODUCTION_LEDGER.csv) · [Gemma 24셀](FINAL_GEMMA_METRICS.csv) · [수정·개입·회귀 증거](ROOT_CAUSE_RESOLUTION.md) · [모델별 연구 사용 범위](FINAL_MODEL_READINESS.md) · [외부 의존성](BLOCKED.md) · [설치·재개·평가 명령](REPRODUCE.md)
 
 
+### 독립 학습 경로
+
+| 경로 | 마지막 검증 지점 | 개발 결과와 논문 재현 상태 |
+|---|---|---|
+| SPATEX fixed-4 single-target | Adam 3,400 | 독립 방향 전환 4/48, quiet-target 1/32 |
+| SPATEX paired / activity-corrected paired | 각각 Adam 3,400 | 각각 11/48·6/32, 4/48·2/32 |
+| SPATEX single-target, 매 update 새 발화 | Adam 3,096에서 304회 재개, 최종 3,400 | 같은 조건에서 5/48·0/32. G3 기록 7/16, 등록 기준 12/16. 공식 학습으로 인정한 update 0/125,000 |
+| PhaseCoder 1.5M 회전 | Adam 98,656 | 알려진 배열 MAE 12.39°, Acc@10 92.97%. 새 회전각 18.55°, 83.01% |
+| PhaseCoder 1.5M 임의 배열 전환 | 붕괴한 Adam 122,656 | 독립 512개 모두 +130°. G4 미통과. 논문 학습으로 인정한 update 0/700,000 |
+| Gemma T1-first | Adam 1,071, optimizer·sampler·RNG 보존 | 개발 dry T1–T4 자유 생성 4/4·0/4·3/4·1/4. 전체 개발 32장면 중 위치 여섯 필드가 모두 맞은 사례는 무음 1건, 유성 0/31 |
+| Gemma mixed-task | Adam 133 | T1-first와 분리해 보존 |
+
+SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. PhaseCoder 전체 경로의 25.52 GPU시간은 로컬 부분 RIR 스트림 처리량을 외삽한 값이다. Gemma 1,071에서 현재 처리량으로 단계 2,000까지 약 2.4 GPU시간, 로컬 11,000까지 약 25.6 GPU시간이 필요하다. [분기별 근거와 실행 명령](REPRODUCE.md)
+
 ## 12월 4일 09:00 KST 최종 결과
 
 **필수 구성요소 구현 6/8, 승인 범위 Strict READY 4/8, 논문 전체 Strict 재현 0/8.** 대표 공개 구성 추론은 8/8이다. 00:55 인수 이후 새 Strict PASS는 0건, 새 핵심 학습 Gate 통과는 0건이다. 아래 수치는 같은 물리 호스트의 A/B 소프트웨어 설치와 별도 채점기의 결과다. 물리적으로 독립된 두 번째 장비 검증은 미완료다.
