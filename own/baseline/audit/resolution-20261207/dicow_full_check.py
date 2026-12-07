@@ -13,10 +13,10 @@ import independent
 def read(path):
     return json.loads(path.read_bytes(),parse_float=Decimal)
 
-def main():
+def main(variant="cross_and_linear"):
     base=read(here.parent/'final-20261206/dicow/comparison.json')
     receipt=read(here.parent/'completion-20261203/dicow/recovery/verified/nsf-diar-b.json')
-    folder=here/'dicow-full/cross_and_linear/pair'
+    folder=here/'dicow-full'/variant/'pair'
     out=read(folder/'full-tokens.json')
     sid=base['session']
     original=Path(receipt['table']).parent/'wer'/sid
@@ -47,6 +47,7 @@ def main():
                 token_changes=token_changes,segment_changes=segment_changes,
                 per_session_counts=counts,singleton_counts=base['singleton_counts'],native_pair_counts=base['pair_counts'],
                 hypothesis=str(fresh.relative_to(here)),hypothesis_sha256=hashlib.sha256(fresh.read_bytes()).hexdigest())
-    (here/'dicow-full/comparison.json').write_text(json.dumps(result,indent=1,default=str)+'\n')
+    name='comparison.json' if variant=='cross_and_linear' else f'{variant}-comparison.json'
+    (here/'dicow-full'/name).write_text(json.dumps(result,indent=1,default=str)+'\n')
 
-if __name__=='__main__':main()
+if __name__=='__main__':main(*sys.argv[1:])

@@ -69,14 +69,14 @@ def observe(view):
                 with ExitStack() as handlers:
                     if (match or full_decoder) and os.environ.get("DICOW_LINEAR_PROBE"):
                         variant=os.environ["DICOW_LINEAR_PROBE"]
-                        assert variant in ("native","per_speaker","cross_attention","cross_and_linear")
+                        assert variant in ("native","per_speaker","cross_attention","cross_and_linear","all_decoder_attention_and_linear")
                         group_size=values["generation_config"].num_beams
                         assert group_size==5
                         if match:
                             target_window.update(beam_group_size=group_size,linear_mode=variant,linear_calls=[])
                         def instrument(layer_name,original):
                             def call(x):
-                                split=(variant in ("per_speaker","cross_and_linear") and x.ndim==3 and x.shape[0]>group_size
+                                split=(variant in ("per_speaker","cross_and_linear","all_decoder_attention_and_linear") and x.ndim==3 and x.shape[0]>group_size
                                        and x.shape[0]%group_size==0)
                                 out=torch.cat([original(z) for z in x.split(group_size)],0) if split else original(x)
                                 if match and not target_window["steps"]:
@@ -84,9 +84,10 @@ def observe(view):
                                         split=split,input_sha256=sha(x[0]),output_sha256=sha(out[0])))
                                 return out
                             return call
-                        if variant in ("cross_attention","cross_and_linear"):
+                        if variant in ("cross_attention","cross_and_linear","all_decoder_attention_and_linear"):
                             from transformers.models.whisper import modeling_whisper as whisper
-                            cross={m for n,m in model.named_modules() if n.endswith(".encoder_attn") and ".decoder." in n}
+                            kinds = (".encoder_attn",".self_attn") if variant=="all_decoder_attention_and_linear" else (".encoder_attn",)
+                            cross={m for n,m in model.named_modules() if n.endswith(kinds) and ".decoder." in n}
                             assert cross and all(isinstance(m,whisper.WhisperAttention) for m in cross)
                             if match:
                                 target_window["cross_attention_calls"]=[]
@@ -215,7 +216,7 @@ def main():
     import direct
     tree,_,_=direct.install("b")
     variant=os.environ.get("DICOW_LINEAR_PROBE")
-    for view in (("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear") else ("single","pair") if variant else views):
+    for view in (("pair",) if variant in ("per_speaker","cross_attention","cross_and_linear","all_decoder_attention_and_linear") else ("single","pair") if variant else views):
         folder=(here/"dicow-decoder"/variant/view) if variant else here/"dicow-prefix"/view
         if os.environ.get("DICOW_FULL_DECODER")=="1":
             folder=here/"dicow-full"/variant/view

@@ -105,3 +105,5 @@ SPATEX 원본 파일에 역변환 패치를 직접 적용한 모델을 CUDA에�
 DiCoW의 두 연산 교정을 Plaza 전체 녹음의 모든 창에서 적용했다. 260번 timestamp와 전체 segment 수(55개), 모든 segment의 시각 및 회의별 오류 성분(303/1,360단어, I/D/S=57/130/116)이 singleton과 같아졌다. 594개 token 중 572번 하나가 다르며 52번 segment에서 ‘looking’이 ‘doing’으로 바뀌었다. 원래 batch의 302개 오류와도 구분된다. 원본 논문의 batch 명세를 확보하기 전까지 이 수정 경로는 별도 진단이다. [녹음 전체 token·segment 대조](audit/resolution-20261207/dicow-full/comparison.json)
 
 Nemotron 2번째 update에 두 설치의 같은 실제 입력을 넣었다. 들어오는 streaming state와 첫 posterior는 모두 같았다. 크기 [16, 7, 2048]인 동일 BF16 활성화에서 첫 FFN의 마지막 Linear가 서로 다른 결과를 돌려줬고, 이후까지 총 463/477개 모듈 반환값이 달랐다. 이 shape에서는 BF16 reduced-precision reduction 비활성화만으로 두 커널을 일치시킬 수 없었다. [입력부터 posterior까지 독립 대조](audit/resolution-20261207/nemo-second/comparison.json)
+
+Gemma T1-first Adam 1,021의 자유 생성 4쌍을 화자별로 다시 채점했다. 8명 모두 원래 답과 180° 교환 답을 각자 맞는 쪽에 더 가깝게 생성했다. 8명 중 예상한 180°만큼 정확히 이동한 화자는 6명, 절대 방위를 양쪽에서 정확히 생성한 화자는 4명이었다. 두 출력이 움직이는 현상, 실제 각도, 방위·고도·거리 여섯 필드의 일치를 각각 센다. 동일 채점기는 1,071의 전체 개발 32쌍에도 적용한다. [화자별 응답](audit/resolution-20261207/gemma-bearing-scores.json)

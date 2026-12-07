@@ -158,6 +158,8 @@ def main():
         (dix_chunks, ()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh")],here/"dicow-full/comparison.json")),
         (run_cross,()), (inverse,("cuda-fp32",)), (evaluate_saved_gemma,()), (run_speech_control,()),
+        (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh"),"all_decoder_attention_and_linear"],
+                          here/"dicow-full/all_decoder_attention_and_linear-comparison.json")),
         (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:

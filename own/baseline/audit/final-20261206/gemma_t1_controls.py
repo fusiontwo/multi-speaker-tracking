@@ -83,7 +83,11 @@ def opposite_bearings(common, seal, store, ck, step, acoustic, tokens, generate_
     manifest = Path(__file__).resolve().parent.parent/"resolution-20261207/gemma-t1-bearings.json"
     roster = json.loads(manifest.read_bytes())["rows"]
     folder = ck.parent/f"t1-controls-{step}"
+    import sys
+    sys.path.insert(0,str(manifest.parent))
+    from gemma_bearing_scores import compare
     results = {}
+    bearings = []
     for sid, spec in roster.items():
         original = json.loads((folder/f"{sid}.json").read_bytes())
         target = folder/f"bearings-{sid}.json"
@@ -107,8 +111,10 @@ def opposite_bearings(common, seal, store, ck, step, acoustic, tokens, generate_
                 native_fields=fields(common,a["text"],answers[0]),rotated_fields=fields(common,b["text"],answers[1])))
         result = json.loads(target.read_bytes())
         assert result["checkpoint"] == original["checkpoint"] and result["pair_sha256"] == spec["sha256"]
+        bearings.append((sid,result["reference"],result["generated"]))
         results[sid] = dict(reference_changed=result["reference"][0]!=result["reference"][1],
             text_changed=result["generated"][0]["text"]!=result["generated"][1]["text"],
             both_answers_exact=all(field["correct"] for side in ("native_fields","rotated_fields")
                                    for field in result[side].values()))
-    seal(folder/"bearings-summary.json",dict(step=step,recordings=len(results),results=results))
+    seal(folder/"bearings-summary.json",dict(step=step,recordings=len(results),results=results,
+                                            speaker_rotation=compare(bearings)))

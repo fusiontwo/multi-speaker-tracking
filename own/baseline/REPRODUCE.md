@@ -96,3 +96,11 @@ OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/lseend/bin/python -IB au
 ```
 
 Gemma T1의 기존 개발 32장면에 대한 반대 방위 입력도 준비했다. 동일 파형에서 목표 및 마이크 좌표계를 함께 180° 회전시킨 뒤 공개 6M의 188×256 spatial token을 계산했다. 방향이 바뀌는 정답은 31개다. 나머지 한 개는 무음이며 양쪽 정답이 같다. 기존 네 쌍은 원래 bundle 해시를 검산해 재사용했다. T1-first 1,071·2,000·11,000 평가에서 같은 dry mono와 같은 질문으로 두 자유 생성 결과를 저장한다. 렌더가 기존 native feature와 같을 때는 기존 생성 결과도 재사용한다. [32쌍 입력·정답·해시](audit/resolution-20261207/gemma-t1-bearings.json)
+
+SPATEX 발화 재표본화의 정확한 재개와 Gemma 1,071의 자유 생성 점검은 현재 GPU 조정자가 담당한다. 조정자가 종료된 호스트에서 원래 자원 한도와 checkpoint를 이어받는 명령은 다음과 같다. 완료된 평가에서 실제 영수증이 있는 작업은 건너뛴다. 두 설치는 같은 물리 GPU를 공유한다.
+
+```bash
+systemd-run --user --collect --unit=baseline-resolution-coordinator --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/resolution-20261207/serial.py
+systemctl --user status baseline-resolution-coordinator
+python3 -IB audit/resolution-20261207/gemma_bearing_scores.py
+```

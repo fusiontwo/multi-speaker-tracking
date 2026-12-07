@@ -19,13 +19,16 @@ def main():
         paths=[folder/('double-'+mode)/s for s in 'AB']
         traces=[read(p/'trace.json') for p in paths]
         probes=[read(p/'projection.json') for p in paths]
-        assert all(probes[0][k]==probes[1][k] for k in ('input','weight','bias','result'))
+        equal = {k: probes[0][k]==probes[1][k] for k in ('input','weight','bias','result')}
+        assert equal['weight'] and equal['bias']
+        if equal['input']:
+            assert equal['result']
         if mode=='first':
-            assert probes[0]['original']!=probes[1]['original']
+            assert equal['input'] and probes[0]['original']!=probes[1]['original']
         pred=[np.load(p/'posterior.npy') for p in paths]
         for ref,out in zip(original,pred,strict=True):
             np.testing.assert_array_equal(out[:,:24],ref[:,:24])
-        results[mode]=dict(stages=first_chunk.compare(*traces),projection=probes,
+        results[mode]=dict(stages=first_chunk.compare(*traces),projection=probes,equality=equal,
             unequal_native=int(np.count_nonzero(original[0]!=original[1])),
             unequal_controlled=int(np.count_nonzero(pred[0]!=pred[1])),
             posterior_equal_meetings=int((pred[0]==pred[1]).all(axis=(1,2)).sum()))
