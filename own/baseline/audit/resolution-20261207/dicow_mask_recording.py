@@ -1,6 +1,7 @@
 """Run the public single-recording CLI on an independently annotated long-form AMI development excerpt."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,6 +11,20 @@ root=here.parents[1]
 def digest(path):
     with path.open("rb") as src:
         return hashlib.file_digest(src,"sha256").hexdigest()
+
+def record_output(result):
+    output=root/".artifacts/outputs/dicow-mask-recording-20261207/IB4001.json"
+    output.parent.mkdir(exist_ok=True,parents=True)
+    data=(json.dumps(result,ensure_ascii=False,indent=2)+"\n").encode()
+    if output.exists():
+        assert output.read_bytes()==data
+    else:
+        pending=output.with_suffix(".pending")
+        pending.write_bytes(data)
+        pending.replace(output)
+    transcript=result["per_speaker"]["FIE038"]
+    return dict(path=str(output.relative_to(root)),sha256=digest(output),speakers=result["speakers"],
+                timing_mode=result["longform_frame_count"],timestamp_seconds=[float(t) for t in re.findall(r"<\|(\d+\.\d+)\|>",transcript)])
 
 def main():
     data=root/".artifacts/outputs/lseend-paperfaithful-20261202/A/data-dev"
@@ -42,7 +57,7 @@ def main():
         duration,rss=(work/"time").read_text().split()
         receipt=dict(uid=uid,start_seconds=start,end_seconds=end,conditioning="oracle",mask_source=digest(data/"segments"),
                      source_sha256=digest(data/(uid+".wav")),audio_sha256=digest(wav),activity_sha256=digest(rttm),
-                     runtime_seconds=float(duration),peak_rss_kib=int(rss),result=result)
+                     runtime_seconds=float(duration),peak_rss_kib=int(rss),result=record_output(result))
     path=here/"dicow-mask-recording.json"
     pending=path.with_suffix(".pending")
     pending.write_text(json.dumps(receipt,indent=1)+"\n")

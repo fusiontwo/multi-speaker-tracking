@@ -141,3 +141,5 @@ DiCoW Plaza의 마지막 잔차를 341.16초의 실제 decoder 창에서 재현�
 | PhaseCoder 선택한 optimizer 이력, 완전 무음 감독 | `ae917d4cd`, `e510b19bc` |
 | Gemma T4 중복 위치, SFT sampler 모집단 | `c86c1e791`, `ff0ca1e64` |
 | DiCoW 장문 단독 입력의 실제 유효 길이 | `064cc9134` |
+
+AMI 개발 녹음 IB4001의 7.81–39.06초 구간을 공통 DiCoW CLI와 실제 oracle RTTM으로 실행했다. 유효 프레임 길이를 적용한 31.25초 입력에서 FIE038의 마지막 timestamp는 31.24초였다. CPU 소요 시간은 39.36초, 최대 RSS는 4,422,612 KiB였다. [공통 CLI 실행 증빙](audit/resolution-20261207/dicow-mask-recording.json)
