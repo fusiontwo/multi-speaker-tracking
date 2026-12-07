@@ -25,3 +25,5 @@
 Gemma Table 3의 요구 분모는 spatial SFT 24셀이다. 같은 표에 실린 untuned control 24셀은 이 분모에서 제외한다. Synthetic 12셀과 RSL2019 12셀 각각에 논문값·데이터·task·단위를 대응했다. 현재 E4B backbone은 로컬 훈련에 로드되며, 남은 의존성은 저자 SFT·학습 완료 adapter/projector와 공식 평가 자료다. [현재 24셀](FINAL_GEMMA_METRICS.csv)
 
 공개 PhaseCoder 6M의 3·4·5·6·7·8채널 입력을 같은 LOCATA 원음에서 좌표와 함께 선택했다. 공통 CLI와 공식 함수의 전체 150개 프레임 판정과 시간이 일치했다. 채널 수 순으로 25프레임 중 0·8·6·4·8·2개에서 방위를 출력했다. 기존 8채널 CSV의 SHA-256도 일치했다. [채널별 전수 대조](audit/resolution-20261207/phase-array-cli.json)
+
+16 kHz UMA16 실녹음에서 3·5·8개 마이크를 비연속 순서로 선택해 PhaseCoder CLI에 직접 전달했다. 동일 물리 채널을 PCM에서 먼저 선택한 WAV와 각 8프레임의 CSV가 바이트 단위로 일치했다. 2개와 9개를 요청하면 입력 오류를 반환했다. [녹음·채널 순서·출력 해시](audit/resolution-20261207/phase-uma-subsets.json)

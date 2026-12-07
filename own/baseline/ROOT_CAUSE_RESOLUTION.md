@@ -43,7 +43,7 @@ SPATEX의 두 소스 수정은 기존 radial renderer 수정을 보존한 별도
 - **DiCoW.** 원본 decoding에서 seek 11,484, 동일한 3-token prefix, timestamp 50,377과 50,378을 고정했다. 실제 partner를 배치에 넣었을 때도 target의 audio feature와 encoder output SHA-256이 같았다. 두 timestamp의 decoder raw logits는 단독에서 [11.25, 11.125], 실제 배치에서 [11.25, 11.1875]였다. 같은 padding을 쓴 단독 실행은 원래 단독 실행과 같았다. 두 logit의 첫 순위는 유지됐으나 최종 beam이 고른 시작 timestamp는 50,377에서 50,378로 바뀌었다. [단독 강제 prefix](audit/resolution-20261207/dicow-prefix/single/forced-window.json) · [실제 배치](audit/resolution-20261207/dicow-prefix/pair/forced-window.json) · [같은 padding의 단독](audit/resolution-20261207/dicow-prefix/padded_single/forced-window.json)
 - **SPATEX variable.** CPU FP32에서는 7개 시험셋에서 각각 장면 하나의 실제 decoder complex spectrum을 같은 stride로 반복했다. 단독 및 여덟 번 복제한 입력의 역변환은 native와 DC/Nyquist 교정 모두 파형 단위로 일치했다. 다른 장면이 섞인 GPU batch의 신경망 출력과 CPU의 동일 spectrum 대조는 별도 실험이다. [CPU FFT 대조](audit/resolution-20261207/spatex-cpu-fft.json) · [GPU 진행 시점의 장면별 집계](audit/resolution-20261207/spatex-inverse-scores.json)
 
-LS-EEND oracle SAD의 경계 오차나 SPATEX 무음 activity 교정으로 논문 조건을 승격한 건수는 0이다. 물리·수치 대조에서 수정과 재검증을 모두 마친 소스 결함은 SPATEX 2개와 PhaseCoder 1개다. Nemotron의 첫 업데이트 수치 차이와 DiCoW의 batch timestamp 차이는 별도로 기록했다.
+LS-EEND oracle SAD의 경계 오차나 SPATEX 무음 activity 교정으로 논문 조건을 승격한 건수는 0이다. 이 시점까지 물리 대조로 수정한 세 결함은 SPATEX 전파 부호·무음 활동 라벨과 PhaseCoder 중심 좌표다. Nemotron의 첫 업데이트 수치 차이와 DiCoW의 batch timestamp 차이는 별도로 기록했다.
 
 동일 설치에서 L_R004S02C01의 역사적 A/B mono 입력만 교환한 실험을 두 모델 모두 완료했다. 원래 A와 B의 RTTM 4개가 각각 바이트 단위로 재현됐다. A/B 화자 수는 2-speaker powerset 모델에서 6/5명, 4-speaker 모델에서 5/6명이었다. 특히 4-speaker의 역사적 B 파일은 CPU에서 생성됐으나, 동일 PCM으로 이번 GPU 실행에서 같은 RTTM을 얻었다. 이 회의의 양쪽 차이는 원래 물리 입력을 고정하는 것으로 해소된다. [두 모델의 4개 교차 실행](audit/resolution-20261207/diarizen-cross)
 
@@ -55,7 +55,7 @@ SPATEX의 세 분기를 동일 Adam 3,400에서 평가했다. 같은 16개 훈�
 
 Gemma Adam 1,071의 projector 앞뒤에서 방위·고도·거리를 독립적으로 예측했다. 학습 384장면 629음원에서 고정 ridge를 적합하고 화자가 겹치지 않는 개발 128장면 228음원 전체에서 검증했다. 정답 화자 구간 안에 온전히 포함된 250 ms 창만 사용했다. encoder의 평균절대오차는 방위 7.85°, 고도 7.63°, 거리 0.976 m였다. projector 출력에서는 6.62°, 6.63°, 1.019 m였고 훈련 평균을 예측한 거리 오차는 0.993 m였다. 이 개발셋에서 방향은 projector 뒤에서도 읽을 수 있었지만 거리의 선형 예측은 평균 기준과 비슷했다. 이 검사는 화자 구간을 제공하므로 자유 생성 성능은 별도다. [전체 입력 해시와 음원별 결과](audit/resolution-20261207/gemma-spatial-fields.json)
 
-Gemma의 로컬 SFT 데이터에서 네 번째 소스 결함을 수정했다. T4 훈련 질문 3,000개 중 특정 방위·거리 질문은 332개였다. 그중 6개는 두 화자의 위치를 같은 값으로 양자화했는데 한 명의 전사만 정답으로 요구했다. 새 장면 생성기는 한 위치가 두 화자와 일치하면 해당 질문 생성을 재시도한다. 기존 훈련 manifest는 그대로 보관하고, 로딩할 때 이 6개만 원래 Appendix D의 거리 비교 질문으로 바꿨다. 원래 음원·화자·전사·샘플 순서는 보존했다. 개발 평가용 기존 T4 32개는 변경 0건이다. 별도의 개발 장면 3개에서 양쪽 화자를 각각 지정한 6개 대조도 올바른 한 화자를 선택했다. Adam 1,071까지 처리한 8,568개 훈련 항목에서 수정 질문을 본 횟수는 0이었다. 이후 checkpoint는 수정 질문 집합의 해시를 함께 보존한다. 기존 G3 및 공식 Table 3 점수 변화는 아직 검증하지 않았다. [전체 훈련 질문과 독립 대조](audit/resolution-20261207/gemma-question-binding.json)
+Gemma의 로컬 SFT 데이터에서 동일 위치를 가리키는 T4 질문을 수정했다. T4 훈련 질문 3,000개 중 특정 방위·거리 질문은 332개였다. 그중 6개는 두 화자의 위치를 같은 값으로 양자화했는데 한 명의 전사만 정답으로 요구했다. 새 장면 생성기는 한 위치가 두 화자와 일치하면 해당 질문 생성을 재시도한다. 기존 훈련 manifest는 그대로 보관하고, 로딩할 때 이 6개만 원래 Appendix D의 거리 비교 질문으로 바꿨다. 원래 음원·화자·전사·샘플 순서는 보존했다. 개발 평가용 기존 T4 32개는 변경 0건이다. 별도의 개발 장면 3개에서 양쪽 화자를 각각 지정한 6개 대조도 올바른 한 화자를 선택했다. Adam 1,071까지 처리한 8,568개 훈련 항목에서 수정 질문을 본 횟수는 0이었다. 이후 checkpoint는 수정 질문 집합의 해시를 함께 보존한다. 기존 G3 및 공식 Table 3 점수 변화는 아직 검증하지 않았다. [전체 훈련 질문과 독립 대조](audit/resolution-20261207/gemma-question-binding.json)
 
 SPATEX 공개 7개 셋의 GPU FP32 전수 대조를 완료했다. 7 × 500장면, 96,606개 유효 마이크 쌍을 단독 및 배치 8(각 셋의 끝 배치는 4)로 처리했다. 원본 역변환에서는 750장면 1,171쌍의 GCC lag가 달랐다. 같은 decoder spectrum에서 DC·Nyquist 허수부만 제거했을 때 3,500장면 모두에서 배치 간 lag 차이가 사라졌다. 교정 후에도 신경망의 배치 연산에서 생긴 작은 waveform 차이는 남았다. 예를 들어 10채널 unmatched dITD는 원본 단독 6.238889 µs, 배치 6.777778 µs, 교정 후 양쪽 6.238889 µs였다. cuFFT는 짝수 길이의 C2R 입력에서 두 주파수 성분이 실수여야 한다고 명시한다. 저자 소스의 역변환을 보존했고 수정은 별도 패치로 제공한다. [전체 셋 집계](audit/resolution-20261207/spatex-inverse-scores.json) · [교정 패치](patches/spatex-hermitian-inverse.patch) · [cuFFT 입력 규약 §2.3](https://docs.nvidia.com/cuda/cufft/index.html#fourier-transform-types)
 
@@ -84,3 +84,8 @@ Gemma의 거리 단서를 시험하기 위해 훈련·개발에서 서로 다른
 PhaseCoder 1.5M의 과거 단축 훈련은 clean 99,000회 중 검증으로 선택한 84,000회 가중치를 noisy 단계에 전달했으나 해당 시점의 AdamW moments 파일을 이미 지운 상태였다. 103,433회로 끝난 기록의 stage2 시작 메모에도 초기화가 남아 있다. 커밋 `ae917d4cd`에서 후보별 optimizer를 보존하고 선택한 파라미터와 optimizer의 해시를 검증하도록 수정했다. 실제 JAX/Optax 훈련의 작은 독립 입력에서 clean 5회 후 중단하고 2회째 checkpoint를 선택해 재개했다. noisy 0회에서 파라미터, 1·2차 moment와 Adam count가 선택 시점과 모두 일치했다. 중단·재개와 저장 실패를 포함한 테스트 5개가 통과했다. 과거 moments는 복구되지 않았고, Adam 98,656에서 시작한 별도 회전 분기의 G4는 미달이다. [원래 학습 상태 및 해시](audit/resolution-20261207/phase-optimizer-handoff.json) · [검증 출력](audit/resolution-20261207/phase-restart-test.log)
 
 Nemotron 두 수치 연산을 함께 교정한 16 GB 호환 경로에서 설치 A의 AMI SDM 16개 회의를 완주했다. 12,385 streaming update의 DER는 13.670679%였다. 0.32초의 목표는 12.95%다. [구성성분별 점수](audit/resolution-20261207/nemo-full/A/score.json) · [회의별 posterior SHA-256](audit/resolution-20261207/nemo-full/A/posterior.json)
+
+
+현재 수정하고 해당 실패의 소실을 검증한 결함은 7종이다. SPATEX의 분석식 지연 부호·무음 활동 라벨·DC/Nyquist 역변환, PhaseCoder의 중심 마이크 임베딩·선택한 Adam 상태 소실, Gemma의 중복 T4 위치 질문·단계별 샘플 수 누락이다. 각 결함의 영향 범위는 위 개별 실험과 같다. 신규 Strict PASS는 0이다.
+
+Nemotron 양쪽 설치에서 독립적으로 저장한 누적 posterior의 공통 4,096회(회의당 98,304프레임)를 대조했다. 첫 24프레임은 같았으나 16개 회의 모두 두 번째 update부터 달라졌고, 이 구간에서 0.5 threshold를 서로 다른 쪽으로 넘은 값은 2개였다. 각 회의의 첫 불일치와 실제 A/B 값을 보존했다. [프레임별 대조 요약](audit/resolution-20261207/nemo-full/prefix-04096.json)
