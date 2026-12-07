@@ -81,7 +81,11 @@ if __name__ == "__main__":
           "taskset","-c","8,9","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=1",
           "CUDA_VISIBLE_DEVICES=","PYANNOTE_METRICS_ENABLED=0","HF_HUB_OFFLINE=1",
           ".artifacts/env/community/bin/python","-IB",str(here.parent/"final-20261206/community.py"),
-          "--changed-partitions"],120)]
+          "--changed-partitions"],120),
+        ("c2", here/"diarization-rttm-cli.json",
+         ["python3","-IB","audit/run-20261205/start_worker.py","c2","4","7","6","36","36","1200","cpu",
+          "taskset","-c","8,9","env","OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1",
+          ".artifacts/env/dixtral/bin/python","-IB",str(here/"diarization_rttm_bounds.py"),"cli"],20)]
     def sequence(queue):
         failures = []
         for name,receipt,command,minutes in queue:

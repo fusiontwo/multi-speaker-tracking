@@ -31,6 +31,9 @@ def arguments():
         p.add_argument("audio", type=Path, help="input WAV")
         suffix = {"spatex": ".wav", "phasecoder": ".csv", "dicow": ".json", "dixtral": ".json"}.get(model, ".rttm")
         p.add_argument("output", type=Path, help=f"new {suffix} output file")
+        if suffix == ".rttm":
+            p.add_argument("--clip-to-audio", action="store_true",
+                           help="intersect native speaker turns with the WAV before exporting RTTM")
         channels = "+" if model in ("phasecoder", "spatex") else 1
         p.add_argument("--uma16-channels", type=int, nargs=channels,
                        metavar="INDEX", help="select zero-based hardware channels in this order")
@@ -222,6 +225,28 @@ def diarization(args, audio, work):
     return output / (uid + ".rttm")
 
 
+def clip_rttm(source, destination, frames, sample_rate):
+    """Keep unmodified RTTM rows byte-for-byte and drop only activity past the last sample."""
+    from decimal import Decimal
+
+    end = Decimal(frames) / sample_rate
+    with source.open("rb") as lines, destination.open("xb") as out:
+        for line in lines:
+            fields = line.split()
+            if not fields or fields[0] != b"SPEAKER":
+                out.write(line)
+                continue
+            start, duration = (Decimal(v.decode("ascii")) for v in fields[3:5])
+            if not start.is_finite() or not duration.is_finite() or start < 0 or duration <= 0:
+                raise ValueError(f"invalid native RTTM interval: {fields[3:5]}")
+            if start >= end:
+                continue
+            if start + duration > end:
+                fields[4] = format(end - start, "f").encode("ascii")
+                line = b" ".join(fields) + b"\n"
+            out.write(line)
+
+
 def coordinates(geometry, count):
     import numpy as np
 
@@ -386,6 +411,14 @@ def main():
                 result.write_text(json.dumps(transcript, ensure_ascii=False, indent=2) + "\n")
         else:
             result = diarization(args, audio, work)
+            if args.clip_to_audio:
+                import soundfile as sf
+
+                info = sf.info(audio)
+                bounded = work / "bounded" / (audio.stem + ".rttm")
+                bounded.parent.mkdir()
+                clip_rttm(result, bounded, info.frames, info.samplerate)
+                result = bounded
         os.link(result, output)  # Publish only a complete file. Concurrent calls cannot overwrite it.
     print(output)
 
