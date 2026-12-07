@@ -69,6 +69,13 @@ def measured():
         unequal=[r for r in x["rows"] if r["quiet_target"] is not None]
         louder=sum(r["chosen"][:2]==[1-r["quiet_target"]]*2 for r in unequal)
         add(p,f"새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 {levels[0]}/16, {levels[1]}/16, {levels[2]}/16이었다. 음량이 다른 {len(unequal)}개 장면 중 {louder}개에서 두 방향 요청 모두 더 큰 화자를 선택했다.")
+    for count in (304,128):
+        p=here/f"spatex-direction-resampling/dev-{count:03d}.json"
+        if p.exists():
+            x=read(p)
+            a=x["fixed_direction_control"]
+            add(p,f"같은 방·음원·음량의 Adam {x['adam']:,} 대조에서 훈련 방위를 새로 뽑아 {x['different_encoded_bearings']}개 방위를 사용했다. 개발 방향 전환은 고정 방위 {a['joint']}/48, 새 방위 {x['joint']}/48이고 quiet-target은 각각 {a['quiet']}/32, {x['quiet']}/32였다.")
+            break
     p=here/"phase-carry-silence.json"
     if p.exists():
         x=read(p)

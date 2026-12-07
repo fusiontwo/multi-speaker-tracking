@@ -1,4 +1,5 @@
 """Exchange the physical room at fixed cue, speech, enrollment, RMS, optimizer and budget."""
+import argparse
 import hashlib
 from pathlib import Path
 import random
@@ -34,7 +35,7 @@ def render(dataset, renderer, scene, dry, angles, seed):
     return control.crossed.example(scene,room,dict(dry=dry)),captured
 
 
-def run():
+def run(new_directions=False):
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     torch.cuda.set_per_process_memory_fraction(.70)
@@ -53,16 +54,30 @@ def run():
     assert s.sha(src)==contract["source_after"]["src/training/dataset.py"]
     renderer=module("verified_radial_renderer",src)
     parent=f.OUT.parent/"matched-supervision/single/four/checkpoint.pt"
-    folder=here/"spatex-room-resampling"
+    label="spatex-direction-resampling" if new_directions else "spatex-room-resampling"
+    folder=here/label
     folder.mkdir(exist_ok=True)
-    ck=s.ART/"outputs/spatex-room-resampling-control/checkpoint.pt"
+    ck=s.ART/"outputs"/(label+"-control")/"checkpoint.pt"
     ck.parent.mkdir(exist_ok=True)
+    complete=folder/"dev-304.json"
+    if complete.exists():
+        assert s.read(complete)["checkpoint"]==s.sha(ck)
+        return
     comp=s.read(here/"spatex-speech-resampling/progress.json")
     assert s.sha(Path(comp["destination"]))==comp["model_sha256"] and comp["updates"]==304
     history=torch.load(comp["destination"],map_location="cpu",weights_only=False)["history"]
     binding=dict(parent=s.sha(parent),speech_control=comp["model_sha256"],repaired_renderer=s.sha(src),
                  scope=s.sha(Path(__file__)),training_helper=s.sha(Path(control.__file__)),
                  train_manifest=s.sha(s.HERE/"preflight.json"),cfg=s.sha(s.CFG),official_updates=0)
+    if new_directions:
+        comparator=s.read(here/"spatex-room-resampling/progress.json")
+        comparator_ck=Path(comparator["checkpoint"])
+        assert comparator["updates"]==304 and s.sha(comparator_ck)==comparator["checkpoint_sha256"]
+        saved_control=torch.load(comparator_ck,map_location="cpu",weights_only=False)
+        assert saved_control["binding"]["parent"]==binding["parent"]
+        matched_rooms=saved_control["room_draws"]
+        del saved_control
+        binding["matched_rooms_sha256"]=comparator["checkpoint_sha256"]
     state=torch.load(ck if ck.exists() else parent,map_location="cpu",weights_only=False)
     if ck.exists():
         assert state["binding"]==binding
@@ -87,14 +102,19 @@ def run():
 
     def evaluate(count):
         rows=f.evaluate(model,dev,range(16),(-9,0,9))
-        other=s.read(here/f"spatex-speech-resampling/dev-{count:03d}.json")
+        other_dir="spatex-room-resampling" if new_directions else "spatex-speech-resampling"
+        other=s.read(here/other_dir/f"dev-{count:03d}.json")
         assert [ (r["scene"],r["level"],r["quiet_target"]) for r in rows ]==[
                 (r["scene"],r["level"],r["quiet_target"]) for r in other["rows"]]
         quiet=[r for r in rows if r["quiet_target"] is not None]
         assert len(rows)==48 and len(quiet)==32
-        s.dump(folder/f"dev-{count:03d}.json",dict(adam=3096+count,checkpoint=s.sha(ck),binding=binding,
-            fixed_room_control=dict(joint=other["joint"],quiet=other["quiet"],checkpoint=other["checkpoint"]),
-            joint=sum(r["joint"] for r in rows),quiet=sum(bool(r["quiet_correct"]) for r in quiet),rows=rows))
+        comparison_key="fixed_direction_control" if new_directions else "fixed_room_control"
+        report=dict(adam=3096+count,checkpoint=s.sha(ck),binding=binding,
+            joint=sum(r["joint"] for r in rows),quiet=sum(bool(r["quiet_correct"]) for r in quiet),rows=rows)
+        report[comparison_key]=dict(joint=other["joint"],quiet=other["quiet"],checkpoint=other["checkpoint"])
+        if new_directions:
+            report["different_encoded_bearings"]=len({round(a)%360 for r in draws for a in r["angles"]})
+        s.dump(folder/f"dev-{count:03d}.json",report)
 
     if start in (128,304) and not (folder/f"dev-{start:03d}.json").is_file():
         evaluate(start)
@@ -106,9 +126,19 @@ def run():
             assert prior["room"]==ix and prior["utterance_and_enrollment"]==files
             angles=manifest["sets"]["gate"]["rows"][ix]["azimuths"][:2]
             seed=607120000+i*4+j
+            if new_directions:
+                angles=ds_train._sample_azimuths(2,random.Random(607200000+i*4+j))
             scene,record=render(ds_train,renderer,train[ix],draw["dry"],angles,seed)
+            if new_directions:
+                original=matched_rooms[i*4+j]
+                assert original["seed"]==seed and original["cue_scene"]==ix
+                assert all(record[k]==original[k] for k in ("room_dim","rt60","distance"))
+                scene["cues"]=torch.stack([ds_train._get_azim_vector(a) for a in angles])
+                record["angles"]=angles
             if i==0 and j==0:
                 repeat,repeated=render(ds_train,renderer,train[ix],draw["dry"],angles,seed)
+                if new_directions:
+                    repeated["angles"]=angles
                 assert record==repeated and torch.equal(scene["images"],repeat["images"])
                 assert not torch.equal(scene["images"][:2],train[ix]["images"][:2])
                 s.dump(folder/"first-room.json",dict(seed=seed,angles=angles,room=record,
@@ -139,4 +169,6 @@ def run():
 
 
 if __name__=="__main__":
-    run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--new-directions",action="store_true")
+    run(parser.parse_args().new_directions)
