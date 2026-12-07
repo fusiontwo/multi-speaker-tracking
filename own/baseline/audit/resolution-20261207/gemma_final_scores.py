@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -72,10 +73,21 @@ def metric_cells(stage):
         companion=score_path.with_name(f"score-AB-{split}.json")
         comparison=json.loads(companion.read_bytes())["sft"]
         assert comparison["compared"]>0 and not comparison["over_1e9"]
-        value=json.loads(score_path.read_bytes())["sft"][ref["task"]]
-        for k in keys[ref["metric"]]:
-            value=value[k]
-        cells.append(dict(dataset=ref["dataset"],task=ref["task"],metric=ref["metric"],paper=ref["paper_value"],local=value,
-                          scorer_sha256=R.sha(score_path),scorer_agreement_sha256=R.sha(companion)))
+        second=score_path.with_name(f"score-B-{split}.json")
+        values=[]
+        for p in (score_path,second):
+            value=json.loads(p.read_bytes())["sft"][ref["task"]]
+            for key in keys[ref["metric"]]:
+                value=value[key]
+            if value is not None and (type(value) not in (float,int) or not math.isfinite(value)):
+                raise ValueError(f"Invalid {ref['task']} {ref['metric']} in {p}")
+            values.append(value)
+        a,b=values
+        if (a is None)!=(b is None) or (a is not None and abs(a-b)>1e-9):
+            raise ValueError(f"Scorers disagree on {split} {ref['task']} {ref['metric']}: {values}")
+        cells.append(dict(dataset=ref["dataset"],task=ref["task"],metric=ref["metric"],paper=ref["paper_value"],local=a,
+                          status="MEASURED" if a is not None else "UNDEFINED",
+                          score_a_sha256=R.sha(score_path),score_b_sha256=R.sha(second),comparison_sha256=R.sha(companion),
+                          scorer_scripts={k:R.sha(R.HERE/k) for k in ("pllm_score.py","pllm_score_independent.py")}))
     assert len(cells)==24
     return cells

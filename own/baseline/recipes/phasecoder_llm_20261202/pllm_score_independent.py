@@ -199,7 +199,7 @@ def score(rows, scenes):
             if tgt is not None:
                 ws.append(word_error_rate(sc['sources'][tgt]['text'], h))
             if not normalise(h):
-                got = None
+                good += int(tgt is None)
             else:
                 best = None
                 for i, s in enumerate(sc['sources']):
@@ -208,8 +208,7 @@ def score(rows, scenes):
                     w = word_error_rate(s['text'], h)
                     if best is None or w < best[0]:
                         best = (w, i)
-                got = best[1] if best else None
-            good += int(got == tgt)
+                good += int(best is not None and best[1] == tgt)
         res['T4'] = dict(accuracy_pct=100 * good / len(tasks['T4']), wer=wer_summary(ws))
     return res
 

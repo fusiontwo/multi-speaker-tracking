@@ -13,6 +13,7 @@ Task 3 WER: examples with >= 1 audible speaker; hypothesis = predicted transcrip
 Task 4: WER on examples whose target is a speaker (hypothesis = first [...] content, '' for none, else the whole output),
   filtered > 3.0, mean / median; accuracy (ours) = attributed outcome equals the target, where the outcome is 'none' when the
   normalised output is empty or 'none', otherwise the audible source whose transcript gives the lowest WER (ties: earlier).
+  A nonempty transcript on a completely silent scene is incorrect.
 """
 import collections
 import itertools
@@ -161,17 +162,15 @@ def score(rows, scenes):
         for r in by['T4']:
             sc = scenes[r['id']]
             q = sc['qa'][r['qa']]
-            P = present(sc)
             hyp = t4_hyp(r['prediction'])
             tgt = q.get('target_source')
             if tgt is not None:
                 ws.append(wer(sc['sources'][tgt]['text'], hyp))
             if C.norm_text(hyp) == '':
-                outcome = None
+                c = tgt is None
             else:
                 cands = [(wer(s['text'], hyp), i) for i, s in enumerate(sc['sources']) if not s['dropped']]
-                outcome = min(cands)[1] if cands else None
-            c = outcome == tgt
+                c = bool(cands) and min(cands)[1] == tgt
             acc.append(c)
             acc_by[q['category']].append(c)
             if tgt is None:

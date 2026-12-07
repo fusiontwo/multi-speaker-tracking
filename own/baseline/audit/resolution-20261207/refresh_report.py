@@ -96,7 +96,9 @@ def measured():
         add(p,f"Nemotron의 16 GiB 고정밀 Linear·Conv1d 전체 AMI 실험에서 DER는 A {x['stable_kernels_A']['DER_percent']:.8f}%, B {x['stable_kernels_B']['DER_percent']:.8f}%였다.")
     p=here/"gemma-local-final.json"
     if p.exists():
-        add(p,f"Gemma 완성된 로컬 checkpoint의 재구성 데이터 평가에서 {len(read(p)['local_cells'])}개 metric cell을 산출했다. 저자 공식 셀 완료 수는 0/24다.")
+        cells=read(p)["local_cells"]
+        count=sum(c["local"] is not None for c in cells)
+        add(p,f"Gemma 완성된 로컬 checkpoint의 재구성 데이터 평가에서 두 채점기가 유효한 수치를 산출한 셀은 {count}/{len(cells)}개였다. 저자 공식 셀 완료 수는 0/24다.")
     p=here/"lseend-s5-cli.json"
     if p.exists():
         x=read(p)
