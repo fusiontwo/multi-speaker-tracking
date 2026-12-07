@@ -495,7 +495,7 @@ class Window:
         return waited
 
 
-def assemble(rng, C, B, win, pool, esc=None):
+def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False):
     """Host side of one micro-batch: dry speech contexts, RIR subsets, embeddings, labels (+ distractor inputs).
     All random draws are vectorised from `rng`; the per-example loop only copies arrays."""
     import numpy as np
@@ -555,6 +555,10 @@ def assemble(rng, C, B, win, pool, esc=None):
     lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.abs(el_g[None] - el[:, None]).argmin(1),
                     np.abs(di_g[None] - di[:, None]).argmin(1)], axis=1).astype(np.int32)
     truth = np.stack([az, el, di], axis=1)
+    if label_empty_context:
+        # An all-zero causal speech context contributes zero at every microphone,
+        # including the reverberation tail. Leave quiet or partially voiced contexts intact.
+        drop |= ~np.any(spc, axis=1)
     lab[drop] = (NO_AZ, NO_EL, NO_DI)
     truth[drop] = np.nan
     keep_s = (~drop).astype(np.float32)
@@ -816,7 +820,8 @@ class Producer(threading.Thread):
                 micro = []
                 for _ in range(self.plan['accumulation']):
                     C = int(rng.integers(3, 9))
-                    micro.append(assemble(rng, C, self.plan['micro_batch'], self.win, self.pool, self.esc))
+                    micro.append(assemble(rng, C, self.plan['micro_batch'], self.win, self.pool, self.esc,
+                                          label_empty_context=self.plan.get('label_empty_context', False)))
                 self.q.put((self.step, micro))
                 self.step += 1
         except BaseException as e:          # surfaced in the main thread
@@ -957,7 +962,7 @@ def train_segment(args):
             args.steps_per_shard = int(math.ceil(45.0 * rate))   # one new shard per >= 45 s (generation ~18-40 s)
         s1 = int(args.stage1_steps)
         s2 = int(round(s1 * CFG['stage2_ratio']))
-        plan = dict(CFG, stage1_steps=s1, stage1_horizon=int(round(s1 / CFG['stage1_fraction_of_horizon'])),
+        plan = dict(CFG, label_empty_context=True, stage1_steps=s1, stage1_horizon=int(round(s1 / CFG['stage1_fraction_of_horizon'])),
                     stage2_steps=s2, stage2_warmup=max(1, int(round(s2 * CFG['stage2_warmup_ratio']))),
                     steps_per_shard=int(args.steps_per_shard), created=now_kst(), bench=bench,
                     note='INDEPENDENT RETRAIN (reduced scale); never the authors\' checkpoint')

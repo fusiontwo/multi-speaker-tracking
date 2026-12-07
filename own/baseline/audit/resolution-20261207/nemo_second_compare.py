@@ -22,8 +22,14 @@ def compare():
             sample = meeting["first"]
             assert pred[idx,sample["frame"],sample["slot"]] == sample[side.lower()]
     result = trace.compare(a,b)
-    result["incoming_state_unequal"] = [k for k in a["initial"]["streaming_state"]
-        if a["initial"]["streaming_state"][k] != b["initial"]["streaming_state"][k]]
+    states = [r["initial"]["streaming_state"] for r in (a,b)]
+    files = [here/"nemo-linear-cache"/s/"incoming-2.json" for s in "AB"]
+    if not all(states) and all(p.exists() for p in files):
+        states = [json.loads(p.read_bytes()) for p in files]
+        result["incoming_state_source"] = [str(p.relative_to(here)) for p in files]
+    result["incoming_state_fields_measured"] = sorted(states[0])
+    assert states[0].keys() == states[1].keys()
+    result["incoming_state_unequal"] = [k for k in states[0] if states[0][k]!=states[1][k]] if all(states) else None
     result["prior_posterior_equal"] = a["initial"]["total_preds"] == b["initial"]["total_preds"]
     result["unequal_module_outputs"] = sum(x["output"] != y["output"] for x,y in zip(a["calls"],b["calls"],strict=True))
     (here/"nemo-second/comparison.json").write_text(json.dumps(result,indent=1)+"\n")

@@ -104,3 +104,9 @@ systemd-run --user --collect --unit=baseline-resolution-coordinator --working-di
 systemctl --user status baseline-resolution-coordinator
 python3 -IB audit/resolution-20261207/gemma_bearing_scores.py
 ```
+
+PhaseCoder의 새 로컬 학습 계획은 `label_empty_context=true`를 기록한다. 이전 계획의 정확한 resume에는 당시의 동작을 유지한다. 실제 LibriSpeech 파형과 RIR의 무음 supervision 대조는 아래 명령으로 재현한다.
+
+```bash
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_silent_repair.py
+```

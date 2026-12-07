@@ -86,7 +86,7 @@ PhaseCoder 1.5M의 과거 단축 훈련은 clean 99,000회 중 검증으로 선�
 Nemotron 두 수치 연산을 함께 교정한 16 GB 호환 경로에서 설치 A의 AMI SDM 16개 회의를 완주했다. 12,385 streaming update의 DER는 13.670679%였다. 0.32초의 목표는 12.95%다. [구성성분별 점수](audit/resolution-20261207/nemo-full/A/score.json) · [회의별 posterior SHA-256](audit/resolution-20261207/nemo-full/A/posterior.json)
 
 
-현재 수정하고 해당 실패의 소실을 검증한 결함은 7종이다. SPATEX의 분석식 지연 부호·무음 활동 라벨·DC/Nyquist 역변환, PhaseCoder의 중심 마이크 임베딩·선택한 Adam 상태 소실, Gemma의 중복 T4 위치 질문·단계별 샘플 수 누락이다. 각 결함의 영향 범위는 위 개별 실험과 같다. 신규 Strict PASS는 0이다.
+이 시점까지 수정하고 해당 실패의 소실을 검증한 결함은 7종이다. SPATEX의 분석식 지연 부호·무음 활동 라벨·DC/Nyquist 역변환, PhaseCoder의 중심 마이크 임베딩·선택한 Adam 상태 소실, Gemma의 중복 T4 위치 질문·단계별 샘플 수 누락이다. 각 결함의 영향 범위는 위 개별 실험과 같다. 신규 Strict PASS는 0이다.
 
 Nemotron 양쪽 설치에서 독립적으로 저장한 누적 posterior의 공통 4,096회(회의당 98,304프레임)를 대조했다. 첫 24프레임은 같았으나 16개 회의 모두 두 번째 update부터 달라졌고, 이 구간에서 0.5 threshold를 서로 다른 쪽으로 넘은 값은 2개였다. 각 회의의 첫 불일치와 실제 A/B 값을 보존했다. [프레임별 대조 요약](audit/resolution-20261207/nemo-full/prefix-04096.json)
 
@@ -104,10 +104,14 @@ SPATEX 원본 파일에 역변환 패치를 직접 적용한 모델을 CUDA에�
 
 DiCoW의 두 연산 교정을 Plaza 전체 녹음의 모든 창에서 적용했다. 260번 timestamp와 전체 segment 수(55개), 모든 segment의 시각 및 회의별 오류 성분(303/1,360단어, I/D/S=57/130/116)이 singleton과 같아졌다. 594개 token 중 572번 하나가 다르며 52번 segment에서 ‘looking’이 ‘doing’으로 바뀌었다. 원래 batch의 302개 오류와도 구분된다. 원본 논문의 batch 명세를 확보하기 전까지 이 수정 경로는 별도 진단이다. [녹음 전체 token·segment 대조](audit/resolution-20261207/dicow-full/comparison.json)
 
-Nemotron 2번째 update에 두 설치의 같은 실제 입력을 넣었다. 들어오는 streaming state와 첫 posterior는 모두 같았다. 크기 [16, 7, 2048]인 동일 BF16 활성화에서 첫 FFN의 마지막 Linear가 서로 다른 결과를 돌려줬고, 이후까지 총 463/477개 모듈 반환값이 달랐다. 이 shape에서는 BF16 reduced-precision reduction 비활성화만으로 두 커널을 일치시킬 수 없었다. [입력부터 posterior까지 독립 대조](audit/resolution-20261207/nemo-second/comparison.json)
+Nemotron 2번째 update에 두 설치의 같은 실제 입력을 넣었다. 첫 posterior는 같았다. 최초 기록의 streaming state는 추적기의 직렬화 오류로 비어 있었다. 크기 [16, 7, 2048]인 동일 BF16 활성화에서 첫 FFN의 마지막 Linear가 서로 다른 결과를 돌려줬고, 이후까지 총 463/477개 모듈 반환값이 달랐다. 이 shape에서는 BF16 reduced-precision reduction 비활성화만으로 두 커널을 일치시킬 수 없었다. [입력부터 posterior까지 독립 대조](audit/resolution-20261207/nemo-second/comparison.json)
 
 Gemma T1-first Adam 1,021의 자유 생성 4쌍을 화자별로 다시 채점했다. 8명 모두 원래 답과 180° 교환 답을 각자 맞는 쪽에 더 가깝게 생성했다. 8명 중 예상한 180°만큼 정확히 이동한 화자는 6명, 절대 방위를 양쪽에서 정확히 생성한 화자는 4명이었다. 두 출력이 움직이는 현상, 실제 각도, 방위·고도·거리 여섯 필드의 일치를 각각 센다. 동일 채점기는 1,071의 전체 개발 32쌍에도 적용한다. [화자별 응답](audit/resolution-20261207/gemma-bearing-scores.json)
 
-Nemotron의 두 번째 AMI streaming update에서 실제 BF16 피연산자와 bias를 FP64로 곱한 뒤 출력 dtype으로 되돌렸다. 첫 FFN Linear만 교체하면 양쪽 설치의 해당 출력은 같아지지만 차이는 다음 encoder layer의 Linear(호출 29)로 이동했다. 두 설치에서 다른 posterior 원소는 1,740개에서 1,867개가 됐다. 같은 update의 모든 Linear에 적용하면 16개 회의 모두 posterior가 비트 단위로 같았고, 477개 모듈 중 최종 출력이 다른 곳은 speaker head의 subpixel Conv1d 한 곳이었다. 이 대조에서 첫 update의 posterior도 원래 저장값과 일치했다. 이 연산 변경으로 논문의 24개 CUDA 조건을 채점한 건수는 0이다. [두 제어의 직접 비교](audit/resolution-20261207/nemo-second/projection-comparison.json)
+Nemotron의 두 번째 AMI streaming update에서 실제 BF16 피연산자와 bias를 FP64로 곱한 뒤 출력 dtype으로 되돌렸다. 첫 FFN Linear만 교체하면 양쪽 설치의 해당 출력은 같아지지만 차이는 다음 encoder layer의 Linear(호출 29)로 이동했다. 두 설치에서 다른 posterior 원소는 1,740개에서 1,867개가 됐다. 같은 update의 모든 Linear에 적용하면 16개 회의 모두 posterior가 비트 단위로 같았고, 477개 모듈 중 최종 출력이 다른 곳은 speaker head의 subpixel Conv1d 한 곳이었다. 이 대조에서 첫 update의 posterior도 원래 저장값과 일치했다. 원래 state 객체는 dataclass의 필드가 없는 형태여서 이후 추적기는 NeMo의 10개 실제 속성을 직접 기록한다. 이 연산 변경으로 논문의 24개 CUDA 조건을 채점한 건수는 0이다. [두 제어의 직접 비교](audit/resolution-20261207/nemo-second/projection-comparison.json)
 
 SPATEX의 새 발화 single-target 분기는 Adam 3,224에서 독립 개발 방향 전환 3/48, quiet-target 0/32였다. 기존 훈련 장면에 매번 다른 발화·enrollment를 공급한 128회까지의 성능이다. 같은 304회 예산의 마지막 비교를 위해 해당 시점의 optimizer·RNG와 모델을 보관했다. [개발 48조건](audit/resolution-20261207/spatex-speech-resampling/dev-128.json) · [재개 hash](audit/resolution-20261207/spatex-speech-resampling/handoff-after-dev128.json)
+
+DiariZen의 19번째 동일 PCM 회의 M_R003S01C01도 두 설치의 최종 RTTM이 바이트 단위로 일치했다. DER는 양쪽 10.696880646868783%다. [단계별 대조 및 PCM 해시](audit/diarizen-v2-followup/full-meeting/M_R003S01C01/stages.json)
+
+PhaseCoder 1.5M의 지역 학습 데이터 생성기에서 8번째 결함을 수정했다. 4채널 개발 draw 183의 실제 마이크 파형은 전 채널 완전 무음이지만 세 head의 정답은 [27, 10, 11]이었다. 생성기가 speech dropout 추첨 결과만 보고 원래 발화의 인과적 입력 구간 전체가 0인 경우를 놓쳤다. 새 학습 계획은 이 경우에만 [37, 17, 12]를 배정한다. 같은 seed에서 수정 전후의 RIR·좌표·speech와 모든 정상 정답은 같았다. 다른 훈련 화자 254의 실제 무음·유성 발췌를 6채널 RIR에 넣은 64개 요청에서도 모순된 29개만 바로잡았다. 임의로 재추첨하지 않은 일반 표본에서는 개발 3,072개 중 1개, 훈련 3,072개 중 0개였다. 기존 계획과 등록 평가를 다시 채점할 때 원래 라벨을 유지한다. 이 빈도로 512개 전부의 단일 방위 붕괴를 설명할 근거는 없다. [생성기 수정](recipes/phasecoder_1p5m_retrain_20261202.py) · [전체 표본](audit/resolution-20261207/phase-silent-inputs.json) · [두 화자의 수정·복원 실험](audit/resolution-20261207/phase-silent-repair.json)

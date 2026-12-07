@@ -25,6 +25,11 @@ def leaves(value, torch):
     if torch.is_tensor(value):
         host=value.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy()
         return {'shape':list(value.shape),'dtype':str(value.dtype),'device':str(value.device),'sha256':hashlib.sha256(memoryview(host)).hexdigest()}
+    if type(value).__name__ == "StreamingSortformerState":
+        # NeMo declares these as unannotated class attributes, so fields() is empty.
+        fields = ("spkcache","spkcache_lengths","spkcache_preds","spkcache_compressed",
+                  "fifo","fifo_lengths","fifo_preds","spk_perm","mean_sil_emb","n_sil_frames")
+        return {name:leaves(getattr(value,name),torch) for name in fields}
     if dataclasses.is_dataclass(value) and not isinstance(value,type):
         return {v.name:leaves(getattr(value,v.name),torch) for v in dataclasses.fields(value)}
     if isinstance(value,dict):

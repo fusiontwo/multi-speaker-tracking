@@ -157,7 +157,10 @@ def main():
           "-IB",str(here/"spatex_inverse_patch.py"),"cuda"],here/"spatex-inverse-patch-cuda.json")),
         (dix_chunks, ()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh")],here/"dicow-full/comparison.json")),
-        (run_cross,()), (inverse,("cuda-fp32",)), (evaluate_saved_gemma,()), (run_speech_control,()),
+        (run_cross,()), (inverse,("cuda-fp32",)), (evaluate_saved_gemma,()),
+        (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_cache_precision.sh")],
+                          here/"nemo-linear-cache/comparison.json")),
+        (run_speech_control,()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh"),"all_decoder_attention_and_linear"],
                           here/"dicow-full/all_decoder_attention_and_linear-comparison.json")),
         (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
