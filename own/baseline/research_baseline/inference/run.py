@@ -31,7 +31,7 @@ def arguments():
         p.add_argument("audio", type=Path, help="input WAV")
         suffix = {"spatex": ".wav", "phasecoder": ".csv", "dicow": ".json", "dixtral": ".json"}.get(model, ".rttm")
         p.add_argument("output", type=Path, help=f"new {suffix} output file")
-        channels = {"phasecoder": 8, "spatex": "+"}.get(model, 1)
+        channels = "+" if model in ("phasecoder", "spatex") else 1
         p.add_argument("--uma16-channels", type=int, nargs=channels,
                        metavar="INDEX", help="select zero-based hardware channels in this order")
         if model in ("phasecoder", "spatex"):
@@ -73,6 +73,8 @@ def prepare_audio(args, work):
             raise ValueError("UMA16 channel indices must be distinct and between 0 and 15")
         if args.model == "spatex" and (not 2 <= len(channels) <= 8 or samples < 512):
             raise ValueError("SPATEX needs 2–8 selected channels and at least 512 UMA16 samples")
+        if args.model == "phasecoder" and not 3 <= len(channels) <= 8:
+            raise ValueError("PhaseCoder needs 3–8 selected UMA16 channels")
         mapping = "|".join(f"c{i}=c{source}" for i, source in enumerate(channels))
         filters = f"pan={len(channels)}c|{mapping}"
         codec = "pcm_s32le"
@@ -91,7 +93,7 @@ def prepare_audio(args, work):
             raise ValueError("SPATEX requires a prepared 2–8 channel scene of at least 256 samples")
     elif args.model == "phasecoder":
         if not 3 <= count <= 8:
-            raise ValueError("PhaseCoder requires a prepared 3–8 channel scene or eight selected UMA16 channels")
+            raise ValueError("PhaseCoder requires a prepared 3–8 channel scene or 3–8 selected UMA16 channels")
     elif count != 1:
         raise ValueError(f"unexpected channel count for {args.model}; supply prepared audio or --uma16-channels")
     return args.audio, count
