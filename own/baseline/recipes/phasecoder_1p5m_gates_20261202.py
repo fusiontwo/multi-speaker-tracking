@@ -790,7 +790,10 @@ def _gate3d_source_scene(rng, mics, utts, grids, *, label_empty_context=False):
     az = rng.uniform(-180, 180, n)
     d = rng.uniform(1.0, 3.0, n)
     src = np.stack([d * np.cos(np.radians(az)), d * np.sin(np.radians(az)), np.zeros(n)], 1)
-    dist = np.linalg.norm(src[:, None, :] - mics, axis=2)                  # (n, C)
+    # The sampled azimuth and range are relative to the array centroid (Appendix B).
+    # Use that same frame for propagation when coordinates are given in room metres.
+    relative_mics = mics - mics.mean(axis=1, keepdims=True)
+    dist = np.linalg.norm(src[:, None, :] - relative_mics, axis=2)
     spc = np.stack([ctx_of(utts[int(rng.integers(len(utts)))], rng) for _ in range(n)])
     lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.full(n, int(np.abs(el_g).argmin())),
                     np.abs(di_g[None] - d[:, None]).argmin(1)], 1).astype(np.int32)
