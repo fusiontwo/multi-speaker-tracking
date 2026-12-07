@@ -43,6 +43,8 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 
 - SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - SPATEX GPU AMP 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,169개, DC/Nyquist 교정 후 22개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
+- SPATEX 훈련 고정 파형에서 실제 방위와 거울 방위 입력의 quiet-target 성공은 fixed-4 32/32·6/32, 공개 epoch 85 32/32·32/32였다. 실제 방위의 CPU FP32 두 목표 선택이 기존 GPU AMP와 모두 같은 요청은 모델별 32/32·32/32였다. [실행 증빙](audit/resolution-20261207/spatex-mirror-cues/complete.json)
+- SPATEX 개발 고정 파형에서 실제 방위와 거울 방위 입력의 quiet-target 성공은 fixed-4 1/32·4/32, 공개 epoch 85 30/32·30/32였다. 실제 방위의 CPU FP32 두 목표 선택이 기존 GPU AMP와 모두 같은 요청은 모델별 32/32·32/32였다. [실행 증빙](audit/resolution-20261207/spatex-mirror-cues/complete.json)
 - AMP 교정 후 남은 22쌍 중 스펙트럼을 따르는 쌍은 22개, 역변환 배치 크기를 따르는 쌍은 0개였다. [실행 증빙](audit/resolution-20261207/spatex-amp-cross/complete.json)
 - DiariZen v2 동일 PCM 20회의 RTTM 바이트 일치는 20/20, 두 설치의 pooled DER는 10.05004196%와 10.05004196%였다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/complete.json)
 - 같은 PCM에서 powerset argmax 차이는 2/22,741,937개 창 내부 프레임(중첩 포함)이었다. 20개 회의 중 embedding 바이트가 같은 회의는 19개, 활성 슬롯의 화자 분할이 같은 회의는 20개였다. 회의별 중간 배열 비교는 각 녹음의 stages.json에 있다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/per-record.tsv)

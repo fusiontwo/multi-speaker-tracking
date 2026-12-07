@@ -24,6 +24,8 @@ Gemma T1-first는 Adam 1,021에서 LoRA, projector, 434개 활성 파라미터�
 
 ## 동일 입력에 대한 인과 대조
 
+SPATEX의 선형 배열에서는 음원과 거울상의 직접파 지연이 같다. 같은 혼합과 가중치를 고정하고 요청 방위만 거울 방위로 바꾸었다. 공개 epoch 85의 두 목표 선택은 훈련·개발의 64/64 요청에서 그대로였고, 조용한 목표 선택은 개발 30/32였다. Fixed-4 Adam 3,400은 훈련의 29/32 요청에서 적어도 한 목표 선택이 바뀌어 조용한 목표 성공이 32/32에서 6/32로 떨어졌다. 개발에서는 실제 방위 1/32, 거울 방위 4/32였다. 원래 방향에서 CPU FP32가 선택한 화자는 두 모델·두 분할의 128/128 요청에서 기존 GPU AMP 결과와 일치했다. [원래 RIR과 직접파](audit/resolution-20261207/spatex-linear-array.json) · [전체 거울 방위 개입](audit/resolution-20261207/spatex-mirror-cues/complete.json)
+
 개발 32장면의 동일 음성에서 좌표계를 180° 회전시킨 별도 대조에는 유성 화자 슬롯 61개가 있었다. Adam 1,071에서 2,000으로 학습하는 동안 두 입력의 절대 방위를 모두 맞힌 슬롯은 24/61에서 34/61, 출력이 정확히 180° 변한 슬롯은 32/61에서 42/61로 늘었다. 한쪽이라도 방위 숫자가 없었던 슬롯은 각각 2개, 3개였고 이를 전체 분모에 포함했다. [1,071 방향 교체](audit/final-20261206/gemma/t1-controls-1071/bearings-summary.json) · [2,000 방향 교체](audit/final-20261206/gemma/t1-controls-2000/bearings-summary.json)
 
 Gemma T1-first의 첫 단계는 Adam 2,000에 도달했다. 같은 개발 32장면에서 방위·고도·거리 필드의 정확 일치가 각각 Adam 1,071의 37/64·22/64·12/64에서 42/64·29/64·10/64로 변했다. 2,000에서 dry mono와 질문을 고정하고 공간 projector 출력을 0으로 바꾸면 2/64·8/64·6/64, 유효 공간 토큰의 순서만 섞으면 20/64·24/64·16/64였다. 세 조건은 무음 화자 슬롯도 같은 분모에 포함한다. 원래 입력에서 여섯 위치 필드가 모두 맞은 유성 장면은 0/31이었다. [Adam 1,071](audit/final-20261206/gemma/t1-controls-1071/summary.json) · [Adam 2,000](audit/final-20261206/gemma/t1-controls-2000/summary.json) · [optimizer와 sampler](audit/resolution-20261207/gemma-2000-state.json)
