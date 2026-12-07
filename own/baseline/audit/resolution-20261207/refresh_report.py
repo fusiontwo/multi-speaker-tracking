@@ -2,6 +2,9 @@
 import fcntl
 import json
 import re
+import subprocess
+import sys
+from statistics import median
 from pathlib import Path
 
 here=Path(__file__).resolve().parent
@@ -56,10 +59,12 @@ def measured():
         x=read(p)
         add(p,f"Community-1 MSDWild 화자 분할이 바뀐 {x['changed_partitions']}개 녹음 중 clustering 교차 적용 후 8월 판본의 분할이 복원된 녹음은 {x['crossed_matches']}개였다.")
     p=here/"spatex-room-resampling/dev-304.json"
+    if not p.exists():
+        p=here/"spatex-room-resampling/dev-128.json"
     if p.exists():
         x=read(p)
         a=x["fixed_room_control"]
-        add(p,f"SPATEX의 발화·방위·학습량을 맞춘 Adam 3,400에서 같은 방을 쓰면 개발 방향 전환 {a['joint']}/48, quiet-target {a['quiet']}/32였고, 방·RIR을 새로 뽑으면 {x['joint']}/48, {x['quiet']}/32였다.")
+        add(p,f"SPATEX의 발화·방위·학습량을 맞춘 Adam {x['adam']:,}에서 같은 방을 쓰면 개발 방향 전환 {a['joint']}/48, quiet-target {a['quiet']}/32였고, 방·RIR을 새로 뽑으면 {x['joint']}/48, {x['quiet']}/32였다.")
     p=here/"phase-carry-silence.json"
     if p.exists():
         x=read(p)
@@ -86,6 +91,12 @@ def measured():
         x=read(p)
         equality="일치했다" if x["byte_equal"] else "달랐다"
         add(p,f"LS-EEND의 AMI TS3004b 전체 녹음에서 5슬롯을 사용한 공통 recurrent CLI의 {x['cli_turns']:,}개 발화 구간은 보존한 5슬롯 posterior에서 만든 {x['native_turns']:,}개 구간과 바이트 단위로 {equality}.")
+    p=here/"lseend-frontends/complete.json"
+    if p.exists():
+        results=read(p)
+        for uid in ("TS3004b","IB4001"):
+            count=lambda front:sum(results[f"{uid}-{front}-{mode}"] for mode in ("batch","streaming"))
+            add(p,f"LS-EEND {uid}에서 원본 AMI RTTM과 바이트 일치한 decoder는 단일 WAV 판독 시 {count('wav')}/2개, 공식 Kaldi 일반 파일 판독 시 {count('kaldi-file')}/2개였다.")
     return "\n".join(rows)
 
 
@@ -104,8 +115,15 @@ def main():
             tail=marker+tail
         commits=here.parent/"final-20261206/gemma/commits.jsonl"
         # The training driver appends this record after the atomic checkpoint replacement.
-        step=next(json.loads(line)["step"] for line in reversed(commits.read_bytes().splitlines(keepends=True)) if line.endswith(b"\n"))
+        recent=[json.loads(line) for line in commits.read_bytes().splitlines(keepends=True) if line.endswith(b"\n")][-50:]
+        step=recent[-1]["step"]
         head=re.sub(r"(\| Gemma T1-first \| Adam )[0-9,]+ 저장",lambda m:f"{m[1]}{step:,} 저장",head,count=1)
+        seconds=median(row["train"]+row["save"] for row in recent)
+        eta=[max(0,target-step)*seconds/3600 for target in (2000,11000)]
+        head=re.sub(r"Gemma [0-9,]+에서 .*?GPU시간이 필요하다\.",
+            f"Gemma {step:,}에서 최근 {len(recent)}회 저장 포함 중앙값은 {seconds:.3f}초/update였다. "
+            f"같은 처리량에서 단계 2,000까지 {eta[0]:.2f}, 로컬 11,000까지 {eta[1]:.2f} GPU시간이 필요하다.",
+            head,count=1)
         complete=here.parent/"diarizen-v2-followup/full-meeting/complete.json"
         if complete.exists():
             assert read(complete)["recordings"]==20
@@ -117,6 +135,7 @@ def main():
             head=head.replace("역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이","논문 당시 PCM 및 AISHELL-4 DER 차이")
         updated=head+section+tail
         if text!=updated:
+            subprocess.run([sys.executable,"-IB",str(here/"build_ledger.py")],check=True)
             temp=p.with_suffix(".pending")
             temp.write_text(updated)
             temp.replace(p)

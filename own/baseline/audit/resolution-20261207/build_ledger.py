@@ -1,9 +1,11 @@
 """Publish one condition per row, retaining metric precision and provenance."""
 import csv
+import io
 import json
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[2]
 CONDITIONS = ROOT / "audit/completion-20261203/conditions.csv"
@@ -135,6 +137,18 @@ def main():
                     ("dicow-full/comparison.json","dicow-residual/comparison.json",
                      "dicow-mask/comparison.json","dicow-mask-corpus.json"))
         followup = json.loads(values("followup_A","followup_B","followup_status"))
+        if cid == "nemotron-302d0ae782bd5f43":
+            for name, label in (("nemo-full-comparison.json", "joint_precision"),
+                                ("nemo-stable-full-comparison.json", "stable_kernels")):
+                path = ROOT/"audit/resolution-20261207"/name
+                if path.exists():
+                    report = json.loads(path.read_bytes(), parse_float=Decimal)
+                    assert report["updates"] == 12385 and len(report["meetings"]) == 16
+                    for metric in ("DER_percent", "SCA_percent", "speaker_count_MAE"):
+                        followup[metric][label] = {side: str(report["scores"][label+"_"+side][metric]) for side in ("A","B")}
+                    relative = str(path.relative_to(ROOT))
+                    if relative not in measured_evidence:
+                        measured_evidence.append(relative)
         if condition["model"]=="diarizen" and "AISHELL" in condition["dataset"]:
             variant="diarizen-v2" if "4-speaker" in condition["condition"] else "diarizen"
             study=ROOT/"audit/resolution-20261207/diarizen-repeatable.json"
@@ -175,10 +189,18 @@ def main():
             followup_measurements=json.dumps(followup,ensure_ascii=False),
             followup_evidence=values("followup_evidence_A","followup_evidence_B"),
             next_action=next_action))
-    with (ROOT / "FINAL_REPRODUCTION_LEDGER.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=result[0], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(result)
+    path = ROOT / "FINAL_REPRODUCTION_LEDGER.csv"
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=result[0], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(result)
+    data = stream.getvalue().encode()
+    if not path.exists() or data != path.read_bytes():
+        with NamedTemporaryFile(dir=path.parent, delete=False) as pending:
+            pending.write(data)
+        temp = Path(pending.name)
+        temp.chmod(path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        temp.replace(path)
 
 
 if __name__ == "__main__":

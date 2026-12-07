@@ -33,3 +33,5 @@ LS-EEND 공통 CLI의 recurrent 경로로 49분 32.256초의 AMI EN2002c 전체 
 DiCoW의 `--respect-frame-mask`를 실제 독립 AMI 개발 발췌 31.25초에서 공통 CLI로 실행했다. Oracle RTTM의 단일 화자로 전사했으며 최종 timestamp는 31.24초였다. [입력 해시·실행 시간·RSS](audit/resolution-20261207/dicow-mask-recording.json)
 
 공통 CLI에서 실제 부동소수점 WAV의 NaN·무한대를 추론 전에 검사한다. 수정 전에는 NaN이 들어 있는 16 kHz 음성과 빈 추정 RTTM으로 DiCoW가 정상 종료하여 JSON을 게시했다. 수정 후 같은 입력은 오류로 종료했다. 각 모델의 채널 수·표본율을 맞춘 별도 WAV로 8/8 모델 모두 오류와 결과 파일 미생성을 확인했다. UMA16에서 사용하지 않는 채널만 무한대인 경우에는 선택한 정상 채널의 추론이 완료됐다. [모델별 입력 해시와 실제 오류](audit/resolution-20261207/nonfinite-cli.json)
+
+LS-EEND 공통 CLI에서 `--max-speakers 5 --frontend kaldi-file`로 같은 AMI checkpoint의 5슬롯 입력 계약을 검증했다. TS3004b(37분 26초, 698구간), 별도 IB4001(29분 41초, 631구간) 모두 batch와 recurrent decoder에서 보존된 원본 RTTM과 바이트 단위로 일치했다. 기본 WAV 판독으로 실행하면 TS3004b의 한 화자 구간이 100 ms 짧았다. 이 녹음의 다섯 번째 슬롯은 1프레임 활성이다. [8개 조합의 출력](audit/resolution-20261207/lseend-frontends/complete.json)
