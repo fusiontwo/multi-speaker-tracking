@@ -75,6 +75,29 @@ def main():
                                       "audit/resolution-20261207/spatex-author-lags.json"])
             next_action = ("Confirm the authors' batch, precision and scoring conventions for the published row. "
                            "Use REPRODUCE.md for the registered native and separate endpoint-projected inverse runs.")
+        if condition["model"]=="lseend" and condition["dataset"].startswith("AMI"):
+            report_file = ROOT/"audit/resolution-20261207/lseend-oracle.json"
+            reports = json.loads(report_file.read_bytes())
+            split = "dev" if condition["dataset"].endswith("dev") else "test"
+            mode = "oracle_sad" if "oracle SAD" in condition["condition"] else "raw"
+            actual, delta = {}, {}
+            for side in ("A", "B"):
+                counts = reports[f"{side}-{split}"]["totals"][mode]["all"]
+                numerator = sum(counts[k] for k in ("missed detection","false alarm","confusion"))
+                rate = Decimal(100)*Decimal(numerator)/Decimal(counts["total"])
+                path = ROOT/f".artifacts/outputs/lseend-paperfaithful-20261202/{side}/run-{split}-S5/score.json"
+                native = json.loads(path.read_bytes(),parse_float=Decimal)
+                assert not native["pilot"] and native["max_speakers"]==5 and native["recordings"]==(18 if split=="dev" else 16)
+                assert abs(rate-native[mode]["DER_percent"])<Decimal("1e-12")
+                actual[side] = str(rate)
+                delta[side] = str(abs(rate-Decimal(items[0]["paper"])))
+                measured_evidence.append(str(path.relative_to(ROOT)))
+            assert final_status=="MISMATCH"
+            final_values=json.dumps({"DER_percent":actual})
+            errors=json.dumps({"DER_percent":delta})
+            measurement="Released AMI checkpoint, repeatable SoX 8 kHz, full S=5 raw/oracle counts. Frozen S=4 Strict readings remain in previous_values."
+            measured_evidence.extend([str(report_file.relative_to(ROOT)),
+                "audit/lseend-background-followup/block3-attribution/device-pair/result.json"])
         if cid == "nemotron-302d0ae782bd5f43":
             measured_evidence += ["audit/resolution-20261207/"+name for name in
                 ("nemo-full-comparison.json","nemo-full-rttm.json","nemo-threshold.json",
@@ -112,6 +135,7 @@ def main():
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
+            component_values_at_handoff=values("component_A","component_B"), component_commands=distinct("component_command"),
             final_values=final_values, absolute_error=errors, final_measurement_basis=measurement,
             final_measurement_evidence=json.dumps(measured_evidence),
             tolerance=values("allowed_tolerance"), previous_status=condition["frozen_status"],

@@ -143,3 +143,5 @@ DiCoW Plaza의 마지막 잔차를 341.16초의 실제 decoder 창에서 재현�
 | DiCoW 장문 단독 입력의 실제 유효 길이 | `064cc9134` |
 
 AMI 개발 녹음 IB4001의 7.81–39.06초 구간을 공통 DiCoW CLI와 실제 oracle RTTM으로 실행했다. 유효 프레임 길이를 적용한 31.25초 입력에서 FIE038의 마지막 timestamp는 31.24초였다. CPU 소요 시간은 39.36초, 최대 RSS는 4,422,612 KiB였다. [공통 CLI 실행 증빙](audit/resolution-20261207/dicow-mask-recording.json)
+
+LS-EEND의 원래 장치 비교가 종료되지 않은 이유는 이전 부팅에서 사라진 선행 서비스 두 개가 마지막 대기 상태를 남겼기 때문이다. 저널의 invocation·부팅 ID와 현재 inactive 상태를 확인한 뒤 원래 checkpoint, 배열, reference 및 worker 해시를 모두 검증해 한 번의 등록 CUDA 실행을 마쳤다. AMI 개발 IB4001·IB4002의 3번째 encoder block에서 다섯 sublayer 모두 CPU와 CUDA의 활동 분류 혼동행렬이 같았다. 각 회의의 첫 1,000프레임 × 다섯 화자에서 decoder 판정 변화는 0/5,000씩이었고 최대 logit 차이는 각각 3.19e−6, 6.79e−6이었다. 이 구간의 연산 장치 차이는 관측된 화자 오류를 설명하지 않는다. 전체 길이 34회의 오류 건수에서 얻은 DER는 raw eval 20.9925935766%, dev 21.4512344476%, oracle eval 17.3064100010%, dev 17.8366945354%다. [CPU·CUDA 차이와 판정](audit/lseend-background-followup/block3-attribution/device-pair/result.json) · [분자와 분모](audit/resolution-20261207/lseend-oracle.json)
