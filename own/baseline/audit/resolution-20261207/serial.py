@@ -215,6 +215,12 @@ def main():
                           "cuda","--amp","--cross-residuals"],here/"spatex-amp-cross/complete.json")),
         (resume_receipt, ("gemma6",60,["env","GEMMA_REPLAY_1071_DECODE=1",*dispatch.SH("gemma")],
                           here/"gemma-decode-1071/complete.json")),
+        (resume_receipt, ("phase6",45,[*dispatch.LOCK,"taskset","-c","4-7","env","CUDA_VISIBLE_DEVICES=0",
+                          "JAX_PLATFORMS=cuda","XLA_PYTHON_CLIENT_MEM_FRACTION=0.16",
+                          "XLA_FLAGS=--xla_gpu_enable_triton_gemm=false --xla_gpu_autotune_level=0",
+                          "P15_3D_C=4","OMP_NUM_THREADS=1","OPENBLAS_NUM_THREADS=1",
+                          ".artifacts/env/phasecoder-gpu/bin/python","-IB",str(here/"phase_carry_silence.py")],
+                          here/"phase-carry-silence.json")),
         (gemma,(2000,)),
         (resume_receipt, ("tail6",60,["bash",str(here/"diarizen_repeatable.sh")],here/"diarizen-repeatable.json")),
         (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]

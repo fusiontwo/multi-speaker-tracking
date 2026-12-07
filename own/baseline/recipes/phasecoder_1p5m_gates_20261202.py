@@ -775,7 +775,7 @@ def _gate3d_microphones(rng, n, C, bank=None, geometry_rng=None, continuous=Fals
     return mics
 
 
-def _gate3d_source_scene(rng, mics, utts, grids):
+def _gate3d_source_scene(rng, mics, utts, grids, *, label_empty_context=False):
     import numpy as np
     az_g, el_g, di_g = grids
     n = len(mics)
@@ -794,6 +794,10 @@ def _gate3d_source_scene(rng, mics, utts, grids):
     spc = np.stack([ctx_of(utts[int(rng.integers(len(utts)))], rng) for _ in range(n)])
     lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.full(n, int(np.abs(el_g).argmin())),
                     np.abs(di_g[None] - d[:, None]).argmin(1)], 1).astype(np.int32)
+    if label_empty_context:
+        silent = ~np.any(spc, axis=1)
+        lab[silent] = (R.NO_AZ, R.NO_EL, R.NO_DI)
+        az[silent] = np.nan
     return spc, dist.astype(np.float32), R.mpe_batch(mics).astype(np.float32), lab, az
 
 
