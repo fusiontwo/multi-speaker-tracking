@@ -145,3 +145,6 @@ PhaseCoder의 과거 임의 배열 전환 시점에서 실제로 무음 발췌�
 SPATEX의 방·RIR 대조는 `audit/resolution-20261207/spatex_room_resample.py`를 이전 speech-resampling과 같은 spx6 guard로 실행한다. Adam 3,096에서 시작하여 304회 동안 기존 분기에 기록된 발화·enrollment·방위·상대 레벨·optimizer stream을 재사용하고, 각 장면의 방 크기·잔향·음원 거리를 원본 학습 sampler로 다시 뽑는다. 방위가 유지되는 기존 radial renderer와 각 소스의 기준 마이크 RMS를 사용한다. 공식 누적 학습량에는 0회를 산입한다. 각 update의 저장 위치는 `.artifacts/outputs/spatex-room-resampling-control/checkpoint.pt`이고 등록 개발 대조는 `audit/resolution-20261207/spatex-room-resampling/dev-304.json`에 게시된다.
 
 LS-EEND는 등록된 AMI 추론 YAML의 기본 화자 슬롯 4개를 사용한다. 동일 checkpoint의 S=5 실행은 `python3 -m research_baseline.inference lseend recording-8k.wav recording.rttm --max-speakers 5 --streaming`이다. 이 값은 decoder가 예측할 수 있는 최대 화자 수이며 oracle 화자 수나 SAD를 제공하지 않는다.
+
+
+LS-EEND의 AMI 전체 회의 plain-file 입력 경로를 공통 CLI로 재현하는 명령은 `python3 -m research_baseline.inference lseend recording-8k.wav recording.rttm --max-speakers 5 --frontend kaldi-file`이다. 같은 특징을 recurrent decoder로 처리하려면 `--streaming`을 붙인다. 저자의 Kaldi 일반 파일 입력은 float64로 읽고 마지막 완전한 100 ms까지 사용한다. 공개 단일 파일 WAV 입력은 float32 원음을 사용한다. 두 경로의 저장된 AMI eval/dev 로짓에 대해 `python3 -IB audit/resolution-20261207/lseend_reader_decisions.py`로 임계값을 넘나든 모든 시각·화자 슬롯을 다시 구할 수 있다. [34개 회의별 출력](audit/resolution-20261207/lseend-reader-decisions.json)
