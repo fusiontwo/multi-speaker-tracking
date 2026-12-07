@@ -69,15 +69,20 @@ def run_cross(full=False):
     folders = [here/"diarizen-cross"/model/side for model in ("diarizen","diarizen-v2") for side in ("A","B")]
     done = lambda: sum(len(list(f.glob("*.json"))) for f in folders)
     target = 80 if full else 4
+    def position():
+        return done(), sum((folder/"dscore.txt").is_file() for folder in folders)
+
     if full or not all((f/"L_R004S02C01.json").exists() for f in folders):
         command = [*dispatch.LOCK, "taskset", "-c", "6,7", "env", "OMP_NUM_THREADS=2", "OPENBLAS_NUM_THREADS=1",
                    "TORIO_USE_FFMPEG_VERSION=5", "HF_HUB_OFFLINE=1", "PYANNOTE_METRICS_ENABLED=0",
                    ".artifacts/env/diarizen-gpu/bin/python", "-IB", str(here/"diarizen_cross.py")]
-        while done() < target:
-            before = done()
+        while done() < target or (full and position()[1] < 4):
+            before = position()
             interrupted = run("tail6", 45, command + (["--all"] if full else []))
-            if done() == before and not interrupted:
-                raise RuntimeError("DiariZen worker produced no new meeting")
+            if position() == before and not interrupted:
+                raise RuntimeError("DiariZen worker produced no new meeting or full-corpus score")
+    if full:
+        subprocess.run([sys.executable,"-IB",str(here/"diarizen_cross_summary.py")],check=True)
 
 
 def inverse(precision):
@@ -171,7 +176,12 @@ def main():
         (resume_receipt, ("tail6",35,["env","DICOW_RESIDUAL_WINDOW=1","DICOW_RESPECT_FRAME_MASK=1",
                           "bash",str(here/"dicow_full.sh")],here/"dicow-mask/comparison.json")),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_mask_singletons.sh")],here/"dicow-mask-corpus.json")),
-        (inverse,("cuda-amp",)), (gemma,(2000,)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
+        (inverse,("cuda-amp",)),
+        (resume_receipt, ("stft6",25,[*dispatch.LOCK,"env","TORIO_USE_FFMPEG_VERSION=5","OMP_NUM_THREADS=1",
+                          "OPENBLAS_NUM_THREADS=1","PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
+                          ".artifacts/env/spatex-gpu/bin/python","-IB",str(here/"spatex_inverse.py"),
+                          "cuda","--amp","--cross-residuals"],here/"spatex-amp-cross/complete.json")),
+        (gemma,(2000,)), (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:
         try:

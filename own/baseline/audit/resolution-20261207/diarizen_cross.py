@@ -78,7 +78,9 @@ def evaluate(model, all_meetings):
             cmd = [sys.executable,str(scorer),"-r",str(ref),"-s",*map(str, outputs),"--collar","0","--n_digits","15"]
             result = subprocess.check_output(cmd,text=True)
             assert "*** OVERALL ***" in result
-            (folder/"dscore.txt").write_text(result)
+            pending = folder/"dscore.pending"
+            pending.write_text(result)
+            pending.replace(folder/"dscore.txt")
 
 
 if __name__ == "__main__":

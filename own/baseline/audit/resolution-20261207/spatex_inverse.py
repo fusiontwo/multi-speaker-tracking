@@ -18,6 +18,7 @@ parser.add_argument("device", choices=("cpu", "cuda"))
 parser.add_argument("--amp", action="store_true")
 parser.add_argument("--release-scorer", action="store_true", help="also run the published per-pair torch dITD function")
 parser.add_argument("--groups", type=int, default=63, help="Number of eight-scene groups from each complete 500-scene manifest")
+parser.add_argument("--cross-residuals", action="store_true", help="cross the actual AMP spectra and inverse batch sizes on residual lag differences")
 args = parser.parse_args()
 assert 1 <= args.groups <= 63 and (not args.amp or args.device == "cuda")
 torch.set_num_threads(1)
@@ -32,7 +33,7 @@ assert len(subsets) == 7
 istft = torch.istft
 
 
-def infer(model, items):
+def infer(model, items, capture=None):
     batch = release.array_agnostic_collate_fn(items)
     mix, target, en, cue, mask, xyz, meta = release.unpack_batch(batch, args.device)
     projected = []
@@ -47,6 +48,8 @@ def infer(model, items):
         y = istft(proper, **kw)
         y = y[:, model.hop:-(rest + model.hop)].reshape_as(mix) * std * mask[:, :, None]
         projected.append(y)
+        if capture is not None:
+            capture.update(spectrum=proper.detach().cpu(), kwargs=kw, rest=rest, scale=std, mask=mask, hop=model.hop)
         return istft(z, **kw)
     with torch.inference_mode(), torch.autocast(args.device, enabled=args.amp), patch.object(torch, "istft", paired):
         wave = model(mix, None, en, cue, mic_mask=mask, mic_xyz=xyz)
@@ -119,5 +122,12 @@ def evaluate(subset):
                                        checkpoint=release.score.CKPT_SHA), separators=(",",":")))
         tmp.replace(output)
 
-for subset in subsets:
-    evaluate(subset)
+if __name__ == "__main__":
+    if args.cross_residuals:
+        assert args.amp and not args.release_scorer
+        sys.path.insert(0,str(here))
+        from spatex_amp_cross import run
+        run(release, infer, dest, subsets)
+    else:
+        for subset in subsets:
+            evaluate(subset)
