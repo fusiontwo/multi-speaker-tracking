@@ -159,7 +159,10 @@ def run():
     train_contrasts=json.loads((HERE/'gemma-pairs/roster.json').read_bytes())
     history=[]
     decode_replay = os.environ.get('GEMMA_REPLAY_1071_DECODE') == '1'
-    ck = OUT/'checkpoints/t1-first-01071.pt' if decode_replay else OUT/'resume.pt'
+    final_local = os.environ.get("GEMMA_SCORE_LOCAL_11000")=="1"
+    ck = OUT/'resume.pt'
+    if decode_replay or final_local:
+        ck = OUT/'checkpoints'/('t1-first-01071.pt' if decode_replay else 't1-first-11000.pt')
     if not ck.exists() and (OUT/'commits.jsonl').is_file():
         raise FileNotFoundError(f'Training history exists but the resume checkpoint is missing: {ck}')
     if ck.exists():
@@ -285,6 +288,15 @@ def run():
             evaluate_t1_controls(data.C,data.seal,val,ck,step,fusion,acoustic,tokens,generate_reply,
                                  {row['id'] for row in roster['val']['T1']})
             opposite_bearings(data.C,data.seal,val,ck,step,acoustic,tokens,generate_reply)
+        if step in (2000,11000):
+            from paired_g3_eval import score_checkpoint
+            immutable = OUT/'checkpoints'/f't1-first-{step:05d}.pt'
+            with immutable.open('rb') as stream:
+                checkpoint_hash=hashlib.file_digest(stream,'sha256').hexdigest()
+            folder = OUT/f'original-g3-{step}'
+            if not (folder/'g3-verdict.json').exists():
+                score_checkpoint(G,base,tok,fe,ids,fusion,checkpoint_hash,folder,
+                                 {"step":step,"training":"local T1-first"}, "cuda")
 
     @torch.inference_mode()
     def evaluate(step,generate):
@@ -340,6 +352,19 @@ def run():
                             response.append(generate_reply(prompt,sp,acoustic_input))
                 rows.append(dict(split=split,id=sid,answer=ans,native_rerender_mae=rerender_mae,logp=results,changed_answer_token_logp=variable_token_logp,teacher_seconds=teacher_seconds,generation_seconds=time.monotonic()-gen_tick,generation=response))
         data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick))
+    if final_local:
+        assert len(history)==11000
+        proof=json.loads((OUT/'original-g3-11000/g3-verdict.json').read_bytes())
+        with ck.open('rb') as stream:
+            assert proof['checkpoint']==hashlib.file_digest(stream,'sha256').hexdigest()
+        if not proof['all_eight_expected_changes']:
+            raise ValueError('Registered Gemma G3 did not establish all eight functional changes')
+        sys.path.insert(0,str(HERE.parent/'resolution-20261207'))
+        from gemma_final_scores import evaluate as score_final
+        score_final(ck,actual.SNAP,base,tok,ids,lambda mono:G.features(fe,mono),G.encode_example,
+                    fusion,G.SPATIAL_PH,M.Store)
+        os.close(fd)
+        return
     if decode_replay:
         from paired_verdict import pair
         sys.path.insert(0,str(HERE.parent/'resolution-20261207'))
@@ -423,6 +448,9 @@ def run():
                 evaluate(step,step==32 or step%128==0 or j+1==n)
             if j+1==n:
                 terminal_tasks(step)
+                if os.environ.get("GEMMA_STOP_AT_STAGE_END")==str(step):
+                    os.close(fd)
+                    return
             if step==32 and not (HERE/'phase/carry/cursor.json').exists():
                 data.seal(OUT/'initial-tranche.json',dict(updates=32,checkpoint=str(ck)))
                 return

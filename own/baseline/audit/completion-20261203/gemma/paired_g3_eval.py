@@ -41,10 +41,7 @@ def main():
         print("Paired development/test threshold not reached; original panel skipped.")
         return
     import torch
-    import numpy as np
     import pllm_gemma3n_licensed as G
-    import pllm_gemma_run as R
-    from panel_scores import score_pair
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     parent=json.loads((HERE/"kv/g3-training.json").read_bytes())
@@ -53,11 +50,9 @@ def main():
     # One producer per immutable adapter, including runs on a private tmpfs.
     generation_lease=Path(receipt["checkpoint"]).open("rb")
     fcntl.flock(generation_lease,fcntl.LOCK_EX)
-    roster=json.loads((HERE/"g3-roster.json").read_bytes())["heldout"]
     ck=Path(receipt["checkpoint"])
     assert digest(ck)==receipt["sha256"]
     base,tok,fe,tids=G.load_backbone(str(SNAP),"cpu",False)
-    vocab_size=base.config.text_config.vocab_size
     S=G.SpatialGemma3n(base,lora=True)
     sys.path.insert(0,str(HERE/"kv"))
     from sharing import install
@@ -76,6 +71,20 @@ def main():
     base.eval()
     S.proj.eval()
     del state
+    score_checkpoint(G,base,tok,fe,tids,S,receipt['sha256'],HERE/'g3-after-paired'/receipt['sha256'],
+                     {"paired_result":digest(HERE/'counterfactual-result.json')}, "cpu")
+    generation_lease.close()
+
+
+def score_checkpoint(G,base,tok,fe,tids,S,checkpoint_hash,run,provenance,device):
+    import numpy as np
+    import torch
+    import pllm_gemma_run as R
+    from panel_scores import score_pair
+    base.eval()
+    S.proj.eval()
+    roster=json.loads((HERE/"g3-roster.json").read_bytes())["heldout"]
+    vocab_size=base.config.text_config.vocab_size
     modes=("sft","zero","temporal","different_spatial","rotation_reference","rotation_plus90","query")
     source_modes=("sft","rotate90","rotation_reference","rotation_plus90","query")
     cases={s:R.cases(OUT,"test",s) for s in source_modes}
@@ -86,7 +95,6 @@ def main():
     rotated.E=np.load(OUT/"controls/emb-test-rot90.npy",mmap_mode="r")
     rotated.index=json.loads((OUT/"controls/index-test-rot90.json").read_bytes())
     supplemental={mode:R.rotation.Inputs(OUT,"test",mode,store) for mode in R.rotation.PAIR}
-    run=HERE/'g3-after-paired'/receipt['sha256']
     out=run/"g3-predictions"
     out.mkdir(exist_ok=True,parents=True)
     scores={}
@@ -115,10 +123,10 @@ def main():
                 elif origin in supplemental:raw=supplemental[origin].spatial(sid,qi,mono)
                 elif origin=="rotate90":raw=rotated.spatial(sid)
                 path=out/f"{mode}-{sid}-{qi}.json"
-                with torch.inference_mode():
-                    projected=S.proj(raw[None]).flatten(0,1)
+                with torch.inference_mode(), torch.autocast(device,enabled=device=="cuda",dtype=torch.bfloat16):
+                    projected=S.proj(raw[None].to(device)).flatten(0,1)
                     if mode=="zero":projected.zero_()
-                    binding=dict(adapter_sha256=receipt["sha256"],mode=mode,id=sid,qa=qi,task=task,reference=q["answer"],
+                    binding=dict(adapter_sha256=checkpoint_hash,mode=mode,id=sid,qa=qi,task=task,reference=q["answer"],
                                  user=q["user"],category=q.get("category"),donor=donor,projected_sha256=sha_tensor(projected),
                                  mono_sha256=hashlib.sha256(mono.tobytes()).hexdigest(),
                                  prompt_sha256=hashlib.sha256(np.asarray(prompt,dtype="<i8").tobytes()).hexdigest(),
@@ -137,7 +145,7 @@ def main():
                                  identical_input_prediction=previous.name,generation_seconds=0.)
                         R.install(path,R.encoded(row))
                     else:
-                        ids=torch.tensor([prompt])
+                        ids=torch.tensor([prompt],device=device)
                         if binding["mono_sha256"] not in frontend:
                             frontend[binding["mono_sha256"]]=G.features(fe,mono)
                         f,m=frontend[binding["mono_sha256"]]
@@ -146,7 +154,7 @@ def main():
                         started=time.monotonic()
                         try:
                             output=base.generate(input_ids=ids,attention_mask=torch.ones_like(ids),
-                                                 input_features=f.to(base.dtype),input_features_mask=m,
+                                                 input_features=f.to(device,base.dtype),input_features_mask=m.to(device),
                                                  max_new_tokens=R.MAX_NEW,do_sample=False,
                                                  eos_token_id=tids["eot"],pad_token_id=0)
                         finally:
@@ -164,10 +172,9 @@ def main():
     from paired_verdict import build
     cases=build(out,roster)
     hits={task:sum(row['expected_change']['strictly_prefers_own_on_both'] for row in cases[task]) for task in roster}
-    save(run/'g3-verdict.json', dict(checkpoint=receipt['sha256'], paired_result=digest(HERE/'counterfactual-result.json'),
+    save(run/'g3-verdict.json', dict(checkpoint=checkpoint_hash, **provenance,
         roster=digest(HERE/'g3-roster.json'), cases=cases, hits=hits, all_eight_expected_changes=sum(hits.values())==8,
         official_sft_measured_cells=0))
-    generation_lease.close()
 
 if __name__=='__main__':
     main()

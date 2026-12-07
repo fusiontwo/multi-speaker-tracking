@@ -149,6 +149,14 @@ for delta,uid in choices:
         remaining_same_device_seconds=error(crossed)-error(aug),
         release_gpu_minus_cpu_seconds=error(rel)-error(baseline),active_unassigned=actual['active_unassigned']))
 
+    if partition_panel and not (HERE.parent/'diarizen-v2-followup/full-meeting/complete.json').exists():
+        # Return the shared CPU lease between recordings when freeing this process would
+        # give the pending AISHELL worker its original 46 GiB admission opportunity.
+        def kib(path, field):
+            return int(next(line for line in Path(path).read_text().splitlines() if line.startswith(field+':')).split()[1])
+        if kib('/proc/meminfo','MemAvailable') + kib('/proc/self/status','RssAnon') >= 46 * 1024**2:
+            raise SystemExit(75)
+
 if partition_panel:
     receipts = {uid:existing.get(uid,OUT/(uid+'.json')) for uid in sorted(panel)}
     results = {uid:old.read(path) for uid,path in receipts.items()}

@@ -58,9 +58,9 @@ def gemma_step():
     return json.loads(log.read_text().splitlines()[-1])["step"]
 
 
-def replay_gemma():
+def replay_gemma(target):
     before = gemma_step()
-    interrupted = run("gemma6", 180, ["env", "GEMMA_COMPARE_INPUT_STEP=1071", *dispatch.SH("gemma")])
+    interrupted = run("gemma6", 180, ["env", "GEMMA_COMPARE_INPUT_STEP=1071", f"GEMMA_STOP_AT_STAGE_END={target}", *dispatch.SH("gemma")])
     if gemma_step() <= before and not interrupted:
         raise RuntimeError(f"Gemma exited without advancing step {before}")
 
@@ -140,7 +140,19 @@ def main():
 
     def gemma(target):
         while gemma_step() < target:
-            replay_gemma()
+            replay_gemma(target)
+        if gemma_step()==target:
+            resume_receipt("gemma6",90,["env",f"GEMMA_EVALUATE_SAVED_STEP={target}",*dispatch.SH("gemma")],
+                           here.parent/f"final-20261206/gemma/original-g3-{target}/g3-verdict.json")
+
+    def score_gemma():
+        result=here.parent/"final-20261206/gemma/original-g3-11000/g3-verdict.json"
+        verdict=json.loads(result.read_bytes())
+        if not verdict["all_eight_expected_changes"]:
+            print("Gemma final G3 unsatisfied; registered full held-out evaluation stays closed",flush=True)
+            return
+        resume_receipt("gemma6",180,["env","GEMMA_SCORE_LOCAL_11000=1",*dispatch.SH("gemma")],
+                       here/"gemma-local-final.json")
 
     def evaluate_saved_gemma():
         if gemma_step() == 1071:
@@ -205,7 +217,7 @@ def main():
                           here/"gemma-decode-1071/complete.json")),
         (gemma,(2000,)),
         (resume_receipt, ("tail6",60,["bash",str(here/"diarizen_repeatable.sh")],here/"diarizen-repeatable.json")),
-        (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,))]
+        (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]
     errors = []
     for fn, args in tasks:
         try:
