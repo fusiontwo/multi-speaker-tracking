@@ -24,7 +24,7 @@ def test():
     lines=(source/"gemma/commits.jsonl").read_bytes().splitlines(keepends=True)[:step]
     assert len(lines)==step
     cases={"intact":lines,"missing_one":lines[:-1],"partial_line":lines[:-1]+[lines[-1][:20]],
-           "missing_three":lines[:-3],"extra_partial":lines+[b'{"step":10'],"empty_journal":[]}
+           "missing_three":lines[:-3],"extra_partial":lines+[b'{"step":10'],"empty_journal":[],"interior_gap":lines[:925]+lines[926:]}
     result={}
     with TemporaryDirectory() as folder:
         path=Path(folder)/"receipts.jsonl"
@@ -39,11 +39,12 @@ def test():
             assert not torn and [v["step"] for v in rows]==list(range(1,step+1))
             for row,entry in zip(rows,history,strict=True):
                 assert row["train"]==entry["seconds"] and abs(row["ce"]-sum(entry["loss"])/8)<1e-9
+            assert all(line in raw.splitlines(keepends=True) for line in case if line.endswith(b"\n"))
             reconcile(path,history)
             assert path.read_bytes()==raw
             result[name]=dict(old_position=old_position,recovered_position=rows[-1]["step"],
                               missing_save_times=sum(r["save"] is None for r in rows),repeat_identical=True)
-        for name,case in (("journal_ahead",lines+[b'{"step":1072}\n']),("interior_gap",lines[:925]+lines[926:])):
+        for name,case in (("journal_ahead",lines+[b'{"step":1072}\n']),("duplicate_update",lines[:925]+lines[924:])):
             original=b"".join(case)
             path.write_bytes(original)
             try:
