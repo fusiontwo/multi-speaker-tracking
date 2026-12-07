@@ -11,7 +11,7 @@ for side in A B; do
   if [[ $side == B ]]; then stack=cu12; fi
   py=.artifacts/env/nemotron-official-$stack/bin/python
   if [[ ! -s "$d/nemo-full/$side/score.json" ]]; then
-    "$py" -IB "$d/nemo_full.py" "$side"
+    "$py" -IB "$d/nemo_observe_checkpoints.py" "$side"
     "$py" -IB recipes/nemo_score.py "$d/nemo-full/$side"
   fi
 done

@@ -1,5 +1,7 @@
 """Observe the native long-form beam states at the registered first differing timestamp."""
 import copy
+from contextlib import ExitStack
+from unittest.mock import patch
 import hashlib
 import json
 import os
@@ -63,7 +65,27 @@ def observe(view):
                         return hashlib.sha256(v.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()).hexdigest()
                     target_window.update(prompt=prompt[0].tolist(),seek=11484,
                                          features_sha256=sha(values["segment_input"][0]),steps=[])
-                result=fallback(*a,**kw)
+                with ExitStack() as handlers:
+                    if match and os.environ.get("DICOW_LINEAR_PROBE"):
+                        variant=os.environ["DICOW_LINEAR_PROBE"]
+                        assert variant in ("native","per_speaker")
+                        group_size=values["generation_config"].num_beams
+                        assert group_size==5
+                        target_window.update(beam_group_size=group_size,linear_mode=variant,linear_calls=[])
+                        def instrument(layer_name,original):
+                            def call(x):
+                                split=(variant=="per_speaker" and x.ndim==3 and x.shape[0]>group_size
+                                       and x.shape[0]%group_size==0)
+                                out=torch.cat([original(z) for z in x.split(group_size)],0) if split else original(x)
+                                if not target_window["steps"]:
+                                    target_window["linear_calls"].append(dict(name=layer_name,shape=list(x.shape),
+                                        split=split,input_sha256=sha(x[0]),output_sha256=sha(out[0])))
+                                return out
+                            return call
+                        for name,module in model.named_modules():
+                            if isinstance(module,torch.nn.Linear) and ("decoder." in name or name.endswith("proj_out")):
+                                handlers.enter_context(patch.object(module,"forward",instrument(name,module.forward)))
+                    result=fallback(*a,**kw)
                 if match:
                     target_window["selected_tokens"]=result[0][0].tolist()
                     Path("forced-window.json").write_text(json.dumps(target_window))
@@ -141,8 +163,9 @@ def main():
     sys.path.insert(0,str(here.parent/"dicow-direct-20261203"))
     import direct
     tree,_,_=direct.install("b")
-    for view in views:
-        folder=here/"dicow-prefix"/view
+    variant=os.environ.get("DICOW_LINEAR_PROBE")
+    for view in (("pair",) if variant=="per_speaker" else ("single","pair") if variant else views):
+        folder=(here/"dicow-decoder"/variant/view) if variant else here/"dicow-prefix"/view
         if os.environ.get("DICOW_FORCE_WINDOW")=="1":
             if (folder/"forced-window.json").exists():continue
         elif (folder/"decision.json").exists() and (folder/"native-segments.json").exists():continue
@@ -152,6 +175,8 @@ def main():
             environment.update(TMPDIR=tmp,CUDA_VISIBLE_DEVICES="0")
             subprocess.run([receipt["command"][0],str(Path(__file__).resolve()),view],cwd=folder,env=environment,
                            stdout=log,stderr=subprocess.STDOUT,check=True)
+        if os.environ.get("DICOW_FORCE_WINDOW")=="1" and not (folder/"forced-window.json").is_file():
+            raise RuntimeError(f"No native timestamp window captured in {folder}")
 
 if __name__=="__main__":
     if len(sys.argv)>1:observe(sys.argv[1])

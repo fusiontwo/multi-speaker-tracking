@@ -50,3 +50,5 @@ LS-EEND oracle SAD의 경계 오차나 SPATEX 무음 activity 교정으로 논�
 공통 연구 CLI의 PhaseCoder는 긴 입력에서도 FFmpeg 원시 파형을 한 프레임씩 읽는다. SPATEX의 CPU attention 그룹 분할 옵션은 실제 LOCATA 녹음 6.302667초를 기존 자원 제한 안에서 23.51초, peak RSS 1,286,528 KiB로 처리했다. 원본 전체 연산과 그룹 분할을 공개 장면과 LOCATA의 독립 2초 발췌에서 각각 비교했고 두 경우 모두 출력 PCM이 샘플 단위로 같았다. 원래 6.3초 CPU 연산은 memory pressure로 중단됐다. [단기 파형 동등성](audit/resolution-20261207/spatex-attention-groups.json) · [완료한 전체 녹음](audit/resolution-20261207/locata-cli/spatex.json)
 
 MSDWild 490개 녹음의 두 배포판 출력을 전체 UEM에 잘라 화자별 활동 구간을 합치고, 화자 이름을 바꿔도 같은 분할인지 확인했다. 231개는 이름만 달랐다. 259개는 활동 구간의 화자 분할이 실제로 달랐다. 그중 236개는 채점 성분에도 차이가 있었고, 23개는 분모·miss·false alarm·confusion이 모두 같았다. 490개 입력별 원본 산출물 해시를 보존했다. [전체 분할 대조](audit/resolution-20261207/community-partitions.json)
+
+SPATEX의 세 분기를 동일 Adam 3,400에서 평가했다. 같은 16개 훈련 장면과 세 레벨에서 모두 방향 전환 48/48, quiet-target 32/32였다. 독립 개발의 방향 전환 및 quiet-target 결과는 공식 single objective 4/48·1/32, paired 11/48·6/32, activity-corrected paired 4/48·2/32였다. 앞선 handoff의 7/48·6/48·2/48은 이전 평가 시점의 값이다. 등록 holdout은 열지 않았다. [Adam 3,400에서 평가한 세 분기](audit/resolution-20261207/spatex-3400)

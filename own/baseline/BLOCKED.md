@@ -36,3 +36,38 @@ SPATEX·PhaseCoder·LS-EEND·DiCoW·Dixtral·DiariZen의 현재 공식 GitHub �
 외부 의존성은 제공자와 필요한 자료를 기준으로 19개 요청 묶음으로 집계한다. 접근 원장의 10개 묶음은 DIHARD III, CALLHOME Part 2, DIHARD II, Ego4D, REPERE, Mixer 6 CH4, LS-EEND Sim1–Sim8 혼합, PhaseCoder 1.5M 가중치, SPATEX fixed-4 가중치, Dixtral QA judge다. 추가 9개는 Nemotron 고메모리 장비, SPATEX variable 평가 실행 명세, PhaseCoder 6M 평가 manifest·scorer, Gemma SFT·adapter·projector·평가 묶음, DiCoW 논문 batch 명세, RAMC 평가 reference, MSDWild pipeline revision, LS-EEND AMI 원본 입력·평가 명세, Dixtral 요약 마이크·prompt·scorer다. 같은 자산을 기다리는 여러 조건을 한 번만 센다. 미공개 가중치는 저자 체크포인트 재현의 의존성이고, 로컬 재학습은 별도로 진행할 수 있다.
 
 내부 미해결 작업은 11개 단위로 추적한다. SPATEX fixed-4와 variable dITD, PhaseCoder 1.5M·6M·Gemma, Nemotron 전 구간 streaming, LS-EEND AMI 차이, DiCoW batch 차이, Dixtral 반복 생성, DiariZen AISHELL-4, Community-1 판본별 partition 변화다. 이 수는 후속 조사를 배분하기 위한 작업 단위 수다.
+
+### 저자 가중치 입수 직후의 무결성 검사
+
+아래 두 명령은 새로 받은 자산을 저자가 지정한 경로에서 읽는다. SPATEX의 기존 reduced-retrain 평가 스크립트는 자체 validation으로 선택한 checkpoint를 읽으므로 저자 `97.pt`의 무결성 검사에는 다음 명령을 사용한다. `SPATEX_97`은 저자가 준 파일의 절대 경로다.
+
+```bash
+sha256sum "${SPATEX_97:?set the absolute path to the author checkpoint}"
+.artifacts/env/spatex-gpu/bin/python -IB - "$SPATEX_97" <<'PY'
+from pathlib import Path
+import sys
+tree = Path(".artifacts/src/spatex").resolve()
+sys.path.insert(0, str(tree))
+from pact.inference import load_model
+model = load_model(str(tree/"configs/spatex_fixed4.json"), sys.argv[1], "cpu").eval()
+print(type(model).__name__, sum(p.numel() for p in model.parameters()))
+PY
+```
+
+PhaseCoder 1.5M이 공개 6M과 같은 Orbax StandardCheckpointer 포맷으로 제공되는 경우의 초기 검사다. `PHASE_SMALL`은 파일을 풀어 둔 checkpoint 디렉터리다. 입력 파일 목록과 SHA-256을 먼저 저장한다. 저자 형식이나 architecture가 다르면 먼저 저자 명세와 대응시킨다.
+
+```bash
+find "${PHASE_SMALL:?set the absolute path to the author checkpoint directory}" -type f -print0 | sort -z | xargs -0 -r sha256sum
+JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB - "$PHASE_SMALL" <<'PY'
+from dataclasses import replace
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path("recipes").resolve()))
+import phasecoder_1p5m_retrain_20261202 as small
+loader, hp, _, _ = small.import_official()
+model = loader.load_model(checkpoint_path=Path(sys.argv[1]).resolve(), hparams=replace(hp.HParams(), **small.SMALL))
+print(type(model).__name__)
+PY
+```
+
+각 라이선스 corpus의 공식 파일명·입수 위치·조건 ID는 [접근 원장](evidence/ACCESS.md)에 있다. 일부 조건에는 실행 가능한 원래 명령이 없어 CSV의 original_commands가 비어 있다. 저자 manifest나 채점 script 자체가 필요한 조건은 그 자산의 형태와 인자를 확인해야 정확한 전체 실행 명령을 확정할 수 있다. 저자에게 보낼 자료 요청서는 저장소에만 보관했다.
