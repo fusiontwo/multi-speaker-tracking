@@ -94,3 +94,5 @@ python3 -IB audit/resolution-20261207/nemo_rttm_changes.py
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/nemotron-official-cu13/bin/python -IB audit/resolution-20261207/nemo_threshold.py
 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/lseend/bin/python -IB audit/resolution-20261207/lseend_long_cli.py
 ```
+
+Gemma T1의 기존 개발 32장면에 대한 반대 방위 입력도 준비했다. 동일 파형에서 목표 및 마이크 좌표계를 함께 180° 회전시킨 뒤 공개 6M의 188×256 spatial token을 계산했다. 방향이 바뀌는 정답은 31개다. 나머지 한 개는 무음이며 양쪽 정답이 같다. 기존 네 쌍은 원래 bundle 해시를 검산해 재사용했다. T1-first 1,071·2,000·11,000 평가에서 같은 dry mono와 같은 질문으로 두 자유 생성 결과를 저장한다. 렌더가 기존 native feature와 같을 때는 기존 생성 결과도 재사용한다. [32쌍 입력·정답·해시](audit/resolution-20261207/gemma-t1-bearings.json)

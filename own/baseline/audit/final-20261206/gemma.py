@@ -277,9 +277,10 @@ def run():
         score_tasks(step, dry_mono=False)
         score_tasks(step, dry_mono=True)
         if step in (1071,2000,11000):
-            from gemma_t1_controls import evaluate as evaluate_t1_controls
+            from gemma_t1_controls import evaluate as evaluate_t1_controls, opposite_bearings
             evaluate_t1_controls(data.C,data.seal,val,ck,step,fusion,acoustic,tokens,generate_reply,
                                  {row['id'] for row in roster['val']['T1']})
+            opposite_bearings(data.C,data.seal,val,ck,step,acoustic,tokens,generate_reply)
 
     @torch.inference_mode()
     def evaluate(step,generate):

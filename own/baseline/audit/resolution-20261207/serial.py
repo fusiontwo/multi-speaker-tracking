@@ -151,8 +151,8 @@ def main():
           "-IB",str(here/"spatex_inverse_patch.py"),"cuda"],here/"spatex-inverse-patch-cuda.json")),
         (dix_chunks, ()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh")],here/"dicow-full/comparison.json")),
-        (run_cross,()), (inverse,("cuda-fp32",)), (gemma,(2000,)),
-        (run_speech_control,()), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
+        (run_cross,()), (inverse,("cuda-fp32",)), (run_speech_control,()),
+        (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:
         try:

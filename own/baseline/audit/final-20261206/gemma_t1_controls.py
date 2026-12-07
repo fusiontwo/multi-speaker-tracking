@@ -73,3 +73,42 @@ def evaluate(common, seal, store, ck, step, fusion, acoustic, tokens, generate_r
                         counts["absolute_error_sum"]+=r["error"]
     seal(folder/"summary.json",dict(step=step,checkpoint=digest,split="val",n=32,units=["degree","degree","metre"],
                                     results=summary))
+
+
+@torch.inference_mode()
+def opposite_bearings(common, seal, store, ck, step, acoustic, tokens, generate_reply):
+    """Keep dry audio and the user question fixed while rotating the physical reference frame."""
+    import numpy as np
+
+    manifest = Path(__file__).resolve().parent.parent/"resolution-20261207/gemma-t1-bearings.json"
+    roster = json.loads(manifest.read_bytes())["rows"]
+    folder = ck.parent/f"t1-controls-{step}"
+    results = {}
+    for sid, spec in roster.items():
+        original = json.loads((folder/f"{sid}.json").read_bytes())
+        target = folder/f"bearings-{sid}.json"
+        if not target.exists():
+            q = store.scenes[sid]["qa"][spec["qi"]]
+            assert q["answer"] == original["reference"] == spec["answers"][0]
+            path = Path(spec["path"])
+            with path.open("rb") as stream:
+                assert hashlib.file_digest(stream,"sha256").hexdigest() == spec["sha256"]
+            with np.load(path) as pair:
+                ref, rot = (torch.from_numpy(pair[k].astype("float32"))[None].cuda() for k in ("native","rotated"))
+            dry = acoustic(store,sid)
+            prompt,_ = tokens(q,q["answer"])
+            exact = torch.equal(ref[0].cpu(),store.spatial(sid))
+            with torch.autocast("cuda",dtype=torch.bfloat16):
+                a = original["predictions"]["native"] if exact else generate_reply(prompt,ref,dry)
+                b = generate_reply(prompt,rot,dry)
+            answers = spec["answers"]
+            seal(target,dict(id=sid,step=step,checkpoint=original["checkpoint"],pair_sha256=spec["sha256"],
+                reference=answers,generated=[a,b],original_features_reused=exact,
+                native_fields=fields(common,a["text"],answers[0]),rotated_fields=fields(common,b["text"],answers[1])))
+        result = json.loads(target.read_bytes())
+        assert result["checkpoint"] == original["checkpoint"] and result["pair_sha256"] == spec["sha256"]
+        results[sid] = dict(reference_changed=result["reference"][0]!=result["reference"][1],
+            text_changed=result["generated"][0]["text"]!=result["generated"][1]["text"],
+            both_answers_exact=all(field["correct"] for side in ("native_fields","rotated_fields")
+                                   for field in result[side].values()))
+    seal(folder/"bearings-summary.json",dict(step=step,recordings=len(results),results=results))
