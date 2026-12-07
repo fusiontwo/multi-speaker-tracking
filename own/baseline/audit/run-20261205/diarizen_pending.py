@@ -57,7 +57,9 @@ with (suite.OUT/'job.lock').open('a') as lock:
                 attempt.mkdir()
                 with (attempt/'native.log').open('w') as f:
                     capture_storage=base/'audit/final-20261206/diarizen_capture.py'
-                    child=subprocess.Popen([suite.python(side),'-IBu',capture_storage,worker,suite.REG,uid,side,attempt],stdout=f,stderr=subprocess.STDOUT)
+                    # Return freed glibc arenas between native inference batches on the shared host.
+                    env = dict(os.environ, MALLOC_ARENA_MAX="2", MALLOC_TRIM_THRESHOLD_="131072")
+                    child=subprocess.Popen([suite.python(side),'-IBu',capture_storage,worker,suite.REG,uid,side,attempt],stdout=f,stderr=subprocess.STDOUT,env=env)
                     linked=False
                     while child.poll() is None:
                         stage=attempt/'progress.json'

@@ -52,17 +52,23 @@ def evaluate(checkpoint, model, projector, score_dir, groups, val, data, acousti
                     prompt,_ = tokens(example,old["reference"][0])
                     with torch.autocast("cuda",dtype=torch.bfloat16):
                         generated = [generate(prompt,sp,inputs,limit=1024,save_ids=True) for sp in spatial]
-                    for g,prior in zip(generated,old["generated"],strict=True):
-                        ids = g["ids"]
-                        assert tokenizer.decode(ids[:160],skip_special_tokens=True) == prior["text"]
-                        if prior["ended"]:
-                            assert len(ids)<=160 and g["ended"] and g["text"]==prior["text"]
-                        else:
-                            assert len(ids)>160
+                    prefix_checks=[]
+                    for g,prior,sp in zip(generated,old["generated"],spatial,strict=True):
+                        prefix = tokenizer.decode(g["ids"][:160],skip_special_tokens=True)
+                        agrees = prefix == prior["text"] and (not prior["ended"] or (g["ended"] and len(g["ids"])<=160))
+                        check = {"published_prefix_matches_legacy_text":agrees}
+                        if not agrees:
+                            with torch.autocast("cuda",dtype=torch.bfloat16):
+                                short = generate(prompt,sp,inputs,limit=160,save_ids=True)
+                            check["within_limit_replay_matches_legacy"] = (short["text"]==prior["text"] and short["ended"]==prior["ended"])
+                            check["matching_prefix_tokens"] = next((i for i,(a,b) in enumerate(zip(short["ids"],g["ids"]))
+                                                                    if a!=b), min(len(short["ids"]),len(g["ids"])))
+                            check["short_ids"] = short["ids"]
+                        prefix_checks.append(check)
                     refs = old["reference"]
                     result = dict(task=task,condition=condition,id=sid,checkpoint=checkpoint_hash,
                         previous_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),short_complete=completed,
-                        generated=generated,prior_score=old["free_pair"],
+                        generated=generated,prefix_checks=prefix_checks,prior_score=old["free_pair"],
                         paper_length_score=pair(task,*[dict(reference=r,prediction=g["text"]) for r,g in zip(refs,generated,strict=True)]))
                     data.seal(receipt,result)
                 for g,prior in zip(result["generated"],old["generated"],strict=True):
