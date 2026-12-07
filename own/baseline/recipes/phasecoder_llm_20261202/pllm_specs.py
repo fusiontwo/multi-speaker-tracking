@@ -167,6 +167,8 @@ def t4_question(rng, sc):
             if P and rng.random() >= T4_P_NONE_SPECIFIC:
                 target = P[int(rng.integers(len(P)))]
                 az, dm = C.snap_az(target['az']), C.snap_dist_dm(target['dist'])
+                if len(C.location_matches(sc['sources'], az, dm)) != 1:
+                    continue
             else:
                 az = int(rng.integers(36)) * 10
                 if any(C.circ_diff(az, s['az']) < 90 for s in P):

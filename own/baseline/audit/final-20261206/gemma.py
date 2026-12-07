@@ -1,4 +1,5 @@
 """Paper-duration T1-first Gemma SFT with dry speech and aligned frozen spatial features."""
+import hashlib
 import json
 from difflib import SequenceMatcher
 import subprocess
@@ -80,6 +81,14 @@ def run():
         p.data=p.data.float()
     opt=torch.optim.AdamW(params,lr=4e-5,betas=(.9,.999),eps=1e-8,weight_decay=.01)
     train=M.Store('train')
+    repaired_questions = {}
+    for sid,scene in train.scenes.items():
+        for qi,original in enumerate(scene['qa']):
+            question = data.C.unique_training_question(scene,original)
+            if question is not original:
+                scene['qa'][qi] = question
+                repaired_questions[(sid,qi)] = [original,question]
+    repair_digest = hashlib.sha256(json.dumps(sorted(repaired_questions.items()),sort_keys=True).encode()).hexdigest()
     val=M.Store('val')
     stages=sampler(train)
     roster=json.loads((data.HERE/'counterfactual-roster.json').read_bytes())['groups']
@@ -100,6 +109,12 @@ def run():
                 row['step']!=i+1 or list(map(tuple,row['samples']))!=examples[8*i:8*i+8]
                 for i,row in enumerate(history)):
             raise ValueError('Checkpoint sample sequence differs from the T1-first curriculum')
+        previous_repair = saved.get('t4_training_repair_sha256')
+        if previous_repair is None:
+            if any(tuple(item) in repaired_questions for row in history for item in row['samples']):
+                raise ValueError('Historical checkpoint already trained on an ambiguous T4 question')
+        elif previous_repair != repair_digest:
+            raise ValueError('T4 training question revision differs from the saved one')
         moments=saved['opt']['state']
         # Shared KV layers read a donor's projections. Adam never creates
         # moments for their own unused k_proj/v_proj LoRA parameters.
@@ -306,7 +321,7 @@ def run():
             history.append(dict(step=step,stage=stage+1,lr=lr,loss=losses,samples=batch,
                                 lora_projector_delta=delta,lora_projector_preclip_l2=grad_norms,preclip=global_norm,answer_token_diagnostics=diagnostics,seconds=time.monotonic()-tick))
             tick=time.monotonic()
-            G._save_training_checkpoint(ck,dict(revision=actual.REV,global_step=step,next_sample=step*8,
+            G._save_training_checkpoint(ck,dict(revision=actual.REV,t4_training_repair_sha256=repair_digest,global_step=step,next_sample=step*8,
                 lora={k:p.detach() for k,p in lora.items()},proj=fusion.proj.state_dict(),
                 opt=opt.state_dict(),rng=G._training_rng(dev),history=history),fd)
             with (OUT/'commits.jsonl').open('a') as log:

@@ -91,6 +91,34 @@ def answer_t3(present):
     return ', '.join(parts)
 
 
+def location_matches(sources, azimuth, distance_dm):
+    """Return the audible speakers identified by a printed T4 location."""
+    return [i for i, src in enumerate(sources) if not src['dropped']
+            and snap_az(src['az']) == azimuth and snap_dist_dm(src['dist']) == distance_dm]
+
+
+def unique_training_question(scene, question):
+    """Preserve the native T4 answer when an archived location names two speakers."""
+    if question['task'] != 'T4' or question['category'] != 'Specific location' or question['target_source'] is None:
+        return question
+    sources = scene['sources']
+    target = question['target_source']
+    src = sources[target]
+    matches = location_matches(sources, snap_az(src['az']), snap_dist_dm(src['dist']))
+    if matches == [target]:
+        return question
+    if len(matches) != 2 or target not in matches or answer_t4(src) != question['answer']:
+        raise ValueError(f"Invalid T4 target in {scene['id']}")
+    other = sources[next(i for i in matches if i != target)]
+    if src['dist'] != other['dist']:
+        category = 'Distance comparison closer' if src['dist'] < other['dist'] else 'Distance comparison further'
+    elif leftness(src['az']) != leftness(other['az']):
+        category = 'Azimuth comparison left' if leftness(src['az']) > leftness(other['az']) else 'Azimuth comparison right'
+    else:
+        raise ValueError(f"No unique relative T4 target in {scene['id']}")
+    return dict(question, category=category, user=PROMPTS['T4']['user'][category][0])
+
+
 def answer_t4(target):
     return 'none' if target is None else f'[{target["text"]}]'
 
