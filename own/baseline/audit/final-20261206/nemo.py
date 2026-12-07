@@ -20,9 +20,12 @@ folder=HERE/'nemo'/side
 linear=os.environ.get('NEMO_LINEAR_CONTROL')
 intervention=os.environ.get('NEMO_CHUNK_INTERVENTION')
 dispatch_check=os.environ.get('NEMO_DISPATCH_CHECK')
+trace_step=int(os.environ.get('NEMO_TRACE_STREAM_UPDATE','1'))
+if trace_step not in (1,2) or (trace_step!=1 and not dispatch_check):
+    raise ValueError('The second-step replay requires the paired precision control')
 if dispatch_check:
     assert not linear and not intervention and not os.environ.get('NEMO_NUMERIC_TARGET')
-    folder=HERE.parent/'resolution-20261207/nemo-stream'/side
+    folder=HERE.parent/'resolution-20261207'/('nemo-stream' if trace_step==1 else 'nemo-second')/side
 elif linear:
     folder=HERE/'nemo/linear'/side
     os.environ['NEMO_NUMERIC_TARGET']=(folder/'target.json').read_text()
@@ -41,7 +44,7 @@ def first(self):
     assert self.streaming_mode and not self.training and self.max_batch_dur==3000
     assert max(lengths)*len(rows)/16000 > self.max_batch_dur
     sm=self.sortformer_modules
-    frames=(sm.chunk_len+sm.chunk_right_context)*sm.subsampling_factor
+    frames=(sm.chunk_len*trace_step+sm.chunk_right_context)*sm.subsampling_factor
     start=0
     prefixes=[]
     sizes=[]
@@ -115,5 +118,5 @@ if dispatch_check:
         model.forward_streaming_step=capture
         return model
     SortformerEncLabelModel.restore_from=staticmethod(consistent_restore)
-trace.worker(side)
+trace.worker(side,step_number=trace_step)
 if intervention:finish(trace,HERE,folder,intervention,table,edits)

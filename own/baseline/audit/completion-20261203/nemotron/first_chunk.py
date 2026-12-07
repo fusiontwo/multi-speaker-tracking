@@ -67,7 +67,7 @@ class CallOrder:
         return call
 
 
-def worker(side):
+def worker(side, step_number=1):
     import torch
     import numpy as np
     target=json.loads(os.environ.get('NEMO_NUMERIC_TARGET','null'))
@@ -89,7 +89,10 @@ def worker(side):
         model=restore(*args,**kwargs)
         original=model.forward_streaming_step
         def trace(**kw):
-            assert kw['total_preds'].shape[1]==0 and kw['processed_signal'].shape[0]==len(ids)
+            previous = kw['total_preds'].shape[1]
+            if previous < (step_number-1)*24:
+                return original(**kw)
+            assert previous == (step_number-1)*24 and kw['processed_signal'].shape[0]==len(ids)
             chunk=leaves(kw['processed_signal'],torch)
             initial=leaves(kw,torch)
             captured={}
@@ -131,10 +134,10 @@ def worker(side):
                     hooks.callback(module.register_forward_pre_hook(entering(name),with_kwargs=True).remove)
                     hooks.callback(module.register_forward_hook(observe(name),with_kwargs=True).remove)
                 _,posterior=original(**kw)
-            assert list(posterior.shape)==[16,24,8]
+            assert list(posterior.shape)==[16,step_number*24,8]
             equality={}
             for i,uid in enumerate(ids):
-                saved=archived['predictions'][i][0,:24]
+                saved=archived['predictions'][i][0,:step_number*24]
                 value=posterior[i].detach().cpu().to(saved.dtype)
                 equality[uid]=dict(matches=torch.equal(value,saved),max_abs=float((value-saved).abs().max()))
             result=dict(side=side,torch=torch.__version__,ids=ids,native_command=argv,chunk=chunk,initial=initial,
@@ -144,6 +147,8 @@ def worker(side):
                         matmul_precision=torch.get_float32_matmul_precision()),
                         lengths=kw['processed_signal_length'].tolist(),calls=order.calls,archived=equality,
                         first_posterior=leaves(posterior,torch))
+            if step_number != 1:
+                result['streaming_update'] = step_number
             study.dump(Path.cwd()/'trace.json',result)
             raise Observed()
         model.forward_streaming_step=trace
