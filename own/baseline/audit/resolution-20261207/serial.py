@@ -221,9 +221,8 @@ def main():
                           "P15_3D_C=4","OMP_NUM_THREADS=1","OPENBLAS_NUM_THREADS=1",
                           ".artifacts/env/phasecoder-gpu/bin/python","-IB",str(here/"phase_carry_silence.py")],
                           here/"phase-carry-silence.json")),
-        (gemma,(2000,)),
         (resume_receipt, ("tail6",60,["bash",str(here/"diarizen_repeatable.sh")],here/"diarizen-repeatable.json")),
-        (run_cross,(True,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]
+        (run_cross,(True,)), (gemma,(2000,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]
     errors = []
     for fn, args in tasks:
         try:
