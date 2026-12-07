@@ -1,6 +1,7 @@
 """Measure T1 fields on every development scene with identical dry audio and controlled spatial tokens."""
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -33,6 +34,14 @@ def evaluate(common, seal, store, ck, step, fusion, acoustic, tokens, generate_r
     folder.mkdir(exist_ok=True)
     with ck.open("rb") as stream:
         digest = hashlib.file_digest(stream,"sha256").hexdigest()
+    archive = ck.parent/"checkpoints"/f"t1-first-{step:05d}.pt"
+    archive.parent.mkdir(exist_ok=True)
+    try:
+        os.link(ck,archive)
+    except FileExistsError:
+        with archive.open("rb") as stream:
+            if hashlib.file_digest(stream,"sha256").hexdigest()!=digest:
+                raise ValueError(f"Archived step {step} has different weights or optimizer state")
     rows = sorted((sid,qi,q) for sid,scene in store.scenes.items() for qi,q in enumerate(scene["qa"]) if q["task"]=="T1")
     assert len(rows)==32
     summary = {}

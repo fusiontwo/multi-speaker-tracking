@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 
 
-def install(model, side, folder, leaves, dump):
+def install(model, side, folder, leaves, dump, stable_head=False):
     control = folder.parents[1]/"nemo-second/double-all"/side/"posterior.npy"
     expected = np.load(control,allow_pickle=False)
     native_update = model.forward_streaming_step
@@ -31,6 +31,20 @@ def install(model, side, folder, leaves, dump):
         if isinstance(module,torch.nn.Linear):
             module.forward = projection(module)
 
+    if stable_head:
+        head = model.sortformer_modules.subpixel_upsample
+        assert isinstance(head,torch.nn.Conv1d) and head.padding_mode=="zeros"
+        native_head=head.forward
+        def conv(x):
+            if not active:
+                return native_head(x)
+            dtype=torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else x.dtype
+            with torch.autocast("cuda",enabled=False):
+                w=head.weight.to(dtype).double()
+                b=head.bias.to(dtype).double() if head.bias is not None else None
+                return F.conv1d(x.to(dtype).double(),w,b,head.stride,head.padding,head.dilation,head.groups).to(dtype)
+        head.forward=conv
+
     def capture(**inputs):
         nonlocal active,first_cache
         step = len(rows)+1
@@ -40,7 +54,7 @@ def install(model, side, folder, leaves, dump):
         if step<=2:
             dump(folder/f"incoming-{step}.json",incoming)
         state,prediction = native_update(**inputs)
-        if step in (1,2):
+        if step==1 or (step==2 and not stable_head):
             np.testing.assert_array_equal(prediction.float().cpu().numpy(),expected[:,:step*24])
         length = getattr(state,"spkcache_lengths",None)
         occupied = int(length.max()) if torch.is_tensor(length) else state.spkcache.shape[1]
@@ -49,7 +63,7 @@ def install(model, side, folder, leaves, dump):
         rows.append(dict(step=step, input=leaves(inputs["processed_signal"],torch), occupied=occupied,
             incoming=incoming,state=leaves(state,torch), emitted=leaves(prediction[:,-24:],torch)))
         if first_cache is not None and step==first_cache+1:
-            dump(folder/"cache.json",dict(side=side,source=str(control),first_cache=first_cache,
+            dump(folder/"cache.json",dict(side=side,source=str(control),stable_head=stable_head,first_cache=first_cache,
                                           rows=rows,final_posterior=leaves(prediction,torch)))
             raise SystemExit(0)
         return state,prediction
@@ -71,4 +85,5 @@ def compare(folder):
 
 
 if __name__=="__main__":
-    compare(Path(__file__).resolve().parent/"nemo-linear-cache")
+    import sys
+    compare(Path(__file__).resolve().parent/sys.argv[1])

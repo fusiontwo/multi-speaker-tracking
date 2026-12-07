@@ -163,6 +163,8 @@ def main():
         (run_speech_control,()),
         (resume_receipt, ("tail6",45,["bash",str(here/"dicow_full.sh"),"all_decoder_attention_and_linear"],
                           here/"dicow-full/all_decoder_attention_and_linear-comparison.json")),
+        (resume_receipt, ("nemo6",35,["bash",str(here/"nemo_cache_precision.sh"),"conv"],
+                          here/"nemo-conv-cache/comparison.json")),
         (gemma,(2000,)), (inverse,("cuda-amp",)), (run_cross,(True,)), (gemma,(11000,))]
     errors = []
     for fn, args in tasks:

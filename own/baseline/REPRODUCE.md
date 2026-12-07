@@ -110,3 +110,5 @@ PhaseCoder의 새 로컬 학습 계획은 `label_empty_context=true`를 기록�
 ```bash
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_silent_repair.py
 ```
+
+Gemma Adam 1,071의 LoRA·projector·optimizer·sampler·RNG를 담은 원본 checkpoint는 `audit/final-20261206/gemma/checkpoints/t1-first-01071.pt`에 보존했다. SHA-256은 `3201f57c6e03f29649654ee042e9cb04dc4ea12807a3de6a7cbe4143d6eb4dc8`이다. 같은 로컬 저장소에서 다음 update가 `resume.pt`를 원자적으로 교체해도 개발 평가와 연결된 checkpoint를 열 수 있다. [검증에 사용한 해시](audit/final-20261206/gemma/t1-controls-1071/summary.json)

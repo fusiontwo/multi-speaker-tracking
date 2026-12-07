@@ -24,6 +24,7 @@ trace_step=int(os.environ.get('NEMO_TRACE_STREAM_UPDATE','1'))
 if trace_step not in (1,2) or (trace_step!=1 and not dispatch_check):
     raise ValueError('The second-step replay requires the paired precision control')
 cache_prefix=os.environ.get('NEMO_CACHE_PREFIX')=='1'
+stable_head=os.environ.get('NEMO_CACHE_CONV')=='1'
 projection=os.environ.get('NEMO_SECOND_LINEAR')
 if cache_prefix and (not dispatch_check or projection or trace_step!=1):
     raise ValueError('The cache control requires the paired precision frontend')
@@ -33,7 +34,7 @@ if dispatch_check:
     assert not linear and not intervention and not os.environ.get('NEMO_NUMERIC_TARGET')
     folder=HERE.parent/'resolution-20261207'/('nemo-stream' if trace_step==1 else 'nemo-second')/side
     if projection:folder=folder.parent/('double-'+projection)/side
-    if cache_prefix:folder=HERE.parent/'resolution-20261207/nemo-linear-cache'/side
+    if cache_prefix:folder=HERE.parent/'resolution-20261207'/('nemo-conv-cache' if stable_head else 'nemo-linear-cache')/side
 elif linear:
     folder=HERE/'nemo/linear'/side
     os.environ['NEMO_NUMERIC_TARGET']=(folder/'target.json').read_text()
@@ -121,7 +122,7 @@ if dispatch_check:
         if cache_prefix:
             sys.path.insert(0,str(HERE.parent/"resolution-20261207"))
             from nemo_cache_precision import install as watch_cache
-            watch_cache(model,side,folder,trace.leaves,trace.study.dump)
+            watch_cache(model,side,folder,trace.leaves,trace.study.dump,stable_head)
             return model
         update=model.forward_streaming_step
         second=False
