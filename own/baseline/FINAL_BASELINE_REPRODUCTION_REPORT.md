@@ -39,6 +39,8 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - SPATEX GPU FP32 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,171개, DC/Nyquist 교정 후 0개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - SPATEX GPU AMP 3,500장면에서 단일·배치 추론의 GCC-PHAT lag가 다른 마이크 쌍은 원본 1,169개, DC/Nyquist 교정 후 22개였다. [실행 증빙](audit/resolution-20261207/spatex-inverse-scores.json)
 - AMP 교정 후 남은 22쌍 중 스펙트럼을 따르는 쌍은 22개, 역변환 배치 크기를 따르는 쌍은 0개였다. [실행 증빙](audit/resolution-20261207/spatex-amp-cross/complete.json)
+- diarizen의 repeatable SoX 20회의 두 설치 DER는 9.939412477943140%와 9.939412477943140%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
+- diarizen-v2의 repeatable SoX 20회의 두 설치 DER는 10.049998346158581%와 10.049998346158581%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
 - PhaseCoder Adam 102,656에서 무음 입력 16개의 정답을 교정한 뒤 독립 512개 Acc@10은 3.515625%였고, 방위 클래스 1종을 출력했다. [실행 증빙](audit/resolution-20261207/phase-carry-silence.json)
 - Gemma Adam 1,071에서 기존 160토큰 안에 종료한 개발 응답은 59/64개였다. 나머지 중 논문의 1,024토큰 안에 종료한 응답은 0개였다. [실행 증빙](audit/resolution-20261207/gemma-decode-1071/complete.json)
 <!-- end-validated-long-runs -->

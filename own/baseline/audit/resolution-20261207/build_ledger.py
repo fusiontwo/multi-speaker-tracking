@@ -134,6 +134,29 @@ def main():
                 measured_evidence.extend("audit/resolution-20261207/"+name for name in
                     ("dicow-full/comparison.json","dicow-residual/comparison.json",
                      "dicow-mask/comparison.json","dicow-mask-corpus.json"))
+        followup = json.loads(values("followup_A","followup_B","followup_status"))
+        if condition["model"]=="diarizen" and "AISHELL" in condition["dataset"]:
+            variant="diarizen-v2" if "4-speaker" in condition["condition"] else "diarizen"
+            study=ROOT/"audit/resolution-20261207/diarizen-repeatable.json"
+            if study.is_file():
+                score=json.loads(study.read_bytes())[variant]
+                assert len(score["meetings"])==20
+                followup["DER_percent"]["repeatable_SoX"]={
+                    "A":score["der"][0],"B":score["der"][1],"meetings":20,
+                    "identical_RTTMs":score["byte_identical"], "command":"bash audit/resolution-20261207/diarizen_repeatable.sh"}
+                measured_evidence.append(str(study.relative_to(ROOT)))
+                measurement+="; repeatable SoX comparison in followup_measurements uses a separately reconstructed input"
+            history=study.parent/"diarizen-cross/complete.json"
+            if history.is_file():
+                measured_evidence.append(str(history.relative_to(ROOT)))
+            native=ROOT/"audit/diarizen-v2-followup/full-meeting/complete.json"
+            if variant=="diarizen-v2" and native.is_file():
+                measured_evidence.append(str(native.relative_to(ROOT)))
+                comparison=json.loads(native.read_bytes())
+                assert comparison["recordings"]==20
+                followup["DER_percent"]["same_PCM_batch_32_CPU"]={
+                    side:{key:val for key,val in row.items() if key in ("DER_percent","components_us")}
+                    for side,row in comparison["pooled"].items()}
         result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
             condition=condition["condition"], approved_scope=condition["approved"],
             paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
@@ -149,7 +172,7 @@ def main():
             dataset_manifest=distinct("dataset_hash_record"), scoring_protocol=distinct("protocol_record"),
             commands=distinct("rerun_command"), original_commands=condition["existing_commands_with_original_scope"],
             evidence=condition["evidence"], metric_evidence=distinct("evidence_path"),
-            followup_measurements=values("followup_A","followup_B","followup_status"),
+            followup_measurements=json.dumps(followup,ensure_ascii=False),
             followup_evidence=values("followup_evidence_A","followup_evidence_B"),
             next_action=next_action))
     with (ROOT / "FINAL_REPRODUCTION_LEDGER.csv").open("w", newline="") as stream:

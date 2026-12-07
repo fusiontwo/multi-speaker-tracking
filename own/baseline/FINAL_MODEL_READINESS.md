@@ -5,7 +5,7 @@
 | 모델 | 공개 inference | 필수 구성요소 | 논문 구현과 대조한 범위 | 승인 READY | 논문 전체 | 연구 사용 범위 및 제한 |
 |---|---|---|---|---|---|---|
 | Community-1 | 예 | 완료 | 승인 조건 | 예 | 미완 | 단일채널 RTTM. MSDWild 판본과 RAMC 채점 구간 미확인 |
-| DiariZen | 예 | 완료 | 승인 조건, 2·4-speaker powerset | 예 | 미완 | 단일채널 RTTM. AISHELL-4의 설치 간 차이 미해결 |
+| DiariZen | 예 | 완료 | 승인 조건, 2·4-speaker powerset | 예 | 미완 | 단일채널 RTTM. AISHELL-4의 repeatable SoX 입력에서 두 모델 모두 설치 간 20/20 RTTM 바이트 일치. 논문 당시 PCM 미확인 |
 | DiCoW v3.3 | 예 | 완료 | 승인 oracle/estimated 경로 | 예 | 미완 | 시간·화자별 ASR. Plaza에서 연구용 마스크·decoder 개입 후 594/594토큰 일치. 논문 batch 명세 미확인 |
 | Dixtral_QA | 예 | 완료 | 승인 cpWER 경로 | 예 | 미완 | 등록한 LibriSpeechMix 조건. 긴 요약·QA 공식 채점 미검증 |
 | Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA batching의 성능 미검증 |
