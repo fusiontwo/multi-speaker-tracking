@@ -19,7 +19,11 @@ side=sys.argv[1]
 folder=HERE/'nemo'/side
 linear=os.environ.get('NEMO_LINEAR_CONTROL')
 intervention=os.environ.get('NEMO_CHUNK_INTERVENTION')
-if linear:
+dispatch_check=os.environ.get('NEMO_DISPATCH_CHECK')
+if dispatch_check:
+    assert not linear and not intervention and not os.environ.get('NEMO_NUMERIC_TARGET')
+    folder=HERE.parent/'resolution-20261207/nemo-stream'/side
+elif linear:
     folder=HERE/'nemo/linear'/side
     os.environ['NEMO_NUMERIC_TARGET']=(folder/'target.json').read_text()
 elif intervention:
@@ -87,5 +91,29 @@ if linear:
         trace.study.dump(folder/'weights.json',dict(weight=trace.leaves(layer.weight,torch),bias=trace.leaves(layer.bias,torch)))
         return model
     SortformerEncLabelModel.restore_from=staticmethod(record_parameters)
+if dispatch_check:
+    if dispatch_check!='fp64-gelu-fp32-reduction':
+        raise ValueError('Unknown dispatch control')
+    torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction=False
+    native_restore=SortformerEncLabelModel.restore_from
+    def consistent_restore(*args,**kwargs):
+        model=native_restore(*args,**kwargs)
+        def gelu(x):
+            # Common mathematical definition, evaluated on the actual activation.
+            z=x.double()
+            return (.5*z*torch.erfc(-z/(2.**.5))).to(x.dtype)
+        for mod in model.modules():
+            if isinstance(mod,torch.nn.GELU):
+                assert mod.approximate=='none'
+                mod.forward=gelu
+        update=model.forward_streaming_step
+        def capture(**inputs):
+            result=update(**inputs)
+            import numpy as np
+            np.save(folder/'posterior.npy',result[1].detach().float().cpu().numpy(),allow_pickle=False)
+            return result
+        model.forward_streaming_step=capture
+        return model
+    SortformerEncLabelModel.restore_from=staticmethod(consistent_restore)
 trace.worker(side)
 if intervention:finish(trace,HERE,folder,intervention,table,edits)

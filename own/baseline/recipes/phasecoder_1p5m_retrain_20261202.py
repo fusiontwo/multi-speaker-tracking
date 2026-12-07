@@ -443,7 +443,10 @@ def mpe_batch(mics):
     import numpy as np
     rel = mics - mics.mean(axis=1, keepdims=True)
     r = np.sqrt((rel ** 2).sum(axis=2))
-    theta = np.arccos(rel[..., 2] / r)
+    # Equation (3) multiplies every component by r. At the centroid its
+    # continuous extension is zero, independent of the undefined angle.
+    cosine = np.divide(rel[..., 2], r, out=np.zeros_like(r), where=r != 0)
+    theta = np.arccos(np.clip(cosine, -1, 1))
     phi = np.arctan2(rel[..., 1], rel[..., 0])
     v = (4 / 256) * np.arange(256 / 4)
     a = 2 * np.pi * 4.0 * v

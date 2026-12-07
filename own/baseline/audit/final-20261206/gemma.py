@@ -86,13 +86,36 @@ def run():
     train_contrasts=json.loads((HERE/'gemma-pairs/roster.json').read_bytes())
     history=[]
     ck=OUT/'resume.pt'
+    if not ck.exists() and (OUT/'commits.jsonl').is_file():
+        raise FileNotFoundError(f'Training history exists but the resume checkpoint is missing: {ck}')
     if ck.exists():
         saved=torch.load(ck,map_location='cpu',weights_only=False,mmap=True)
+        step=saved['global_step']
+        history=saved['history']
+        if (saved['revision']!=actual.REV or saved['next_sample']!=8*step or
+                len(history)!=step or set(saved['lora'])!=set(lora)):
+            raise ValueError('Checkpoint backbone, adapter or sampler cursor differs')
+        examples=[example for stage in stages for example in stage]
+        if step*8>len(examples) or any(
+                row['step']!=i+1 or list(map(tuple,row['samples']))!=examples[8*i:8*i+8]
+                for i,row in enumerate(history)):
+            raise ValueError('Checkpoint sample sequence differs from the T1-first curriculum')
+        moments=saved['opt']['state']
+        # Shared KV layers read a donor's projections. Adam never creates
+        # moments for their own unused k_proj/v_proj LoRA parameters.
+        unused={id(p) for layer in lm.layers if layer.self_attn.is_kv_shared_layer
+                for projection in (layer.self_attn.k_proj,layer.self_attn.v_proj)
+                for p in projection.parameters() if p.requires_grad}
+        flat_ids=[k for group in saved['opt']['param_groups'] for k in group['params']]
+        expected={k for k,p in zip(flat_ids,params,strict=True) if id(p) not in unused}
+        if set(moments)!=expected or any(
+                int(v['step'])!=step or 'exp_avg' not in v or 'exp_avg_sq' not in v
+                for v in moments.values()):
+            raise ValueError('Incomplete Adam state for the saved T1-first update')
         lm.load_state_dict(saved['lora'],strict=False)
         fusion.proj.load_state_dict(saved['proj'])
         opt.load_state_dict(saved['opt'])
         G._restore_training_rng(saved['rng'],dev)
-        history=saved['history']
         del saved
     fd=os.open(OUT,os.O_RDONLY|os.O_DIRECTORY)
     def acoustic(store,sid):
@@ -226,6 +249,8 @@ def run():
         ends=np.cumsum([len(stage)//8 for stage in stages]).tolist()
         if last in (1,8,32) or last%128==0 or last in ends or not (OUT/'matched-dev').exists():
             evaluate(last,last==32 or last%128==0 or last in ends)
+        if last in ends:
+            terminal_tasks(last)
     for stage,examples in enumerate(stages):
         n=len(examples)//8
         origin=sum(len(s)//8 for s in stages[:stage])
@@ -281,6 +306,8 @@ def run():
                                       ce=float(np.mean(losses)))),file=log)
             if step in (1,8,32) or step%128==0 or j+1==n:
                 evaluate(step,step==32 or step%128==0 or j+1==n)
+            if j+1==n:
+                terminal_tasks(step)
             if step==32 and not (HERE/'phase/carry/cursor.json').exists():
                 data.seal(OUT/'initial-tranche.json',dict(updates=32,checkpoint=str(ck)))
                 return

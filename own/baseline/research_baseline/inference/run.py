@@ -174,6 +174,8 @@ def localize(args, audio, work, geometry):
     if "mic_mask" in geometry:
         raise ValueError("PhaseCoder uses all eight selected microphone coordinates")
     xyz = coordinates(geometry, 8)
+    if np.all(xyz == xyz[0]):
+        raise ValueError("PhaseCoder requires spatially distinct microphone positions")
     pcm = subprocess.check_output(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", audio,
                                    "-f", "f32le", "-"])
     x = np.frombuffer(pcm, dtype="<f4").reshape(-1, 8)
@@ -183,9 +185,14 @@ def localize(args, audio, work, geometry):
         raise ValueError("PhaseCoder requires at least 4000 samples")
     design = check_frozen_gain()["design"] if args.gain == "causal" else None
     model = phase.pv.Model()
-    embeddings = model.embeddings(xyz)
+    # The release converts every row to spherical coordinates. At r=0 the
+    # angles are undefined, but the entire microphone embedding is 7*r*p=0.
+    center = model.phasecoder_model.find_centroid_of_mics(xyz)
+    with np.errstate(invalid="ignore"):
+        embeddings = model.embeddings(xyz)
+    embeddings[np.all(xyz == center, axis=1)] = 0
     if not np.isfinite(embeddings).all():
-        raise ValueError("The released PhaseCoder microphone embedding is non-finite. Check for a microphone at the array centroid.")
+        raise ValueError("Non-finite PhaseCoder microphone embedding")
     history = deque(maxlen=design["M_frames"] + 1) if design else None
     path = work / "azimuth.csv"
     with path.open("w", newline="") as f:

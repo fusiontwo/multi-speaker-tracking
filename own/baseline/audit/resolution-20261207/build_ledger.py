@@ -1,0 +1,73 @@
+"""Publish one condition per row, retaining metric precision and provenance."""
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONDITIONS = ROOT / "audit/completion-20261203/conditions.csv"
+METRICS = ROOT / "research_baseline/paper_faithful/CONDITION_EVIDENCE_20261203.csv"
+BINDINGS = ROOT / "audit/completion-20261203/acceptance/pass-bindings.json"
+
+
+def rows(path):
+    with path.open(newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def main():
+    source = rows(CONDITIONS)
+    bound = json.loads(BINDINGS.read_text())["conditions"]
+    metrics = defaultdict(list)
+    for row in rows(METRICS):
+        metrics[row["condition_id"]].append(row)
+    assert len(source) == len(metrics) == 126
+    assert set(metrics) == {r["condition_id"] for r in source}
+    assert set(bound) == {r["condition_id"] for r in source if r["frozen_status"] == "PASS"}
+
+    result = []
+    for condition in source:
+        cid = condition["condition_id"]
+        items = metrics[cid]
+        names = [item["metric"] for item in items]
+        assert len(set(names)) == len(names)
+
+        def values(*fields):
+            return json.dumps({r["metric"]: (r[fields[0]] if len(fields) == 1 else
+                              {key: r[key] for key in fields}) for r in items}, ensure_ascii=False)
+
+        def distinct(field):
+            return json.dumps(list(dict.fromkeys(r[field] for r in items if r[field])), ensure_ascii=False)
+
+        rescores = {}
+        if cid in bound:
+            for side in ("A", "B"):
+                path = BINDINGS.parents[2] / "resolution-20261207" / "rescored" / f"{cid}-{side}.json"
+                report = json.loads(path.read_text())
+                assert report["passed"] and report["condition_id"] == cid
+                rescores[side] = dict(path=str(path.relative_to(ROOT)), score=report["rescored"])
+
+        result.append(dict(condition_id=cid, model=condition["model"], dataset=condition["dataset"],
+            condition=condition["condition"], approved_scope=condition["approved"],
+            paper_values=values("paper"), previous_values=values("strict_A","strict_B"),
+            final_values=values("strict_A","strict_B"), absolute_error=values("absolute_difference_A","absolute_difference_B"),
+            tolerance=values("allowed_tolerance"), previous_status=condition["frozen_status"],
+            final_status=condition["frozen_status"], registration=distinct("protocol_registration"),
+            strict_pass_evidence=f"{BINDINGS.relative_to(ROOT)}#{cid}" if cid in bound else "",
+            archived_output_rescore=json.dumps(rescores) if rescores else "",
+            revision=distinct("source_commit"), checkpoint_revision=distinct("checkpoint_revision"),
+            checkpoint_hashes=distinct("checkpoint_sha256"), environment=distinct("model_environment_locks"),
+            dataset_manifest=distinct("dataset_hash_record"), scoring_protocol=distinct("protocol_record"),
+            commands=distinct("rerun_command"), original_commands=condition["existing_commands_with_original_scope"],
+            evidence=condition["evidence"], metric_evidence=distinct("evidence_path"),
+            followup_measurements=values("followup_A","followup_B","followup_status"),
+            followup_evidence=values("followup_evidence_A","followup_evidence_B"),
+            next_action=condition["next_command_or_external_dependency"]))
+    with (ROOT / "FINAL_REPRODUCTION_LEDGER.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=result[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(result)
+
+
+if __name__ == "__main__":
+    main()
