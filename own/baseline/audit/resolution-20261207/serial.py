@@ -222,6 +222,10 @@ def main():
                           ".artifacts/env/phasecoder-gpu/bin/python","-IB",str(here/"phase_carry_silence.py")],
                           here/"phase-carry-silence.json")),
         (resume_receipt, ("tail6",60,["bash",str(here/"diarizen_repeatable.sh")],here/"diarizen-repeatable.json")),
+        (resume_receipt, ("spx6",90,[*dispatch.LOCK,"taskset","-c","4,5","env","PRA_NUM_THREADS=2",
+                           "OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2",
+                           "TORIO_USE_FFMPEG_VERSION=5",".artifacts/env/spatex-train-gpu/bin/python","-IB",
+                           str(here/"spatex_room_resample.py")],here/"spatex-room-resampling/dev-304.json")),
         (run_cross,(True,)), (gemma,(2000,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]
     errors = []
     for fn, args in tasks:
