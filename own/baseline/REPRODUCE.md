@@ -162,3 +162,5 @@ Gemma 완료 기록이 atomic optimizer 저장 직후에 잘렸다면 정상 재
 PhaseCoder 자유음장 좌표 수정의 독립 검증 명령은 `JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_freefield_origin.py`다. 원본 Git revision과 두 LibriSpeech split을 읽어 같은 입력의 JAX 파형과 과거 128장면 검증 입력 해시를 비교한다.
 
 Community-1의 MSDWild 공개판 교차 적용은 `audit/final-20261206/community.py --changed-partitions`를 기존 Community CPU 실행 환경에서 사용한다. 보존한 259개 실행 파일의 SHA-256, 원래 490개 참조 시간과 각 녹음의 Miss·FA·confusion을 재검증하는 명령은 `python3 -IB audit/resolution-20261207/community_cross_score.py`다.
+
+평행이동 오류가 실제 모델에 미친 영향은 `JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/resolution-20261207/phase_origin_predictions.py`로 확인한다. 회전 배열과 임의 배열 각각 같은 발화와 방위를 공개 6M과 두 1.5M 체크포인트에 넣고, 강제 방위와 무출력 허용 점수를 별도로 기록한다.
