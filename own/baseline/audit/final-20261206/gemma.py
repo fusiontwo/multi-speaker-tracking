@@ -159,11 +159,11 @@ def run():
         return dict(text=tok.decode(out_ids,skip_special_tokens=True),ended=out_ids[-1]==ids['eot'])
 
     @torch.inference_mode()
-    def terminal_tasks(step):
+    def score_tasks(step, dry_mono):
         from paired_verdict import pair
         base.eval()
         fusion.proj.eval()
-        folder=OUT/f'tasks-{step}'
+        folder=OUT/(f'tasks-dry-{step}' if dry_mono else f'tasks-{step}')
         folder.mkdir(exist_ok=True)
         for task in ('T1','T2','T3','T4'):
             for row in roster['val'][task]:
@@ -174,10 +174,14 @@ def run():
                 q=val.scenes[sid]['qa'][row['qi']]
                 ans=row['answers']
                 with np.load(data.OUT/(sid+'.npz')) as z:
-                    mono=z['mono'].astype('f4')*np.float32(10**.5)
+                    if not dry_mono:
+                        mono=z['mono'].astype('f4')*np.float32(10**.5)
                     x=[torch.from_numpy(z[k].astype('f4'))[None].cuda() for k in ('native','rotated')]
-                f,mask=G.features(fe,mono)
-                acoustic_input=(f.to(dev,base.dtype),mask.to(dev))
+                if dry_mono:
+                    acoustic_input=acoustic(val,sid)
+                else:
+                    f,mask=G.features(fe,mono)
+                    acoustic_input=(f.to(dev,base.dtype),mask.to(dev))
                 with torch.autocast('cuda',dtype=torch.bfloat16):
                     matrix=[[-float(ce(q,a,acoustic_input,sp)) for a in ans] for sp in x]
                     prompt,_=tokens(q,ans[0])
@@ -185,9 +189,13 @@ def run():
                     generations=[generate_reply(prompt,sp,acoustic_input) for sp in x]
                 result=pair(task,*[dict(reference=a,prediction=g['text']) for a,g in zip(ans,generations)])
                 data.seal(out,dict(task=task,step=step,split='development',id=sid,reference=ans,
-                    input='channel mean of reverberant scene, +10 dB',logp=matrix,
+                    input='original dry mono' if dry_mono else 'channel mean of reverberant scene, +10 dB',logp=matrix,
                     teacher_correct=matrix[0][0]>matrix[0][1] and matrix[1][1]>matrix[1][0],
                     generated=generations,free_pair=result,teacher_seconds=tf_time,total_seconds=time.monotonic()-tick))
+    def terminal_tasks(step):
+        score_tasks(step, dry_mono=False)
+        score_tasks(step, dry_mono=True)
+
     @torch.inference_mode()
     def evaluate(step,generate):
         directory=OUT/'matched-dev'
@@ -249,7 +257,7 @@ def run():
         ends=np.cumsum([len(stage)//8 for stage in stages]).tolist()
         if last in (1,8,32) or last%128==0 or last in ends or not (OUT/'matched-dev').exists():
             evaluate(last,last==32 or last%128==0 or last in ends)
-        if last in ends:
+        if last in ends or os.environ.get('GEMMA_COMPARE_INPUT_STEP') == str(last):
             terminal_tasks(last)
     for stage,examples in enumerate(stages):
         n=len(examples)//8

@@ -70,13 +70,42 @@ def test_batch(model):
 
     update = model.forward_streaming_step
     index = 0
+    # A checkpoint contains only this installation's own stream state, outputs, and RNG.
+    # Rebuild the frontend normally and verify the physical input at the restart point.
+    ck = root / ".artifacts/outputs/nemo-joint-precision-control" / side / "stream.pt"
+    ck.parent.mkdir(parents=True, exist_ok=True)
+    binding = dict(script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), side=side,
+                   trace=first["first_posterior"]["sha256"], torch=str(torch.__version__),
+                   manifest=hashlib.sha256(manifest.read_bytes()).hexdigest(), native_command=argv)
+    saved = torch.load(ck, weights_only=False) if ck.exists() else None
+    if saved is not None and saved["binding"] != binding:
+        raise ValueError("Saved stream is from a different run")
+    def signal_hash(inputs):
+        raw=inputs["processed_signal"].detach().contiguous().view(torch.uint8).cpu().numpy()
+        return hashlib.sha256(raw.tobytes()).hexdigest()
     def checked_update(**inputs):
-        nonlocal index
+        nonlocal index, saved
+        if saved is not None and index + 1 <= saved["updates"]:
+            index += 1
+            if index == saved["updates"]:
+                assert signal_hash(inputs) == saved["input_sha256"]
+                torch.set_rng_state(saved["cpu_rng"])
+                torch.cuda.set_rng_state(saved["gpu_rng"])
+                result=saved["result"]
+                saved=None
+                return result
+            return inputs["streaming_state"], inputs["total_preds"]
         result = update(**inputs)
         if index == 0:
             capture = np.load(here / "nemo-stream" / side / "posterior.npy", allow_pickle=False)
             assert np.array_equal(result[1].float().cpu().numpy(), capture)
         index += 1
+        if index % 256 == 0:
+            pending=ck.with_suffix(".pending")
+            torch.save(dict(binding=binding, updates=index, result=result, input_sha256=signal_hash(inputs),
+                            cpu_rng=torch.get_rng_state(), gpu_rng=torch.cuda.get_rng_state()),pending)
+            pending.replace(ck)
+            Path("progress.json").write_text(json.dumps(dict(committed=index,checkpoint=str(ck))))
         return result
 
     model.forward_streaming_step = checked_update

@@ -3,6 +3,7 @@ import ctypes
 import json
 import mmap
 import os
+import argparse
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -22,12 +23,23 @@ def resident(f):
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--completed-outputs", action="store_true")
+    args=parser.parse_args()
     binding=json.loads((ROOT/"audit/completion-20261203/acceptance/pass-bindings.json").read_text())
     # Exclude weights needed by outstanding diarization and Dixtral inference.
     files=list((ART/"outputs").glob("nemo-*/predictions.pt"))
     files += list((ART/"outputs").glob("nemotron-paperfaithful-*/*/predictions.pt"))
     files += [Path(p) for p in binding["verified_checkpoints"] if "/dicow/" in p or "/community/" in p]
     files += list((ART/"data/public-audio-cache/rsl2019").glob("*.wav"))
+    if args.completed_outputs:
+        # Completed, inactive derived outputs only. The advice discards clean cached pages.
+        for run in (ART/"outputs").iterdir():
+            if run.is_dir() and (run/"score.json").is_file():
+                files.extend(p for p in run.rglob("*") if not p.is_symlink() and p.is_file() and p.stat().st_size>=2**20)
+        import subprocess
+        git=Path(subprocess.check_output(["git","rev-parse","--absolute-git-dir"],text=True).strip())
+        files.extend((git/"objects/pack").glob("*.pack"))
     totals=[0,0]
     rows=[]
     seen=set()
