@@ -226,7 +226,7 @@ def main():
                            "OMP_NUM_THREADS=2","OPENBLAS_NUM_THREADS=1","MKL_NUM_THREADS=2",
                            "TORIO_USE_FFMPEG_VERSION=5",".artifacts/env/spatex-train-gpu/bin/python","-IB",
                            str(here/"spatex_room_resample.py")],here/"spatex-room-resampling/dev-304.json")),
-        (run_cross,(True,)), (gemma,(2000,)), (nemo_full,(True,)), (gemma,(11000,)), (score_gemma,())]
+        (nemo_full,(True,)), (gemma,(2000,)), (run_cross,(True,)), (gemma,(11000,)), (score_gemma,())]
     errors = []
     for fn, args in tasks:
         try:
