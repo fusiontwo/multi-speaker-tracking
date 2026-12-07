@@ -74,7 +74,7 @@ def run(release,infer,directory,subsets):
                 continue
             if model is None:
                 config=row["config"]
-                args=release.read(config)["test_data"]
+                args=release.read(Path(config))["test_data"]
                 n=10 if subset.startswith("10") else 9 if subset.startswith("9") else 8
                 corpus=release.SavedTSETestset(str(release.score.get_subset_path(subset)),max_n_mics=n,
                     **{k:args[k] for k in ("alpha","d_model","azim_type")})

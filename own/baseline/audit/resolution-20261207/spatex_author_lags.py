@@ -1,4 +1,5 @@
 """Compare fixed physical lag errors to every released author per-scene variable-array result."""
+import argparse
 import csv
 import hashlib
 import io
@@ -12,7 +13,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 
 
-def compare():
+def compare(precision="cuda-fp32"):
     release = json.loads((root/"evidence/inputs/spatex-official-20261202.json").read_bytes())
     results = {}
     for subset, source in release["per_scene_vs_authors"].items():
@@ -20,7 +21,7 @@ def compare():
         assert hashlib.sha256(raw).hexdigest() == source["author_csv_sha256"]
         authors = {r["sample_id"]:r for r in csv.DictReader(io.StringIO(raw.decode()))}
         assert len(authors) == 500
-        files = (here/"spatex-inverse/cuda-fp32").glob(f"{subset}-*.json")
+        files = (here/"spatex-inverse"/precision).glob(f"{subset}-*.json")
         observations = {s["uid"]:s for file in files for s in json.loads(file.read_bytes())["scenes"]}
         assert observations.keys() == authors.keys()
         conditions = {}
@@ -49,4 +50,6 @@ def compare():
 
 
 if __name__ == "__main__":
-    print(json.dumps(compare(),indent=1))
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--precision",choices=("cuda-fp32","cuda-amp"),default="cuda-fp32")
+    print(json.dumps(compare(parser.parse_args().precision),indent=1))
