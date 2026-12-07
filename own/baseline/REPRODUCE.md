@@ -112,3 +112,5 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=
 ```
 
 Gemma Adam 1,071의 LoRA·projector·optimizer·sampler·RNG를 담은 원본 checkpoint는 `audit/final-20261206/gemma/checkpoints/t1-first-01071.pt`에 보존했다. SHA-256은 `3201f57c6e03f29649654ee042e9cb04dc4ea12807a3de6a7cbe4143d6eb4dc8`이다. 같은 로컬 저장소에서 다음 update가 `resume.pt`를 원자적으로 교체해도 개발 평가와 연결된 checkpoint를 열 수 있다. [검증에 사용한 해시](audit/final-20261206/gemma/t1-controls-1071/summary.json)
+
+SPATEX fixed-4 발화 교체 실험은 304/304회에서 끝났다. 로컬 `.artifacts/outputs/spatex-speech-resampling-control/checkpoint.pt`의 SHA-256은 `89e9c8805c10f8ee187af5494036c7e754ab3da258f6081d29a2a2fdc3e71c2e`다. 저장된 두 예산의 개발 결과를 같은 장면·gain 단위로 다시 비교하려면 `python3 -IB audit/resolution-20261207/spatex_speech_compare.py`를 실행한다. [128회와 304회의 직접 비교](audit/resolution-20261207/spatex-speech-resampling/paired-development.json)
