@@ -12,6 +12,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 sys.path.insert(0, str(here.parent / "final-20261206"))
 import dispatch
+sys.path.insert(0, str(here))
 from cpu_continuation import last_after, events
 
 
