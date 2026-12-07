@@ -32,6 +32,8 @@ python3 -m research_baseline.inference phasecoder array8-16k.wav angles.csv --ge
 
 DiCoW와 Dixtral의 RTTM recording ID는 WAV 파일의 stem과 같아야 한다. 배열 JSON의 mic_xyz는 파형 채널 순서의 미터 좌표다. PhaseCoder RAW는 16 kHz로 준비한 3–8채널 파일을 받고 UMA16 직접 선택은 지정한 3–8개 하드웨어 채널과 그 순서를 사용한다. 출력은 250 ms 프레임, 클래스 37은 무출력이다. SPATEX의 CLI는 2–8채널이며 +y에서 +x로 향하는 방위각을 도 단위로 받는다. 9·10채널 공개 시험은 별도 공식 모델 설정을 사용한다.
 
+Gemma T1-first 첫 단계는 Adam 2,000에서 완료됐다. 보존한 `audit/final-20261206/gemma/checkpoints/t1-first-02000.pt`의 SHA-256은 `a64cb51d5d0225e75c370aa3edd51da977f63945ef5931214a045702802c5cdb`다. 434개 Adam 상태의 step이 모두 2,000이고 다음 sampler 위치는 16,000이다. 1,071까지의 학습 이력을 기존 checkpoint와 대조했다. 위 표의 Gemma 재개 명령은 현재 `resume.pt`에서 이어간다. [체크포인트 검산](audit/resolution-20261207/gemma-2000-state.json)
+
 ### Nemotron의 16 GB 실행
 
 | 입력과 실행 방식 | 관측 VRAM | 검증 범위 |
