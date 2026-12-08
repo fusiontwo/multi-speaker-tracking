@@ -310,7 +310,8 @@ def run():
             from gemma_source_exchange import evaluate as evaluate_exchange
             rng = G._training_rng(dev)
             try:
-                evaluate_exchange(val, step, ck, acoustic, tokens, generate_reply, data.seal, lambda: stop)
+                evaluate_exchange(val, step, ck, acoustic, tokens, generate_reply, data.seal, lambda: stop,
+                                  fe, base.config.audio_config)
             finally:
                 G._restore_training_rng(rng, dev)
         if step in (2000,11000):

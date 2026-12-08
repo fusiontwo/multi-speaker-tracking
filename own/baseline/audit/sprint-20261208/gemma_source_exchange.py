@@ -144,7 +144,7 @@ def prepare():
     temp.replace(INPUTS)
 
 
-def evaluate(store, step, ck, acoustic, tokens, generate_reply, seal, should_stop):
+def evaluate(store, step, ck, acoustic, tokens, generate_reply, seal, should_stop, frontend, audio_config):
     import numpy as np
     import torch
     from gemma_t1_controls import archive_checkpoint
@@ -154,6 +154,8 @@ def evaluate(store, step, ck, acoustic, tokens, generate_reply, seal, should_sto
     assert inputs['specs_sha256'] == sha(SPECS)
     folder = ck.parent/f'source-exchange-{step}'
     folder.mkdir(exist_ok=True)
+    stride = math.prod(v[0] for v in audio_config.sscp_conv_stride_size) * audio_config.conf_reduction_factor
+    assert frontend.sampling_rate == C.FS and frontend.hop_length * stride == C.HOP
     scores = {}
     predictions = {}
     with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
@@ -163,10 +165,15 @@ def evaluate(store, step, ck, acoustic, tokens, generate_reply, seal, should_sto
             path = FEATURES/f'{sid}.npz'
             assert rec['bundle_sha256'] == sha(path)
             dry = acoustic(store,sid)
+            valid = dry[1][0,::stride]
+            count = rec['renditions']['original']['windows']
+            expected_mask = torch.arange(C.N_SPATIAL,device=valid.device) < count
+            assert torch.equal(valid,expected_mask)
             prompt,_ = tokens(question,refs[0])
             assert array_digest(store.dry_mono(sid)) == rec['renditions']['original']['dry_mono']
             fixed = dict(checkpoint=digest,step=step,id=sid,task=question['task'],qa=qi,inputs=sha(INPUTS),
-                         bundle_sha256=rec['bundle_sha256'],prompt=tensor_digest(prompt),
+                         bundle_sha256=rec['bundle_sha256'], time_hop_samples=C.HOP, valid_soft_tokens=count,
+                         prompt=tensor_digest(prompt),
                          audio_features=tensor_digest(dry[0]),audio_mask=tensor_digest(dry[1]))
             pair_rows = []
             with np.load(path) as bundle:
@@ -214,7 +221,8 @@ def verify(step, destination):
             path = folder/f'{sid}-{mode}.json'
             row = read(path)
             expected = dict(step=step, id=sid, qa=qi, task=task, mode=mode, reference=ref,
-                            checkpoint=checkpoint, inputs=marker['inputs'], bundle_sha256=case['bundle_sha256'])
+                            checkpoint=checkpoint, inputs=marker['inputs'], bundle_sha256=case['bundle_sha256'],
+                            time_hop_samples=C.HOP, valid_soft_tokens=case['renditions']['original']['windows'])
             assert all(row[k] == v for k,v in expected.items())
             check_reply(row)
             examined[path.name] = sha(path)
