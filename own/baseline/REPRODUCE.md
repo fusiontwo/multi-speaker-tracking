@@ -29,6 +29,8 @@ systemctl --user is-active --quiet baseline-sprint-dixtral-after-gemma.service |
     systemd-run --user --collect --unit=baseline-sprint-dixtral-after-gemma --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/dixtral_after_gemma.py
 ```
 
+Gemma의 전체 개발 답변은 기존 GPU 작업이 단계 경계에서 저장한다. CPU 재채점은 `python3 -IB audit/sprint-20261208/gemma_full_development.py 5000 --output /tmp/gemma-dev-5000.json`으로 실행한다. 단계 5,000은 T2 32문항, 11,000은 네 과제 128문항, 2,000은 기존 T1 32문항의 보존된 응답을 사용한다. 입력과 checkpoint 해시를 확인하고 원래 채점기 두 구현으로 검산한다.
+
 12월 8일의 작은 실험을 독립적으로 재검산하는 명령이다. 1.5M 증류의 64 update는 수정 objective의 단일 진단 분기다. 로컬 checkpoint는 기존 `.artifacts/outputs/phasecoder-1p5m-retrain-20261202`에 저장하고 결과에 SHA-256을 남긴다. Dixtral은 녹음 전체의 ASR을 반복하지 않고, 고정 텍스트에서 12개의 다음 토큰 위치만 분석한다. [실험 결과](ROOT_CAUSE_RESOLUTION.md)
 
 ```bash

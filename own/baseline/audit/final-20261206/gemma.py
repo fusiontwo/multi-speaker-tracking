@@ -296,6 +296,15 @@ def run():
             evaluate_t1_controls(data.C,data.seal,val,ck,step,fusion,acoustic,tokens,generate_reply,
                                  {row['id'] for row in roster['val']['T1']})
             opposite_bearings(data.C,data.seal,val,ck,step,acoustic,tokens,generate_reply)
+        if step in (5000,11000):
+            sys.path.insert(0, str(HERE.parent/'sprint-20261208'))
+            from gemma_full_development import evaluate as evaluate_full_development
+            rng = G._training_rng(dev)
+            try:
+                evaluate_full_development(val, step, ck, fusion, acoustic, tokens, generate_reply,
+                                          data.seal, lambda: stop)
+            finally:
+                G._restore_training_rng(rng, dev)
         if step in (2000,11000):
             from paired_g3_eval import score_checkpoint
             immutable = OUT/'checkpoints'/f't1-first-{step:05d}.pt'
