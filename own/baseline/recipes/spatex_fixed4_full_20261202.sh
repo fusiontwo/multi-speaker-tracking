@@ -47,19 +47,8 @@ if result.get("mode") != "val" or result.get("gate4_pass") is not True:
     sys.exit("Gate 4 validation has not passed")
 PYGATE
 then exit 1; fi
-mkdir -p "$X"
-if [ ! -s "$X/config.json" ]; then
-    "$py" -I -B - "$tree/configs/spatex_fixed4.json" "$X/config.json" <<'PY'
-import json, sys
-c = json.load(open(sys.argv[1]))
-for k in ('train_data', 'val_data', 'test_data'):
-    c[k]['input_dir'] = '/home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech'
-c['n_workers'] = 3
-c['gradient_accumulation_steps'] = 8
-c['single_device_ddp_ranks'] = 8
-json.dump(c, open(sys.argv[2], 'w'), indent=2)
-PY
-fi
+"$py" -IB "$T/full_config.py" "$tree/configs/spatex_fixed4.json" "$X" \
+    "$R/data/librispeech-spatex-train/LibriSpeech" || exit 1
 for ((e = 0; e <= 99; e++)); do
     [ -s "$X/$e.pt" ] && continue
     guards || exit 1

@@ -57,7 +57,8 @@ def paths(arm):
 
 def recipe(arm='radial'):
     original=RECIPE.read_bytes()
-    assert hashlib.sha256(original).hexdigest()=='688ec13b3fe1f46ca49dd3daaa3ff9a0031ecf8447cacd365ffbd68fce29853d'
+    if hashlib.sha256(original).hexdigest() != '0e71fe9220da3960729c0be407c6bb4758e444a950dfcf23be263ba040880bd0':
+        raise ValueError('Fixed-4 training recipe differs from the verified full driver')
     src=original.decode()
     gate_dir, train_dir = paths(arm)
     for before,after in [('X=$R/outputs/spatex-fixed4-full','X=$R/'+str(train_dir.relative_to(ART))),

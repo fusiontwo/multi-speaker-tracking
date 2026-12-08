@@ -76,6 +76,43 @@ def worker(folder, start, fault):
 
 
 class ResumeTest(unittest.TestCase):
+    def test_full_recipe_config(self):
+        sys.path.insert(0, str(OVERLAY))
+        from full_config import prepare
+        release = UPSTREAM/'configs/spatex_fixed4.json'
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)/'run'
+            libri = Path(tmp)/'speech'
+            path = directory/'config.json'
+            prepare(release, directory, libri)
+            expected = json.loads(path.read_bytes())
+            self.assertEqual(expected['single_device_ddp_ranks'], 8)
+            self.assertEqual(expected['gradient_accumulation_steps'], 8)
+            self.assertEqual(expected['batch_size'], 8)
+            for split in ('train_data', 'val_data', 'test_data'):
+                self.assertEqual(expected[split]['input_dir'], str(libri))
+            legacy = expected.copy()
+            del legacy['single_device_ddp_ranks']
+            path.write_text(json.dumps(legacy))
+            prepare(release, directory, libri)
+            self.assertEqual(json.loads(path.read_bytes()), expected)
+            checkpoint = directory/'mid-epoch.pt'
+            checkpoint.write_bytes(b'saved state')
+            previous_time = path.stat().st_mtime_ns
+            prepare(release, directory, libri)
+            self.assertEqual(path.stat().st_mtime_ns, previous_time)
+            path.write_text(json.dumps(legacy))
+            with self.assertRaisesRegex(ValueError, 'training state'):
+                prepare(release, directory, libri)
+            self.assertEqual(json.loads(path.read_bytes()), legacy)
+            self.assertEqual(checkpoint.read_bytes(), b'saved state')
+            checkpoint.unlink()
+            legacy['optim']['lr'] = 1.0
+            path.write_text(json.dumps(legacy))
+            with self.assertRaisesRegex(ValueError, 'release settings'):
+                prepare(release, directory, libri)
+            self.assertEqual(json.loads(path.read_bytes()), legacy)
+
     def test_cpu_interrupted_equivalence(self):
         import numpy as np
         import soundfile as sf
