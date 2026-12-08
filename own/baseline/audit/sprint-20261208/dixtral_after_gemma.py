@@ -1,4 +1,5 @@
 """Run Plaza's native CUDA comparison in a free training window or after terminal scoring."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -26,7 +27,8 @@ def command():
     import serial
     # Give just the weight-reading child a read-only view. The trainer and the
     # archival destination keep their original host mounts.
-    return [*serial.dispatch.LOCK, 'bwrap','--bind','/','/','--ro-bind',str(MOUNT),str(MOUNT),'--',
+    return [*serial.dispatch.LOCK, 'bwrap','--bind','/','/','--dev-bind','/dev','/dev',
+           '--ro-bind',str(MOUNT),str(MOUNT),'--',
            'env','OMP_NUM_THREADS=1','OPENBLAS_NUM_THREADS=1',
            str(ROOT/'.artifacts/env/dixtral/bin/python'),'-IB',str(Path(__file__).resolve()),'--worker']
 
@@ -38,13 +40,15 @@ def between_leases(step):
         return
     folder = ROOT/'.artifacts/outputs/dixtral-sprint-rms-20261208'
     folder.mkdir(exist_ok=True, parents=True)
-    marker = folder/'between-gemma-leases.json'
+    cmd = command()
+    binding = hashlib.sha256(json.dumps(cmd).encode()).hexdigest()
+    marker = folder/f'between-gemma-leases-{binding}.json'
     try:
         with marker.open('x') as stream:
-            json.dump(dict(gemma_step=step, started=time.time()), stream)
+            json.dump(dict(gemma_step=step, started=time.time(), command=cmd), stream)
     except FileExistsError:
         return
-    interrupted = serial.run('dix6', 20, command())
+    interrupted = serial.run('dix6', 20, cmd)
     print(f'Dixtral bounded window returned at Gemma {step}: interrupted={interrupted}, receipt={OUTPUT.exists()}',
           flush=True)
 
