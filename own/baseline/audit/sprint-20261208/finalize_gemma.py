@@ -62,6 +62,17 @@ def write_report(dest, final, progress, development):
         lines.append(f"| {task} | {progress['task_presentations'][task]:,} | "
                      f"{progress['task_presentations_since_arrival'][task]:,} | "
                      f"{final['g3_hits'][task]}/2 | {dev['free_pair_hits']}/{dev['pairs']} |")
+    answers = progress['actual_answers']
+    first, second, absent = (
+        sum(category.get(label, 0) for category in answers['T4_target_counts'].values())
+        for label in ('source_1', 'source_2', 'none'))
+    yes, no = (sum(category.get(label, 0) for category in answers['T2_answer_counts'].values())
+               for label in ('yes', 'no'))
+    lines += ['', f"T2 학습에서 정답이 yes인 표본은 {yes:,}개, no인 표본은 {no:,}개였다. "
+              f"T4에서 첫 번째 발화의 전사가 정답인 표본은 {first:,}개, 두 번째는 {second:,}개, "
+              f"질문에 해당하는 화자가 없어 정답이 none인 표본은 {absent:,}개였다. "
+              f"실제 사용한 T4 장면·질문 조합은 {answers['distinct_scene_questions']['T4']:,}개다. "
+              "마이크 중심·음원 좌표와 질문으로 각 T4 표본의 목표 화자를 검산했다."]
     full = read(dest/'full-development.json')
     lines += ['', '| 독립 개발 전체 | 정상 입력에서 종료 | 공간 제거 시 종료 | 제거 시 답변 변경 |',
               '|---|---:|---:|---:|']
