@@ -19,7 +19,7 @@ def read(path):
 
 
 def split_members(split):
-    rooms, utterances, speakers = set(), set(), set()
+    rooms, utterances, speakers, spoken_texts = set(), set(), set(), set()
     with (common.OUT / f'data/specs-{split}.jsonl').open() as stream:
         for line in stream:
             row = json.loads(line)
@@ -27,7 +27,9 @@ def split_members(split):
             for source in row['sources']:
                 utterances.add(source['utt'])
                 speakers.add(source['spk'])
-    return rooms, utterances, speakers
+                if not source['dropped']:
+                    spoken_texts.add(tuple(independent.normalise(source['text'])))
+    return rooms, utterances, speakers, spoken_texts
 
 
 def matched(path):
@@ -151,9 +153,10 @@ def main():
                if 2000 <= int(p.stem.split('-')[1]) <= step]
     train, dev = split_members('train'), split_members('val')
     membership = {}
-    for key, left, right in zip(('room_dimensions', 'utterance_paths', 'speaker_ids'), train, dev, strict=True):
+    identity_fields = ('room_dimensions', 'utterance_paths', 'speaker_ids')
+    for key, left, right in zip((*identity_fields, 'audible_transcripts'), train, dev, strict=True):
         membership[key] = dict(train=len(left), development=len(right), intersection=len(left & right))
-    assert all(x['intersection'] == 0 for x in membership.values())
+    assert all(membership[key]['intersection'] == 0 for key in identity_fields)
     out = dict(training_checkpoint=progress['sha256'], through_step=step, split_membership=membership,
                matched_T1=[matched(p) for p in matches], development_pairs=stages(step))
     dest = args.output
