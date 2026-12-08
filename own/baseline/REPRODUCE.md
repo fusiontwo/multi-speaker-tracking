@@ -18,12 +18,15 @@ LS-EEND 공통 CLI의 Oracle SAD 입력은 공식 Kaldi `segments`(utterance, re
 python3 -m research_baseline.inference lseend IS1009a.wav oracle.rttm --frontend kaldi-file --max-speakers 5 --oracle-sad-segments segments
 ```
 
-Gemma는 T1-first의 현재 checkpoint 하나만 이어간다. 호스트의 전용 transient service가 있으면 상태를 조회한다. 서비스가 종료된 뒤 같은 호스트에서 다시 시작하려면 아래의 마지막 명령을 사용한다. 기존의 여러 모델용 serial coordinator는 현재 실행 계획에서 제외했다. 새 서비스는 원래 GPU lock, cgroup, 디스크 기준, checkpoint 및 sampler 검증을 그대로 호출한다. 최종 원래 G3가 충족되면 기존의 로컬 독립 평가를 연다. 필요한 가중치·권한은 기존 설치 경로에 있어야 한다.
+Gemma는 저장된 T1-first optimizer와 sampler에서 재개한다. 아래 명령은 같은 호스트의 사용자 서비스를 확인하고 빠진 서비스만 시작한다. 학습 관리자는 이미 실행 중인 GPU worker가 반환될 때까지 기다린다. 디스크·메모리 기준과 GPU lock은 기존 worker가 적용한다. 나머지 두 서비스는 완료 증거를 수집하며 Dixtral 비교에는 승인된 별도 GPU 구간을 사용한다. 최종 등록 G3가 충족되면 기존 로컬 24셀 평가가 이어진다. [실측·경로·기준](audit/sprint-20261208/REPORT.md)
 
 ```bash
-env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/gemma_curriculum.py
-systemctl --user status baseline-practical-gemma.service
-systemd-run --user --collect --unit=baseline-practical-gemma --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/practical-20261208/resume_gemma.py
+systemctl --user is-active --quiet baseline-practical-gemma.service ||
+    systemd-run --user --collect --unit=baseline-practical-gemma --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/practical-20261208/resume_gemma.py
+systemctl --user is-active --quiet baseline-sprint-gemma-evidence.service ||
+    systemd-run --user --collect --unit=baseline-sprint-gemma-evidence --working-directory="$PWD" -p Nice=15 /usr/bin/env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 /usr/bin/python3 -IB audit/sprint-20261208/finalize_gemma.py --wait --publish
+systemctl --user is-active --quiet baseline-sprint-dixtral-after-gemma.service ||
+    systemd-run --user --collect --unit=baseline-sprint-dixtral-after-gemma --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/dixtral_after_gemma.py
 ```
 
 12월 8일의 작은 실험을 독립적으로 재검산하는 명령이다. 1.5M 증류의 64 update는 수정 objective의 단일 진단 분기다. 로컬 checkpoint는 기존 `.artifacts/outputs/phasecoder-1p5m-retrain-20261202`에 저장하고 결과에 SHA-256을 남긴다. Dixtral은 녹음 전체의 ASR을 반복하지 않고, 고정 텍스트에서 12개의 다음 토큰 위치만 분석한다. [실험 결과](ROOT_CAUSE_RESOLUTION.md)

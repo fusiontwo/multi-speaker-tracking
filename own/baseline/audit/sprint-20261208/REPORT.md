@@ -55,6 +55,8 @@ Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 m
 
 SPATEX의 8회 전이에는 epoch 1의 100–163번 표본을 사용했다. 학습 시 유효한 4채널을 사용하고, 개발 시 기존 패딩·마스크를 포함한 동일 파형으로 두 모델을 비교했다. 두 소스의 ±9 dB 변화에서 quiet 적중은 각각 15/16이었다. 개발 16장면의 방·화자는 학습 집합과 분리되어 있다. 이 결과로 독립 학습의 원인이 학습량 하나라고 결론 낼 수 없다. 기존 독립 모델의 실제 GPU 학습은 450→750회에서 1,000장면 개발 SI-SNRi −2.671→−2.381 dB였고, 이어진 진단 분기에서는 등록 G3가 7/16으로 남았다. 전이 없이 원래 125,000회를 수행할 예상 시간은 실측 6.398 step/min 기준 325.6 GPU-h이다. 공식 학습에 산입한 step은 0이다. [실측 비용](../completion-20261203/resources/training-costs.json) · [방·발화 교환](../resolution-20261207/spatex-crossed-scenes/)
 
+동일한 공식 단일 목표 학습의 원래 두 저장점 Adam 450·750을 개발 16장면에서 직접 비교했다. ±9 dB의 32개 혼합에서 두 저장점 모두 방향을 어느 화자로 지정해도 큰 목소리를 선택했다. 작은 목소리 적중은 0/32 → 0/32이고, 세 화자의 자연 혼합에서도 두 방향을 모두 맞힌 장면은 0/16 → 0/16이다. 원래 1,000장면의 평균 SI-SNRi 개선 0.29 dB에는 이 패널의 방향 선택 개선이 수반되지 않았다. 192회 CPU 추론에 약 44.53분이 들었고, 원래 학습 가중치는 고정했다. 독립 채점에서 요청 방향별 모든 참조 SI-SNR 순위와 사전 등록한 혼합의 음량 관계를 대조했다. [두 가중치의 장면별 출력 점수](spatex-native-curve.json) · [계산과 독립 재채점](spatex_native_curve.py)
+
 Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. 원음 전체 RMS를 맞춘 개입은 −7.27305 dB의 동일 gain 하나만 적용한다. CPU에서 24개 원본 encoder window를 계산한 뒤 호스트 메모리 압력 guard가 중단했다. 생성 결과는 아직 없다. T2 표본이 기록된 Adam 3,508 이후 Gemma가 현재 GPU 사용 구간을 자연히 반환하면, 같은 두 화자의 원래 CUDA 배치로 20분 이내 한 번 실행한다. 원음과 gain 적용 후 첫 100토큰 및 함께 들어간 화자의 출력을 비교한다. 자원 guard가 먼저 중단하면 Gemma를 즉시 재개하고 마지막 평가 뒤 재시도한다. [음량 개입 코드](dixtral_gain.py) · [후속 실행](dixtral_after_gemma.py) [Native 생성](../completion-20261203/dixtral/result.json) · [Encoder 대조](../practical-20261208/dixtral-encoder.json)
 
 LS-EEND의 Oracle SAD 혼동은 eval에서 IS1009b·EN2002c·IS1009c의 39,369·24,286·18,580단위, dev에서 IB4002·IS1008d·IS1008b의 63,583·27,891·24,729단위가 가장 크다. 풀링 분모는 eval 3,071,388, dev 3,155,865다. 공식 AMI의 zero collar와 median 1을 유지했다. 원래 DER는 17.306410%·17.836695%다. 앞선 커밋의 인접 posterior 사용 결과는 수정된 추론으로 기록했다. 저자 회의별 출력과 wav.scp가 없어 특정 회의가 논문 대비 초과분을 일으켰는지는 판단할 수 없다. [회의별 원자료](../resolution-20261207/lseend-oracle.json) · [저자의 설정 설명](https://github.com/Audio-WestlakeU/FS-EEND/issues/25)
@@ -90,6 +92,8 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_small_evaluator.py
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
 taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03508.pt
+taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_native_curve.py
+python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
 python3 -IB audit/sprint-20261208/gemma_development.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
 ```
