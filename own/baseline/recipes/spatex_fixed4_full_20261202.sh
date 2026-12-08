@@ -2,7 +2,7 @@
 # SPATEX fixed-4 FULL-SCALE training, PREPARED ONLY (Gate 5; PROTOCOL.md 2026-12-02 18:53 registration). NOT TO BE STARTED until the
 # disk is resolved (needs ~6 GB for checkpoints + logs on top of the 8-GB floor) and the GPU lease policy allows one process per
 # epoch (~2.3 h hold) -- or a separately validated mid-epoch checkpoint overlay exists.
-# Release config configs/spatex_fixed4.json, unchanged except: data paths, n_workers 64 -> 3, gradient_accumulation_steps 8
+# Release config configs/spatex_fixed4.json with local data paths, three workers and eight accumulated logical ranks.
 # (micro-batch 1 = the release's per-rank batch on 8 GPUs). Full epochs (no --n_train_items): 10,000 scenes per epoch; train.py:740
 # runs epochs start..99 inclusive = 100 epochs = 1,000,000 scenes = 125,000 optimizer steps; ReduceLROnPlateau from epoch 50
 # (train.py:809-813); official checkpoint <epoch>.pt every epoch (train.py:842, ~55.6 MB each, ~5.6 GB total); selection as the
@@ -56,6 +56,7 @@ for k in ('train_data', 'val_data', 'test_data'):
     c[k]['input_dir'] = '/home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech'
 c['n_workers'] = 3
 c['gradient_accumulation_steps'] = 8
+c['single_device_ddp_ranks'] = 8
 json.dump(c, open(sys.argv[2], 'w'), indent=2)
 PY
 fi

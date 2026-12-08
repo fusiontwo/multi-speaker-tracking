@@ -10,7 +10,7 @@
 | Dixtral_QA | 4 | 0 | 4/10 | Plaza 녹음 음량 개입으로 반복 종료·3,711오류 감소 확인 | NOTSOFAR cpWER, QA·요약 4건, Mixer 6 | 부분 |
 | Nemotron-3 | 16 | 0 | 16/32 | 공식 카드의 headset mix 정의 확인 | 입력 계약 8건, 제한 자료 8건 | 부분 |
 | LS-EEND | 2 | 0 | 2/17 | Oracle SAD 잔여 오차를 회의별로 분리 | Oracle SAD 2건, 제한·합성 자료 13건 | 부분 |
-| SPATEX | 8 | 0 | 8/12 | fixed-4 단일 목표 학습에 공개 가중치 대조군 적용 | 독립 G3 7/16, fixed-4 저자 가중치 | 부분 |
+| SPATEX | 8 | 0 | 8/12 | fixed-4의 단일 GPU gradient 누적·표본 순서·난수·BatchNorm 재개 수정 | 독립 G3 7/16, fixed-4 저자 가중치 | 부분 |
 | PhaseCoder | 0 | 0 | 0/7 | Small 평가용 중심 마이크 처리와 개발 정답 수정, Gemma optimizer·표본 검산 | Small G4, 6M 분모, Gemma G3·공식 평가 | 불가 |
 
 ## 디스크와 학습
@@ -51,6 +51,7 @@ Adam 5,000에서 독립 개발 T2 32문항, 11,000에서 T1–T4 각 32문항을
 | Small 학습 전 마이크 임베딩 검사 | 최대 오차 누적에서 NaN이 사라져 전체 NaN인 참조가 오차 0으로 통과했다 | [임베딩 검산](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 참조 전체 NaN에서 0.0 → 예외, 정상 공개 코드에서 최대 차이 9.51×10⁻¹⁶ | 3–8채널의 24가지 유한 입력과 손상된 참조를 구별했다. 중단·재개 포함 9개 회귀 검사 통과. [검사](../../tools/test_phasecoder_1p5m_resume.py) |
 | Small의 배열 일반화 | 배열 기하 변화에 민감하나 훈련 정사각형으로의 신호 보간만으로 복구되지 않음 | [배열 보간과 물리적 순열 검사](phase_interpolation.py) | 잔향 4/7채널 seed 61553에서 1/125·2/120 → 4/125·5/120 | 새 seed 41173에서는 7/123·7/121 → 5/123·2/121. 해당 개입 종료. [실측](phase-interpolation.json) |
 | SPATEX fixed-4의 방향 선택 | 독립 학습본에서 발화와 음량에 의존. 고정 4채널 단일 목표 학습 8회로는 이미 학습된 방향 선택 기능이 소실되지 않았다 | [64개 새 훈련 표본, 공개 가중치 전이](spatex_transfer.py) | 독립 학습본 quiet 1/32. 별도 전이 전·후 모두 30/32 | 자연 혼합과 두 음량 조건에서 두 방향 모두 정답인 장면은 각 15/16. 세 조건 모두 13번 장면에서 실패했다. [장면별 두 목표의 SI-SNR](spatex-transfer.json) |
+| SPATEX의 단일 장치 학습 재현 | 8개 DDP rank가 각각 역전파한 뒤 평균하는 연산을 기존 경로가 loss에서 먼저 나눴다. 기존 순차 샘플러와 dropout 스트림도 원본과 달랐다 | [학습과 재개](../../tools/spatex_fixed4_compat/mid_epoch.py) · [rank별 상태](../../tools/spatex_fixed4_compat/replica_accumulation.py) | 동일 파형·난수에서 첫 clipped gradient의 원본 대비 상대 오차 0.761760% → 0.00000705%. 두 update 후 가중치 상대 오차 0.51446% → 0.00377% | 실제 CPU Gloo 프로세스 8개와 단일 fixed-4 비교. 중단·복원 전후 모델 텐서 749개·Adam 텐서 2,211개와 훈련·검증 호출 24개가 비트 일치. [수정 전](spatex-loss-first-reference.json) · [수정 후](spatex-replica-resume.json) |
 | Dixtral Plaza/Beth 반복 | 원본 decoder 입력의 음향 교환에 따라 반복이 이동. 입력 로더와 특징 추출의 추가 차이는 검출되지 않음 | [WAV·mel 독립 재구성](dixtral_frontend.py) | 두 장치 모두 원본 PCM 일치, 각각 12개 전체 청크의 native mel 최대 절대 오차 0 | Plaza의 포화 PCM 75샘플, Meetup 0. 마지막 민감 청크 4의 RMS는 −17.62/−25.19 dBFS. 음량의 인과 효과는 미확정. 공식 cpWER 25.677269%. [청크 결과](dixtral-frontend.json) |
 | Dixtral Plaza/Beth의 원본 반복 | 같은 파형의 전체 음량이 반복 진입에 인과적으로 작용했다. 스펙트럼, 상대 화자 음량, 마스크, decoder를 고정했다 | [원음 gain 재구성과 원본 추론](dixtral_full_gain.py) | Plaza 4,019/1,349 오류 → 308/1,349 | Beth가 444토큰에서 EOS. Meetup 3개 원본 토큰열 보존, native scorer와 독립 순열 점수 일치. [평가 증거](dixtral-full-gain.json) |
 

@@ -45,6 +45,13 @@ for script in spatex_gate spatex_residual; do
 done
 ```
 
+SPATEX fixed-4의 실제 CPU 8-rank 비교는 아래 첫 명령으로 실행한다. 같은 입력의 16회 훈련 호출과 중단 전후 24회 훈련·개발 호출을 검증한다. 두 번째 명령은 Adam 750의 기존 optimizer에서 시작하며, 두 분기의 매 update를 별도 저장해 재개한다. 두 명령은 순서대로 실행한다. [검증 결과](audit/sprint-20261208/spatex-replica-resume.json) · [개발 패널과 사전 설정](audit/sprint-20261208/interventions.md)
+
+```bash
+taskset -c 4-11 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PRA_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_replica_resume.py
+taskset -c 4,5 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 PRA_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_rank_continuation.py
+```
+
 ## 이전 Strict 및 모델별 실행 기록
 
 저장소의 이 디렉터리에서 실행한다. 모델별 환경 생성·패키지 설치 명령은 [설치 기록](README.md), 소스 커밋은 [locks/sources.json](locks/sources.json), 설치별 패키지는 [locks/environments](locks/environments), 가중치 경로와 해시는 [공식 자산 원장](official_protocol_manifest.json)에 있다. 인증된 연구 호스트의 .artifacts 경로를 사용한다. 기존 정상 checkpoint를 새 파일로 덮어쓰지 않는다.

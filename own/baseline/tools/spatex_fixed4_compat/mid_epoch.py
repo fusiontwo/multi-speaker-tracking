@@ -12,6 +12,7 @@ from types import ModuleType
 
 import numpy as np
 import torch
+from replica_accumulation import InterleavedRanks, ReplicaState
 
 
 TRAIN_SHA256 = 'aa7c81296b65114265b6119adc02e2cdddb9f1d6e3e4801d2841f7077bbab104'
@@ -75,6 +76,7 @@ class MidEpochRun:
         self.partial = self.directory / 'mid-epoch.pt'
         self.temp = self.directory / '.mid-epoch.tmp'
         self.config = json.loads((self.directory / 'config.json').read_text())
+        self.replicas = None
 
     def __enter__(self):
         # One writer owns both the recovery file and the pending official epoch.
@@ -141,7 +143,9 @@ class MidEpochRun:
             if not (0 < self.start <= total and (self.start == total or self.start % self.accumulation == 0)
                     and state['metric_count'] == self.start and state['pending_microbatches'] == 0):
                 raise ValueError('Invalid SPATEX optimizer boundary or metric count')
-            if sorted(order) != list(range(len(loader.dataset))):
+            valid_order = (order == list(loader.sampler) if isinstance(loader.sampler, InterleavedRanks)
+                           else sorted(order) == list(range(len(loader.dataset))))
+            if not valid_order:
                 raise ValueError('Invalid SPATEX epoch permutation')
             model.load_state_dict(state['model'])
             optimizer.load_state_dict(state['optimizer'])
@@ -149,6 +153,11 @@ class MidEpochRun:
             scaler.load_state_dict(state['scaler'])
             restore_rng(state['rng'], self.args.device)
             self.saved_generator = state['loader_generator']
+            if self.replicas is not None:
+                streams = state['replica_rng']
+                if len(streams) != self.accumulation:
+                    raise ValueError('Missing SPATEX rank RNG states')
+                self.replicas.generators = streams
             metrics = state['metric_sum'], state['metric_count'], state['skipped']
             logging.info('Resuming epoch %d after %d/%d microbatches', epoch, self.start, total)
 
@@ -165,6 +174,8 @@ class MidEpochRun:
         return enumerate(iterator, start=self.start)
 
     def boundary(self, next_batch, metric_sum, metric_count, skipped):
+        if self.every == 0:
+            return
         group = (next_batch + self.accumulation - 1) // self.accumulation
         if group % self.every and next_batch != self.total:
             return
@@ -179,6 +190,8 @@ class MidEpochRun:
             'order': self.order.order, 'loader_generator': self.loader.generator.get_state(),
             'rng': capture_rng(self.args.device),
         }
+        if self.replicas is not None:
+            state['replica_rng'] = self.replicas.generators
         torch.save(state, self.temp)
         self.publish(self.partial)
         logging.info('Saved mid-epoch checkpoint epoch=%d next_batch=%d/%d', self.epoch, next_batch, self.total)
@@ -231,6 +244,40 @@ def run_official(root, every, after_epoch):
         raise RuntimeError('Unsupported SPATEX train.py for mid-epoch recovery (expected revision 9d0cd2d5)')
     source = source.decode()
     hooks = [
+        ('    train_sampler = None', '''    replica_count = int(getattr(args, 'single_device_ddp_ranks', 0))
+    train_sampler = None
+    if replica_count:
+        if distributed or args.data_parallel or not (replica_count == args.batch_size ==
+                                                     int(args.gradient_accumulation_steps)):
+            raise ValueError('Single-device DDP replay needs one scene per logical rank')
+        train_sampler = InterleavedRanks(data_train, replica_count, int(args.random_seed))'''),
+        ('    val_sampler = None', '''    val_sampler = (InterleavedRanks(data_val, replica_count, int(args.validation_seed), shuffle=False)
+                   if replica_count else None)'''),
+        ('    eval_batch_size = args.eval_batch_size\n', '''    eval_batch_size = args.eval_batch_size
+    if replica_count:
+        if eval_batch_size % replica_count:
+            raise ValueError('Validation batch must divide evenly across logical ranks')
+        eval_batch_size //= replica_count
+'''),
+        ('            if distributed and train_sampler is not None:', '''            if replica_count:
+                seeds = [_process_seed(current_epoch_seed, r) for r in range(replica_count)]
+                recovery.replicas = ReplicaState(device, seeds, model)
+            if train_sampler is not None:'''),
+        ('            group_start = batch_idx // accumulation_steps', '''            if recovery.replicas is not None:
+                recovery.replicas.begin(batch_idx)
+            group_start = batch_idx // accumulation_steps'''),
+        ('            scaler.scale(loss_value / float(group_size)).backward()', '''            backward_loss = loss_value if recovery.replicas is not None else loss_value / float(group_size)
+            scaler.scale(backward_loss).backward()
+            if recovery.replicas is not None:
+                recovery.replicas.finish(batch_idx)'''),
+        ('            if batch_idx - group_start + 1 == group_size:\n                scaler.unscale_(optimizer)',
+         '''            if batch_idx - group_start + 1 == group_size:
+                if recovery.replicas is not None:
+                    # DDP reduces gradients after the per-rank backward pass.
+                    for parameter in model.parameters():
+                        if parameter.grad is not None:
+                            parameter.grad.div_(group_size)
+                scaler.unscale_(optimizer)'''),
         ("args.writer.add_scalars('Train', curr_train_metrics, epoch)",
          "recovery.log_scalars(args.writer, 'Train', curr_train_metrics)"),
         ("args.writer.add_scalars('Val', curr_test_metrics, epoch)",
@@ -261,7 +308,8 @@ def run_official(root, every, after_epoch):
         source = source.replace(original, replacement)
 
     main = ModuleType('__main__')
-    main.__dict__.update(__file__=str(path), MidEpochRun=MidEpochRun, every=every, after_epoch=after_epoch)
+    main.__dict__.update(__file__=str(path), MidEpochRun=MidEpochRun, every=every, after_epoch=after_epoch,
+                         ReplicaState=ReplicaState, InterleavedRanks=InterleavedRanks)
     previous = sys.modules['__main__']
     try:
         sys.modules['__main__'] = main

@@ -14,7 +14,9 @@ The recipe passes this through and selects the first epoch missing its numbered 
 With accumulation 8, this example commits every 800 microbatches, plus the last group before validation.
 After an interruption during validation the trainer replays validation from that final boundary.
 """
+import json
 import os
+from pathlib import Path
 import runpy
 import sys
 
@@ -52,7 +54,10 @@ def main():
                 raise SystemExit(0)
 
     sys.argv = ['src/training/train.py'] + sys.argv[1:]
-    if every:
+    config = Path(sys.argv[1])/'config.json' if len(sys.argv) > 1 else None
+    ranks = (json.loads(config.read_bytes()).get('single_device_ddp_ranks', 0)
+             if config is not None and config.is_file() else 0)
+    if every or ranks:
         from mid_epoch import run_official
         return run_official(overlay.OFFICIAL_ROOT, every, after_epoch)
 
