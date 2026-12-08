@@ -464,7 +464,10 @@ def check_mpe(phasecoder_model):
         mine = mpe_batch(m)
         for b in range(4):
             off = phasecoder_model.arbitrary_mic_geometry_embeddings(m[b], embedding_dim=256)
-            worst = max(worst, float(np.max(np.abs(off - mine[b]))))
+            error = float(np.max(np.abs(off - mine[b])))
+            if not np.isfinite(error):
+                raise ValueError(f'Nonfinite microphone embedding difference for {C} microphones, sample {b}')
+            worst = max(worst, error)
     assert worst < 1e-12, worst
     return worst
 

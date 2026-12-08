@@ -120,6 +120,14 @@ def worker(root, run, fault, minutes, cutoff):
 
 
 class EvaluationGeometryTest(unittest.TestCase):
+    def test_embedding_verification_rejects_nonfinite_reference(self):
+        def invalid(mics, embedding_dim):
+            return np.full((len(mics), embedding_dim), np.nan)
+
+        model = SimpleNamespace(arbitrary_mic_geometry_embeddings=invalid)
+        with self.assertRaisesRegex(ValueError, 'Nonfinite microphone embedding'):
+            R.check_mpe(model)
+
     def test_small_evaluator_centroid_and_translation(self):
         import phasecoder_1p5m_eval_20261202 as evaluation
 
