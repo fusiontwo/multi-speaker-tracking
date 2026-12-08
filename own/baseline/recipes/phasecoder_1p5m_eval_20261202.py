@@ -27,7 +27,7 @@ import phasecoder_trackb_20261130 as tb                 # noqa: E402
 import phasecoder_1p5m_retrain_20261202 as R            # noqa: E402
 
 EVAL = R.OUT / 'eval'
-PF_RUNNER_SHA = '9e08425e64e414c946fb542c8faad4d34c775fe5e5b685b456ccbb812724c777'   # 6M runner as recorded 05:05
+PF_RUNNER_SHA = '9be465b3dc4b5e80758c962343e712e1fe7068f31428e714b79463cb32240e1f'   # shared 6M scorer with finite posterior validation
 
 
 def selected_checkpoint():

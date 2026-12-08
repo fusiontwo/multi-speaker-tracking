@@ -276,6 +276,18 @@ def np_array(x):
 
 
 # ----------------------------------------------------------------------------------------------- metrics
+def decode_azimuth(post, frames):
+    """Decode all classes and the direction-only head from one intact posterior per frame."""
+    import numpy as np
+    if post.shape != (frames, NO_SOURCE + 1):
+        raise ValueError(f'Expected {frames} rows of 38 azimuth classes, got {post.shape}')
+    finite = np.isfinite(post).all(axis=1)
+    if not finite.all():
+        first = int(np.flatnonzero(~finite)[0])
+        raise ValueError(f'Non-finite azimuth posterior at frame {first}')
+    return post.argmax(axis=1), post[:, :NO_SOURCE].argmax(axis=1)
+
+
 def frame_metrics(post, truth_deg, active, nonspeech, grid='signed'):
     """Official decoding (colab): argmax over all 38 classes; class 37 = no source, else a direction on `grid`.
 
@@ -283,8 +295,7 @@ def frame_metrics(post, truth_deg, active, nonspeech, grid='signed'):
     """
     import numpy as np
     speech = active.any(axis=1)
-    arg38 = post.argmax(axis=1)
-    arg37 = post[:, :NO_SOURCE].argmax(axis=1)
+    arg38, arg37 = decode_azimuth(post, len(truth_deg))
     pred = arg38 != NO_SOURCE
     deg = GRIDS[grid](arg37)
     err = np.where(active, circ(deg[:, None], truth_deg), np.inf).min(axis=1)

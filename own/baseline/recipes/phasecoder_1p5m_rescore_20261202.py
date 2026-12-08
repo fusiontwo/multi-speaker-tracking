@@ -27,6 +27,8 @@ def per_recording(post, truth, activity):
     """post (n, 38); truth (n, S) deg with NaN = unknown; activity (n, S) fraction of the frame. Returns (mae, acc, n)."""
     if truth.ndim == 1:
         truth, activity = truth[:, None], activity[:, None]
+    if post.shape != (len(truth), CLASS_NONE + 1) or not np.isfinite(post).all():
+        raise ValueError('Invalid saved azimuth posterior')
     cls = np.argmax(post, axis=1)
     direction = -180.0 + 10.0 * np.minimum(cls, 36)
     has_dir = cls != CLASS_NONE

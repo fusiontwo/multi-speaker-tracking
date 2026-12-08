@@ -301,8 +301,7 @@ def frame_table(post, truth, act_frac, nonspeech, thr):
     speech = active_raw.any(axis=1) & np.all(~active_raw | known, axis=1)
     keep = ~(active_raw.any(axis=1) & ~speech)               # frames with an active source of unknown truth are unscored
     active = active_raw & known
-    arg38 = post.argmax(axis=1)
-    arg37 = post[:, :NO_SOURCE].argmax(axis=1)
+    arg38, arg37 = pv.decode_azimuth(post, len(truth))
     pred = arg38 != NO_SOURCE
     t = np.nan_to_num(truth)
     out = dict(keep=keep, speech=speech & keep, nonspeech=nonspeech & keep & ~active_raw.any(axis=1), pred=pred,

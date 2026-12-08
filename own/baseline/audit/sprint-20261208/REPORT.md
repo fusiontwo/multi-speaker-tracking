@@ -56,10 +56,11 @@ Adam 5,000에서 독립 개발 T2 32문항, 11,000에서 T1–T4 각 32문항을
 | Small 개발셋의 무음 방향 정답 | 데이터 생산자는 plan의 무음 정책을 읽고 개발셋 생성자는 기본값만 사용 | [학습·개발 생성기](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 6,144개 개발 표본 중 모순 1 → 0 | 모든 마이크 수와 clean/noisy에서 비교. 같은 RNG로 파형 재료·정상 표본 정답 일치. 재개·무음·기하 회귀시험 8개 통과. [결과](phase-validation-labels.json) |
 | Small 평가의 비유한 posterior | 중심 마이크의 반지름 0에서 공식 구면좌표 각도가 정의되지 않는다. 독립 Small 평가기가 이전에 보정한 공개 CLI와 다른 함수를 호출했다 | [공통 좌표 임베딩](../../recipes/phasecoder_validity_20261130.py) · [Small 평가 진입점](../../recipes/phasecoder_1p5m_eval_20261202.py) | 독립 화자 3명, 3·5·7채널에서 NaN 228/228 → 0/228 | 6프레임에서 방향 출력 3개, 무출력 3개. 보관 RSL·LOCATA의 입력 A·B 각각 40/40 임베딩 비트 일치. 위치 추정 G4 미통과. [체크포인트·파형·출력](phase-small-evaluator.json) |
 | Small 학습 전 마이크 임베딩 검사 | 최대 오차 누적에서 NaN이 사라져 전체 NaN인 참조가 오차 0으로 통과했다 | [임베딩 검산](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 참조 전체 NaN에서 0.0 → 예외, 정상 공개 코드에서 최대 차이 9.51×10⁻¹⁶ | 3–8채널의 24가지 유한 입력과 손상된 참조를 구별했다. 중단·재개 포함 9개 회귀 검사 통과. [검사](../../tools/test_phasecoder_1p5m_resume.py) |
+| PhaseCoder 저장 예측의 비유한 값 | NumPy argmax가 NaN인 posterior를 유효 방향으로 처리했다 | [공통 디코더](../../recipes/phasecoder_validity_20261130.py) · [독립 채점](../../recipes/phasecoder_1p5m_rescore_20261202.py) | 정답 −180°에서 38개 NaN을 적중으로 집계 → 손상 위치에서 중단 | 두 설치에서 6M·Small의 저장 posterior 1,962,392행 및 기존 점수를 검산했다. [검산 결과](phase-saved-posteriors.json) |
 | Small의 배열 일반화 | 배열 기하 변화에 민감하나 훈련 정사각형으로의 신호 보간만으로 복구되지 않음 | [배열 보간과 물리적 순열 검사](phase_interpolation.py) | 잔향 4/7채널 seed 61553에서 1/125·2/120 → 4/125·5/120 | 새 seed 41173에서는 7/123·7/121 → 5/123·2/121. 해당 개입 종료. [실측](phase-interpolation.json) |
 | SPATEX fixed-4의 방향 선택 | 독립 학습본에서 발화와 음량에 의존. 고정 4채널 단일 목표 학습 8회로는 이미 학습된 방향 선택 기능이 소실되지 않았다 | [64개 새 훈련 표본, 공개 가중치 전이](spatex_transfer.py) | 독립 학습본 quiet 1/32. 별도 전이 전·후 모두 30/32 | 자연 혼합과 두 음량 조건에서 두 방향 모두 정답인 장면은 각 15/16. 세 조건 모두 13번 장면에서 실패했다. [장면별 두 목표의 SI-SNR](spatex-transfer.json) |
 | SPATEX의 단일 장치 학습 재현 | 8개 DDP rank가 각각 역전파한 뒤 평균하는 연산을 기존 경로가 loss에서 먼저 나눴다. 기존 순차 샘플러와 dropout 스트림도 원본과 달랐다 | [학습과 재개](../../tools/spatex_fixed4_compat/mid_epoch.py) · [rank별 상태](../../tools/spatex_fixed4_compat/replica_accumulation.py) | 동일 파형·난수에서 첫 clipped gradient의 원본 대비 상대 오차 0.761760% → 0.00000705%. 두 update 후 가중치 상대 오차 0.51446% → 0.00377% | 실제 CPU Gloo 프로세스 8개와 단일 fixed-4 비교. 중단·복원 전후 모델 텐서 749개·Adam 텐서 2,211개와 훈련·검증 호출 24개가 비트 일치. [수정 전](spatex-loss-first-reference.json) · [수정 후](spatex-replica-resume.json) |
-| Dixtral Plaza/Beth 반복 | 원본 decoder 입력의 음향 교환에 따라 반복이 이동. 입력 로더와 특징 추출의 추가 차이는 검출되지 않음 | [WAV·mel 독립 재구성](dixtral_frontend.py) | 두 장치 모두 원본 PCM 일치, 각각 12개 전체 청크의 native mel 최대 절대 오차 0 | Plaza의 포화 PCM 75샘플, Meetup 0. 마지막 민감 청크 4의 RMS는 −17.62/−25.19 dBFS. 음량의 인과 효과는 미확정. 공식 cpWER 25.677269%. [청크 결과](dixtral-frontend.json) |
+| Dixtral Plaza/Beth 반복 | 원본 decoder 입력의 음향 교환에 따라 반복이 이동. 입력 로더와 특징 추출의 추가 차이는 검출되지 않음 | [WAV·mel 독립 재구성](dixtral_frontend.py) | 두 장치 모두 원본 PCM 일치, 각각 12개 전체 청크의 native mel 최대 절대 오차 0 | Plaza의 포화 PCM 75샘플, Meetup 0. 마지막 민감 청크 4의 RMS는 −17.62/−25.19 dBFS. 공식 cpWER 25.677269%. 음량만 바꾼 결과는 다음 행에 있다. [청크 결과](dixtral-frontend.json) |
 | Dixtral Plaza/Beth의 원본 반복 | 같은 파형의 전체 음량이 반복 진입에 인과적으로 작용했다. 스펙트럼, 상대 화자 음량, 마스크, decoder를 고정했다 | [원음 gain 재구성과 원본 추론](dixtral_full_gain.py) | Plaza 4,019/1,349 오류 → 308/1,349 | Beth가 444토큰에서 EOS. Meetup 3개 원본 토큰열 보존, native scorer와 독립 순열 점수 일치. [평가 증거](dixtral-full-gain.json) |
 
 Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 magnitude·phase, 중심 좌표로부터의 256차원 MPE, 세 분류 head를 쓴다. 별도 마이크 쌍 인덱스나 IPD 부호 변환이 없다. 채널 수별 배치를 사용한다. 6M의 Transformer는 5블록·4헤드, Small은 2블록·2헤드이고 임베딩·FF 폭은 256이다. 공개 repeat 순서와 frame-major patch의 마이크 순서가 4채널에서 132개 중 96개 다르다. 실제 tile 정렬 분기도 기존 G4에 실패했다. 거리·고도·방위 head의 출력 순서와 학습 라벨 순서는 loss에서 명시적으로 맞춘다. 논문의 13종 벽 재질과 150만 RIR에 비해 로컬 룸은 단일 방별 흡음 계수와 축소된 RIR 뱅크를 사용했다. 배치 512에서 측정된 464.32/340.13 step/min를 670k/30k에 외삽한 값은 25.52 GPU-h이고 전체 RIR 생성 시간은 별도다. 공식 진척은 0/700,000이다. 로컬 코드는 방위·고도·거리 교차엔트로피에 1·1·0.5를 곱한다. AdamW와 warmup 2,000, clean 최고 학습률 1e-4, distractor 최고 학습률 1e-5를 사용한다. 단축 실행에선 clean·distractor의 cosine 기간도 단축했고 논문 미기재 AdamW 세부값에는 로컬 기본값을 적용했다. [발표 논문](https://proceedings.mlr.press/v306/dementyev26a.html) · [코드](../../recipes/phasecoder_1p5m_retrain_20261202.py) · [마이크 순서 검사](../completion-20261203/phasecoder/geometry_regression.py) · [독립 G4](../final-20261206/phase/registered-gate4/)
@@ -92,6 +93,17 @@ Nemotron AliMeeting Near 4건과 NOTSOFAR MHM 4건은 4개 지연 조건 모두 
 
 PhaseCoder 6M의 네 조건은 RSL dev, RSL test 80개, LOCATA tasks 1+2, LOCATA moving task 3이다. 기존 A/B 결과는 차례로 4.6086°/97.988%, 10.2626°/83.378%, 3.8166°/92.5877%, 5.6724°다. 이 숫자는 원장에 등록된 각 로컬 scorer의 결과다. 별도로 tasks 1+2의 고정 예측에서 출력한 프레임 기준 적중은 64/74, 전체 음성 기준은 64/522다. 전자는 86.49%, 후자는 12.26%, 출력률은 14.18%다. 공개된 선택 규칙만으로 둘 중 하나를 논문의 공식 분모로 승인할 수 없다. Task 3의 9.85°는 이동 단일 화자를 다룬 본문 수치이다. 요청한 recording IDs, mask, 시간 정렬, 무출력·겹침·평균 규칙이 모두 확인된 조건은 0/4다. [고정 예측의 분모](../final-20261206/locata-populations.json) · [공식 배포와 원본 메타데이터](../completion-20261203/phasecoder/release-protocol.json)
 
+저장 예측의 채점 경로에서 손상된 posterior가 실제 방향으로 집계되는 오류를 수정했다. 38개 값이 모두 NaN인 한 음성 프레임에서 기존 채점기는 −180°를 출력해 같은 방향의 참조를 적중 처리했다. 수정 후 저장 posterior의 프레임 수·클래스 수·유한성을 확인한다. 6M과 Small의 두 설치에서 각각 저장 패키지 41개의 취득 SHA-256을 대조했다. raw와 gain을 포함한 1,962,392행의 두 argmax와 기존 분모·적중 수가 모두 보존됐다. 두 Python 설치에서 동일한 JSON을 독립 생성했다. [파일별 원본 해시를 묶은 검증 기록](phase-saved-posteriors.json) · [검산 코드](phase_saved_posteriors.py)
+
+| 6M 조건 | 기존 로컬 음성 프레임 | raw 방향 출력 / 적중 | gain 방향 출력 / 적중 |
+|---|---:|---:|---:|
+| RSL dev | 160,746 | 154,679 / 151,906 | 150,973 / 148,235 |
+| RSL test | 13,135 | 11,054 / 9,250 | 11,660 / 9,412 |
+| LOCATA tasks 1+2 | 522 | 74 / 64 | 467 / 382 |
+| LOCATA task 3 | 439 | 43 / 34 | 370 / 300 |
+
+위 합계는 기존 로컬 2/3 음성 마스크와 RSL WebRTC mode 0에 해당한다. 논문용 분모는 네 조건 모두 미확정이다.
+
 | 필요한 자산 | 영향 조건 | 확인한 경로 | 추가 제공이 가능할 때의 최소 조치 |
 |---|---|---|---|
 | SPATEX fixed-4 가중치 | BLOCKED 4 | 저자 저장소·배포표·Hub, 기존 메일 회신, 검증한 7개 평가셋 | `mctatt_logit_mean_fixed4_3090/97.pt`와 설정·SHA |
@@ -122,6 +134,7 @@ taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=
 taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_native_curve.py
 .artifacts/env/dixtral/bin/python -IB audit/sprint-20261208/dixtral_full_gain.py --verify
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
+env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/phase_saved_posteriors.py
 python3 -IB audit/sprint-20261208/gemma_development.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
 ```
