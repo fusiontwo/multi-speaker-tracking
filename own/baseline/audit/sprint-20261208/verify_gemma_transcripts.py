@@ -36,5 +36,88 @@ def main(summary):
             print(folder, task, errors, words)
 
 
+def verify_t4_sources(summary):
+    """Check per-speaker counts using stored annotations and a second edit-distance implementation."""
+    from collections import Counter
+    sys.path.insert(0, str(HERE))
+    from gemma_full_development import SPECS, TRAIN
+    scenes = {row['id']: row for row in map(json.loads, SPECS.read_text().splitlines())}
+
+    def classify(rows):
+        groups = {}
+
+        def words(text):
+            return common.norm_text(text).split()
+
+        for row in rows:
+            scene = scenes[row['id']]
+            q = scene['qa'][row['qa']]
+            idx = q['target_source']
+            assert q['answer'] == row['reference']
+            speaker = 'none' if idx is None else f'source_{idx + 1}'
+            counts = groups.setdefault(speaker, Counter())
+            ref = [] if idx is None else words(scene['sources'][idx]['text'])
+            hyp = words(score_a.t4_hyp(row['prediction']))
+            counts['questions'] += 1
+            counts['reference_words'] += len(ref)
+            counts['word_errors'] += Levenshtein.distance(ref, hyp)
+            if row['prediction'].strip() == 'none':
+                key = 'literal_none'
+            elif idx is not None and hyp == ref:
+                key = 'exact_target_transcript'
+            elif any(hyp == words(s['text']) for i, s in enumerate(scene['sources']) if i != idx and not s['dropped']):
+                key = 'exact_other_audible_transcript'
+            else:
+                key = 'other_reply'
+            counts[key] += 1
+        return groups
+
+    results = json.loads(summary.read_bytes())
+    if results['step'] == 5000:
+        import hashlib
+        from gemma_t4_targets import physical_t4_target
+        assert results['specs_sha256'] == hashlib.sha256(SPECS.read_bytes()).hexdigest()
+        keys = Counter()
+        controls = []
+        for sid, scene in scenes.items():
+            for qi, q in enumerate(scene['qa']):
+                if q['task'] == 'T4':
+                    assert q['target_source'] == physical_t4_target(scene, q)
+                    keys[str(q['target_source'])] += 1
+                    controls.append(dict(id=sid, qa=qi, reference=q['answer'], prediction=''))
+        assert dict(keys) == results['development_target_counts']
+        assert len(controls) == results['development_questions'] == results['empty_reply_checks']
+        assert sum(c['other_reply'] for c in classify(controls).values()) == len(controls)
+        alt = []
+        for row in controls:
+            scene = scenes[row['id']]
+            index = scene['qa'][row['qa']]['target_source']
+            others = [s['text'] for i, s in enumerate(scene['sources']) if not s['dropped'] and i != index]
+            if others:
+                alt.append(dict(row, prediction='[' + others[0] + ']'))
+        assert len(alt) == results['alternate_audible_reference_checks']
+        assert sum(c['exact_other_audible_transcript'] for c in classify(alt).values()) == len(alt)
+        actual = []
+        for filename, digest in results['input_rows'].items():
+            source = TRAIN / 'tasks-dry-5000' / filename
+            assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
+            r = json.loads(source.read_bytes())
+            qi, = [i for i, q in enumerate(scenes[r['id']]['qa']) if q['task'] == 'T4' and q['answer'] == r['reference'][0]]
+            actual.append(dict(id=r['id'], qa=qi, reference=r['reference'][0], prediction=r['generated'][0]['text']))
+        assert classify(actual) == results['original_dry_development']
+    else:
+        assert results['step'] == 11000
+        folder = TRAIN / 'full-development-11000'
+        for mode, group in results['modes'].items():
+            rows = [json.loads(p.read_bytes()) for p in folder.glob(f'*-{mode}.json')]
+            actual = [r for r in rows if r['task'] == 'T4']
+            counts = classify(actual)
+            assert len(actual) == 32 and counts == group['tasks']['T4']['transcription_by_requested_source']
+    print('Verified T4 word errors and exact alternate speakers at Adam', results['step'])
+
+
 if __name__ == '__main__':
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE/'gemma-development.json')
+    if len(sys.argv) == 3 and sys.argv[1] == '--t4-sources':
+        verify_t4_sources(Path(sys.argv[2]))
+    else:
+        main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE/'gemma-development.json')

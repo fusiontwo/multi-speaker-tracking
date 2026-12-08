@@ -109,6 +109,37 @@ def evaluate(store, step, ck, fusion, acoustic, tokens, generate_reply, seal, sh
                       rows=receipts))
 
 
+def targeted_transcripts(scenes, rows):
+    from gemma_development import independent
+    from gemma_t4_targets import physical_t4_target
+
+    totals = {}
+    for row in rows:
+        scene = scenes[row['id']]
+        question = scene['qa'][row['qa']]
+        index = physical_t4_target(scene, question)
+        assert index == question['target_source'] and row['reference'] == question['answer']
+        audible = {i: source['text'] for i, source in enumerate(scene['sources']) if not source['dropped']}
+        expected = 'none' if index is None else '[' + audible[index] + ']'
+        assert row['reference'] == expected
+        group = 'none' if index is None else f'source_{index + 1}'
+        counts = totals.setdefault(group, Counter())
+        pred = independent.normalise(independent.t4_hyp(row['prediction']))
+        ref = independent.normalise(independent.t4_hyp(expected))
+        counts['questions'] += 1
+        counts['reference_words'] += len(ref)
+        counts['word_errors'] += independent.edit_distance(ref, pred)
+        if row['prediction'].strip() == 'none':
+            counts['literal_none'] += 1
+        elif index is not None and pred == ref:
+            counts['exact_target_transcript'] += 1
+        elif any(pred == independent.normalise(t) for i, t in audible.items() if i != index):
+            counts['exact_other_audible_transcript'] += 1
+        else:
+            counts['other_reply'] += 1
+    return {key: dict(value) for key, value in totals.items()}
+
+
 def summarize(scenes, step, digest, predictions):
     # Both scorers run in their registered environments, independent of the training process.
     sys.path.insert(0, str(HERE))
@@ -132,6 +163,8 @@ def summarize(scenes, step, digest, predictions):
                                    r['reference'].strip() == r['prediction'].strip() for r in selected))
             if task in ('T3', 'T4'):
                 tasks[task]['transcription'] = transcription(task, panel)
+            if task == 'T4':
+                tasks[task]['transcription_by_requested_source'] = targeted_transcripts(scenes, selected)
         result['modes'][mode] = dict(registered_scores=score_pair(rows, scenes), tasks=tasks)
     for task in TASKS[step]:
         result['changed'][task] = sum(predictions[sid, qi, 'native']['prediction'] !=

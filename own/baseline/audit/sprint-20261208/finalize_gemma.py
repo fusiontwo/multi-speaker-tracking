@@ -80,6 +80,15 @@ def write_report(dest, final, progress, development):
         native = full['modes']['native']['tasks'][task]
         zero = full['modes']['zero_projected']['tasks'][task]
         lines.append(f"| {task} | {native['ended']}/32 | {zero['ended']}/32 | {full['changed'][task]}/32 |")
+    lines += ['', '| T4 요청 대상 | 입력 | 질문 | 정답과 완전히 일치 | 다른 화자 전사와 완전히 일치 | 단어 오류 / 참조 단어 |',
+              '|---|---|---:|---:|---:|---:|']
+    for speaker, label in [('source_1', '첫 발화'), ('source_2', '둘째 발화'), ('none', '해당 화자 없음')]:
+        for mode, display in [('native', '정상'), ('zero_projected', '공간 제거')]:
+            counts = full['modes'][mode]['tasks']['T4']['transcription_by_requested_source'][speaker]
+            correct = counts.get('literal_none' if speaker == 'none' else 'exact_target_transcript', 0)
+            lines.append(f"| {label} | {display} | {counts['questions']} | {correct} | "
+                         f"{counts.get('exact_other_audible_transcript', 0)} | "
+                         f"{counts['word_errors']}/{counts['reference_words']} |")
     exchanged = read(dest/'source-exchange.json')['tasks']
     lines += ['', '| 화자 위치 교환 | 두 조건에서 각각 올바른 목표를 선호한 질문 | 두 답변의 텍스트가 달라진 질문 |',
               '|---|---:|---:|']
@@ -219,6 +228,10 @@ def verify_full_development(step, dest, checkpoint):
                     '--output', str(path)], check=True)
     receipt = read(path)
     assert receipt['checkpoint'] == checkpoint and receipt['questions'] == (32 if step == 5000 else 128)
+    if step == END:
+        independent = ROOT/'.artifacts/env/dicow-independent/bin/python'
+        subprocess.run([str(independent), '-IB', str(HERE/'verify_gemma_transcripts.py'), '--t4-sources', str(path)],
+                       check=True)
     return sha(path)
 
 
