@@ -28,10 +28,8 @@ def fields(common, prediction, reference):
     return results
 
 
-@torch.inference_mode()
-def evaluate(common, seal, store, ck, step, fusion, acoustic, tokens, generate_reply, known):
-    folder = ck.parent/f"t1-controls-{step}"
-    folder.mkdir(exist_ok=True)
+def archive_checkpoint(ck, step):
+    """Pin the trainer's atomic save while the writer still owns this step."""
     with ck.open("rb") as stream:
         digest = hashlib.file_digest(stream,"sha256").hexdigest()
     archive = ck.parent/"checkpoints"/f"t1-first-{step:05d}.pt"
@@ -42,6 +40,14 @@ def evaluate(common, seal, store, ck, step, fusion, acoustic, tokens, generate_r
         with archive.open("rb") as stream:
             if hashlib.file_digest(stream,"sha256").hexdigest()!=digest:
                 raise ValueError(f"Archived step {step} has different weights or optimizer state")
+    return digest
+
+
+@torch.inference_mode()
+def evaluate(common, seal, store, ck, step, fusion, acoustic, tokens, generate_reply, known):
+    folder = ck.parent/f"t1-controls-{step}"
+    folder.mkdir(exist_ok=True)
+    digest = archive_checkpoint(ck, step)
     rows = sorted((sid,qi,q) for sid,scene in store.scenes.items() for qi,q in enumerate(scene["qa"]) if q["task"]=="T1")
     assert len(rows)==32
     summary = {}

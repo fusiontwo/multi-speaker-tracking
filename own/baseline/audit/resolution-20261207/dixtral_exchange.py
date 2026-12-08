@@ -99,7 +99,7 @@ def observe():
         runpy.run_path(sys.argv[0],run_name="__main__")
 
 
-def launch():
+def launch(observer=Path(__file__), output=result):
     sys.path.insert(0,str(prior))
     import replay
     info=replay.prepare()
@@ -107,14 +107,14 @@ def launch():
     marker='"$base/recipes/dixtral_trace_asr_tokens.py"'
     recipe=replay.RECIPE.read_text()
     assert recipe.count(marker)==1
-    recipe=recipe.replace(marker,'"$base/audit/resolution-20261207/dixtral_exchange.py"')
+    recipe=recipe.replace(marker,f'"$base/{observer.resolve().relative_to(root)}"')
     env=dict(os.environ,DIXTRAL_PYTHON=info["runtime"]["python"],DIXTRAL_TRACE_ASR_TOKENS="1",
              HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",PYTHONDONTWRITEBYTECODE="1")
     with TemporaryDirectory(dir=replay.ART/"outputs",prefix="dixtral-exchange-") as tmp:
         # The same arguments and unchanged collator load the historical two-session cohort.
         subprocess.run(["bash","-c",recipe,str(replay.RECIPE),"--loaded-benchmark-script",str(replay.ORIG/"reference.jsonl.gz"),tmp,"asr"],
                        cwd=root,env=env,check=True)
-    assert result.is_file()
+    assert output.is_file()
 
 
 if __name__=="__main__":

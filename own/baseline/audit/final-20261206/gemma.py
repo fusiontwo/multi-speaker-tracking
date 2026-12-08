@@ -285,6 +285,10 @@ def run():
                     teacher_correct=matrix[0][0]>matrix[0][1] and matrix[1][1]>matrix[1][0],
                     generated=generations,free_pair=result,teacher_seconds=tf_time,total_seconds=time.monotonic()-tick))
     def terminal_tasks(step):
+        if step in (3500,5000,8000):
+            from gemma_t1_controls import archive_checkpoint
+            assert history[-1]['step'] == step
+            archive_checkpoint(ck, step)
         score_tasks(step, dry_mono=False)
         score_tasks(step, dry_mono=True)
         if step in (1071,2000,11000):

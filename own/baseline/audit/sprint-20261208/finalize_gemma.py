@@ -77,7 +77,26 @@ def write_report(dest, final, progress, development):
 
 
 def publish_result(dest):
-    """Publish only the terminal receipt and the existing training journals on the approved branch."""
+    """Publish the optimizer record, evaluation receipts and their source JSON on the approved branch."""
+    files = [dest/n for n in ('REPORT.md','result.json','optimizer.json','development.json')]
+    files.extend(TRAIN/n for n in ('commits.jsonl','timing.jsonl'))
+    for step in (3500,5000,8000,END):
+        for panel in ('tasks-dry', 'tasks'):
+            files.extend(sorted((TRAIN/f'{panel}-{step}').glob('T[1-4]-val-*.json')))
+    files.extend(sorted((TRAIN/'matched-dev').glob('dev-[0-9][0-9][0-9][0-9][0-9].json')))
+    controls = TRAIN/f't1-controls-{END}'
+    files.extend(controls/n for n in ('summary.json','bearings-summary.json'))
+    files.extend(sorted(controls.glob('val-t1-*.json')))
+    files.extend(sorted(controls.glob('bearings-val-t1-*.json')))
+    gate = TRAIN/f'original-g3-{END}'
+    files.extend(gate/n for n in ('g3-verdict.json','g3-scores.json'))
+    files.extend(sorted((gate/'g3-predictions').glob('*-test-t[1-4]-*.json')))
+    if read(dest/'result.json')['g3_passed']:
+        files.append(LOCAL)
+    publish_files(files, 'Record completed local Gemma curriculum and registered development results')
+
+
+def publish_files(files, message):
     branch = 'baseline-community-ready'
     def git(*args):
         return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
@@ -85,10 +104,7 @@ def publish_result(dest):
         raise RuntimeError('Terminal evidence is ready in the workspace; the checked-out branch changed.')
     old = git('rev-parse','HEAD')
     remote = git('ls-remote','--heads','origin',f'refs/heads/{branch}').split()[0]
-    files = [dest/n for n in ('REPORT.md','result.json','optimizer.json','development.json')]
-    files.extend(TRAIN/n for n in ('commits.jsonl','timing.jsonl'))
     paths = [str(p.relative_to(ROOT)) for p in files]
-    message = 'Record completed local Gemma curriculum and registered development results'
     if old != remote:
         # A network interruption may have left precisely our completed local commit awaiting push.
         changed = set(git('diff-tree','--no-commit-id','--name-only','-r',old).splitlines())

@@ -30,9 +30,9 @@ Gemma Adam 3,200까지 실제 제시 수는 T1 18,730, T2 0, T3 6,870, T4 0이�
 
 학습·개발의 발화 경로는 각각 7,261개·223개, 화자 ID는 251명·39명, 방 크기 조합은 5,400개·128개이며 각 교집합은 0이다. 고정된 4개 T1 개발 장면의 동일한 dry mono·원래/회전 공간 입력에서 Adam 2,000의 방위·고도·거리는 13/16·7/16·5/16이었다. Adam 2,944에서 12/16·11/16·7/16이었다. Adam 3,200에서는 11/16·10/16·6/16, 여섯 위치 필드 전체 일치는 1/8이다. 공간 입력의 효과와 거리 오류가 함께 남아 있다. 더 큰 32장면에서 실제 projector 제거를 검증한 시점은 Adam 2,000으로, 방위는 42/64에서 2/64로 내려갔다. [개발 답변과 필드 집계](gemma-development.json) · [32장면 제거 대조](../final-20261206/gemma/t1-controls-2000/summary.json)
 
-T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501부터, T4는 5,001부터 sampler에 들어간다. 각 단계끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
+T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501부터, T4는 5,001부터 sampler에 들어간다. 각 단계 끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
 
-기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과는 `audit/sprint-20261208/gemma-terminal/REPORT.md`와 `result.json`에 기록한다. `baseline-sprint-gemma-evidence.service`는 이 파일과 검증한 단계별 집계·학습 원장만 지정된 원격 브랜치에 게시한다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
+기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과는 `audit/sprint-20261208/gemma-terminal/REPORT.md`와 `result.json`에 기록한다. `baseline-sprint-gemma-evidence.service`는 이 파일, 단계별 개발 생성 답변, 최종 G3의 원본 JSON과 학습 원장을 지정된 원격 브랜치에 게시한다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
 
 ## 수정과 성능
 
@@ -50,7 +50,7 @@ Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 m
 
 SPATEX의 8회 전이에는 epoch 1의 100–163번 표본을 사용했다. 학습 시 유효한 4채널을 사용하고, 개발 시 기존 패딩·마스크를 포함한 동일 파형으로 두 모델을 비교했다. 두 소스의 ±9 dB 변화에서 quiet 적중은 각각 15/16이었다. 개발 16장면의 방·화자는 학습 집합과 분리되어 있다. 이 결과로 독립 학습의 원인이 학습량 하나라고 결론 낼 수 없다. 기존 독립 모델의 실제 GPU 학습은 450→750회에서 1,000장면 개발 SI-SNRi −2.671→−2.381 dB였고, 이어진 진단 분기에서는 등록 G3가 7/16으로 남았다. 전이 없이 원래 125,000회를 수행할 예상 시간은 실측 6.398 step/min 기준 325.6 GPU-h이다. 공식 학습에 산입한 step은 0이다. [실측 비용](../completion-20261203/resources/training-costs.json) · [방·발화 교환](../resolution-20261207/spatex-crossed-scenes/)
 
-Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. [Native 생성](../completion-20261203/dixtral/result.json) · [Encoder 대조](../practical-20261208/dixtral-encoder.json)
+Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. 원음 전체 RMS를 맞춘 개입은 −7.27305 dB의 동일 gain 하나만 적용한다. CPU에서 24개 원본 encoder window를 계산한 뒤 호스트 메모리 압력 guard가 중단했다. 생성 결과는 아직 없다. Gemma 종료 후 같은 두 화자와 원래 CUDA recipe로 unchanged·동일 gain의 100토큰과 동반 화자를 검증하도록 기존 GPU lease에 연결했다. [음량 개입 코드](dixtral_gain.py) · [후속 실행](dixtral_after_gemma.py) [Native 생성](../completion-20261203/dixtral/result.json) · [Encoder 대조](../practical-20261208/dixtral-encoder.json)
 
 LS-EEND의 Oracle SAD 혼동은 eval에서 IS1009b·EN2002c·IS1009c의 39,369·24,286·18,580단위, dev에서 IB4002·IS1008d·IS1008b의 63,583·27,891·24,729단위가 가장 크다. 풀링 분모는 eval 3,071,388, dev 3,155,865다. 공식 AMI의 zero collar와 median 1을 유지했다. 원래 DER는 17.306410%·17.836695%다. 앞선 커밋의 인접 posterior 사용 결과는 수정된 추론으로 기록했다. 저자 회의별 출력과 wav.scp가 없어 특정 회의가 논문 대비 초과분을 일으켰는지는 판단할 수 없다. [회의별 원자료](../resolution-20261207/lseend-oracle.json) · [저자의 설정 설명](https://github.com/Audio-WestlakeU/FS-EEND/issues/25)
 
