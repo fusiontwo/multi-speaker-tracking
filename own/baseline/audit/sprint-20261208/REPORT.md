@@ -31,7 +31,7 @@ Gemma Adam 3,010까지 실제 제시 수는 T1 18,296, T2 0, T3 5,784, T4 0이�
 
 T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501부터, T4는 5,001부터 sampler에 들어간다. 각 단계끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
 
-기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과 파일은 `audit/sprint-20261208/gemma-terminal/result.json`이다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
+기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과는 `audit/sprint-20261208/gemma-terminal/REPORT.md`와 `result.json`에 기록한다. `baseline-sprint-gemma-evidence.service`는 이 파일과 검증한 단계별 집계·학습 원장만 지정된 원격 브랜치에 게시한다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
 
 ## 수정과 성능
 

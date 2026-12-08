@@ -76,9 +76,42 @@ def write_report(dest, final, progress, development):
     pending.replace(dest/'REPORT.md')
 
 
+def publish_result(dest):
+    """Publish only the terminal receipt and the existing training journals on the approved branch."""
+    branch = 'baseline-community-ready'
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+    if git('branch','--show-current') != branch:
+        raise RuntimeError('Terminal evidence is ready in the workspace; the checked-out branch changed.')
+    old = git('rev-parse','HEAD')
+    remote = git('ls-remote','--heads','origin',f'refs/heads/{branch}').split()[0]
+    files = [dest/n for n in ('REPORT.md','result.json','optimizer.json','development.json')]
+    files.extend(TRAIN/n for n in ('commits.jsonl','timing.jsonl'))
+    paths = [str(p.relative_to(ROOT)) for p in files]
+    message = 'Record completed local Gemma curriculum and registered development results'
+    if old != remote:
+        # A network interruption may have left precisely our completed local commit awaiting push.
+        changed = set(git('diff-tree','--no-commit-id','--name-only','-r',old).splitlines())
+        prefix = git('rev-parse','--show-prefix')
+        if not (git('rev-parse','HEAD^') == remote and git('log','-1','--format=%s') == message
+                and changed <= {prefix + p for p in paths} and not git('diff','--name-only','HEAD','--',*paths)):
+            raise RuntimeError('Terminal evidence is ready; the local and remote branch histories differ.')
+        git('push','origin',f'{old}:refs/heads/{branch}')
+        return
+    git('add','--intent-to-add','--', *paths)
+    git('diff','--check','HEAD','--', *paths)
+    if not git('diff','--name-only','HEAD','--', *paths):
+        return
+    git('commit','--only','-m',message,'--', *paths)
+    commit = git('rev-parse','HEAD')
+    git('push','origin',f'{commit}:refs/heads/{branch}')
+    assert git('ls-remote','--heads','origin',f'refs/heads/{branch}').split()[0] == commit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--wait', action='store_true')
+    parser.add_argument('--publish', action='store_true', help='Commit terminal evidence and push the approved branch')
     parser.add_argument('--check-existing', type=int, choices=(2000,11000))
     args = parser.parse_args()
     if args.check_existing:
@@ -111,11 +144,16 @@ def main():
     if final['g3_passed']:
         local = read(LOCAL)
         assert local['official_cells'] == 0 and len(local['local_cells']) == 24
+        stage = ROOT/'.artifacts/outputs/phasecoder-llm-20261202/gemma-runs/t1-first-11000-local-eval'
+        assert read(stage/'run.json')['checkpoint'] == final['checkpoint']
+        assert sha(stage/'run.json') == local['run'] and sha(stage/'results/publication.json') == local['publication']
         final['local_cells'] = local['local_cells']
     pending = dest/'result.pending'
     pending.write_text(json.dumps(final, indent=2)+'\n')
     pending.replace(dest/'result.json')
     write_report(dest, final, progress, development)
+    if args.publish:
+        publish_result(dest)
 
 
 if __name__ == '__main__':
