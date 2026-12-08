@@ -335,6 +335,13 @@ def run():
         fusion.proj.eval()
         rows=[]
         tick=time.monotonic()
+        assert history[-1]['step'] == step
+        checkpoint_hash = data.digest(ck)
+        mode = 'generate' if generate else 'teacher'
+        cache = data.C.OUT/'gemma-runs/matched-dev-rows'/f'{step:05d}-{mode}'
+        cache.mkdir(parents=True, exist_ok=True)
+        previous_seconds = 0.
+        workers = []
         for split,store in [('val',val),('train',train)]:
             entries=roster[split]['T1'][:4] if split=='val' else train_contrasts
             for entry in entries:
@@ -345,11 +352,31 @@ def run():
                 q=store.scenes[sid]['qa'][entry['qi']]
                 ans=entry['answers']
                 directory=data.OUT if split=='val' else HERE/'gemma-pairs'
-                with np.load(directory/(sid+'.npz')) as z:
-                    x,y=[torch.from_numpy(z[k].astype('f4')).unsqueeze(0).cuda() for k in ('native','rotated')]
-                stored=store.spatial(sid)[None].cuda()
-                rerender_mae=float(torch.mean((stored-x).abs()))
+                features = directory/(sid+'.npz')
+                stored=store.spatial(sid)[None]
                 acoustic_input=acoustic(store,sid)
+                # Bind the exact paired render, original embedding and mono features
+                # before reusing a row completed in an earlier GPU window.
+                binding = dict(checkpoint=checkpoint_hash, step=step, split=split, id=sid,
+                    qa=entry['qi'], question=q, answers=ans, generate=generate,
+                    render_sha256=data.digest(features),
+                    input_sha256=[hashlib.sha256(v.contiguous().view(torch.uint8).cpu().numpy()).hexdigest()
+                                  for v in (stored,*acoustic_input)])
+                key = hashlib.sha256(json.dumps(binding,sort_keys=True).encode()).hexdigest()
+                row_file = cache/f'{split}-{sid}-{entry["qi"]}-{key}.json'
+                if row_file.exists():
+                    saved_row = json.loads(row_file.read_bytes())
+                    if saved_row['binding'] != binding:
+                        raise ValueError(f'Matched Gemma development input or checkpoint differs at {row_file}')
+                    rows.append(saved_row['row'])
+                    previous_seconds += saved_row['seconds']
+                    workers.append(saved_row['worker'])
+                    continue
+                start_row=time.monotonic()
+                with np.load(features) as z:
+                    x,y=[torch.from_numpy(z[k].astype('f4')).unsqueeze(0).cuda() for k in ('native','rotated')]
+                stored=stored.cuda()
+                rerender_mae=float(torch.mean((stored-x).abs()))
                 results={}
                 variable_token_logp={}
                 tf_tick=time.monotonic()
@@ -376,8 +403,12 @@ def run():
                         prompt,_=tokens(q,ans[0])
                         for sp in [x,y]:
                             response.append(generate_reply(prompt,sp,acoustic_input))
-                rows.append(dict(split=split,id=sid,answer=ans,native_rerender_mae=rerender_mae,logp=results,changed_answer_token_logp=variable_token_logp,teacher_seconds=teacher_seconds,generation_seconds=time.monotonic()-gen_tick,generation=response))
-        data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick))
+                row = dict(split=split,id=sid,answer=ans,native_rerender_mae=rerender_mae,logp=results,changed_answer_token_logp=variable_token_logp,teacher_seconds=teacher_seconds,generation_seconds=time.monotonic()-gen_tick,generation=response)
+                data.seal(row_file,dict(binding=binding,row=row,seconds=time.monotonic()-start_row,worker=os.getpid()))
+                rows.append(row)
+                workers.append(os.getpid())
+        data.seal(dest,dict(step=step,rows=rows,matched_scene_renders=True,seconds=time.monotonic()-tick+previous_seconds,
+                            checkpoint=checkpoint_hash,row_workers=workers))
     if final_local:
         assert len(history)==11000
         proof=json.loads((OUT/'original-g3-11000/g3-verdict.json').read_bytes())
