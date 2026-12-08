@@ -7,7 +7,7 @@
 | Community-1 | 7 | 0 | 7/12 | RAMC 보류 ID와 참조 확인 | RAMC와 제한 자료 4건 | 부분 |
 | DiariZen | 12 | 0 | 12/16 | RAMC 두 등록 조건 구분 | RAMC와 DIHARD3 | 부분 |
 | DiCoW v3.3 | 20 | 0 | 20/20 | 동결 | 없음 | 가능 |
-| Dixtral_QA | 4 | 0 | 4/10 | Beth 두 원음에서 native 입력 재구성 | NOTSOFAR cpWER, QA·요약 4건, Mixer 6 | 부분 |
+| Dixtral_QA | 4 | 0 | 4/10 | Plaza 녹음 음량 개입으로 반복 종료·3,711오류 감소 확인 | NOTSOFAR cpWER, QA·요약 4건, Mixer 6 | 부분 |
 | Nemotron-3 | 16 | 0 | 16/32 | 공식 카드의 headset mix 정의 확인 | 입력 계약 8건, 제한 자료 8건 | 부분 |
 | LS-EEND | 2 | 0 | 2/17 | Oracle SAD 잔여 오차를 회의별로 분리 | Oracle SAD 2건, 제한·합성 자료 13건 | 부분 |
 | SPATEX | 8 | 0 | 8/12 | fixed-4 단일 목표 학습에 공개 가중치 대조군 적용 | 독립 G3 7/16, fixed-4 저자 가중치 | 부분 |
@@ -46,6 +46,7 @@ T3의 등록 공간 쌍 판정은 화자별 방위각을 사용한다. 전사 �
 | Small의 배열 일반화 | 배열 기하 변화에 민감하나 훈련 정사각형으로의 신호 보간만으로 복구되지 않음 | [배열 보간과 물리적 순열 검사](phase_interpolation.py) | 잔향 4/7채널 seed 61553에서 1/125·2/120 → 4/125·5/120 | 새 seed 41173에서는 7/123·7/121 → 5/123·2/121. 해당 개입 종료. [실측](phase-interpolation.json) |
 | SPATEX fixed-4의 방향 선택 | 독립 학습본에서 발화와 음량에 의존. 고정 4채널 단일 목표 학습 8회로는 이미 학습된 방향 선택 기능이 소실되지 않았다 | [64개 새 훈련 표본, 공개 가중치 전이](spatex_transfer.py) | 독립 학습본 quiet 1/32. 별도 전이 전·후 모두 30/32 | 자연 혼합과 두 음량 조건에서 두 방향 모두 정답인 장면은 각 15/16. 세 조건 모두 13번 장면에서 실패했다. [장면별 두 목표의 SI-SNR](spatex-transfer.json) |
 | Dixtral Plaza/Beth 반복 | 원본 decoder 입력의 음향 교환에 따라 반복이 이동. 입력 로더와 특징 추출의 추가 차이는 검출되지 않음 | [WAV·mel 독립 재구성](dixtral_frontend.py) | 두 장치 모두 원본 PCM 일치, 각각 12개 전체 청크의 native mel 최대 절대 오차 0 | Plaza의 포화 PCM 75샘플, Meetup 0. 마지막 민감 청크 4의 RMS는 −17.62/−25.19 dBFS. 음량의 인과 효과는 미확정. 공식 cpWER 25.677269%. [청크 결과](dixtral-frontend.json) |
+| Dixtral Plaza/Beth의 원본 반복 | 같은 파형의 전체 음량이 반복 진입에 인과적으로 작용했다. 스펙트럼, 상대 화자 음량, 마스크, decoder를 고정했다 | [원음 gain 재구성과 원본 추론](dixtral_full_gain.py) | Plaza 4,019/1,349 오류 → 308/1,349 | Beth가 444토큰에서 EOS. Meetup 3개 원본 토큰열 보존, native scorer와 독립 순열 점수 일치. [평가 증거](dixtral-full-gain.json) |
 
 Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 magnitude·phase, 중심 좌표로부터의 256차원 MPE, 세 분류 head를 쓴다. 별도 마이크 쌍 인덱스나 IPD 부호 변환이 없다. 채널 수별 배치를 사용한다. 6M의 Transformer는 5블록·4헤드, Small은 2블록·2헤드이고 임베딩·FF 폭은 256이다. 공개 repeat 순서와 frame-major patch의 마이크 순서가 4채널에서 132개 중 96개 다르다. 실제 tile 정렬 분기도 기존 G4에 실패했다. 거리·고도·방위 head의 출력 순서와 학습 라벨 순서는 loss에서 명시적으로 맞춘다. 논문의 13종 벽 재질과 150만 RIR에 비해 로컬 룸은 단일 방별 흡음 계수와 축소된 RIR 뱅크를 사용했다. 배치 512에서 측정된 464.32/340.13 step/min를 670k/30k에 외삽한 값은 25.52 GPU-h이고 전체 RIR 생성 시간은 별도다. 공식 진척은 0/700,000이다. 로컬 코드는 방위·고도·거리 교차엔트로피에 1·1·0.5를 곱한다. AdamW와 warmup 2,000, clean 최고 학습률 1e-4, distractor 최고 학습률 1e-5를 사용한다. 단축 실행에선 clean·distractor의 cosine 기간도 단축했고 논문 미기재 AdamW 세부값에는 로컬 기본값을 적용했다. [발표 논문](https://proceedings.mlr.press/v306/dementyev26a.html) · [코드](../../recipes/phasecoder_1p5m_retrain_20261202.py) · [마이크 순서 검사](../completion-20261203/phasecoder/geometry_regression.py) · [독립 G4](../final-20261206/phase/registered-gate4/)
 
@@ -57,7 +58,7 @@ SPATEX의 8회 전이에는 epoch 1의 100–163번 표본을 사용했다. 학�
 
 동일한 공식 단일 목표 학습의 원래 두 저장점 Adam 450·750을 개발 16장면에서 직접 비교했다. ±9 dB의 32개 혼합에서 두 저장점 모두 방향을 어느 화자로 지정해도 큰 목소리를 선택했다. 작은 목소리 적중은 0/32 → 0/32이고, 세 화자의 자연 혼합에서도 두 방향을 모두 맞힌 장면은 0/16 → 0/16이다. 원래 1,000장면의 평균 SI-SNRi 개선 0.29 dB에는 이 패널의 방향 선택 개선이 수반되지 않았다. 192회 CPU 추론에 약 44.53분이 들었고, 원래 학습 가중치는 고정했다. 독립 채점에서 요청 방향별 모든 참조 SI-SNR 순위와 사전 등록한 혼합의 음량 관계를 대조했다. [두 가중치의 장면별 출력 점수](spatex-native-curve.json) · [계산과 독립 재채점](spatex_native_curve.py)
 
-Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. 원음 전체 RMS를 맞춘 개입은 −7.27305 dB의 동일 gain 하나만 적용한다. CPU에서 24개 원본 encoder window를 계산한 뒤 호스트 메모리 압력 guard가 중단했다. 생성 결과는 아직 없다. T2 표본이 기록된 Adam 3,508 이후 Gemma가 현재 GPU 사용 구간을 자연히 반환하면, 같은 두 화자의 원래 CUDA 배치로 20분 이내 한 번 실행한다. 원음과 gain 적용 후 첫 100토큰 및 함께 들어간 화자의 출력을 비교한다. 자원 guard가 먼저 중단하면 Gemma를 즉시 재개하고 마지막 평가 뒤 재시도한다. 3,584 체크포인트 이후 첫 시도는 PyTorch를 불러오는 중 자식 mount에서 `/dev/urandom`을 열지 못해 1초 내 종료됐다. 자식에 호스트 장치 파일을 전달하도록 수정하고 원본 PyTorch 2.10.0+cu128의 난수 장치 접근, NVML, 두 가중치 파일의 읽기 전용 상태를 검증했다. [음량 개입 코드](dixtral_gain.py) · [후속 실행](dixtral_after_gemma.py) [Native 생성](../completion-20261203/dixtral/result.json) · [Encoder 대조](../practical-20261208/dixtral-encoder.json)
+Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. 원래 CUDA 배치에서 첫 100토큰을 재현한 뒤 원음 전체 RMS를 맞춘 −7.273046 dB를 적용했다. 동일한 Beth 입력에서 17번 토큰부터 달라지고 47번에서 시작하던 11토큰 반복이 사라졌다. 원본 모델·배치 구성·마스크·멈춤 규칙·4,000토큰 한도를 유지하고 Plaza 세 화자 모두 같은 음량으로 전체 재생성했다. Beth는 원래 4,000토큰에서 중단됐고, 개입 후 444번째 토큰에서 EOS를 냈다. Linda는 원래 441토큰과 완전히 같고 Rachel은 646→642토큰이었다. Meetup 세 화자의 전사는 모두 토큰 단위로 같았다. Plaza 오류는 4,019(3,613I·361S·45D) → 308(32I·191S·85D)이었다. 160개 녹음에서 Plaza 한 건의 결과를 교체한 진단 cpWER는 56,817/235,726 = 24.102984%로 1.574285%p 감소했다. 독립 최소 편집거리 채점으로 3!개 화자 배정을 전부 비교해 두 녹음의 원본·변경 후 오류 수를 재현했다. 이 음량 조정은 저자 평가에서 확인된 공통 입력 처리 규칙이 아니어서 공식 cpWER는 60,528/235,726 = 25.677269%다. [원래 100토큰 대조](dixtral-native-gain.json) · [전체 종료·오류 구성](dixtral-full-gain.json) · [실행·독립 검산 코드](dixtral_full_gain.py) · [원음 특성](dixtral-frontend.json)
 
 LS-EEND의 Oracle SAD 혼동은 eval에서 IS1009b·EN2002c·IS1009c의 39,369·24,286·18,580단위, dev에서 IB4002·IS1008d·IS1008b의 63,583·27,891·24,729단위가 가장 크다. 풀링 분모는 eval 3,071,388, dev 3,155,865다. 공식 AMI의 zero collar와 median 1을 유지했다. 원래 DER는 17.306410%·17.836695%다. 앞선 커밋의 인접 posterior 사용 결과는 수정된 추론으로 기록했다. 저자 회의별 출력과 wav.scp가 없어 특정 회의가 논문 대비 초과분을 일으켰는지는 판단할 수 없다. [회의별 원자료](../resolution-20261207/lseend-oracle.json) · [저자의 설정 설명](https://github.com/Audio-WestlakeU/FS-EEND/issues/25)
 
@@ -93,6 +94,7 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPE
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
 taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03508.pt
 taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_native_curve.py
+.artifacts/env/dixtral/bin/python -IB audit/sprint-20261208/dixtral_full_gain.py --verify
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
 python3 -IB audit/sprint-20261208/gemma_development.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
