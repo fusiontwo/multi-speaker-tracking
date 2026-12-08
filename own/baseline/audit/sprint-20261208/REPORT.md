@@ -26,6 +26,7 @@
 | Gemma 로컬 SFT | 16:58 기준 2,000 → 4,000 | 2,000 | 5.385 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
 | 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 4,000 | 1,045 | 2.640 GPU-h | 동일한 개발 장면 T1의 회전 시 방위 8/8 변경, 두 화자 여섯 위치 필드 전체 일치 0/8 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
+| PhaseCoder Small 연구용 전이 | 공개 6M의 첫·마지막 블록과 각 2개 헤드 → Small 전이 가중치 256 | 256 | CPU 전체 경과 27.68초, GPU 0 h | 4채널·7채널에서 초기 전이 가중치 8/125·9/120 → 학습 후 5/125·4/120. 동일 음성에서 공개 6M은 83/125·83/120. [가중치 해시와 개발 결과](phase-transfer.json) |
 | PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
 
 Gemma Adam 4,000까지 실제 제시 수는 T1 19,995, T2 2,873, T3 9,132, T4 0이다. 인수 뒤 1,045회에 해당하는 표본은 각각 1,824·2,873·3,663·0개다. 총 32,000개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 4,000을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
@@ -107,6 +108,7 @@ ionice -c3 nice -n 15 python3 -IB audit/sprint-20261208/move_nemo_captures.py
 ionice -c3 nice -n 15 env CUDA_VISIBLE_DEVICES= .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/move_closed_nemo.py move
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_validation_labels.py
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_transfer.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_small_evaluator.py
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
