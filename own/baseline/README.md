@@ -1,5 +1,7 @@
 # 공식 음성 베이스라인 재현
 
+2026년 12월 8일 기준 8개 모델의 연구 투입 범위, Strict 35/126과 Practical 69/126, 남은 학습 문제는 [최종 연구 투입 표](FINAL_BASELINE_READINESS.md)와 [재현 명령](REPRODUCE.md)에서 확인할 수 있습니다.
+
 [조건별 지표와 논문 대비 차이](master_evaluation.csv) · [원인 분석](root_cause_report.md) · [조건별 공식 소스와 환경](official_protocol_manifest.json) · [실행 및 재개](reproduction_commands.md) · [미확보 자산](missing_assets.md) · [실측 연산 비용](compute_profile.md)
 
 

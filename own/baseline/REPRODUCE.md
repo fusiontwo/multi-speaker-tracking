@@ -1,5 +1,47 @@
 # 재현 명령과 checkpoint
 
+## Practical v1.0 동결과 재실행
+
+2026년 12월 8일 이후에는 [Practical 원장](PRACTICAL_REPRODUCTION_LEDGER.csv)의 동결 상태를 먼저 확인한다. 다음 명령은 기존 증빙을 읽어 126조건·283지표를 재집계하고, 실제로 변경한 공통 CLI를 검사한다. 기존 전체 평가를 다시 실행할 필요가 없다. [판정 기준](PRACTICAL_REPRODUCTION_POLICY.md) · [현재 투입 범위](FINAL_BASELINE_READINESS.md)
+
+```bash
+python3 -IB audit/practical-20261208/build.py
+env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB audit/practical-20261208/gemma_tasks.py
+.artifacts/env/lseend/bin/python -IB audit/practical-20261208/verify_audio.py
+.artifacts/env/lseend/bin/python -IB audit/practical-20261208/lseend_restore_bound.py
+python3 -B -m unittest research_baseline.inference.test_cutset research_baseline.inference.test_inference.InferenceSmoke.test_lseend research_baseline.inference.test_inference.InferenceSmoke.test_lseend_oracle_segments research_baseline.inference.test_inference.InferenceSmoke.test_phasecoder
+```
+
+LS-EEND 공통 CLI의 Oracle SAD 입력은 공식 Kaldi `segments`(utterance, recording ID, 시작 초, 종료 초)다. WAV stem이 recording ID여야 한다. `--oracle-sad-segments`를 생략하면 일반 추론이다. DiariZen AISHELL-4의 Practical 입력은 `sox -R original.wav -c 1 mono.wav`이고, 두 판본 모두 같은 PCM 해시를 사용한다. [녹음별 PCM과 RTTM](audit/resolution-20261207/diarizen-repeatable.json)
+
+```bash
+python3 -m research_baseline.inference lseend IS1009a.wav oracle.rttm --frontend kaldi-file --max-speakers 5 --oracle-sad-segments segments
+```
+
+Gemma는 T1-first의 현재 checkpoint 하나만 이어간다. 호스트의 전용 transient service가 있으면 상태를 조회한다. 서비스가 종료된 뒤 같은 호스트에서 다시 시작하려면 아래의 마지막 명령을 사용한다. 기존의 여러 모델용 serial coordinator는 현재 실행 계획에서 제외했다. 새 서비스는 원래 GPU lock, cgroup, 디스크 기준, checkpoint 및 sampler 검증을 그대로 호출한다. 최종 원래 G3가 충족되면 기존의 로컬 독립 평가를 연다. 필요한 가중치·권한은 기존 설치 경로에 있어야 한다.
+
+```bash
+env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB audit/resolution-20261207/gemma_curriculum.py
+systemctl --user status baseline-practical-gemma.service
+systemd-run --user --collect --unit=baseline-practical-gemma --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/practical-20261208/resume_gemma.py
+```
+
+12월 8일의 작은 실험을 독립적으로 재검산하는 명령이다. 1.5M 증류의 64 update는 수정 objective의 단일 진단 분기다. 로컬 checkpoint는 기존 `.artifacts/outputs/phasecoder-1p5m-retrain-20261202`에 저장하고 결과에 SHA-256을 남긴다. Dixtral은 녹음 전체의 ASR을 반복하지 않고, 고정 텍스트에서 12개의 다음 토큰 위치만 분석한다. [실험 결과](ROOT_CAUSE_RESOLUTION.md)
+
+```bash
+for script in phase_room_rotation phase_array_frame phase_distill; do
+    taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB "audit/practical-20261208/$script.py"
+done
+for script in dixtral_encoder dixtral_logits; do
+    taskset -c 10-13 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB "audit/practical-20261208/$script.py"
+done
+for script in spatex_gate spatex_residual; do
+    taskset -c 4,5 env CUDA_VISIBLE_DEVICES= PRA_NUM_THREADS=2 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB "audit/practical-20261208/$script.py"
+done
+```
+
+## 이전 Strict 및 모델별 실행 기록
+
 저장소의 이 디렉터리에서 실행한다. 모델별 환경 생성·패키지 설치 명령은 [설치 기록](README.md), 소스 커밋은 [locks/sources.json](locks/sources.json), 설치별 패키지는 [locks/environments](locks/environments), 가중치 경로와 해시는 [공식 자산 원장](official_protocol_manifest.json)에 있다. 인증된 연구 호스트의 .artifacts 경로를 사용한다. 기존 정상 checkpoint를 새 파일로 덮어쓰지 않는다.
 
 소프트웨어 설치 A/B는 같은 호스트와 GPU를 사용한다. Community-1 두 venv가 같은 inode로 참조한 파일은 대조한 26,544개 중 26,178개였다. DiariZen의 torch 2.8 두 venv는 공통 26,780개 중 26,518개를 공유한다. LS-EEND는 패키지 22,458개 및 overlay 1,195개, Nemotron은 파일 28,816개와 Python 인터프리터를 공유한다. Nemotron의 torch·CUDA·NeMo 파일은 두 설치가 개별 보유한다. DiCoW의 DiariZen 전처리용 설치도 일부 의존성을 공유한다. AISHELL-4의 별도 CPU 단계 비교는 등록한 torch 2.11과 2.8 설치를 사용했다. [Community-1 파일 대조](audit/reaudit-community/env_check.json) · [DiariZen 파일 대조](audit/reaudit-diarizen/out/env_check.json) · [LS-EEND와 Nemotron 설치 점검](PROTOCOL.md) · [DiCoW 설치 구성](audit/dicow-direct-20261203/README.md) · [AISHELL-4 별도 등록](audit/diarizen-v2-followup/full-meeting/preregistration.json)

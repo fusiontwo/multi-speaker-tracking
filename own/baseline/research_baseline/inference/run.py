@@ -52,6 +52,8 @@ def arguments():
                            help="speaker slots passed to the native decoder (default: released AMI inference config)")
             p.add_argument("--frontend", choices=("wav", "kaldi-file"), default="wav",
                            help="use the release's WAV frontend or its whole-meeting Kaldi file frontend")
+            p.add_argument("--oracle-sad-segments", type=Path, metavar="SEGMENTS",
+                           help="apply release oracle SAD from a Kaldi segments file keyed by WAV stem")
             p.add_argument("--streaming", action="store_true", help="decode with the release's recurrent frame-by-frame encoder")
         if model == "dicow":
             p.add_argument("--respect-frame-mask", action="store_true",
@@ -126,7 +128,7 @@ def prepare_audio(args, work):
         validate_float_samples(args.audio, stream, channels)
         mapping = "|".join(f"c{i}=c{source}" for i, source in enumerate(channels))
         filters = f"pan={len(channels)}c|{mapping}"
-        codec = "pcm_s32le"
+        codec = "pcm_f32le" if args.model == "phasecoder" and stream["codec_name"].startswith("pcm_f") else "pcm_s32le"
         if rate == 8000:
             filters += ",aresample=8000:resampler=soxr"
             codec = "pcm_f32le" if args.model == "spatex" else "pcm_s16le"
@@ -168,6 +170,36 @@ def lseend_features(audio, config, frontend):
         pcm = source.read(extent, dtype="float64")
     features = transform(stft(pcm, size, hop), config["feat_type"])
     return torch.from_numpy(splice(features, config["context_recp"])[::stride]).float()
+
+
+def lseend_oracle_activity(post, segments, recording):
+    """Apply the released AMI 10 ms label alignment and 100 ms decoder decision."""
+    import math
+    import numpy as np
+
+    # Sample the union of half-open segments at frames 0, 10, 20, ...
+    speech = np.zeros(len(post), dtype=bool)
+    have_rows = found = False
+    with segments.open() as source:
+        for line in source:
+            if not line.strip():
+                continue
+            have_rows = True
+            _, rec, begin, end = line.split()
+            if rec != recording:
+                continue
+            start, stop = float(begin), float(end)
+            if not (math.isfinite(start) and math.isfinite(stop) and 0 <= start < stop):
+                raise ValueError(f"invalid oracle SAD interval for {recording}")
+            found = True
+            first, last = (round(t * 8000 / 80) for t in (start, stop))
+            speech[(first + 9) // 10:(last + 9) // 10] = True
+    if have_rows and not found:
+        raise ValueError(f"no oracle SAD segments for {recording}")
+    active = (post > 0.5) & speech[:, None]
+    missing = speech & ~active.any(axis=1)
+    active[missing, post[missing].argmax(axis=1)] = True
+    return active
 
 
 def diarization(args, audio, work):
@@ -217,7 +249,10 @@ def diarization(args, audio, work):
         if post.shape != (len(features), speaker_slots) or not torch.isfinite(post).all():
             raise ValueError("invalid LS-EEND speaker posteriors")
         with h5py.File(work / (uid + ".h5"), "w") as store:
-            store["T_hat"] = post.numpy()
+            values = post.numpy()
+            if args.oracle_sad_segments is not None:
+                values = lseend_oracle_activity(values, args.oracle_sad_segments, uid)
+            store["T_hat"] = values
         subprocess.run([sys.executable, "-B", BASE / "research_baseline/lseend_to_rttm.py", work, output], check=True)
     else:
         subprocess.run([sys.executable, "-B", BASE / "recipes/ami.py", args.model, "smoke", output,

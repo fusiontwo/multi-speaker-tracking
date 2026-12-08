@@ -66,6 +66,19 @@ class InferenceSmoke(unittest.TestCase):
         archived = ART / "outputs/research-lseend-rttm-ami-ihm/IS1009a.rttm"
         self.assertIn(rttm_turns(archived)["IS1009a"][0], turns)
 
+    def test_lseend_oracle_segments(self):
+        segments = self.work / "segments"
+        segments.write_text("utt0 meeting 0.041 0.260\nother other-recording 0 1\n")
+        out = self.work / "ls-oracle.rttm"
+        self.infer("lseend", self.raw, out, "--uma16-channels", 7, "--max-speakers", 5,
+                   "--frontend", "kaldi-file", "--oracle-sad-segments", segments)
+        active = set()
+        for line in out.read_text().splitlines():
+            fields = line.split()
+            start, duration = (round(10 * float(v)) for v in fields[3:5])
+            active.update(range(start, start + duration))
+        self.assertEqual(active, {1, 2})
+
     def test_phasecoder(self):
         out = self.work / "azimuth.csv"
         self.infer("phasecoder", self.raw, out, "--uma16-channels", *CHANNELS, "--geometry", SPREAD)

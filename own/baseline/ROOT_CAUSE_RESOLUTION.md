@@ -203,3 +203,25 @@ DiariZen 동결 검증기의 나머지 실패는 2화자 AISHELL-4 재실행에 
 동결 인수 패키지의 승인 검사는 223/223, 범위 밖 검사는 33/43으로 전체 256/266이었다. 12월 3일과 266개 항목의 판정이 모두 같았다. 범위 밖 10개 중 6개는 RAMC 참조 출처, 4개는 Community-1의 MSDWild·RAMC 재채점이었다. 검증기의 고장 주입 대조 73개도 모두 검출했다. [항목별 결과](evidence/inputs/acceptance-test-20261207-1710.json) · [이전 검사와 차이](audit/resolution-20261207/package-acceptance.json)
 
 SPATEX 고정 선형 배열의 전후방 모호성과 음량 편향을 분리했다. 훈련·개발에서 서로 다른 실제 발화를 사용해 배열의 반대편 거울 위치로 음원을 옮겼을 때 네 채널 파형의 상대 L2 변화는 각각 8.18×10⁻⁶·9.93×10⁻⁶였다. 같은 방에서 마이크 하나만 수직으로 4 cm 이동하면 이 변화가 0.317·0.231로 커졌다. 원래 학습·개발 32개 장면의 RIR 해시와 분리 정답 파형을 다시 검증했다. 개발의 조용한 목표 요청 32개 중 두 화자의 직접파 끝단 마이크 쌍의 정수 lag가 다른 요청은 30개였다. 이 30개에서 공개 epoch 85는 30/30, fixed-4 single Adam 3,400과 방 재표본화 Adam 3,400은 각각 1/30이었다. 같은 lag인 남은 두 요청은 세 모델 모두 0/2였다. 선형 배열의 물리적 모호성은 확인됐고, fixed-4의 나머지 29개 실패는 두 화자의 해당 lag가 같아서 생겼다는 설명을 배제했다. 두 분류를 모두 원래 32개 분모에 포함했다. [파형·직접파 lag·모델별 결정](audit/resolution-20261207/spatex-linear-array.json)
+
+## 2026-12-08 Practical 종결 및 새 개입 결과
+
+**수정 1건과 누락됐던 CLI 경로 1개를 검증했다.** PhaseCoder의 UMA16 입력에서 float WAV 채널을 고르면 중간의 정수 PCM 변환이 절댓값 1을 넘는 유효한 샘플을 잘랐다. 해당 경로가 float PCM을 유지하게 수정했다. 채널 순서 [14, 1, 5, 0]에서 32,000개 샘플이 직접 선택과 같았고 과거 경로에서 잘릴 10,578개 샘플도 보존됐다. 과거 논문 점수의 회복 건수로 산입하지 않았다. [파형 검증](audit/practical-20261208/audio-verification.json)
+
+LS-EEND 공통 CLI에 공개 Oracle SAD의 처리를 연결했다. 10 ms 기준으로 반올림한 발화 구간을 100 ms 디코더 시점에서 샘플링하고, 공식 threshold 0.5 뒤에 비음성을 제거한다. 음성인데 활성 슬롯이 하나도 없으면 해당 프레임의 최대 posterior 슬롯을 선택한다. A/B 각각 AMI eval 326,232프레임·dev 348,011프레임의 모든 슬롯이 저장된 공식 결과와 같았다. 새로 계산한 상한은 복원 슬롯만 바꿀 경우의 최대 DER 이득이 eval 1.545%p, dev 1.631%p라는 것이다. 이 상한은 정답 참조로 제약을 완화해 구했으므로 실제 개선량으로 주장할 수 없다. 이 경우가 차이 전체를 설명할 가능성은 열려 있다. [전수 검증](audit/practical-20261208/audio-verification.json) · [복원 슬롯의 이득 상한](audit/practical-20261208/lseend-restore-bound.json)
+
+**PhaseCoder 1.5M.** 새 발화와 잔향에서 파형은 고정하고 마이크 좌표계만 90° 바꿨다. 공개 6M의 방위가 회전을 따라간 수는 4·7채널에서 52/57·57/62, Adam 98,656은 4/57·5/62, 붕괴 checkpoint는 0/57·0/62였다. 공개 모델의 원래 강제 정답은 각각 39·54개이고 무출력을 허용한 정답은 33·49개다. 다른 개발 난수에서 마이크 순서와 좌표계를 같이 표준화한 개입도 4채널 12/121, 7채널 6/120에 그쳤다. 물리 입력의 전체적 오류나 채널 순서 하나로는 이 차이를 설명할 수 없다. [동일 파형 대조](audit/practical-20261208/phase-room-rotation.json) · [좌표계 개입](audit/practical-20261208/phase-array-frame.json)
+
+정상 1.5M에서 같은 파형의 공개 6M posterior와 실제 방위 label을 함께 사용하는 수정 objective를 **64 update, 512개 훈련 예시**에 적용했다. train-clean-100과 훈련 RIR 한 shard에서 학습하고 다른 화자와 별도 개발방에서 평가했다. 4채널 정답은 1→7/125, 7채널은 2→4/120이었다. 같은 패널의 공개 6M 강제 정답은 87/125·93/120, 무출력 허용 정답은 83/125·83/120이다. 4채널 MAE는 93.59°에서 97.97°로 악화했다. 이 checkpoint는 수정 실험으로 로컬 보존했고 G4 또는 원래 독립 재학습을 승격하지 않았다. [학습 이력·개발방·checkpoint 해시](audit/practical-20261208/phase-distill.json)
+
+**Dixtral.** 마지막으로 반복을 깨는 chunk 4와 바로 뒤의 chunk 5를 원본 bf16 가중치의 CPU encoder와 projector에 넣었다. 두 장치의 각 375개 위치에서 평균 cosine은 각각 0.8224·0.8241이었고 출력은 모두 유한했다. 이 평균이나 단순 음량만으로 두 chunk의 다른 인과 효과를 구별할 수 없었다. 동일한 Plaza 접두 토큰과 실제 두 마이크 음향을 결합해 원본 decoder를 층별로 실행했다. Plaza는 조사한 12/12 위치에서 기존 native 생성 토큰이 logit 1위였다. 반복 진입 인덱스 47에서 EOS는 549위이고 반복 토큰과의 차이는 10.50이었다. 인덱스 58·69에서는 Plaza에서 반복 토큰이 각각 1위, Meetup에서는 각각 2위였다. 마지막 층이 음향 위치에 주는 평균 attention은 Plaza의 47에서 25.2%, 90에서 20.3%였다. 음향을 계속 참조하면서 greedy 반복이 유지되며 EOS가 선택될 수 있는 차이가 아니다. 이 검사는 CPU teacher forcing이고 이전 CUDA 자유 생성·chunk 교환 결과는 별도로 보존했다. [음향 표현](audit/practical-20261208/dixtral-encoder.json) · [decoder logits·attention·EOS](audit/practical-20261208/dixtral-logits.json)
+
+**Gemma.** 보존된 Adam 2,000의 16,000개 sampler 항목을 원래 11,000-update 순서와 전수 대조했다. T2·T4의 학습 노출은 이 시점에 0이다. LoRA 490개 tensor, projector 4개 state 항목, Adam 434개 state, Python·NumPy·CPU·CUDA RNG를 가진 정상 checkpoint에서 이어간다. 디스크 admission 미충족 상태에서 실제 update를 계산하지 않았다. [sampler 대조](audit/practical-20261208/gemma-curriculum.json) · [state 검증](audit/resolution-20261207/gemma-2000-state.json)
+
+Gemma의 실제 tokenizer로 각 과제의 첫 학습 예시를 조립해 공간 188개와 음향 188개 슬롯, 각 구간의 시작·종료, 정답과 EOT만 대상으로 한 다음 토큰 loss 위치를 확인했다. Adam 2,000의 건조 음성 개발 대조에서는 T2가 정답 두 개를 모두 선호한 쌍이 교사강제 0/4·자유 생성 0/4였다. T4는 1/4·0/4였다. T2는 8/8 응답이 EOT까지 끝나 생성 길이 제한만으로는 실패를 설명할 수 없다. [과제별 token·생성 대조](audit/practical-20261208/gemma-tasks.json)
+
+**SPATEX fixed-4.** 이전 가중치 교환에서 공개 모델의 mixing blocks를 fixed-4 블록으로 바꾸면 같은 32개 요청의 quiet 성공이 30→0이 됐다. 반대로 fixed-4 모델에서 방향 gate만 공개 가중치로 복원하면 1→1이었다. 이번에는 그 결과를 바탕으로 목표 방향의 MVDR 참조로 기존 fixed-4 출력과 혼합 잔차 중 하나를 고르는 개입을 구현했다. 16개 자연 음량 개발 장면에서 두 목표 모두 올바른 화자로 전환한 장면은 1/16, quiet 성공은 5/16이었다. 같은 mixture에서 물리 참조 단독은 두 지표 모두 9/16이었다. 적어도 이 장면에서는 최종 두 파형의 재할당만으로 등록 G3 12/16을 충족하지 못한다. 독립 holdout은 열지 않았다. [가중치 교환 대조](audit/resolution-20261207/spatex-intervention/) · [실제 잔차 선택 결과](audit/practical-20261208/spatex-residual.json)
+
+fixed-4 선형 배열에서 구분할 수 없는 거울 방위 한 쌍의 learned gate 값을 6개 블록마다 평균하는 개입도 완료했다. ±9 dB 조건에서 quiet 성공은 훈련 32/32→26/32, 개발 1/32→1/32였다. 같은 개발 입력의 공개 epoch 85는 30/32였다. 거울 방향의 gate 차이를 제거해도 독립 데이터의 음량 편향은 남는다. [장면별 수정 모델 평가](audit/practical-20261208/spatex-gate.json)
+
+공통 CLI·cutset 검사 11개와 기존 PhaseCoder·SPATEX geometry 회귀 검사 2개가 통과했다. 원래 Strict 정책, 원장, 세부 수치표, Gemma 공식 표의 바이트를 `23655ea52`와 대조했다. [검증 영수증](audit/practical-20261208/validation.json)
