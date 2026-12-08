@@ -54,6 +54,8 @@ def arguments():
                            help="use the release's WAV frontend or its whole-meeting Kaldi file frontend")
             p.add_argument("--oracle-sad-segments", type=Path, metavar="SEGMENTS",
                            help="apply release oracle SAD from a Kaldi segments file keyed by WAV stem")
+            p.add_argument("--oracle-sad-context", action="store_true",
+                           help="research variant using the nearest confident frame within the same speech interval")
             p.add_argument("--streaming", action="store_true", help="decode with the release's recurrent frame-by-frame encoder")
         if model == "dicow":
             p.add_argument("--respect-frame-mask", action="store_true",
@@ -71,7 +73,10 @@ def arguments():
         while end < len(argv) and argv[end].lstrip("+-").isdigit():
             end += 1
         argv = argv[:start] + argv[end:] + argv[start:end]
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if getattr(args, "oracle_sad_context", False) and args.oracle_sad_segments is None:
+        parser.error("--oracle-sad-context requires --oracle-sad-segments")
+    return args
 
 
 def validate_float_samples(path, stream, channels):
@@ -202,6 +207,30 @@ def lseend_oracle_activity(post, segments, recording):
     return active
 
 
+def lseend_context_activity(post, hyp):
+    """Use the nearest confident speaker posterior in the same continuous speech island."""
+    import numpy as np
+
+    out = hyp.copy()
+    voice = hyp.any(1)
+    restore = voice & ~(post > .5).any(1)
+    edges = np.flatnonzero(np.diff(voice.astype(int), prepend=0, append=0))
+    for start, end in zip(edges[::2], edges[1::2], strict=True):
+        weak = np.flatnonzero(restore[start:end]) + start
+        strong = np.flatnonzero(~restore[start:end]) + start
+        if not len(weak) or not len(strong):
+            continue
+        right = np.searchsorted(strong, weak).clip(0,len(strong)-1)
+        left = (np.searchsorted(strong, weak)-1).clip(0,len(strong)-1)
+        earlier, later = strong[left], strong[right]
+        # For the ends of an island the only available neighbour lies on one side.
+        nearest = np.where(abs(weak-earlier) <= abs(later-weak), earlier, later)
+        out[weak] = False
+        out[weak, post[nearest].argmax(1)] = True
+    assert np.array_equal(out.sum(1), hyp.sum(1))
+    return out
+
+
 def diarization(args, audio, work):
     uid = audio.stem
     if any(c.isspace() for c in uid):
@@ -251,7 +280,8 @@ def diarization(args, audio, work):
         with h5py.File(work / (uid + ".h5"), "w") as store:
             values = post.numpy()
             if args.oracle_sad_segments is not None:
-                values = lseend_oracle_activity(values, args.oracle_sad_segments, uid)
+                active = lseend_oracle_activity(values, args.oracle_sad_segments, uid)
+                values = lseend_context_activity(values, active) if args.oracle_sad_context else active
             store["T_hat"] = values
         subprocess.run([sys.executable, "-B", BASE / "research_baseline/lseend_to_rttm.py", work, output], check=True)
     else:

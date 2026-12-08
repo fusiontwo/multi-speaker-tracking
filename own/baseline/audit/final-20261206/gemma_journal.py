@@ -34,6 +34,8 @@ def reconcile(path, history):
         # were written after the checkpoint, so neither can be recovered.
         recovered = dict(step=i+1, at=None, train=entry["seconds"], save=None,
                          ce=fmean(entry["loss"]), recovered_from_checkpoint=True)
+        if "task_counts" in entry:
+            recovered["task_counts"] = entry["task_counts"]
         ordered.append((json.dumps(recovered)+"\n").encode())
     with NamedTemporaryFile(dir=path.parent, prefix=".gemma-journal-", delete=False) as out:
         pending = Path(out.name)

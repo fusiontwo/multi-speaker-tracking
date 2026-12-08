@@ -1,6 +1,7 @@
 """Paper-duration T1-first Gemma SFT with dry speech and aligned frozen spatial features."""
 import hashlib
 import json
+from collections import Counter
 from difflib import SequenceMatcher
 import subprocess
 import os
@@ -441,7 +442,8 @@ def run():
             assert {int(v['step']) for v in opt.state.values()}=={step}
             delta=[sum(float((p.detach().cpu()-old).square().sum()) for p,old in zip(g,prior))**.5
                    for g,prior in zip(groups,before)]
-            history.append(dict(step=step,stage=stage+1,lr=lr,loss=losses,samples=batch,
+            task_counts = dict(Counter(train.scenes[sid]['qa'][qi]['task'] for sid, qi in batch))
+            history.append(dict(step=step,stage=stage+1,lr=lr,loss=losses,samples=batch,task_counts=task_counts,
                                 lora_projector_delta=delta,lora_projector_preclip_l2=grad_norms,preclip=global_norm,answer_token_diagnostics=diagnostics,seconds=time.monotonic()-tick))
             tick=time.monotonic()
             G._save_training_checkpoint(ck,dict(revision=actual.REV,t4_training_repair_sha256=repair_digest,
@@ -450,7 +452,7 @@ def run():
                 opt=opt.state_dict(),rng=G._training_rng(dev),history=history),fd)
             with (OUT/'commits.jsonl').open('a') as log:
                 print(json.dumps(dict(step=step,at=time.time(),train=history[-1]['seconds'],save=time.monotonic()-tick,
-                                      ce=float(np.mean(losses)))),file=log)
+                                      ce=float(np.mean(losses)),task_counts=task_counts)),file=log)
             if step in (1,8,32) or step%128==0 or j+1==n:
                 evaluate(step,step==32 or step%128==0 or j+1==n)
             if j+1==n:
