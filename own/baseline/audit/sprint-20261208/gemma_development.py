@@ -80,6 +80,40 @@ def transcription(task, panel):
                 **(dict(none_expected=empty_targets, none_exact=empty_exact) if task == 'T4' else {}))
 
 
+def task_fields(task, panel):
+    if task not in ('T1','T2','T3'):
+        return {}
+    counts = Counter()
+    for row in panel:
+        for ref, generated in zip(row['reference'], row['generated'], strict=True):
+            text = generated['text']
+            if task == 'T2':
+                assert ref in ('yes','no')
+                answer = common.norm_text(text).split()[:1]
+                counts[ref+'_expected'] += 1
+                counts[ref+'_correct'] += answer == [ref]
+                counts['unparsed'] += answer not in (['yes'], ['no'])
+                continue
+            expected = common.parse_fields(ref)
+            prediction = common.parse_fields(text)
+            fields = {k:v for k,v in expected.items() if k[0] != 'transcript'}
+            assert len(fields) == 6
+            all_exact = True
+            for key, value in fields.items():
+                exact = key in prediction and prediction[key] == value
+                all_exact = all_exact and exact
+                if isinstance(value, float):
+                    counts[key[0]+'_expected'] += 1
+                    counts[key[0]+'_exact'] += exact
+                else:
+                    assert value is None
+                    counts['absent_expected'] += 1
+                    counts['absent_exact'] += exact
+            counts['six_fields_expected'] += 1
+            counts['six_fields_exact'] += all_exact
+    return dict(counts)
+
+
 def stages(step):
     stages = {}
     for end in (2000, 3500, 5000, 8000, 11000):
@@ -99,7 +133,7 @@ def stages(step):
                     teacher_pair_hits=sum(r['teacher_correct'] for r in panel),
                     exact_replies=sum(g['text'].strip() == target.strip() for r in panel
                                       for g, target in zip(r['generated'], r['reference'], strict=True)),
-                    replies=sum(len(r['generated']) for r in panel))
+                    replies=sum(len(r['generated']) for r in panel), field_counts=task_fields(task, panel))
                 if task in ('T3', 'T4'):
                     tasks[task]['transcription'] = transcription(task, panel)
             stages[folder.name] = tasks

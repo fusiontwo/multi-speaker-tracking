@@ -144,6 +144,42 @@ def publish_files(files, message):
     assert git('ls-remote','--heads','origin',f'refs/heads/{branch}').split()[0] == commit
 
 
+def verify_stage(step, dest):
+    """Verify the exact saved stage even when the trainer has already advanced."""
+    panels = [TRAIN/f'{prefix}-{step}' for prefix in ('tasks-dry','tasks')]
+    for panel in panels:
+        paths = list(panel.glob('T[1-4]-val-*.json'))
+        if len(paths) != 16:
+            return False
+        assert all(read(p)['step'] == step for p in paths)
+    archive = TRAIN/'checkpoints'/f't1-first-{step:05d}.pt'
+    dest.mkdir(exist_ok=True, parents=True)
+    optimizer, development = dest/'optimizer.json', dest/'development.json'
+    gpu_python = ROOT/'.artifacts/env/dixtral-gpu/bin/python'
+    independent = ROOT/'.artifacts/env/dicow-independent/bin/python'
+    subprocess.run([str(gpu_python), '-IB', str(HERE/'gemma_progress.py'), '2955',
+                    '--checkpoint', str(archive), '--output', str(optimizer)], check=True)
+    subprocess.run([sys.executable, '-IB', str(HERE/'gemma_development.py'), '--progress', str(optimizer),
+                    '--output', str(development)], check=True)
+    subprocess.run([str(independent), '-IB', str(HERE/'verify_gemma_transcripts.py'), str(development)], check=True)
+    info, dev = read(optimizer), read(development)
+    assert info['step'] == dev['through_step'] == step and info['sha256'] == dev['training_checkpoint']
+    assert sum(info['task_presentations'].values()) == step*8
+    assert set(dev['development_pairs'][panels[0].name]) == {'T1','T2','T3','T4'}
+    return True
+
+
+def publish_stages():
+    for step in (5000,8000):
+        dest = HERE/f'gemma-{step}'
+        while not verify_stage(step,dest):
+            time.sleep(60)
+        files = [dest/'optimizer.json',dest/'development.json']
+        for prefix in ('tasks-dry','tasks'):
+            files.extend(sorted((TRAIN/f'{prefix}-{step}').glob('T[1-4]-val-*.json')))
+        publish_files(files,f'Verify Gemma Adam {step} curriculum draws and independent development generations')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--wait', action='store_true')
@@ -157,6 +193,8 @@ def main():
     def ready():
         return verdict.is_file() and (not read(verdict)['all_eight_expected_changes'] or LOCAL.is_file())
     if args.wait:
+        if args.publish:
+            publish_stages()
         while not ready():
             time.sleep(60)
     if not ready():
