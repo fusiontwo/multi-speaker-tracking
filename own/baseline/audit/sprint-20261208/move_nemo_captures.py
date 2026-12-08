@@ -21,7 +21,7 @@ def private_directory(path):
         raise PermissionError(path)
 
 
-def move_capture(source, target, sha256):
+def move_closed_file(source, target, sha256):
     if source.is_symlink():
         if source.readlink() != target:
             raise ValueError(f'Unexpected link at {source}')
@@ -29,12 +29,12 @@ def move_capture(source, target, sha256):
         original = source.lstat()
         if not stat.S_ISREG(original.st_mode) or original.st_nlink != 1:
             raise ValueError(source)
-        # Only closed, immutable experiment outputs are in the registered list.
+        # The calling inventory binds the source to its pre-transfer digest.
         users = subprocess.run(['fuser', '-s', str(source)], check=False)
         if users.returncode != 1:
             raise RuntimeError(f'Cannot establish that the source is closed: {source}')
         if not target.exists():
-            pending = target.with_suffix('.pt.partial')
+            pending = target.with_name(target.name + '.partial')
             fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, 'wb') as output, source.open('rb') as stream:
                 os.ftruncate(output.fileno(), 0)
@@ -60,7 +60,7 @@ def move_capture(source, target, sha256):
         if (now.st_dev, now.st_ino, now.st_mtime_ns, now.st_ctime_ns) != (
                 original.st_dev, original.st_ino, original.st_mtime_ns, original.st_ctime_ns):
             raise RuntimeError(f'Source changed during transfer: {source}')
-        link = source.with_suffix('.pt.verified-link')
+        link = source.with_name(source.name + '.verified-link')
         if not link.is_symlink():
             link.symlink_to(target)
         if link.readlink() != target:
@@ -69,6 +69,11 @@ def move_capture(source, target, sha256):
         sync_dir(source.parent)
     size = source.stat().st_size
     verify(source, size=size, sha256=sha256)
+    return size
+
+
+def move_capture(source, target, sha256):
+    size = move_closed_file(source, target, sha256)
     with zipfile.ZipFile(source) as archive:
         assert any(name.endswith('/data.pkl') for name in archive.namelist())
     return size
