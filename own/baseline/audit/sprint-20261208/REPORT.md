@@ -55,6 +55,8 @@ Adam 5,000에서 독립 개발 T2 32문항, 11,000에서 T1–T4 각 32문항을
 
 기존 좌표 회전 대조에서는 무음 공간 토큰도 마이크 좌표에 따라 달라진다. 개발 15문항에서 두 화자의 실제 위치를 서로 바꾸고 방·마이크·발화·시간 순서·질문을 고정하는 평가를 추가했다. 기준은 원래 질문에 대한 두 답변이 각각 올바른 화자 위치 또는 전사를 더 잘 따르는지다. 모델 출력을 열기 전에 원래 개발 목록에서 T1·T2·T3·T4 각각 4·3·4·4문항을 선택했다. 학습 5,400개·개발 128개 장면의 공간 토큰 수가 모두 실제 샘플 수를 2,560으로 나눈 올림과 일치했다. 선정한 15개 실제 모노 파형의 Gemma 프런트엔드와 subsampling 마스크에서 2,560샘플(160 ms) 간격의 유효 위치 1,190개가 공간 토큰과 일치했다. 좌표를 두 번 교환하면 15개 정답이 모두 복원됐고 두 입력에 같은 정답을 복사한 대조는 0/15였다. [재현 코드](gemma_source_exchange.py) · [평가 대상 선정](interventions.md)
 
+개발 15쌍의 8채널 RIR과 공간 임베딩을 실제 생성하고 새 CPU 프로세스에서 재생성해 동일한 파일을 확인했다. 원래 위치와 교환한 위치 사이에서 방·마이크·무음 패딩·질문·화자의 발화 순서를 고정했다. 별도 설치에서 FFmpeg로 각 발화를 읽어 dry mono와 유효 토큰 1,190개의 정렬을 검증했다. 예전 개발 임베딩과 CPU로 다시 계산한 원래 위치의 유효 토큰 평균 절대 차이는 장면별 0.0160–0.0591이었다. 같은 CPU에서 화자 위치를 교환한 평균 절대 차이는 0.2217–2.2228이었다. 과거 GPU 저장본과의 차이는 장면별 교환 효과의 2.55–10.17%다. CPU의 두 조건은 무음 패딩이 비트 단위로 같고 과거 저장본과의 무음 최대 절대 차이는 0.00538 이하다. 두 CPU 입력에 대한 실제 답변을 8,000과 11,000에서 비교한다. [15쌍의 입력과 해시](gemma-source-exchange.json) · [독립 입력 읽기](gemma_source_exchange.py)
+
 기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과는 `audit/sprint-20261208/gemma-terminal/REPORT.md`와 `result.json`에 기록한다. `baseline-sprint-gemma-evidence.service`는 이 파일, 단계별 개발 생성 답변, 최종 G3의 원본 JSON과 학습 원장을 지정된 원격 브랜치에 게시한다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
 
 ## 수정과 성능
@@ -160,6 +162,7 @@ taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_N
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify-continuation
 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/phase_saved_posteriors.py
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/gemma_source_exchange.py --check-inputs
 python3 -IB audit/sprint-20261208/gemma_development.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
 ```

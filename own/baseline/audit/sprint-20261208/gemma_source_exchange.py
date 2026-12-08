@@ -96,6 +96,8 @@ def prepare():
     encoder = render.Encoder()
     binding = read(HERE.parent/'completion-20261203/gemma/spatial-binding.json')
     assert encoder.backend == 'cpu' and encoder.digest == binding['restored_encoder_state']
+    index = read(SPECS.with_name('index-val.json'))
+    archived = np.load(SPECS.with_name('emb-val.npy'), mmap_mode='r')
     FEATURES.mkdir(parents=True, exist_ok=True)
     receipts = {}
     for sid, qi, question, renditions, refs in roster():
@@ -112,6 +114,7 @@ def prepare():
             parts = [encoder.run(windows[i:i+render.BATCH],mpe)[0] for i in range(0,len(windows),render.BATCH)]
             spatial = np.concatenate(parts).astype(np.float16)
             k = len(spatial)-1
+            assert spatial.shape == (index[sid]['K'] + 1, 256) and np.isfinite(spatial).all()
             padded = np.repeat(spatial[-1:],C.N_SPATIAL,axis=0)
             padded[:k] = spatial[:-1]
             features[mode] = padded
@@ -135,13 +138,83 @@ def prepare():
             with temp.open('wb') as stream:
                 np.savez(stream, **features)
             temp.replace(path)
+        offset = index[sid]['offset']
+        native = archived[offset:offset + k + 1]
+        assert native.shape == (k + 1, 256) and np.isfinite(native).all()
+        original = features['original'][:k].astype(np.float32)
+        exchanged = features['exchanged'][:k].astype(np.float32)
+        reference = dict(active_windows=k, stored_spatial_sha256=array_digest(native),
+                         active_native_mean_abs=float(np.abs(original - native[:k]).mean()),
+                         active_exchange_mean_abs=float(np.abs(exchanged - original).mean()),
+                         stored_silence_bit_equal=array_digest(native[-1]) == a['silence'],
+                         stored_silence_max_abs=float(np.abs(native[-1].astype(np.float32)
+                             - features['original'][k].astype(np.float32)).max()),
+                         native_gain_max_abs=max(abs(x-y) for x,y in zip(a['gains'],index[sid]['gains'],strict=True)))
         receipts[sid] = dict(qa=qi, task=question['task'], question=question['user'], reference=refs,
+                             archived_native=reference,
                              bundle_sha256=sha(path), renditions=records)
         print(sid,k,flush=True)
     receipt = dict(split='val', specs_sha256=sha(SPECS), frozen_encoder=encoder.digest, cases=receipts)
     temp = INPUTS.with_suffix('.pending')
     temp.write_text(json.dumps(receipt, indent=2, allow_nan=False)+'\n')
     temp.replace(INPUTS)
+
+
+def check_inputs():
+    """Reopen saved features and decode both chronological utterances with independent FFmpeg."""
+    import subprocess
+    import numpy as np
+    receipt = read(INPUTS)
+    assert receipt['specs_sha256'] == sha(SPECS)
+    scenes = {s['id']:s for s in map(json.loads,SPECS.read_text().splitlines())}
+    banks = np.load(SPECS.with_name('emb-val.npy'),mmap_mode='r')
+    index = read(SPECS.with_name('index-val.json'))
+    counts = Counter()
+    valid_tokens = 0
+    for sid, case in receipt['cases'].items():
+        scene = scenes[sid]
+        question = scene['qa'][case['qa']]
+        counts[question['task']] += 1
+        assert (question['task'],question['user'],question['answer']) == (
+            case['task'],case['question'],case['reference'][0])
+        mono = np.zeros(scene['n_samples'],np.float32)
+        positions = []
+        for source in scene['sources']:
+            assert not source['dropped']
+            pcm = subprocess.check_output(['ffmpeg','-nostdin','-v','error','-i',str(C.LIBRI/source['utt']),
+                                           '-f','f32le','-c:a','pcm_f32le','pipe:1'])
+            samples = np.frombuffer(pcm,dtype='<f4')[:source['n']]
+            start = source['start']
+            mono[start:start+len(samples)] = samples
+            positions.append(source['pos'])
+        a,b = (case['renditions'][m] for m in MODES)
+        assert case['reference'][0] != case['reference'][1]
+        assert a['source_positions'] == positions and b['source_positions'] == positions[::-1]
+        assert a['dry_mono'] == b['dry_mono'] == array_digest(mono)
+        assert a['mic_embedding'] == b['mic_embedding'] and a['wave'] != b['wave']
+        path = FEATURES/f'{sid}.npz'
+        assert sha(path) == case['bundle_sha256']
+        with np.load(path) as data:
+            original, exchanged = (data[m] for m in MODES)
+        k = (len(mono)+C.HOP-1)//C.HOP
+        assert k == a['windows'] == b['windows'] == index[sid]['K']
+        valid_tokens += k
+        assert original.shape == exchanged.shape == (C.N_SPATIAL,256)
+        assert np.isfinite(original).all() and np.isfinite(exchanged).all()
+        assert array_digest(original) == a['spatial'] and array_digest(exchanged) == b['spatial']
+        assert a['silence'] == b['silence'] == array_digest(original[k])
+        assert np.array_equal(original[k:],exchanged[k:]) and np.all(original[k:] == original[k])
+        assert np.any(original[:k] != exchanged[:k])
+        i = index[sid]['offset']
+        stored = banks[i:i+k+1]
+        assert array_digest(stored) == case['archived_native']['stored_spatial_sha256']
+        active = original[:k].astype('f4')
+        ref_error = float(np.abs(active-stored[:k].astype('f4')).mean())
+        swap_error = float(np.abs(active-exchanged[:k].astype('f4')).mean())
+        assert ref_error == case['archived_native']['active_native_mean_abs']
+        assert swap_error == case['archived_native']['active_exchange_mean_abs']
+    assert counts == dict(T1=4,T2=3,T3=4,T4=4) and valid_tokens == 1190
+    print(f'{sum(counts.values())} physical pairs, {valid_tokens} aligned active tokens')
 
 
 def evaluate(store, step, ck, acoustic, tokens, generate_reply, seal, should_stop, frontend, audio_config):
@@ -251,12 +324,16 @@ def verify(step, destination):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--verify', type=int, choices=(8000,11000))
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--verify', type=int, choices=(8000,11000))
+    action.add_argument('--check-inputs', action='store_true')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.verify:
         if not args.output:
             parser.error('--verify requires --output')
         verify(args.verify,args.output)
+    elif args.check_inputs:
+        check_inputs()
     else:
         prepare()
