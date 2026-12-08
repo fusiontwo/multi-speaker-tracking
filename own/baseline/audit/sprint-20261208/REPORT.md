@@ -21,14 +21,16 @@
 
 | 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
 |---|---|---:|---:|---|
-| Gemma 로컬 SFT | 16:58 기준 2,000 → 3,772 | 1,772 | 4.935 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
-| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 3,772 | 817 | 2.189 GPU-h | 동일한 개발 장면 T1의 회전 시 방위 8/8 변경, 두 화자 여섯 위치 필드 전체 일치 0/8 |
+| Gemma 로컬 SFT | 16:58 기준 2,000 → 4,000 | 2,000 | 5.385 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
+| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 4,000 | 1,045 | 2.640 GPU-h | 동일한 개발 장면 T1의 회전 시 방위 8/8 변경, 두 화자 여섯 위치 필드 전체 일치 0/8 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
 | PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
 
-Gemma Adam 3,772까지 실제 제시 수는 T1 19,753, T2 1,535, T3 8,888, T4 0이다. 인수 뒤 817회에 해당하는 표본은 각각 1,582·1,535·3,419·0개다. 총 30,176개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 3,772을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
+Gemma Adam 4,000까지 실제 제시 수는 T1 19,995, T2 2,873, T3 9,132, T4 0이다. 인수 뒤 1,045회에 해당하는 표본은 각각 1,824·2,873·3,663·0개다. 총 32,000개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 4,000을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
 
 학습·개발의 발화 경로는 각각 7,261개·223개, 화자 ID는 251명·39명, 방 크기 조합은 5,400개·128개이며 각 교집합은 0이다. 고정된 4개 T1 개발 장면의 동일한 dry mono·원래/회전 공간 입력에서 Adam 2,000의 방위·고도·거리는 13/16·7/16·5/16이었다. Adam 2,944에서 12/16·11/16·7/16이었다. Adam 3,200에서는 11/16·10/16·6/16, 여섯 위치 필드 전체 일치는 1/8이다. Adam 3,500에서는 방위 11/16, 고도 9/16, 거리 4/16, 여섯 필드 전체 0/8이었다. 더 큰 32장면에서 실제 projector 제거를 검증한 시점은 Adam 2,000으로, 방위는 42/64에서 2/64로 내려갔다. [개발 답변과 필드 집계](gemma-development.json) · [32장면 제거 대조](../final-20261206/gemma/t1-controls-2000/summary.json)
+
+Adam 3,968의 같은 4개 T1 개발 장면에서는 방위 11/16, 극각 6/16, 거리 5/16이 정확했다. 90° 회전 시 두 화자의 방위 응답은 8/8 바뀌었고 두 위치의 여섯 필드가 함께 일치한 응답은 0/8이었다. [단계별 원래 입력과 회전 입력의 검산](gemma-development.json)
 
 T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501에서 실제로 시작됐다. T4의 첫 예정 update는 5,001이다. 각 단계 끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
 
@@ -57,6 +59,10 @@ Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 m
 로컬 RIR 생성기 3개 프로세스가 완료한 414개 shard에는 26,496개 방의 52,992개 다채널 소스 응답이 있다. 생성 작업의 실측 경과시간은 9,058.8초였다. 같은 속도·직렬화 형식으로 논문의 150만 개를 준비하면 생성 약 71.23시간, 전체 동시 보관 약 241.15 GB가 필요하다. 스트리밍하면 동시 보관량이 줄고 GPU 연산과 RIR 생성을 겹칠 수 있다. 4,646개 방에는 image-source order 상한이 적용됐다. 논문은 400만 개의 250 ms 음성 조각을 기술한다. 로컬 학습기는 update별 난수로 RIR·발화·시작점을 다시 뽑으므로 같은 크기의 고정된 음성 목록을 재생하지 않는다. 저자의 실제 음성 목록과 13종 벽 재질 분포는 미확인이다. [기존 shard와 시간 기록 대조](phase-rir-cost.json) · [산출 코드](phase_rir_cost.py)
 
 정상 Small 98,656은 알려진 배열·직접파에서 Acc@10 92.97%, 새 회전각에서 83.01%였다. 임의 배열의 직접파부터 낮은 성능이 관측되고 잔향에서도 지속된다. 이번 개발방 패널에서는 방 파형을 가상 정사각형으로 보간해도 두 seed에 걸친 개선이 없었다. 별도의 48k 붕괴 분기에서 원시 phase의 방향쌍 RMS 차이는 2.402, 입력 projection은 1.757, 두 블록 후 class token은 0.01850과 0.000175, logits은 0.000118이었다. 그 분기의 마지막 표현을 독립 화자에서 선형 판독한 Acc@10도 임의 배열에서 5.63%였다. 98,656/122,656 가중치 간 Transformer 이식에서도 임의 배열 적중률은 7.03%에 머물렀다. 방향 정보 약화는 확인되지만 이를 일으킨 단일 구현 결함이나 충분한 공식 훈련량은 아직 특정할 수 없다. [분기별 층간 추적](../completion-20261203/phasecoder/trace.json) · [화자 분리 probe](../completion-20261203/phasecoder/readout/frozen-probe.json) · [정상·붕괴 가중치 이식](../resolution-20261207/phase-graft.json)
+
+저자의 `97.pt` 평가 CSV와 제공받은 원본 4채널 테스트 묶음을 500개 ID로 결합했다. 메타데이터에서 목표가 마지막 간섭 화자보다 작았던 262장면 중 260장면에서 첫 마이크 SI-SNRi가 양수였고 평균은 14.057 dB였다. 나머지 238장면은 233개 양수, 평균 12.304 dB였다. SIR은 합성기의 마지막 간섭 화자와의 비율이며 범위는 ±5 dB다. 로컬 ±9 dB 방향 전환 평가와 측정 조건이 다르다. 저자 고정배열 모델이 자연 음량 조건에서 작은 목표 음성을 향상시켰다는 독립적인 비교 근거다. [배포 CSV·데이터 revision과 전체 집계](spatex-published-sir.json)
+
+고정배열 4채널의 저자 학습 예시는 GPU 8개에 각 장면 하나씩 배분한다. Adam 750과 실제 8장면에서 로컬 순차 누적과 장면별 독립 복제의 화자 임베딩 및 공유 encoder에 도달하는 activity gradient가 비트 일치했다. 단일 장치에서 8장면을 함께 정규화하면 gradient는 상대 L2 3.248% 달라졌다. 기존 단일 장치 sampler와 배포 DDP sampler는 같은 10,000장면을 사용했으나 첫 epoch의 같은 위치에 놓인 항목은 0개였다. [구성별 손실·gradient 및 표본](spatex-rank-batch.json)
 
 SPATEX의 8회 전이에는 epoch 1의 100–163번 표본을 사용했다. 학습 시 유효한 4채널을 사용하고, 개발 시 기존 패딩·마스크를 포함한 동일 파형으로 두 모델을 비교했다. 두 소스의 ±9 dB 변화에서 quiet 적중은 각각 15/16이었다. 개발 16장면의 방·화자는 학습 집합과 분리되어 있다. 이 결과로 독립 학습의 원인이 학습량 하나라고 결론 낼 수 없다. 기존 독립 모델의 실제 GPU 학습은 450→750회에서 1,000장면 개발 SI-SNRi −2.671→−2.381 dB였고, 이어진 진단 분기에서는 등록 G3가 7/16으로 남았다. 전이 없이 원래 125,000회를 수행할 예상 시간은 실측 6.398 step/min 기준 325.6 GPU-h이다. 공식 학습에 산입한 step은 0이다. [실측 비용](../completion-20261203/resources/training-costs.json) · [방·발화 교환](../resolution-20261207/spatex-crossed-scenes/)
 
@@ -98,7 +104,7 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_small_evaluator.py
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
-taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03772.pt
+taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-04000.pt
 taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_native_curve.py
 .artifacts/env/dixtral/bin/python -IB audit/sprint-20261208/dixtral_full_gain.py --verify
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
