@@ -169,6 +169,8 @@ authors, with no internal file names.
 
 ### LS-EEND — new issue at https://github.com/Audio-WestlakeU/FS-EEND/issues
 
+**December 8 draft for the Oracle SAD rows.** Using the released AMI checkpoint, our Oracle SAD DER is 17.306410% on eval and 17.836695% on dev. Could you share the per-meeting Oracle SAD RTTMs or per-meeting reference duration, miss, false alarm and confusion from the published run? If only two examples are available, IS1009b (eval) and IB4002 (dev) have the largest confusion counts in our outputs. The corresponding wav.scp entries, reference/UEM revision and checkpoint hash would identify the upstream inputs. Aggregate error counts and commands are sufficient to start the comparison.
+
 Additional questions from the December 3 full-split rescore (draft, unsent):
 
 > Using SoX 8 kHz inputs and five output speakers we measured raw DER of 21.4512% on dev and 20.9926% on eval. Both scorers agreed on the raw error counts for all 34 meetings. Is the public checkpoint with SHA-256 `5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e` the checkpoint used for Table VII? On IB4002 our raw score is 70.3135%. Could you provide the 8 kHz waveform hash and the score or RTTM from the evaluated system for that meeting? A short posterior or embedding trace with its timestamps would help us locate the first stage of disagreement. What values of max_speakers, subsampling and scorer arguments produced your table?

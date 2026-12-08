@@ -240,7 +240,16 @@ class Model:
         return True
 
     def embeddings(self, coords):
-        return self.phasecoder_model.arbitrary_mic_geometry_embeddings(np_array(coords), embedding_dim=self.hp.transformer_embed_dim)
+        import numpy as np
+        xyz = np_array(coords)
+        center = self.phasecoder_model.find_centroid_of_mics(xyz)
+        with np.errstate(invalid='ignore'):
+            result = self.phasecoder_model.arbitrary_mic_geometry_embeddings(xyz, embedding_dim=self.hp.transformer_embed_dim)
+        # The release computes acos(z/r). At r=0 the complete 7*r*MPE term is zero.
+        result[np.all(xyz == center, axis=1)] = 0
+        if not np.isfinite(result).all():
+            raise ValueError('Non-finite PhaseCoder microphone embedding')
+        return result
 
     def features(self, x):
         return self.utils.get_mag_phase_features(self.jnp.array(x), hparams=self.hp)

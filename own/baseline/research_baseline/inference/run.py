@@ -388,14 +388,7 @@ def localize(args, audio, work, geometry, channels):
         raise ValueError("PhaseCoder requires spatially distinct microphone positions")
     design = check_frozen_gain()["design"] if args.gain == "causal" else None
     model = phase.pv.Model()
-    # The release converts every row to spherical coordinates. At r=0 the
-    # angles are undefined, but the entire microphone embedding is 7*r*p=0.
-    center = model.phasecoder_model.find_centroid_of_mics(xyz)
-    with np.errstate(invalid="ignore"):
-        embeddings = model.embeddings(xyz)
-    embeddings[np.all(xyz == center, axis=1)] = 0
-    if not np.isfinite(embeddings).all():
-        raise ValueError("Non-finite PhaseCoder microphone embedding")
+    embeddings = model.embeddings(xyz)
     history = deque(maxlen=design["M_frames"] + 1) if design else None
     path = work / "azimuth.csv"
     command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", audio, "-f", "f32le", "-"]

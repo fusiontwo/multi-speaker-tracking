@@ -39,7 +39,7 @@ def selected_checkpoint():
     return R.TRAIN / ck['params'], ck
 
 
-class RetrainModel:
+class RetrainModel(pv.Model):
     """Same interface as pv.Model (embeddings, run, state_digest, check_checkpoint_unchanged)."""
 
     def __init__(self):
@@ -59,10 +59,6 @@ class RetrainModel:
     def check_checkpoint_unchanged(self):
         assert tb.sha256(self.ckpt) == self.ckpt_sha, 'checkpoint changed'
         return True
-
-    def embeddings(self, coords):
-        return self.phasecoder_model.arbitrary_mic_geometry_embeddings(self.np.asarray(coords, dtype=self.np.float64),
-                                                                       embedding_dim=self.hp.transformer_embed_dim)
 
     def run(self, x, emb, batch=32):
         np = self.np

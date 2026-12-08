@@ -15,9 +15,9 @@ DIGEST = 'b6742c4aa631248ec05f3968f9207c3daf738d5c7fba42edcc4019191872f9fb'
 SIZE = 26_131_138_618
 
 
-def verify(path):
+def verify(path, *, size=None, sha256=None):
     with path.open('rb') as f:
-        if os.fstat(f.fileno()).st_size != SIZE:
+        if os.fstat(f.fileno()).st_size != (SIZE if size is None else size):
             raise ValueError(f'Archive integrity check failed at {path}')
         # This cold archive exceeds the training worker's RAM allowance. Release
         # just the consumed file pages while reading it on the attached volume.
@@ -27,7 +27,7 @@ def verify(path):
             digest.update(block)
             os.posix_fadvise(f.fileno(), offset, len(block), os.POSIX_FADV_DONTNEED)
             offset += len(block)
-        if digest.hexdigest() != DIGEST:
+        if digest.hexdigest() != (DIGEST if sha256 is None else sha256):
             raise ValueError(f'Archive integrity check failed at {path}')
 
 

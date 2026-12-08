@@ -119,6 +119,23 @@ def worker(root, run, fault, minutes, cutoff):
     R.main()
 
 
+class EvaluationGeometryTest(unittest.TestCase):
+    def test_small_evaluator_centroid_and_translation(self):
+        import phasecoder_1p5m_eval_20261202 as evaluation
+
+        model = evaluation.RetrainModel.__new__(evaluation.RetrainModel)
+        model.phasecoder_model = R.import_official()[2]
+        model.hp = SimpleNamespace(transformer_embed_dim=256)
+        xyz = np.array([[0,0,0], [1,0,0], [-1,0,0], [0,1,0], [0,-1,0]]) / 32.
+        fixed = model.embeddings(xyz)
+        with np.errstate(invalid='ignore'):
+            ordinary = model.phasecoder_model.arbitrary_mic_geometry_embeddings(xyz)
+        self.assertTrue(np.isfinite(fixed).all())
+        np.testing.assert_array_equal(fixed[0], np.zeros(256))
+        np.testing.assert_array_equal(fixed[1:], ordinary[1:])
+        np.testing.assert_array_equal(fixed, model.embeddings(xyz + [1.5,-2,.5]))
+
+
 class FreeFieldLabelTest(unittest.TestCase):
     def test_no_source_preserves_scene_and_rng(self):
         import phasecoder_1p5m_gates_20261202 as gates
