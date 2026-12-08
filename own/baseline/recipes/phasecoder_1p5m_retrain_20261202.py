@@ -498,7 +498,23 @@ class Window:
         return waited
 
 
-def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False):
+def target_reaches_frame(speech, filters):
+    """Does any nonzero dry sample reach the supervised frame via a nonzero RIR tap?"""
+    import numpy as np
+    start = LH - 1
+    stop = start + FRAME
+    lag = filters.shape[1] // 2
+    if filters.shape[1] and np.any(filters[:, lag]) and np.any(speech[start - lag:stop - lag]):
+        return True
+    taps = np.flatnonzero(np.any(filters != 0, axis=0))
+    # Each tap can receive dry samples from [start - tap, stop - tap).
+    occupied = np.empty(speech.size + 1, dtype=np.int32)
+    occupied[0] = 0
+    np.cumsum(speech != 0, dtype=np.int32, out=occupied[1:])
+    return bool(np.any(occupied[stop - taps] != occupied[start - taps]))
+
+
+def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False):
     """Host side of one micro-batch: dry speech contexts, RIR subsets, embeddings, labels (+ distractor inputs).
     All random draws are vectorised from `rng`; the per-example loop only copies arrays."""
     import numpy as np
@@ -535,6 +551,8 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False):
         o = int(uo[b] * (len(u) - FRAME + 1))
         seg = u[max(0, o - LH + 1):o + FRAME]
         spc[b, CTX - len(seg):] = seg
+        if label_rir_support and not drop[b]:
+            drop[b] = not target_reaches_frame(spc[b], rir[b, :, :L])
         if esc is not None:
             q = int(sh['pair'][e])
             Lq = int(sh['length'][q])
@@ -558,7 +576,7 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False):
     lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.abs(el_g[None] - el[:, None]).argmin(1),
                     np.abs(di_g[None] - di[:, None]).argmin(1)], axis=1).astype(np.int32)
     truth = np.stack([az, el, di], axis=1)
-    if label_empty_context:
+    if label_empty_context and not label_rir_support:
         # An all-zero causal speech context contributes zero at every microphone,
         # including the reverberation tail. Leave quiet or partially voiced contexts intact.
         drop |= ~np.any(spc, axis=1)
@@ -824,7 +842,8 @@ class Producer(threading.Thread):
                 for _ in range(self.plan['accumulation']):
                     C = int(rng.integers(3, 9))
                     micro.append(assemble(rng, C, self.plan['micro_batch'], self.win, self.pool, self.esc,
-                                          label_empty_context=self.plan.get('label_empty_context', False)))
+                                          label_empty_context=self.plan.get('label_empty_context', False),
+                                          label_rir_support=self.plan.get('label_rir_support', False)))
                 self.q.put((self.step, micro))
                 self.step += 1
         except BaseException as e:          # surfaced in the main thread
@@ -832,7 +851,7 @@ class Producer(threading.Thread):
             self.q.put(None)
 
 
-def build_val(fns, esc_val, *, label_empty_context=False):
+def build_val(fns, esc_val, *, label_empty_context=False, label_rir_support=False):
     """Fixed synthetic validation set: 64 held-out rooms (own seed), 600 dev-clean utterances, ESC-50 fold 5 for the
     noisy variant; 512 examples per microphone count 3-8 (4 chunks of 128); rng seeded by (SEED_VAL, C, variant).
     Rendered once per segment on the GPU; the SHA-256 of the rendered waveforms is logged to show it is stable."""
@@ -850,7 +869,8 @@ def build_val(fns, esc_val, *, label_empty_context=False):
             rng = np.random.default_rng([SEED_VAL, C, 0 if variant == 'clean' else 1])
             parts = []
             for _ in range(CFG['val_per_mics'] // 128):
-                b = assemble(rng, C, 128, win, pool, esc, label_empty_context=label_empty_context)
+                b = assemble(rng, C, 128, win, pool, esc, label_empty_context=label_empty_context,
+                             label_rir_support=label_rir_support)
                 parts.append(dict(wave=np.asarray(fns['wave'](to_device(b))), mpe=b['mpe'], lab=b['lab'], truth=b['truth']))
             sets[variant][C] = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
             digest.update(np.ascontiguousarray(sets[variant][C]['wave']).tobytes())
@@ -965,7 +985,8 @@ def train_segment(args):
             args.steps_per_shard = int(math.ceil(45.0 * rate))   # one new shard per >= 45 s (generation ~18-40 s)
         s1 = int(args.stage1_steps)
         s2 = int(round(s1 * CFG['stage2_ratio']))
-        plan = dict(CFG, label_empty_context=True, stage1_steps=s1, stage1_horizon=int(round(s1 / CFG['stage1_fraction_of_horizon'])),
+        plan = dict(CFG, label_empty_context=True, label_rir_support=True, stage1_steps=s1,
+                    stage1_horizon=int(round(s1 / CFG['stage1_fraction_of_horizon'])),
                     stage2_steps=s2, stage2_warmup=max(1, int(round(s2 * CFG['stage2_warmup_ratio']))),
                     steps_per_shard=int(args.steps_per_shard), created=now_kst(), bench=bench,
                     note='INDEPENDENT RETRAIN (reduced scale); never the authors\' checkpoint')
@@ -1019,7 +1040,8 @@ def train_segment(args):
         if 'opt_digest' in last and params_digest(opt_state) != last['opt_digest']:
             raise ValueError(f"Optimizer digest mismatch for {last['tag']}")
     val_sets, seg['val_wave_sha256'] = build_val(
-        fns, esc_val, label_empty_context=plan.get('label_empty_context', False))
+        fns, esc_val, label_empty_context=plan.get('label_empty_context', False),
+        label_rir_support=plan.get('label_rir_support', False))
 
     @jax.jit
     def update(params, opt_state, grads, lr):

@@ -30,14 +30,20 @@
 | 재생성할 수 있는 산출물 | LS-EEND의 A·B 및 3개 dither 변환에서 만든 8 kHz WAV 170개, 단일 하드링크 할당량 5.394 GB | 당시 변환 manifest의 파일·PCM 해시와 함께 보존 |
 | 중복·승인 범위 | 11월 데이터 백업의 AISHELL-4, RAMC 등 주요 파일은 이미 하드링크를 공유한다. 과거 bytecode 정리 96.53 MB는 이번 작업 이전 값이다 | 추가 삭제에 의존하지 않고 가용 공간을 확보. 시스템 설정과 다른 작업의 원음은 보존 |
 
+공유 ext4 여유가 56.35 GB로 줄어든 뒤 완료된 Nemotron CUDA 12·13 평가의 예측 파일 39개를 같은 전용 NTFS로 추가 이전했다. 파일 합계는 5,581,621,360바이트, ext4 할당량은 4,641,992,704바이트다. 이전 후 원래 경로에서 SHA-256 39개, PyTorch 텐서 1,236개, 고유 녹음과 채점 파일의 녹음 수를 대조했다. 직후 ext4 여유는 61.27 GB, NTFS 여유는 253.58 GB였다. [사전 해시](nemo-native-inventory.json) · [원래 경로를 통한 검증](nemo-native-move.json)
+
 | 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
 |---|---|---:|---:|---|
-| Gemma 로컬 SFT | 16:58 기준 2,000 → 4,000 | 2,000 | 5.385 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
-| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 4,000 | 1,045 | 2.640 GPU-h | 동일한 개발 장면 T1의 회전 시 방위 8/8 변경, 두 화자 여섯 위치 필드 전체 일치 0/8 |
+| Gemma 로컬 SFT | 16:58 기준 2,000 → 5,000 | 3,000 | 7.537 GPU-h, 저장·평가·대기 제외 | T2 개발 32문항의 자유 생성 적중은 정상 29/32, 공간 제거 25/32. 두 입력 모두 32개 응답이 종료됨 |
+| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 5,000 | 2,045 | 4.791 GPU-h | 원래 mono에서 두 회전 정답을 모두 선호한 장면은 T1 4/4, T2 3/4, T3 4/4, T4 0/4 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
 | SPATEX 단일 목표 FP32 누적 대조 | 기존 fixed-4 Adam 750 → 각 경로 Adam 758 | 각 8, 같은 64개 표본 | loss를 먼저 나눈 경로 CPU 0.996 h, 역전파 뒤 평균한 경로 CPU 0.986 h, GPU 0 h | 두 경로 모두 작은 화자 0/32, 자연 혼합에서 두 방향 동시 적중 0/16. [저장 가중치와 장면별 점수](spatex-rank-continuation.json) |
 | PhaseCoder Small 연구용 전이 | 공개 6M의 첫·마지막 블록과 각 2개 헤드 → Small 전이 가중치 256 | 256 | CPU 전체 경과 27.68초, GPU 0 h | 4채널·7채널에서 초기 전이 가중치 8/125·9/120 → 학습 후 5/125·4/120. 동일 음성에서 공개 6M은 83/125·83/120. [가중치 해시와 개발 결과](phase-transfer.json) |
 | PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
+
+Gemma Adam 5,000에서 40,000개 표본을 실제 순서와 대조했다. T1 21,143개, T2 8,572개, T3 10,285개, T4 0개다. 인수 이후 각각 2,972·8,572·4,816·0개다. 5,001의 Adam 기록에는 예정된 다음 8개 중 T2 2개와 T4 6개가 들어 있다. 체크포인트 SHA-256은 `c41c7872d816a82bd834bd3447a006f15a0500851c09903fa415775890c619fc`이다. [optimizer·scheduler·난수·다음 표본](gemma-5000/optimizer.json) · [실제 update 원장](../final-20261206/gemma/commits.jsonl)
+
+Adam 5,000의 독립 개발 T2는 정답이 yes인 16개 중 14개, no인 16개 중 15개를 맞혔다. 같은 질문에서 공간 projector 출력을 0으로 두면 각각 13개와 12개였다. 공간 입력이 바꾼 네 답변은 모두 올바른 단일 화자 방위 응답이었다. 거리 질문의 점수는 두 조건이 같았다. 좌표 회전의 두 응답을 함께 비교하는 별도 개발 패널에서 T2는 Adam 3,500의 원래 mono 0/4에서 5,000의 3/4로 올랐다. 잔향 mono에서는 4/4였다. T3의 정상 전사는 원래 mono 8/274, 잔향 mono 24/274 단어 오류였고, T4의 두 회전 답변은 양쪽 모두 0/4였다. [32개 질문과 독립 채점](gemma-5000/full-development.json) · [입력·과제별 회전 대조](gemma-5000/development.json)
 
 Gemma Adam 4,000까지 실제 제시 수는 T1 19,995, T2 2,873, T3 9,132, T4 0이다. 인수 뒤 1,045회에 해당하는 표본은 각각 1,824·2,873·3,663·0개다. 총 32,000개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 4,000을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
 
@@ -64,6 +70,7 @@ Adam 5,000에서 독립 개발 T2 32문항, 11,000에서 T1–T4 각 32문항을
 | 문제 | 확인한 원인 | 수정·실험 코드 | 수정 전 → 후 | 독립 검증 |
 |---|---|---|---|---|
 | Small 개발셋의 무음 방향 정답 | 데이터 생산자는 plan의 무음 정책을 읽고 개발셋 생성자는 기본값만 사용 | [학습·개발 생성기](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 6,144개 개발 표본 중 모순 1 → 0 | 모든 마이크 수와 clean/noisy에서 비교. 같은 RNG로 파형 재료·정상 표본 정답 일치. 재개·무음·기하 회귀시험 8개 통과. [결과](phase-validation-labels.json) |
+| Small의 음성 도달 전후 정답 | 1.79초 dry context 전체에 음성이 있어도 실제 RIR을 거친 목표 화자가 250 ms 출력에 기여하지 않을 수 있다. 기존 clean 검사에 더해 noisy 개발에서 이 사례를 발견했다 | [RIR의 비영 탭과 음원의 도달 구간을 검사하는 생성기](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 개발 6,144개 중 3채널 noisy 80번의 잘못된 방향·고도·거리 16/10/3 → 무음 37/17/12. 3채널의 직접 컨볼루션 출력은 모두 정확히 0 | 별도 학습 6,144개에서 기존 정답이 모두 유지됐다. 실제 다른 학습 화자의 연속 두 창을 한 샘플 이동하자 마지막 잔향이 남은 채널이 3개에서 0개로 줄었고 두 판정 모두 일치했다. CPU 두 설치에서 결과를 재생성했다. [실측](phase-rir-support.json) · [검산 코드](phase_validation_labels.py) |
 | Small 평가의 비유한 posterior | 중심 마이크의 반지름 0에서 공식 구면좌표 각도가 정의되지 않는다. 독립 Small 평가기가 이전에 보정한 공개 CLI와 다른 함수를 호출했다 | [공통 좌표 임베딩](../../recipes/phasecoder_validity_20261130.py) · [Small 평가 진입점](../../recipes/phasecoder_1p5m_eval_20261202.py) | 독립 화자 3명, 3·5·7채널에서 NaN 228/228 → 0/228 | 6프레임에서 방향 출력 3개, 무출력 3개. 보관 RSL·LOCATA의 입력 A·B 각각 40/40 임베딩 비트 일치. 위치 추정 G4 미통과. [체크포인트·파형·출력](phase-small-evaluator.json) |
 | Small 학습 전 마이크 임베딩 검사 | 최대 오차 누적에서 NaN이 사라져 전체 NaN인 참조가 오차 0으로 통과했다 | [임베딩 검산](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 참조 전체 NaN에서 0.0 → 예외, 정상 공개 코드에서 최대 차이 9.51×10⁻¹⁶ | 3–8채널의 24가지 유한 입력과 손상된 참조를 구별했다. 중단·재개 포함 9개 회귀 검사 통과. [검사](../../tools/test_phasecoder_1p5m_resume.py) |
 | PhaseCoder 저장 예측의 비유한 값 | NumPy argmax가 NaN인 posterior를 유효 방향으로 처리했다 | [공통 디코더](../../recipes/phasecoder_validity_20261130.py) · [독립 채점](../../recipes/phasecoder_1p5m_rescore_20261202.py) | 정답 −180°에서 38개 NaN을 적중으로 집계 → 손상 위치에서 중단 | 두 설치에서 6M·Small의 저장 posterior 1,962,392행 및 기존 점수를 검산했다. [검산 결과](phase-saved-posteriors.json) |
@@ -152,6 +159,8 @@ ionice -c3 nice -n 15 python3 -IB audit/sprint-20261208/move_nemo_captures.py
 ionice -c3 nice -n 15 env CUDA_VISIBLE_DEVICES= .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/move_closed_nemo.py move
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_validation_labels.py
+taskset -c 10,11 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_validation_labels.py --rir-support
+taskset -c 10,11 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX2,FMA3,AVX,F16C .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/phase_validation_labels.py --check-rir-support
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_transfer.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_small_evaluator.py

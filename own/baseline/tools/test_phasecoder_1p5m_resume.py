@@ -86,7 +86,7 @@ def worker(root, run, fault, minutes, cutoff):
         fns['grad_step'] = traced_grad
         return params, fns
 
-    def tiny_validation(fns, esc_val, *, label_empty_context=False):
+    def tiny_validation(fns, esc_val, *, label_empty_context=False, label_rir_support=False):
         win = R.Window()
         win.set([11], wait=False)
         sets = {}
@@ -94,7 +94,7 @@ def worker(root, run, fault, minutes, cutoff):
             if name == 'noisy' and esc is None:
                 continue
             b = R.assemble(np.random.default_rng(25), 4, 4, win, [np.arange(48, dtype=np.int16)], esc,
-                           label_empty_context=label_empty_context)
+                           label_empty_context=label_empty_context, label_rir_support=label_rir_support)
             sets[name] = {4: dict(wave=fns['wave'](R.to_device(b)), mpe=b['mpe'], lab=b['lab'], truth=b['truth'])}
         return sets, R.params_digest(sets['clean'][4]['wave'])
 
@@ -145,6 +145,24 @@ class EvaluationGeometryTest(unittest.TestCase):
 
 
 class FreeFieldLabelTest(unittest.TestCase):
+    def test_rir_support_matches_discrete_convolution(self):
+        # Positive impulses make nonzero convolution an independent exact support oracle.
+        with patch.object(R, 'LH', 9), patch.object(R, 'FRAME', 3):
+            for tap in range(9):
+                for sample in range(11):
+                    x = np.zeros(11)
+                    x[sample] = 1
+                    h = np.zeros((2, 9))
+                    h[1, tap] = 1
+                    expected = bool(np.convolve(x, h[1])[8:11].any())
+                    self.assertEqual(R.target_reaches_frame(x, h), expected, (sample, tap))
+            h = np.zeros((2, 9))
+            h[0, 0] = h[1, 8] = 1
+            x = np.zeros(11)
+            x[5] = 1  # In the gap between the windows of a sparse RIR.
+            self.assertFalse(R.target_reaches_frame(x, h))
+            self.assertFalse(R.target_reaches_frame(x, np.zeros_like(h)))
+
     def test_no_source_preserves_scene_and_rng(self):
         import phasecoder_1p5m_gates_20261202 as gates
 
