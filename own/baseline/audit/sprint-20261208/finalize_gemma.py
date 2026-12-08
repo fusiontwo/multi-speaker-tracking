@@ -1,0 +1,122 @@
+"""Collect terminal evidence from the existing trainer without starting a training or evaluation worker."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+TRAIN = HERE.parent / 'final-20261206/gemma'
+LOCAL = HERE.parent / 'resolution-20261207/gemma-local-final.json'
+END = 11000
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def evidence(step):
+    folder = TRAIN / f'original-g3-{step}'
+    verdict = read(folder/'g3-verdict.json')
+    archive = TRAIN/'checkpoints'/f't1-first-{step:05d}.pt'
+    assert verdict['step'] == step and verdict['checkpoint'] == sha(archive)
+    hits = sum(verdict['hits'].values())
+    assert {task: len(cases) for task, cases in verdict['cases'].items()} == dict(T1=2,T2=2,T3=2,T4=2)
+    assert verdict['all_eight_expected_changes'] == (hits == 8)
+    control_folder = TRAIN/f't1-controls-{step}'
+    controls = read(control_folder/'summary.json')
+    rotations = read(control_folder/'bearings-summary.json')
+    assert controls['checkpoint'] == verdict['checkpoint']
+    assert controls['n'] == rotations['recordings'] == 32
+    for prefix in ('tasks-dry', 'tasks'):
+        rows = [read(p) for p in (TRAIN/f'{prefix}-{step}').glob('T*-*.json')]
+        for task in ('T1','T2','T3','T4'):
+            panel = [r for r in rows if r['task'] == task and r['step'] == step]
+            assert len({r['id'] for r in panel}) == len(panel) == 4
+            assert all(len(r['generated']) == len(r['reference']) == 2 for r in panel)
+    return dict(g3_hits=verdict['hits'], g3_passed=hits==8, checkpoint=verdict['checkpoint'],
+                g3_receipt_sha256=sha(folder/'g3-verdict.json'), controls=controls['results']['all'],
+                bearings_sha256=sha(control_folder/'bearings-summary.json'),
+                official_cells=verdict['official_sft_measured_cells'])
+
+
+def write_report(dest, final, progress, development):
+    tasks = ('T1','T2','T3','T4')
+    lines = ['# Gemma 로컬 SFT 종료 실측', '',
+             f"Adam {progress['step']:,}/11,000. 2,000부터 실제 9,000 update, "
+             f"GPU 학습 {progress['train_seconds_from_2000']/3600:.3f}시간. "
+             f"인수 후 {progress['step']-progress['arrival_step']:,} update, "
+             f"GPU 학습 {progress['train_seconds_from_arrival']/3600:.3f}시간. 저장·평가·대기는 제외했다.",
+             '', '| 과제 | 누적 학습 표본 | 인수 이후 | 독립 G3 적중 | 개발 자유 생성 쌍 적중 |',
+             '|---|---:|---:|---:|---:|']
+    for task in tasks:
+        dev = development['development_pairs']['tasks-dry-11000'][task]
+        lines.append(f"| {task} | {progress['task_presentations'][task]:,} | "
+                     f"{progress['task_presentations_since_arrival'][task]:,} | "
+                     f"{final['g3_hits'][task]}/2 | {dev['free_pair_hits']}/{dev['pairs']} |")
+    lines += ['', f"등록 G3는 {sum(final['g3_hits'].values())}/8이다. "
+              f"공식 평가 {final['official_cells']}/24, 별도 로컬 평가 {len(final['local_cells'])}/24.",
+              '', '| 32장면 T1 | 방위 | 고도 | 거리 | 두 화자 6필드 모두 일치 |', '|---|---:|---:|---:|---:|']
+    for name, control in final['controls'].items():
+        fields = [control['fields'][k] for k in ('azimuth_degrees','elevation_degrees','distance_meters')]
+        values = ' | '.join(f"{v['correct']}/{v['expected']}" for v in fields)
+        lines.append(f"| {name} | {values} | {control['all_fields_correct']}/{control['n']} |")
+    lines += ['', '[저장한 optimizer와 다음 표본](optimizer.json) · [단계별 개발 평가](development.json) · '
+              '[종료 판정과 체크포인트 SHA-256](result.json)']
+    pending = dest/'REPORT.pending'
+    pending.write_text('\n'.join(lines)+'\n')
+    pending.replace(dest/'REPORT.md')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--wait', action='store_true')
+    parser.add_argument('--check-existing', type=int, choices=(2000,11000))
+    args = parser.parse_args()
+    if args.check_existing:
+        print(json.dumps(evidence(args.check_existing)['g3_hits']))
+        return
+    verdict = TRAIN/f'original-g3-{END}/g3-verdict.json'
+    def ready():
+        return verdict.is_file() and (not read(verdict)['all_eight_expected_changes'] or LOCAL.is_file())
+    if args.wait:
+        while not ready():
+            time.sleep(60)
+    if not ready():
+        raise SystemExit('The terminal checkpoint and its registered results are pending.')
+    final = evidence(END)
+    assert final['official_cells'] == 0
+    dest = HERE/'gemma-terminal'
+    dest.mkdir(exist_ok=True)
+    optimizer = dest/'optimizer.json'
+    archive = TRAIN/'checkpoints/t1-first-11000.pt'
+    subprocess.run([str(ROOT/'.artifacts/env/dixtral-gpu/bin/python'), '-IB', str(HERE/'gemma_progress.py'),
+                    '2955', '--checkpoint', str(archive), '--output', str(optimizer)], check=True)
+    subprocess.run([sys.executable,'-IB',str(HERE/'gemma_development.py'),'--progress',str(optimizer),
+                    '--output',str(dest/'development.json')],check=True)
+    progress = read(optimizer)
+    assert progress['step'] == END and progress['sha256'] == final['checkpoint']
+    assert sum(progress['task_presentations'].values()) == 8*END and not progress['next_batch']
+    development = read(dest/'development.json')
+    assert len(development['development_pairs']) == 10
+    final['local_cells'] = []
+    if final['g3_passed']:
+        local = read(LOCAL)
+        assert local['official_cells'] == 0 and len(local['local_cells']) == 24
+        final['local_cells'] = local['local_cells']
+    pending = dest/'result.pending'
+    pending.write_text(json.dumps(final, indent=2)+'\n')
+    pending.replace(dest/'result.json')
+    write_report(dest, final, progress, development)
+
+
+if __name__ == '__main__':
+    main()
