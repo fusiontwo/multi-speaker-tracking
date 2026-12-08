@@ -38,7 +38,7 @@ DIHARD III의 정식 시험 259건 중 LDC가 예제로 배포한 DH_EVAL_0002�
 | Mixer 6 CH4 | 1 | `dixtral-6dd01eb03684eddb` | LDC2025S07 원음·주석과 저자의 mixer6_ch4_cutset_eval.jsonl.gz, 채널 4 매핑. [취득·문의 경로](https://catalog.ldc.upenn.edu/LDC2025S07) |
 | LS-EEND Sim1–Sim8 | 8 | `lseend-244665783b7e5c78`, `lseend-7dbd544e977cd044`, `lseend-0a450ab2aab63c2f`, `lseend-ebb09f06bb6df542`, `lseend-3508558bf8eb0931`, `lseend-d3a4fcb43f3acc8a`, `lseend-81e69982296a6142`, `lseend-a553a22e9706ae5b` | 저자 4,000개 시험 혼합 명단과 렌더링 조건 및 해당 원음에 대한 권한. [취득·문의 경로](https://github.com/Audio-WestlakeU/FS-EEND/issues) |
 | PhaseCoder 1.5M | 3 | `phasecoder-93edd60c57a3e67a`, `phasecoder-66dee0996bed961e`, `phasecoder-c683d08799e3d716` | 저자 학습 완료 1.5M 가중치 및 RSL·LOCATA 공식 명단과 speech mask. [취득·문의 경로](https://github.com/google-deepmind/phasecoder/issues) |
-| SPATEX fixed-4 | 4 | `spatex-1d27f9568767bd95`, `spatex-b8b4f563b8ed2b92`, `spatex-cf26221084c3e53e`, `spatex-3bac5049447a6a79` | 저자 Table 2 fixed-4 학습 97.pt. [취득·문의 경로](https://github.com/Wenanzhi/SPATEX/issues) |
+| SPATEX fixed-4 | 4 | `spatex-1d27f9568767bd95`, `spatex-b8b4f563b8ed2b92`, `spatex-cf26221084c3e53e`, `spatex-3bac5049447a6a79` | 저자 `mctatt_logit_mean_fixed4_3090/97.pt`와 설정. Table 3의 fixed-4 행과 Figure 2의 0°·5°·10°·15° 방향 입력 조건에 사용한 가중치. [취득·문의 경로](https://github.com/Wenanzhi/SPATEX/issues) |
 | Dixtral NSF-QA | 3 | `dixtral-6f3f095b1a5505e5`, `dixtral-a0625af29217bf40`, `dixtral-096dad640e311122` | 저자의 Gemini 2.5 Flash judge 프롬프트·판정 스크립트·실행 설정, 원문 응답에 적용할 승인된 실행 경로. [취득·문의 경로](https://huggingface.co/datasets/popcornell/NSF-QA/discussions) |
 
 브라우저에서 각 라이선스나 문의 경로를 열 때는 다음 명령을 사용한다. 로그인·계약·외부 메시지 발송은 소유자가 수행한다.
