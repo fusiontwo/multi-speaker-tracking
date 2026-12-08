@@ -12,6 +12,8 @@
 
 [SPATEX 교차 실험](audit/resolution-20261207/spatex-crossed-scenes/) · [1.5M 회전](audit/practical-20261208/phase-room-rotation.json) · [1.5M 진단 학습](audit/practical-20261208/phase-distill.json) · [Gemma sampler](audit/practical-20261208/gemma-curriculum.json) · [Dixtral 개입](audit/resolution-20261207/dixtral-chunks.json) · [LS-EEND 오류 구성](audit/resolution-20261207/lseend-oracle.json)
 
+SPATEX는 같은 64개의 2초 훈련 혼합으로 Adam 750→758을 두 번 별도 실행했다. 원래 loss 선분할과 수정한 gradient 평균 모두 독립 개발 작은 화자 0/32, 자연 혼합 두 방향 전체 0/16이었다. 실제 gradient 오차 개선과 선택 성능을 구분해 기록했다. [두 체크포인트와 독립 개발 점수](audit/sprint-20261208/spatex-rank-continuation.json)
+
 ## 외부 의존성
 
 - 공식 모델·학습 자료는 SPATEX fixed-4 97.pt, PhaseCoder 1.5M, PhaseCoder-Gemma 공식 SFT·adapter·평가 입력이다. 저자 공개 트리와 배포 endpoint를 다시 확인했다. 공개 6M·variable-array만으로 해당 자산의 결과를 대체하지 않는다. [조회 결과와 revision](audit/practical-20261208/public-assets.json)

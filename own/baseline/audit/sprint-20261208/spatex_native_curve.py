@@ -39,17 +39,24 @@ def main():
            config_sha256=s.sha(s.CFG), evaluations=endpoints))
 
 
-def verify():
-    """Recount with strict comparisons against all reference images and the input manifest's powers."""
-    doc = json.loads((HERE/'spatex-native-curve.json').read_bytes())
+def verify(continuation=False):
+    """Recount from the saved source-image scores, powers and immutable scene roster."""
+    filename = 'spatex-rank-continuation.json' if continuation else 'spatex-native-curve.json'
+    doc = json.loads((HERE/filename).read_bytes())
     raw = (HERE.parent/'spatex-full-pair-training/preflight.json').read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == doc['manifest_sha256']
+    expected = doc['development_scene_manifest'] if continuation else doc['manifest_sha256']
+    assert hashlib.sha256(raw).hexdigest() == expected
     manifest = json.loads(raw)['sets']['validation']['rows']
     assert [row['i'] for row in manifest] == list(range(16))
-    for step, run in doc['evaluations'].items():
+    runs = doc['results'] if continuation else doc['evaluations']
+    for step, run in runs.items():
         counts = {}
+        seen = set()
         for row in run['rows']:
             scores, level = row['score'], row['level']
+            key = row['scene'], level
+            assert key not in seen and len(scores) == 2
+            seen.add(key)
             powers = manifest[row['scene']]['power_mic0']
             quiet = int(powers[1] < powers[0]) if level is None else int(level < 0)
             wins = []
@@ -61,14 +68,33 @@ def verify():
             totals = counts.setdefault(str(level), dict(quiet=0, joint=0))
             totals['quiet'] += wins[quiet]
             totals['joint'] += all(wins)
-        assert counts == run['per_level']
+        assert seen == {(index, level) for index in range(16) for level in (None, -9, 9)}
+        if continuation:
+            assert counts['-9']['quiet'] + counts['9']['quiet'] == run['quiet']
+            assert counts['None']['joint'] == run['natural_joint']
+        else:
+            assert counts == run['per_level']
         print(step, counts)
+    if continuation:
+        assert set(runs) == {'loss_first','gradient_mean'} and doc['official_training_steps'] == 0
+        left, right = (runs[k]['history'] for k in ('loss_first','gradient_mean'))
+        assert len(left) == len(right) == 8
+        for j, (a,b) in enumerate(zip(left, right)):
+            assert a['adam'] == b['adam'] == 751+j
+            assert a['ids'] == b['ids'] == doc['binding']['order'][8*j:8*j+8]
+            assert len(a['mixture_sha256']) == 8 and a['mixture_sha256'] == b['mixture_sha256']
+        weights = HERE.parents[1]/'.artifacts/outputs/spatex-fixed4-single-radial-20261203/sprint-ddp-gradients'
+        for arm, run in runs.items():
+            with (weights/f'{arm}.pt').open('rb') as f:
+                assert hashlib.file_digest(f, 'sha256').hexdigest() == run['checkpoint_sha256']
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--verify']:
         verify()
+    elif sys.argv[1:] == ['--verify-continuation']:
+        verify(continuation=True)
     elif not sys.argv[1:]:
         main()
     else:
-        raise SystemExit('Use --verify to rescore an existing comparison.')
+        raise SystemExit('Use --verify or --verify-continuation to rescore an existing comparison.')
