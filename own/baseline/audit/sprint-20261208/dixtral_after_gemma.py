@@ -1,4 +1,4 @@
-"""Run the Plaza gain comparison on the original CUDA path after Gemma's terminal evaluation."""
+"""Run Plaza's native CUDA comparison in a free training window or after terminal scoring."""
 import json
 import os
 from pathlib import Path
@@ -22,19 +22,42 @@ def worker():
     launch(HERE/'dixtral_gain.py', OUTPUT)
 
 
+def command():
+    import serial
+    # Give just the weight-reading child a read-only view. The trainer and the
+    # archival destination keep their original host mounts.
+    return [*serial.dispatch.LOCK, 'bwrap','--bind','/','/','--ro-bind',str(MOUNT),str(MOUNT),'--',
+           'env','OMP_NUM_THREADS=1','OPENBLAS_NUM_THREADS=1',
+           str(ROOT/'.artifacts/env/dixtral/bin/python'),'-IB',str(Path(__file__).resolve()),'--worker']
+
+
+def between_leases(step):
+    """The single Gemma controller calls this only after its worker has returned its GPU lease."""
+    import serial
+    if step < 3508 or step >= 11000 or OUTPUT.exists():
+        return
+    folder = ROOT/'.artifacts/outputs/dixtral-sprint-rms-20261208'
+    folder.mkdir(exist_ok=True, parents=True)
+    marker = folder/'between-gemma-leases.json'
+    try:
+        with marker.open('x') as stream:
+            json.dump(dict(gemma_step=step, started=time.time()), stream)
+    except FileExistsError:
+        return
+    interrupted = serial.run('dix6', 20, command())
+    print(f'Dixtral bounded window returned at Gemma {step}: interrupted={interrupted}, receipt={OUTPUT.exists()}',
+          flush=True)
+
+
 def wait_for_gemma():
     import serial
     final = HERE/'gemma-terminal/result.json'
-    while not final.is_file():
+    while not (OUTPUT.is_file() or final.is_file()):
         time.sleep(60)
-    evidence = json.loads(final.read_bytes())
-    assert serial.gemma_step() == 11000 and evidence['checkpoint']
-    # Give just the weight-reading child a read-only view. The trainer and the
-    # archival destination keep their original host mounts.
-    cmd = [*serial.dispatch.LOCK, 'bwrap','--bind','/','/','--ro-bind',str(MOUNT),str(MOUNT),'--',
-           'env','OMP_NUM_THREADS=1','OPENBLAS_NUM_THREADS=1',
-           str(ROOT/'.artifacts/env/dixtral/bin/python'),'-IB',str(Path(__file__).resolve()),'--worker']
-    serial.resume_receipt('dix6', 20, cmd, OUTPUT)
+    if not OUTPUT.is_file():
+        evidence = json.loads(final.read_bytes())
+        assert serial.gemma_step() == 11000 and evidence['checkpoint']
+        serial.resume_receipt('dix6', 20, command(), OUTPUT)
     result = json.loads(OUTPUT.read_bytes())
     assert result['device'] == 'CUDA original'
     assert result['variants']['original']['captured_first100']
