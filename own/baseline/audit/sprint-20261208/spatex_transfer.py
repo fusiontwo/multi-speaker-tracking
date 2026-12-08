@@ -34,7 +34,7 @@ def evaluate(model, scenes):
 
 
 def main():
-    torch.set_num_threads(4)
+    torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     torch.manual_seed(230)
     cfg = s.read(s.CFG)
@@ -44,23 +44,42 @@ def main():
     net = f.net.Net(**cfg['model_params']).cpu()
     weights = s.get_pt(s.TREE / 'checkpoints/spatex_variable.pt', s.RELEASE)['model_state_dict']
     net.load_state_dict(weights)
-    train = ds.LibriSpeechTSEDataset(**cfg['train_data'], random_seed=cfg['random_seed'])
+    # The fixed array always has four valid channels. The dataset uses
+    # max_n_mics only to pad these samples when variable_n_mics is false.
+    # The development comparison below still uses the archived padded inputs.
+    train_cfg = dict(cfg['train_data'], max_n_mics=cfg['train_data']['n_mics'])
+    train = ds.LibriSpeechTSEDataset(**train_cfg, random_seed=cfg['random_seed'])
     train.set_epoch(1)
     opt = f.net.optimizer(net, **cfg['optim'])
     scaler = torch.amp.GradScaler('cpu', enabled=False)
-    losses = []
-    tick = time.monotonic()
-    for step in range(8):
+    path = f.OUT.parent/'sprint-transfer-8.pt'
+    binding = dict(release=s.RELEASE, config=s.sha(s.CFG), epoch=1, torch=str(torch.__version__),
+                   source=s.sha(Path(__file__)))
+    losses, elapsed = [], 0.
+    if path.exists():
+        saved = torch.load(path, map_location='cpu', weights_only=True)
+        if saved['binding'] != binding:
+            raise ValueError('Saved transfer configuration differs')
+        losses = saved['losses']
+        assert saved['next_index'] == 100 + 8 * len(losses)
+        net.load_state_dict(saved['model'])
+        opt.load_state_dict(saved['optimizer'])
+        torch.set_rng_state(saved['rng'])
+        elapsed = saved['cpu_train_seconds']
+        assert {int(v['step']) for v in opt.state.values()} == {len(losses)}
+        del saved
+    for step in range(len(losses), 8):
+        tick = time.monotonic()
         batches = [ds.array_agnostic_collate_fn([train[100+step*8+i]]) for i in range(8)]
         result = f.train.train_epoch_accumulated(net, torch.device('cpu'), opt, batches, None, None,
                     scaler=scaler, use_amp=False, accumulation_steps=8, grad_clip_norm=cfg['grad_clip_norm'],
                     is_main_process=False, fail_on_nonfinite=True)
         assert {int(v['step']) for v in opt.state.values()} == {step+1}
         losses.append(result['loss'])
-    elapsed = time.monotonic()-tick
-    path = f.OUT.parent/'sprint-transfer-8.pt'
-    s.save_pt(path, dict(release=s.RELEASE, model=net.state_dict(), optimizer=opt.state_dict(),
-                         updates=8, next_index=164, epoch=1, rng=torch.get_rng_state()))
+        elapsed += time.monotonic() - tick
+        s.save_pt(path, dict(binding=binding, model=net.state_dict(), optimizer=opt.state_dict(),
+                             losses=losses, next_index=100 + 8 * len(losses), rng=torch.get_rng_state(),
+                             cpu_train_seconds=elapsed))
     scenes = f.scene_table('validation', s.read(s.HERE/'preflight.json'))
     net.load_state_dict(torch.load(path, map_location='cpu', weights_only=True)['model'])
     trained = evaluate(net, scenes)

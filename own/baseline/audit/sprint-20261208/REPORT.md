@@ -1,0 +1,78 @@
+# 12월 8일 재현 스프린트
+
+16:58 KST 원장 대비 Strict 35/126, Practical 69/126, 전체 split 실측 88/126, 필수 구성요소 6/8이다. 논문 평가 조건에 추가 승인된 결과는 없다. 인수한 브랜치에는 기준 커밋 이후의 디스크 복구와 Gemma Adam 2,955까지의 실제 진척이 들어 있었다. 아래 수치는 로컬 가중치에서 읽은 시점별 측정값이다. [조건별 원장](../../PRACTICAL_REPRODUCTION_LEDGER.csv) · [Strict 원장](../../FINAL_REPRODUCTION_LEDGER.csv)
+
+| 모델 | 이전 Practical | 신규 | 현재 Practical | 이번에 확인하거나 수정한 항목 | 남은 문제 | 종결 |
+|---|---:|---:|---:|---|---|---|
+| Community-1 | 7 | 0 | 7/12 | RAMC 보류 ID와 참조 확인 | RAMC와 제한 자료 4건 | 부분 |
+| DiariZen | 12 | 0 | 12/16 | RAMC 두 등록 조건 구분 | RAMC와 DIHARD3 | 부분 |
+| DiCoW v3.3 | 20 | 0 | 20/20 | 동결 | 없음 | 가능 |
+| Dixtral_QA | 4 | 0 | 4/10 | Beth 두 원음에서 native 입력 재구성 | NOTSOFAR cpWER, QA·요약 4건, Mixer 6 | 부분 |
+| Nemotron-3 | 16 | 0 | 16/32 | 공식 카드의 headset mix 정의 확인 | 입력 계약 8건, 제한 자료 8건 | 부분 |
+| LS-EEND | 2 | 0 | 2/17 | Oracle SAD 잔여 오차를 회의별로 분리 | Oracle SAD 2건, 제한·합성 자료 13건 | 부분 |
+| SPATEX | 8 | 0 | 8/12 | fixed-4 단일 목표 학습에 공개 가중치 대조군 적용 | 독립 G3 7/16, fixed-4 저자 가중치 | 부분 |
+| PhaseCoder | 0 | 0 | 0/7 | 개발셋 무음 라벨 수정, Gemma optimizer 재개·표본 검산 | Small G4, 6M 분모, Gemma G3·공식 평가 | 불가 |
+
+## 디스크와 학습
+
+작업 디스크는 ext4이고 프로젝트·환경·모델 캐시·학습 데이터·체크포인트·/tmp가 같은 파일시스템에 있다. 인수 시 가용 50.92 GB였다. 연결된 NTFS의 가용량은 284.49 GB였다. 승인된 26,131,138,618바이트 보관 파일을 이전한 커밋에서 옛 경로를 보존했다. 이번에 옛 경로로 전량을 읽어 SHA-256 `b6742c4aa631248ec05f3968f9207c3daf738d5c7fba42edcc4019191872f9fb`를 다시 확인했다. 43.50 GB guard와 약 0.284 GB 체크포인트 임시 쓰기 요건을 충족했다. [이전 기록](snapshot-move.json)
+
+실제 로컬 크기는 학습·평가 산출물 80 GiB, 환경 65 GiB, 데이터 44 GiB, staging 21 GiB 정도였다. 모델·데이터·유일한 optimizer·평가 증거를 보존했다. 일부 캐시와 임시 출력은 재생성할 수 있으나 이번 복구에 추가 삭제는 필요하지 않았다. 보관 파일의 전량 검증 시 파일 캐시 점유를 줄이도록 읽기를 블록 단위로 변경했다. 원래 경로·이동한 복사본·해시를 확인하는 코드는 같은 스크립트에 있다. [검증 코드](move_snapshot.py)
+
+| 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
+|---|---|---:|---:|---|
+| Gemma 로컬 SFT | 16:58 기준 2,000 → 3,010 | 1,010 | 2.910 GPU 점유 시간(h), 저장·평가·대기 제외 | Adam 2,944에서 T1 방위 12/16, 고도 11/16, 거리 7/16, 두 화자 6필드 일치 0/8 |
+| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 3,010 | 55 | 0.165 h | 같은 개발 장면 네 개에서 공간 입력 회전 시 방위 필드 8/8 변경 |
+| PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
+
+Gemma Adam 3,010까지 실제 제시 수는 T1 18,296, T2 0, T3 5,784, T4 0이다. 인수 뒤 55회에 해당하는 T1·T3는 각각 125개·315개다. 총 24,080개이며 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 학습률, RNG 4종과 2,000까지의 이력을 확인했다. 2,000과 3,010 가중치의 SHA 및 실제 update 구간의 측정 시간이 남아 있다. [체크포인트와 표본 검산](gemma-progress.json)
+
+학습·개발의 발화 경로는 각각 7,261개·223개, 화자 ID는 251명·39명, 방 크기 조합은 5,400개·128개이며 각 교집합은 0이다. 고정된 4개 T1 개발 장면의 동일한 dry mono·원래/회전 공간 입력에서 Adam 2,000의 방위·고도·거리는 13/16·7/16·5/16이었다. Adam 2,944에서 12/16·11/16·7/16이었다. 두 시점 모두 여섯 위치 필드 전체 일치는 0/8이다. 공간 입력의 효과와 거리 오류가 함께 남아 있다. 더 큰 32장면에서 실제 projector 제거를 검증한 시점은 Adam 2,000으로, 방위는 42/64에서 2/64로 내려갔다. [개발 답변과 필드 집계](gemma-development.json) · [32장면 제거 대조](../final-20261206/gemma/t1-controls-2000/summary.json)
+
+T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501부터, T4는 5,001부터 sampler에 들어간다. 각 단계끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
+
+## 수정과 성능
+
+| 문제 | 확인한 원인 | 수정·실험 코드 | 수정 전 → 후 | 독립 검증 |
+|---|---|---|---|---|
+| Small 개발셋의 무음 방향 정답 | 데이터 생산자는 plan의 무음 정책을 읽고 개발셋 생성자는 기본값만 사용 | [학습·개발 생성기](../../recipes/phasecoder_1p5m_retrain_20261202.py) | 6,144개 개발 표본 중 모순 1 → 0 | 모든 마이크 수와 clean/noisy에서 비교. 같은 RNG로 파형 재료·정상 표본 정답 일치. 재개·무음 회귀시험 7개 통과. [결과](phase-validation-labels.json) |
+| Small의 배열 일반화 | 배열 기하 변화에 민감하나 훈련 정사각형으로의 신호 보간만으로 복구되지 않음 | [배열 보간과 물리적 순열 검사](phase_interpolation.py) | 잔향 4/7채널 seed 61553에서 1/125·2/120 → 4/125·5/120 | 새 seed 41173에서는 7/123·7/121 → 5/123·2/121. 해당 개입 종료. [실측](phase-interpolation.json) |
+| Dixtral Plaza/Beth 반복 | 원본 decoder 입력의 음향 교환에 따라 반복이 이동. 입력 로더와 특징 추출의 추가 차이는 검출되지 않음 | [WAV·mel 독립 재구성](dixtral_frontend.py) | 두 장치 모두 원본 PCM 일치, 각각 12개 전체 청크의 native mel 최대 절대 오차 0 | Plaza의 포화 PCM 75샘플, Meetup 0. 마지막 민감 청크 4의 RMS는 −17.62/−25.19 dBFS. 음량의 인과 효과는 미확정. 공식 cpWER 25.677269%. [청크 결과](dixtral-frontend.json) |
+
+Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 magnitude·phase, 중심 좌표로부터의 256차원 MPE, 세 분류 head를 쓴다. 별도 마이크 쌍 인덱스나 IPD 부호 변환이 없다. 채널 수별 배치를 사용한다. 6M의 Transformer는 5블록·4헤드, Small은 2블록·2헤드이고 임베딩·FF 폭은 256이다. 공개 repeat 순서와 frame-major patch의 마이크 순서가 4채널에서 132개 중 96개 다르다. 실제 tile 정렬 분기도 기존 G4에 실패했다. 거리·고도·방위 head의 출력 순서와 학습 라벨 순서는 loss에서 명시적으로 맞춘다. 논문의 13종 벽 재질과 150만 RIR에 비해 로컬 룸은 단일 방별 흡음 계수와 축소된 RIR 뱅크를 사용했다. 배치 512에서 측정된 464.32/340.13 step/min를 670k/30k에 외삽한 값은 25.52 GPU-h이고 전체 RIR 생성 시간은 별도다. 공식 진척은 0/700,000이다. [발표 논문](https://proceedings.mlr.press/v306/dementyev26a.html) · [코드](../../recipes/phasecoder_1p5m_retrain_20261202.py) · [마이크 순서 검사](../completion-20261203/phasecoder/geometry_regression.py) · [독립 G4](../final-20261206/phase/registered-gate4/)
+
+Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. [Native 생성](../completion-20261203/dixtral/result.json) · [Encoder 대조](../practical-20261208/dixtral-encoder.json)
+
+LS-EEND의 Oracle SAD 혼동은 eval에서 IS1009b·EN2002c·IS1009c의 39,369·24,286·18,580단위, dev에서 IB4002·IS1008d·IS1008b의 63,583·27,891·24,729단위가 가장 크다. 풀링 분모는 eval 3,071,388, dev 3,155,865다. 공식 AMI의 zero collar와 median 1을 유지했다. 원래 DER는 17.306410%·17.836695%다. 앞선 커밋의 인접 posterior 사용 결과는 수정된 추론으로 기록했다. 저자 회의별 출력과 wav.scp가 없어 특정 회의가 논문 대비 초과분을 일으켰는지는 판단할 수 없다. [회의별 원자료](../resolution-20261207/lseend-oracle.json) · [저자의 설정 설명](https://github.com/Audio-WestlakeU/FS-EEND/issues/25)
+
+## 공식 조건과 자산
+
+Nemotron AliMeeting Near 4건과 NOTSOFAR MHM 4건은 4개 지연 조건 모두 기존 DER 공차 안에 있다. 모델 카드는 헤드셋 혼합과 참조 출처를 제공한다. 채널 리스트, 정렬, 가중치, downmix·resampling 명령 또는 결과 PCM 해시가 확보되어야 기존 입력과 대조할 수 있다. 원본 대형 배치의 추가 GPU는 별도이며 현재 장비는 16 GB다. 나머지 프로토콜 보류 2건은 `community-6520c0a48e30b9ed`와 `diarizen-3414ef8e6ea5db27`이다. 대체 참조로 측정한 별도 BLOCKED 행은 `diarizen-0a6d9b456d2f4c17`이다. [공식 카드](https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/main/README.md) · [조건 ID와 지연별 판정](../../PRACTICAL_REPRODUCTION_LEDGER.csv)
+
+PhaseCoder 6M의 네 조건은 RSL dev, RSL test 80개, LOCATA tasks 1+2, LOCATA moving task 3이다. 기존 A/B 결과는 차례로 4.6086°/97.988%, 10.2626°/83.378%, 3.8166°/92.5877%, 5.6724°다. 이 숫자는 원장에 등록된 각 로컬 scorer의 결과다. 별도로 tasks 1+2의 고정 예측에서 출력한 프레임 기준 적중은 64/74, 전체 음성 기준은 64/522다. 전자는 86.49%, 후자는 12.26%, 출력률은 14.18%다. 공개된 선택 규칙만으로 둘 중 하나를 논문의 공식 분모로 승인할 수 없다. Task 3의 9.85°는 이동 단일 화자를 다룬 본문 수치이다. 요청한 recording IDs, mask, 시간 정렬, 무출력·겹침·평균 규칙이 모두 확인된 조건은 0/4다. [고정 예측의 분모](../final-20261206/locata-populations.json) · [공식 배포와 원본 메타데이터](../completion-20261203/phasecoder/release-protocol.json)
+
+| 필요한 자산 | 영향 조건 | 확인한 경로 | 추가 제공이 가능할 때의 최소 조치 |
+|---|---|---|---|
+| SPATEX fixed-4 가중치 | BLOCKED 4 | 저자 저장소·배포표·Hub, 기존 메일 회신, 검증한 7개 평가셋 | `mctatt_logit_mean_fixed4_3090/97.pt`와 설정·SHA |
+| PhaseCoder Small과 scorer | BLOCKED 3, 별도로 6M 4 | 공개 6M 전용 트리·release, 발표·논문, 11월 28일 요청 | Small checkpoint와 해당 recording manifest·frame scorer |
+| Gemma SFT와 adapter/projector, 평가셋 | 별도 24셀 | 같은 저자 요청·공개 트리 | 공식 학습·평가 manifest와 adapter/projector revision |
+| DIHARD II/III, CALLHOME, Ego4D, REPERE, Mixer 6 | BLOCKED 20 | 원 데이터 카탈로그, 현지 라이선스·재고와 등록 ID | 이미 허가받은 원음 볼륨 또는 소속 기관 배포 경로 |
+| LS-EEND Sim1–8 원본 혼합 | BLOCKED 8 | 공개 FS-EEND 트리와 설정 | 8×500개 test mixture lists 및 대응 원음·RTTM |
+| RAMC RTTM/UEM | BLOCKED 1, 프로토콜 2 | 43개 녹음, 두 reference, 저자·변환기 이력 | `G00000000` 처리 규칙과 43회의 참조 |
+| NSF-QA 평가 설정 | BLOCKED 4 | 공개 QA·요약 주석과 등록 실험 | judge 프롬프트·revision, 채널 선택·ROUGE-L 집계 |
+| Dixtral 및 LS-EEND 논문 당시 세션별 산출물 | 수치 초과 3 | native 입력·출력, 발표된 generation 설정, LS-EEND 저자 답변 | Dixtral generation roster, LS-EEND 회의별 posterior/RTTM·wav.scp |
+
+사용자가 추가 제공할 자산은 현재 없다. SPATEX 응답으로 받은 테스트셋은 3,500장면·10,500 WAV이고 PhaseCoder의 요청은 기존 스레드에 있다. 이번 작업에서 외부 메일을 보내거나 유료 자원을 사용하지 않았다. 외부 BLOCKED는 38건 미측정과 2건 대체 자료·집계로 총 40건이다. 두 대체 행은 DiariZen RAMC 2화자와 Dixtral 요약이다. [이력과 최소 요청문](../../research_baseline/AUTHOR_REQUESTS.md) · [접근 경로](../../evidence/ACCESS.md) · [공개 자산 revision](../practical-20261208/public-assets.json)
+
+## 재실행
+
+저장소의 `own/baseline`에서 실행한다. 학습 서비스는 기존 `baseline-practical-gemma.service` 하나가 GPU lease를 관리한다. 저장 이력 검산에는 GPU가 필요하지 않다.
+
+```bash
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_validation_labels.py
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
+taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
+taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03010.pt
+python3 -IB audit/sprint-20261208/gemma_development.py
+```

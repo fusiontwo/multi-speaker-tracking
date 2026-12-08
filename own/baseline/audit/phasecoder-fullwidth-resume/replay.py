@@ -58,12 +58,13 @@ def input_digest(batch):
                 samples=[R.params_digest({k: v[i] for k, v in host.items()}) for i in range(len(host["lab"]))])
 
 
-def validation(fns, esc_val):
+def validation(fns, esc_val, *, label_empty_context=False):
     win = R.Window()
     win.set([11], wait=False)
     sets = {}
     for name, esc in [("clean", None), ("noisy", esc_val)]:
-        batch = R.assemble(np.random.default_rng(25), 4, 4, win, [np.arange(SAMPLES, dtype=np.int16)], esc)
+        batch = R.assemble(np.random.default_rng(25), 4, 4, win, [np.arange(SAMPLES, dtype=np.int16)], esc,
+                           label_empty_context=label_empty_context)
         sets[name] = {4: dict(wave=fns["wave"](R.to_device(batch)), mpe=batch["mpe"],
                               lab=batch["lab"], truth=batch["truth"])}
     return sets, R.params_digest(sets["clean"][4]["wave"])

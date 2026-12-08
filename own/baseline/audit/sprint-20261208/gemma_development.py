@@ -1,0 +1,104 @@
+"""Score saved free generations with fixed speaker slots and the registered paired verdicts."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'recipes/phasecoder_llm_20261202'))
+import pllm_common as common
+
+OUT = HERE.parent / 'final-20261206/gemma'
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def split_members(split):
+    rooms, utterances, speakers = set(), set(), set()
+    with (common.OUT / f'data/specs-{split}.jsonl').open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            rooms.add(tuple(row['room']))
+            for source in row['sources']:
+                utterances.add(source['utt'])
+                speakers.add(source['spk'])
+    return rooms, utterances, speakers
+
+
+def matched(path):
+    tally = Counter()
+    rows = [r for r in read(path)['rows'] if r['split'] == 'val']
+    assert len({r['id'] for r in rows}) == 4
+    for r in rows:
+        assert len(r['generation']) == len(r['answer']) == 2
+        parsed = [common.parse_fields(g['text']) for g in r['generation']]
+        refs = [common.parse_fields(s) for s in r['answer']]
+        tally['pairs'] += 1
+        tally['bearing_fields_changed_on_rotation'] += sum(
+            k in parsed[0] and k in parsed[1] and parsed[0][k] != parsed[1][k]
+            for k in refs[0] if k[0] == 'azimuth_degrees')
+        tally['paired_bearing_fields'] += 2
+        for prediction, ref in zip(parsed, refs, strict=True):
+            assert len(ref) == 6
+            matched_fields = [k for k in ref if k in prediction and prediction[k] == ref[k]]
+            tally['replies'] += 1
+            tally['all_six_exact'] += len(matched_fields) == 6
+            for field, _ in ref:
+                tally[field + '_total'] += 1
+            for field, _ in matched_fields:
+                tally[field + '_exact'] += 1
+    return dict(step=read(path)['step'], source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), **tally)
+
+
+def stages(step):
+    stages = {}
+    for end in (2000, 3500, 5000, 8000, 11000):
+        if end > step:
+            break
+        for prefix in ('tasks-dry', 'tasks'):
+            folder = OUT / f'{prefix}-{end}'
+            rows = [read(f) for f in sorted(folder.glob('T*-*.json'))]
+            if len(rows) != 16:
+                continue
+            tasks = {}
+            for task in ('T1', 'T2', 'T3', 'T4'):
+                panel = [r for r in rows if r['task'] == task]
+                assert len({r['id'] for r in panel}) == 4 and all(r['step'] == end for r in panel)
+                tasks[task] = dict(pairs=len(panel), free_pair_hits=sum(
+                    r['free_pair']['strictly_prefers_own_on_both'] for r in panel),
+                    teacher_pair_hits=sum(r['teacher_correct'] for r in panel),
+                    exact_replies=sum(g['text'].strip() == target.strip() for r in panel
+                                      for g, target in zip(r['generated'], r['reference'], strict=True)),
+                    replies=sum(len(r['generated']) for r in panel))
+            stages[folder.name] = tasks
+    return stages
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--progress', type=Path, default=HERE / 'gemma-progress.json')
+    parser.add_argument('--output', type=Path, default=HERE / 'gemma-development.json')
+    args = parser.parse_args()
+    progress = read(args.progress)
+    step = progress['step']
+    matches = [p for p in sorted((OUT / 'matched-dev').glob('dev-*.json'))
+               if 2000 <= int(p.stem.split('-')[1]) <= step]
+    train, dev = split_members('train'), split_members('val')
+    membership = {}
+    for key, left, right in zip(('room_dimensions', 'utterance_paths', 'speaker_ids'), train, dev, strict=True):
+        membership[key] = dict(train=len(left), development=len(right), intersection=len(left & right))
+    assert all(x['intersection'] == 0 for x in membership.values())
+    out = dict(training_checkpoint=progress['sha256'], through_step=step, split_membership=membership,
+               matched_T1=[matched(p) for p in matches], development_pairs=stages(step))
+    dest = args.output
+    pending = dest.with_suffix('.pending')
+    pending.write_text(json.dumps(out, indent=2) + '\n')
+    pending.replace(dest)
+
+
+if __name__ == '__main__':
+    main()

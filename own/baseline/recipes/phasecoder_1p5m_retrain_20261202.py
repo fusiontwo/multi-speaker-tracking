@@ -829,7 +829,7 @@ class Producer(threading.Thread):
             self.q.put(None)
 
 
-def build_val(fns, esc_val):
+def build_val(fns, esc_val, *, label_empty_context=False):
     """Fixed synthetic validation set: 64 held-out rooms (own seed), 600 dev-clean utterances, ESC-50 fold 5 for the
     noisy variant; 512 examples per microphone count 3-8 (4 chunks of 128); rng seeded by (SEED_VAL, C, variant).
     Rendered once per segment on the GPU; the SHA-256 of the rendered waveforms is logged to show it is stable."""
@@ -847,7 +847,7 @@ def build_val(fns, esc_val):
             rng = np.random.default_rng([SEED_VAL, C, 0 if variant == 'clean' else 1])
             parts = []
             for _ in range(CFG['val_per_mics'] // 128):
-                b = assemble(rng, C, 128, win, pool, esc)
+                b = assemble(rng, C, 128, win, pool, esc, label_empty_context=label_empty_context)
                 parts.append(dict(wave=np.asarray(fns['wave'](to_device(b))), mpe=b['mpe'], lab=b['lab'], truth=b['truth']))
             sets[variant][C] = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
             digest.update(np.ascontiguousarray(sets[variant][C]['wave']).tobytes())
@@ -1015,7 +1015,8 @@ def train_segment(args):
             raise ValueError(f"Parameter digest mismatch for {last['tag']}")
         if 'opt_digest' in last and params_digest(opt_state) != last['opt_digest']:
             raise ValueError(f"Optimizer digest mismatch for {last['tag']}")
-    val_sets, seg['val_wave_sha256'] = build_val(fns, esc_val)
+    val_sets, seg['val_wave_sha256'] = build_val(
+        fns, esc_val, label_empty_context=plan.get('label_empty_context', False))
 
     @jax.jit
     def update(params, opt_state, grads, lr):

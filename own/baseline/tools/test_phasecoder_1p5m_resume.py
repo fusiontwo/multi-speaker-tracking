@@ -86,14 +86,15 @@ def worker(root, run, fault, minutes, cutoff):
         fns['grad_step'] = traced_grad
         return params, fns
 
-    def tiny_validation(fns, esc_val):
+    def tiny_validation(fns, esc_val, *, label_empty_context=False):
         win = R.Window()
         win.set([11], wait=False)
         sets = {}
         for name, esc in [('clean', None), ('noisy', esc_val)]:
             if name == 'noisy' and esc is None:
                 continue
-            b = R.assemble(np.random.default_rng(25), 4, 4, win, [np.arange(48, dtype=np.int16)], esc)
+            b = R.assemble(np.random.default_rng(25), 4, 4, win, [np.arange(48, dtype=np.int16)], esc,
+                           label_empty_context=label_empty_context)
             sets[name] = {4: dict(wave=fns['wave'](R.to_device(b)), mpe=b['mpe'], lab=b['lab'], truth=b['truth'])}
         return sets, R.params_digest(sets['clean'][4]['wave'])
 
@@ -145,6 +146,25 @@ class RestartTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         fixture(self.root)
+
+    def test_validation_labels_silent_contexts_for_every_array(self):
+        bank = self.root / 'ring/shard-000000.npz'
+        pool = [np.zeros(48, dtype=np.int16)]
+        # The waveform of a zero dry context is zero for either renderer.
+        fns = {'wave': lambda batch: batch['spc']}
+        with patch.multiple(R, VALBANK=bank, FRAME=16, LH=3, CTX=18), \
+                patch.dict(R.CFG, val_per_mics=128), patch.object(R, 'val_pool_files', return_value=[]), \
+                patch.object(R, 'load_pool', return_value=pool), patch.object(R, 'to_device', side_effect=lambda b: b):
+            old, old_digest = R.build_val(fns, pool)
+            new, new_digest = R.build_val(fns, pool, label_empty_context=True)
+        self.assertEqual(old_digest, new_digest)
+        for split in ('clean', 'noisy'):
+            for channels in range(3, 9):
+                earlier, fixed = old[split][channels], new[split][channels]
+                self.assertTrue(np.any(earlier['lab'][:, 0] != R.NO_AZ))
+                self.assertTrue(np.all(fixed['lab'] == [R.NO_AZ, R.NO_EL, R.NO_DI]))
+                self.assertTrue(np.isnan(fixed['truth']).all())
+                np.testing.assert_array_equal(earlier['mpe'], fixed['mpe'])
 
     def launch(self, run, code, fault='', minutes=55, cutoff=False):
         cmd = [sys.executable, '-I', '-B', __file__, 'worker', str(self.root), run, fault, str(minutes), str(int(cutoff))]

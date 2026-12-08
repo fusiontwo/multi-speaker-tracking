@@ -1,10 +1,10 @@
-# Requests to the authors (not sent)
+# Author requests and replies
 
-These are the only remaining routes to an official evaluation of SPATEX and PhaseCoder. Every free official source has been
-checked (`evidence/inputs/spatex-phasecoder-free-asset-final-20261128.json`, PROTOCOL.md "SPATEX and PhaseCoder: free official
-material exhausted"). Each request names the exact item and why it is needed. Nothing here has been sent; the user decides.
+On December 8 we checked the existing correspondence against the requests below.
 
-**Status: NOT SENT.** No issue, comment, discussion post or e-mail has been made for any model.
+- On November 28 the PhaseCoder request covered the Small checkpoint, LOCATA and RSL recording IDs, speech masks, overlap handling, temporal alignment, aggregation, Gemma LoRA weights, spatial projector and inference/evaluation code. The searched correspondence contains the outgoing request. An additional item for the same thread is the official SFT manifest with scene, prompt and answer bindings.
+- The November 28 SPATEX request for evaluation data received a December 1 reply identifying all seven evaluation sets. All seven are already verified. The remaining fixed-array request is for `mctatt_logit_mean_fixed4_3090/97.pt`, its SHA-256 and matching configuration. [Verified evaluation archive inventory](../audit/completion-20261203/spatex/author-release.json)
+- The following historical drafts document earlier searches and requests. Their dates matter when interpreting availability.
 
 ## Re-check of public official material (checked 2026-11-29 12:30 KST)
 
@@ -267,8 +267,7 @@ Checked 2026-11-29 12:30 KST: no new official material.
   preprocessing commands, resampling implementation and evaluation protocol.
 
 ### Nemotron 3 Diarization — https://huggingface.co/nvidia/ (model card discussion)
-> For AliMeeting: which microphone feeds the far-field condition, and how is the near-field headset mix built (sum, mean, or
-> per-channel)?
+> For the 20 AliMeeting Near and 160 NOTSOFAR-1 MHM inputs, could you share the manifest and the command used to produce each mono input? We need the included headset channels, alignment, per-channel gains, combining operation, amplitude conversion and resampling. A channel list per meeting plus one preparation script or checksums of the resulting PCM would let us compare our existing predictions at all four latencies.
 
 ## December 7 requests prepared for the authors
 
