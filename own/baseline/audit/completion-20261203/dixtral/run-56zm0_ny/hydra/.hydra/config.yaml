@@ -1,0 +1,133 @@
+experiment: dixtral_qa_ft
+exp_dir: exp
+wandb:
+  project: dixtral_decoding
+model:
+  dixtral_base_model: /home/yereum/speech-official-XyMSS1/models/dixtral
+  dixtral_load_fddt_from: null
+  num_soft_prompts: 0
+  ctc_weight: 0.0
+  reinit_encoder_from: null
+  reinit_from: BUT-FIT/Dixtral_QA
+  fddt_is_diagonal: true
+  fddt_bias_only: false
+  fddt_use_silence: true
+  fddt_use_target: true
+  fddt_use_overlap: true
+  fddt_use_non_target: true
+  apply_fddt_to_n_layers: -1
+  non_target_fddt_value: 0.5
+  fddt_init: suppressive
+  pre_ctc_sub_sample: true
+  additional_self_attention_layer: true
+  dixtral_replace_encoder_from: null
+  skip_reinit: true
+data:
+  use_timestamps: false
+  train_cutsets:
+  - ${oc.env:MANIFEST_DIR}/notsofar1/notsofar1_sdm_train_set_240825.1_train_cutset_120s.jsonl.gz
+  - ${oc.env:MANIFEST_DIR}/notsofar1/notsofar1_sdm_train_set_240825.1_train_cutset_30s.jsonl.gz
+  - ${oc.env:MANIFEST_DIR}/ami/ami-sdm_cutset_train_120s.jsonl.gz
+  - ${oc.env:MANIFEST_DIR}/ami/ami-sdm_cutset_train_30s.jsonl.gz
+  - ${oc.env:MANIFEST_DIR}/librimix/librimix_cutset_libri2mix_train-clean-100_noisy_30s.jsonl.gz
+  dev_cutsets:
+  - /home/yereum/speech-official-XyMSS1/outputs/dixtral-asr-torch210-nsf-primary/group-00060/attempt-001/reference.jsonl.gz
+  eval_cutsets:
+  - /home/yereum/speech-official-XyMSS1/outputs/dixtral-asr-torch210-nsf-primary/group-00060/attempt-001/reference.jsonl.gz
+  dataset_weights:
+  - 3
+  - 1
+  - 3
+  - 1
+  - 1
+  train_text_norm: voxtral
+  dev_text_norm: whisper_nsf
+  eval_text_norm: whisper_nsf
+  global_lang_id: en
+  provide_gt_lang: true
+  load_channel_zero_only: false
+  use_libri: false
+aug:
+  do_augment: true
+  musan_augment_prob: 0.3
+  musan_root: ${oc.env:MUSAN_ROOT}
+  spec_aug_prob: 0.3
+  stno_gaussian_noise_var: 0.2
+  stno_gaussian_noise_prob: 0.75
+  stno_max_segment_length: 50
+  stno_min_segment_length: 5
+  stno_segment_augment_prob: 0.3
+  stno_segment_change_prob: 0.1
+decoding:
+  decoding_ctc_weight: 0.0
+  condition_on_prev: false
+  length_penalty: 1.0
+training:
+  auto_find_batch_size: true
+  bf16: true
+  bf16_full_eval: true
+  use_flash_attention: true
+  use_lora: false
+  train_dixtral: true
+  soft_prompt_custom_init: true
+  decode_only: true
+  use_custom_optimizer: true
+  use_fddt_only_n_epochs: 0
+  use_fddt_only_n_steps: 0
+  remove_timestamps_from_ctc: true
+  fddt_lr_multiplier: 10.0
+  n_last_dec_layers_to_unfreeze: 0
+  prefixes_to_preheat:
+  - additional_self_attention_layer
+  - additional_layer
+  - audio_tower.fddts
+  - audio_tower.initial_fddt
+  - soft_prompt
+  params_to_keep_frozen_keywords:
+  - language_model
+  - audio_tower.conv1
+  - audio_tower.conv2
+  - audio_tower.embed_positions
+  - ctc_lm_head
+  dataloader_num_workers: 1
+  dataloader_prefetch_factor: 1
+  dataloader_pin_memory: false
+  overall_batch_size: null
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 2
+  eval_accumulation_steps: 1
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  max_steps: 25000
+  num_train_epochs: 10
+  early_stopping_patience: -1
+  learning_rate: 6.0e-05
+  warmup_steps: 5000
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  greater_is_better: false
+  ddp_find_unused_parameters: false
+  generation_max_length: 4000
+  generation_num_beams: 1
+  predict_with_generate: true
+  watch_grads: false
+  store_src: false
+  eval_on_start: false
+  eval_strategy: steps
+  save_strategy: steps
+  eval_steps: 1000
+  save_steps: 1000
+  save_total_limit: null
+  load_best_model_at_end: true
+  logging_steps: 5
+  eval_delay: 2
+  metric_for_best_model: eval_notsofar1_sdm_dev_set_240825.1_dev1_cutset_cp_wer
+  train_metrics_list:
+  - cp_wer
+  eval_metrics_list:
+  - cp_wer
+  save_visualizations: false
+  remove_unused_columns: false
+  output_dir: /home/yereum/proj/multi-speaker/own/baseline/audit/completion-20261203/dixtral/run-56zm0_ny/decode
+  run_name: ${experiment}
+  report_to: []

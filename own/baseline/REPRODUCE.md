@@ -207,3 +207,7 @@ AISHELL-4 2화자 B의 최초 추론 명령은 프로젝트 심볼릭 링크를 
 선형 배열에서 실제 방위와 거울 방위를 비교하는 명령은 위와 같은 CPU 환경에서 `.artifacts/env/spatex-train-gpu/bin/python -IB audit/resolution-20261207/spatex_mirror_cues.py`다. 각 장면의 모델 가중치와 파형을 고정하고 두 방향 입력만 교환한다. 두 모델의 CPU FP32 원래 선택을 보존한 GPU AMP 선택과 대조하며, 전체 결과는 64개의 장면별 파일이 모두 검증된 후 `spatex-mirror-cues/complete.json`에 기록한다.
 
 12월 7일 검증의 DiariZen 중간 배열·중단된 시도, Dixtral 입력 캡처, DiCoW 디코더 중간 출력, Nemotron 파일 목록은 원래 호스트에 보관했다. 해당 파일 5,359개(4,410,910,569바이트)의 경로·크기·SHA-256은 [로컬 중간 산출물 원장](audit/resolution-20261207/local-intermediates.tsv)에 있다. 원래 파일이 있는 호스트에서 `python3 -IB audit/resolution-20261207/local_intermediates.py`로 무결성을 검증한다. 배포 가중치와 갱신 중인 optimizer는 모델별 체크포인트 기록에서 별도로 추적한다.
+
+12월 8일 스냅샷에는 위 중간 출력과 과거 실행의 심볼릭 링크도 포함한다. 절대 경로 링크는 원래 호스트의 디렉터리를 가리키며, 다른 설치에서는 manifest의 해시로 대응 파일을 확인한다. Dixtral·DiCoW·Nemotron 진단의 AMI 클립, 음향 특징, 전사 및 구간은 AMI Consortium의 AMI Meeting Corpus에서, NOTSOFAR-1 자료는 Microsoft의 Recorded Meeting Dataset에서 채널 선택·절취·특징 추출·추론으로 생성했다. 두 원자료 모두 CC BY 4.0이다. [AMI 제공자 및 이용 조건](https://groups.inf.ed.ac.uk/ami/corpus/license.shtml) · [Microsoft 데이터 카드](https://huggingface.co/datasets/microsoft/NOTSOFAR) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+DiariZen의 AISHELL-4 중간 배열·활동 구간은 Beijing Shell Shell Technology의 AISHELL-4를 디코딩·재표본화한 뒤 추론한 것이다. 해당 데이터 및 이를 가공한 자료에는 CC BY-SA 4.0을 적용한다. [AISHELL-4 원자료](https://openslr.org/111/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

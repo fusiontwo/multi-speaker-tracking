@@ -5,7 +5,7 @@
 | 모델 | 08:38 Strict PASS | 신규 | 검증 후 Strict PASS | 필수 구성요소 | 이번에 확인한 결과 | 남은 문제 |
 |---|---:|---:|---:|---|---|---|
 | Community-1 | 6/12 | 0 | 6/12 | 완료 | MSDWild 490개 중 실제 분할이 달랐던 259/259개를 VBx 슬롯 처리 교체로 복원. DER 차이 0.569730%p 전부 설명 | 논문 당시 pipeline revision과 RAMC RTTM·UEM |
-| DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM 20회의 전 단계·RTTM·pooled DER 비교 완료 | 역사적 입력의 2·4화자 전체 교차 평가 및 논문 수치 차이 |
+| DiariZen | 10/16 | 0 | 10/16 | 완료 | 역사적 PCM을 재입력해 두 모델의 대표 회의 RTTM 4/4 복원. 4화자 동일 PCM 20회의 전 단계·RTTM·pooled DER 비교 완료 | 논문 당시 PCM 및 AISHELL-4 DER 차이 |
 | DiCoW v3.3 | 16/20 | 0 | 16/20 | 완료 | Plaza에서 decoder 연산 단위와 마지막 창의 실제 유효 길이를 통제해 594토큰·55개 구간 전체 일치. 독립 개발 음성 2개에서 패딩 차이 제거. 양 설치에서 160회의 oracle·estimated 전체 재채점 | 논문 batch 명세와 NOTSOFAR-1 oracle 공차 초과 |
 | Dixtral_QA | 3/10 | 0 | 3/10 | 완료 | 읽기 전용 원본 가중치 복구. 원본 decoder token 47에서 최초 11-token 주기 확인 | 원음 반복과 요약 마이크·QA judge 프로토콜 |
 | Nemotron-3 | 0/32 | 0 | 0/32 | 완료 | AMI SDM 16회의 두 설치 간 화자 활동 차이를 704.19초에서 0.03초로 줄임. NOTSOFAR-1 SC·MHM 8조건에서 두 설치의 원본 배치 실행을 검산 | 논문 DER와 AMI·AliMeeting 최대 묶음의 원본 CUDA 출력 |
@@ -51,6 +51,7 @@ SPATEX 전체 공식 규모의 훈련만 약 326 GPU시간으로 추정했다. P
 - 같은 PCM에서 powerset argmax 차이는 2/22,741,937개 창 내부 프레임(중첩 포함)이었다. 20개 회의 중 embedding 바이트가 같은 회의는 19개, 활성 슬롯의 화자 분할이 같은 회의는 20개였다. 회의별 중간 배열 비교는 각 녹음의 stages.json에 있다. [실행 증빙](audit/diarizen-v2-followup/full-meeting/per-record.tsv)
 - diarizen의 repeatable SoX 20회의 두 설치 DER는 9.939412477943140%와 9.939412477943140%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
 - diarizen-v2의 repeatable SoX 20회의 두 설치 DER는 10.049998346158581%와 10.049998346158581%, 바이트 일치 RTTM은 20/20이었다. [실행 증빙](audit/resolution-20261207/diarizen-repeatable.json)
+- DiariZen 과거 PCM 재주입 후 원래 화자 분할을 복원한 회의 수는 diarizen/A 20/20, diarizen/B 20/20, diarizen-v2/A 20/20, diarizen-v2/B 20/20였다. [실행 증빙](audit/resolution-20261207/diarizen-cross/complete.json)
 - Community-1 MSDWild 화자 분할이 바뀐 259개 녹음 중 clustering 교차 적용 후 8월 판본의 분할이 복원된 녹음은 259개였다. [실행 증빙](audit/resolution-20261207/community-cross/complete.json)
 - SPATEX의 발화·방위·학습량을 맞춘 Adam 3,400에서 같은 방을 쓰면 개발 방향 전환 5/48, quiet-target 0/32였고, 방·RIR을 새로 뽑으면 7/48, 1/32였다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
 - 새 방 학습 분기의 −9/0/+9 dB 개발 장면에서 두 방위가 모두 맞은 수는 각각 0/16, 6/16, 1/16이었다. 음량이 다른 32개 장면 중 31개에서 두 방향 요청 모두 더 큰 화자를 선택했다. [실행 증빙](audit/resolution-20261207/spatex-room-resampling/dev-304.json)
