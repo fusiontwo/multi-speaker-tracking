@@ -19,6 +19,8 @@
 
 실제 로컬 크기는 학습·평가 산출물 80 GiB, 환경 65 GiB, 데이터 44 GiB, staging 21 GiB 정도였다. 모델·데이터·유일한 optimizer·평가 증거를 보존했다. 공용 디스크 여유가 49.59 GB로 줄었을 때 작업 종료 후 보관 중이던 Nemotron CUDA allocator 진단 텐서 5개(6,420,691,876바이트)를 같은 NTFS의 사용자 전용 폴더로 옮겼다. 원래 경로의 링크 5개로 각각 기존 SHA-256 전체를 검산하고 PyTorch에서 3개 텐서·192,566,306개 원소를 열었다. 이전 직후 ext4는 56.01 GB, NTFS 볼륨은 278.07 GB였다. [다섯 파일의 기존·새 경로와 SHA](nemo-captures-move.json) · [이전 코드](move_nemo_captures.py) 보관 파일의 전량 검증 시 파일 캐시 점유를 줄이도록 읽기를 블록 단위로 변경했다. 원래 경로·이동한 복사본·해시를 확인하는 코드는 같은 스크립트에 있다. [검증 코드](move_snapshot.py)
 
+12월 9일 새벽 같은 디스크에서 다른 작업의 쓰기가 계속되어, 종료된 Nemotron 비교 실행의 posterior 52개와 연산 추적 2개를 NTFS로 추가 이동했다. 파일 길이 합계는 9,717,016,882바이트, ext4 할당량은 8,611,774,464바이트였다. 이동 전후 SHA-256 54개가 모두 일치했고 원래 경로에서 PyTorch 텐서 5,268개를 읽었다. 예측 파일 52개에서는 녹음 ID 수도 기존 채점 기록과 일치했다. 이전 중 다른 쓰기를 포함해 ext4 여유는 51.35 GB에서 59.93 GB로 증가했다. [파일별 해시와 기존 채점 근거](nemo-comparison-inventory.json) · [원래 경로 읽기와 디스크 실측](nemo-comparisons-move.json)
+
 | 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
 |---|---|---:|---:|---|
 | Gemma 로컬 SFT | 16:58 기준 2,000 → 4,000 | 2,000 | 5.385 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
@@ -102,6 +104,7 @@ PhaseCoder 6M의 네 조건은 RSL dev, RSL test 80개, LOCATA tasks 1+2, LOCATA
 
 ```bash
 ionice -c3 nice -n 15 python3 -IB audit/sprint-20261208/move_nemo_captures.py
+ionice -c3 nice -n 15 env CUDA_VISIBLE_DEVICES= .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/move_closed_nemo.py move
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB tools/test_phasecoder_1p5m_resume.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_validation_labels.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
