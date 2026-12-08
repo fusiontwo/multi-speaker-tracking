@@ -79,6 +79,16 @@ def write_report(dest, final, progress, development):
         fields = [control['fields'][k] for k in ('azimuth_degrees','elevation_degrees','distance_meters')]
         values = ' | '.join(f"{v['correct']}/{v['expected']}" for v in fields)
         lines.append(f"| {name} | {values} | {control['all_fields_correct']}/{control['n']} |")
+    heldout = final['heldout_tasks']
+    lines += ['', '| 독립 G3 과제 | 물리·질문 쌍 적중 | 원래 출력의 EOT | projector 제거 후 답이 바뀐 수 |',
+              '|---|---:|---:|---:|']
+    for task, row in heldout.items():
+        raw, zero = row['modes']['sft'], row['modes']['zero']
+        lines.append(f"| {task} | {row['g3_hits']}/2 | {raw['terminated']}/2 | {zero['changed_from_native']}/2 |")
+    t4 = heldout['T4']['modes']['sft']
+    lines += ['', f"T4 독립 패널에서 빈 위치에 실제로 `none`을 생성한 응답은 "
+              f"{t4['literal_none']}/{t4['none_reference']}개다. 그중 빈 문자열로 정규화된 비어 있지 않은 "
+              f"응답은 {t4['nonempty_normalized_away']}개다."]
     lines += ['', '[저장한 optimizer와 다음 표본](optimizer.json) · [단계별 개발 평가](development.json) · '
               '[종료 판정과 체크포인트 SHA-256](result.json)']
     pending = dest/'REPORT.pending'
@@ -161,6 +171,13 @@ def main():
                     '2955', '--checkpoint', str(archive), '--output', str(optimizer)], check=True)
     subprocess.run([sys.executable,'-IB',str(HERE/'gemma_development.py'),'--progress',str(optimizer),
                     '--output',str(dest/'development.json')],check=True)
+    independent_python = ROOT/'.artifacts/env/dicow-independent/bin/python'
+    subprocess.run([str(independent_python), '-IB', str(HERE/'verify_gemma_transcripts.py'),
+                    str(dest/'development.json')], check=True)
+    heldout = subprocess.check_output([str(independent_python), '-IB', str(HERE/'gemma_heldout.py'), str(END)])
+    breakdown = json.loads(heldout)
+    assert breakdown['checkpoint'] == final['checkpoint']
+    final['heldout_tasks'] = breakdown['tasks']
     progress = read(optimizer)
     assert progress['step'] == END and progress['sha256'] == final['checkpoint']
     assert sum(progress['task_presentations'].values()) == 8*END and not progress['next_batch']
