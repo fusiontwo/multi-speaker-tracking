@@ -135,7 +135,7 @@ def run():
     np.random.seed(T.SEED)
     torch.manual_seed(T.SEED)
     dev=torch.device('cuda')
-    base,tok,fe,ids=staging.load_backbone(str(actual.SNAP),'cuda',True)
+    base,tok,fe,ids=staging.load_backbone(str(actual.SNAP),'cuda',True,host_comparison_dir=OUT/'audio-host')
     base.model.vision_tower.to('cpu')
     torch.cuda.empty_cache()
     base.eval()
@@ -296,7 +296,7 @@ def run():
             evaluate_t1_controls(data.C,data.seal,val,ck,step,fusion,acoustic,tokens,generate_reply,
                                  {row['id'] for row in roster['val']['T1']})
             opposite_bearings(data.C,data.seal,val,ck,step,acoustic,tokens,generate_reply)
-        if step in (5000,11000):
+        if step in (5000,8000,11000):
             sys.path.insert(0, str(HERE.parent/'sprint-20261208'))
             from gemma_full_development import evaluate as evaluate_full_development
             rng = G._training_rng(dev)

@@ -51,6 +51,10 @@ Adam 6,000의 보관 체크포인트에서 누적 48,000개 표본의 ID와 학�
 
 독립 개발 T4 32문항에서 실제 위치와 질문으로 복원한 정답은 첫 화자 8개, 둘째 화자 18개, 해당 화자 없음 6개다. T4 학습 직전 Adam 5,000의 고정 개발 패널에서 원래 위치의 첫 화자를 요청한 두 응답은 67단어 중 39오류, 둘째 화자를 요청한 두 응답은 56단어 중 46오류였다. 전사를 정확히 생성한 횟수는 각각 1/2·0/2였다. 별도 설치의 채점기로 재검산했다. [질문과 원본 응답 해시](gemma-5000/t4-source-verification.json) · [독립 채점기](verify_gemma_transcripts.py)
 
+Adam 6,248 이후 동결된 음성 인코더의 269개 파라미터 텐서와 108개 버퍼를 CPU에 한 벌 유지한다. 각 forward에서 같은 CUDA 연산을 실행한 뒤 GPU 사본을 해제한다. 기존 worker의 실제 입력에서 전체 음향 출력과 패딩 마스크의 SHA-256이 각각 일치했고 실행 뒤 CPU·CUDA RNG도 일치했다. 기존 방식과 새 방식의 같은 한 입력 처리 시간은 0.292초와 0.101초였다. 매 update의 GPU→CPU 가중치 복사 10.90 GB를 줄였다. 실제 Adam 6,121–6,248과 6,249–6,376에서 128회씩 비교한 평균 학습 시간은 7.252초와 6.480초였다. 과제 구성 34개에서 매 구간 84회 분량으로 가중치를 일치시킨 평균은 7.141초와 6.336초였다. 공유 장비에서 측정한 값이며 답변 길이는 표본마다 다르다. [원본과 비교한 입력·출력 해시](../final-20261206/gemma/audio-host/comparison-0.json) · [실제 update 시간 비교](gemma-audio-timing.json) · [학습 코드](../final-20261206/gemma_audio_host.py)
+
+같은 개발 4장면의 원래 입력과 회전을 합쳐 방위 정답은 Adam 5,000의 12/16에서 6,144의 9/16, 6,272의 7/16으로 낮아졌다. 세 시점 모두 회전하면 두 화자의 방위 응답 8/8이 바뀌었다. 6,272의 극각은 7/16, 거리는 6/16, 여섯 필드 전체 일치는 0/8이었다. [6,272의 자유 생성 원본](../final-20261206/gemma/matched-dev/dev-06272.json)
+
 Adam 5,000의 독립 개발 T2는 정답이 yes인 16개 중 14개, no인 16개 중 15개를 맞혔다. 같은 질문에서 공간 projector 출력을 0으로 두면 각각 13개와 12개였다. 공간 입력이 바꾼 네 답변은 모두 올바른 단일 화자 방위 응답이었다. 거리 질문의 점수는 두 조건이 같았다. 좌표 회전의 두 응답을 함께 비교하는 별도 개발 패널에서 T2는 Adam 3,500의 원래 mono 0/4에서 5,000의 3/4로 올랐다. 잔향 mono에서는 4/4였다. T3의 정상 전사는 원래 mono 8/274, 잔향 mono 24/274 단어 오류였고, T4의 두 회전 답변은 양쪽 모두 0/4였다. [32개 질문과 독립 채점](gemma-5000/full-development.json) · [입력·과제별 회전 대조](gemma-5000/development.json)
 
 Gemma Adam 4,000까지 실제 제시 수는 T1 19,995, T2 2,873, T3 9,132, T4 0이다. 인수 뒤 1,045회에 해당하는 표본은 각각 1,824·2,873·3,663·0개다. 총 32,000개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 4,000을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
@@ -186,6 +190,7 @@ env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-indep
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/gemma_source_exchange.py --check-inputs
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_resume_update.py
 python3 -IB audit/sprint-20261208/gemma_development.py
+python3 -IB audit/sprint-20261208/gemma_audio_timing.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py --t4-sources audit/sprint-20261208/gemma-5000/t4-source-verification.json
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
 ```

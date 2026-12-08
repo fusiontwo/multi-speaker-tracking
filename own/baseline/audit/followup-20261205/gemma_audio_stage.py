@@ -13,7 +13,7 @@ import counterfactual_train as trainer
 
 original_load=trainer.G.load_backbone
 
-def load_backbone(*args,**kwargs):
+def load_backbone(*args,host_comparison_dir=None,**kwargs):
     model,*frontend=original_load(*args,**kwargs)
     tower=model.model.audio_tower
     native=tower.forward
@@ -48,6 +48,9 @@ def load_backbone(*args,**kwargs):
         finally:
             tower.to('cpu')
     tower.forward=staged
+    if host_comparison_dir is not None:
+        from gemma_audio_host import install
+        install(tower,native,staged,device,host_comparison_dir,trainer.actual.REV)
     return model,*frontend
 
 if __name__=='__main__':

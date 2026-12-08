@@ -10,7 +10,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 TRAIN = HERE.parent / 'final-20261206/gemma'
 SPECS = HERE.parents[1] / '.artifacts/outputs/phasecoder-llm-20261202/data/specs-val.jsonl'
-TASKS = {2000: ('T1',), 5000: ('T2',), 11000: ('T1', 'T2', 'T3', 'T4')}
+TASKS = {2000: ('T1',), 5000: ('T2',), 8000: ('T1', 'T4'), 11000: ('T1', 'T2', 'T3', 'T4')}
 MODES = ('native', 'zero_projected')
 LIMIT = 1024
 EOT = 106
@@ -89,7 +89,7 @@ def evaluate(store, step, ck, fusion, acoustic, tokens, generate_reply, seal, sh
                         raise ValueError(f'Saved input or checkpoint changed at {path}')
                 else:
                     original = ck.parent/f't1-controls-{step}'/f'{sid}.json'
-                    prior = read(original) if q['task'] == 'T1' else None
+                    prior = read(original) if q['task'] == 'T1' and original.is_file() else None
                     if prior and prior['predictions'][mode]['ended']:
                         assert (prior['id'], prior['qi'], prior['reference'], prior['checkpoint']) == (
                             sid, qi, q['answer'], digest)

@@ -106,8 +106,9 @@ def verify_t4_sources(summary):
             actual.append(dict(id=r['id'], qa=qi, reference=r['reference'][0], prediction=r['generated'][0]['text']))
         assert classify(actual) == results['original_dry_development']
     else:
-        assert results['step'] == 11000
-        folder = TRAIN / 'full-development-11000'
+        step = results['step']
+        assert step in (8000, 11000)
+        folder = TRAIN / f'full-development-{step}'
         for mode, group in results['modes'].items():
             rows = [json.loads(p.read_bytes()) for p in folder.glob(f'*-{mode}.json')]
             actual = [r for r in rows if r['task'] == 'T4']

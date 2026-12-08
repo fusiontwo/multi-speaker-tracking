@@ -189,7 +189,7 @@ def verify_stage(step, dest):
         if len(paths) != 16:
             return False
         assert all(read(p)['step'] == step for p in paths)
-    if step == 5000 and not (TRAIN/f'full-development-{step}/complete.json').is_file():
+    if not (TRAIN/f'full-development-{step}/complete.json').is_file():
         return False
     if step == 8000 and not (TRAIN/f'source-exchange-{step}/complete.json').is_file():
         return False
@@ -207,9 +207,8 @@ def verify_stage(step, dest):
     assert info['step'] == dev['through_step'] == step and info['sha256'] == dev['training_checkpoint']
     assert sum(info['task_presentations'].values()) == step*8
     assert set(dev['development_pairs'][panels[0].name]) == {'T1','T2','T3','T4'}
-    if step == 5000:
-        verify_full_development(step, dest, info['sha256'])
-    else:
+    verify_full_development(step, dest, info['sha256'])
+    if step == 8000:
         verify_exchange(step, dest, info['sha256'])
     return True
 
@@ -227,8 +226,8 @@ def verify_full_development(step, dest, checkpoint):
     subprocess.run([sys.executable, '-IB', str(HERE/'gemma_full_development.py'), str(step),
                     '--output', str(path)], check=True)
     receipt = read(path)
-    assert receipt['checkpoint'] == checkpoint and receipt['questions'] == (32 if step == 5000 else 128)
-    if step == END:
+    assert receipt['checkpoint'] == checkpoint and receipt['questions'] == {5000:32, 8000:64, END:128}[step]
+    if 'T4' in receipt['modes']['native']['tasks']:
         independent = ROOT/'.artifacts/env/dicow-independent/bin/python'
         subprocess.run([str(independent), '-IB', str(HERE/'verify_gemma_transcripts.py'), '--t4-sources', str(path)],
                        check=True)
@@ -241,10 +240,9 @@ def publish_stages():
         while not verify_stage(step,dest):
             time.sleep(60)
         files = [dest/'optimizer.json',dest/'development.json']
-        if step == 5000:
-            files.append(dest/'full-development.json')
-            files.extend(sorted((TRAIN/f'full-development-{step}').glob('*.json')))
-        else:
+        files.append(dest/'full-development.json')
+        files.extend(sorted((TRAIN/f'full-development-{step}').glob('*.json')))
+        if step == 8000:
             files.append(dest/'source-exchange.json')
             files.extend(sorted((TRAIN/f'source-exchange-{step}').glob('*.json')))
         for prefix in ('tasks-dry','tasks'):
