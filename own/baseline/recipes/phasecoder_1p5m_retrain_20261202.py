@@ -688,7 +688,8 @@ def make_fns(graphdef, rest, hp, utils, loss_w=None):
     def features(batch):
         return utils.get_mag_phase_features(mix(batch), hparams=hp)
 
-    return dict(grad_step=grad_step, eval_wave=eval_wave, features=features, render=jax.jit(render), wave=jax.jit(mix))
+    return dict(grad_step=grad_step, eval_wave=eval_wave, features=features, losses_x=losses_x,
+                render=jax.jit(render), wave=jax.jit(mix))
 
 
 def tree_save(path, tree):
