@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import wave
+import zlib
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -85,6 +86,76 @@ def ali_inputs(retain):
         yield path.name, retained
 
 
+def ava_inputs(retain):
+    source = ART/'data/ava-avd'
+    proof = json.loads((ROOT/'evidence/inputs/ava-avd-benchmark-excerpts.json').read_bytes())
+    manifest = source/'benchmark-excerpts/manifest.json'
+    assert digest(manifest) == proof['manifest_sha256']
+    clips = json.loads(manifest.read_bytes())
+    assert len(clips) == 54 and len(proof['source_videos']) == 18
+    for name, meta in sorted(proof['source_videos'].items()):
+        path = source/'videos-original'/name
+        excerpts = sorted((r for r in clips if Path(r['source_url']).name == name), key=lambda r: r['offset'])
+        assert [r['offset'] for r in excerpts] == [900, 1200, 1500]
+        assert all(r['source_sha256'] == meta['sha256'] and r['source_bytes'] == meta['bytes'] and
+                   r['source_etag'].strip('"') == meta['etag_in_download_log'] for r in excerpts)
+        retained = retain(path, meta['sha256'], meta['bytes'])
+        # Container timestamps can change the sample count at a short cut.
+        # Run the registered 300-second cut and compare its complete PCM.
+        first = excerpts[0]
+        command = ['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path), '-ss', str(first['offset']),
+                   '-t', '300', '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', 'pipe:1']
+        with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
+            pcm = hashlib.file_digest(decoder.stdout, 'sha256').hexdigest()
+            if decoder.wait():
+                raise RuntimeError(f'Excerpt decoding failed for {name}')
+        assert pcm == first['pcm_sha256']
+        retained['loader'] = dict(excerpt=first['uid'], frames=first['frames'], pcm_sha256=pcm)
+        yield name, retained
+
+
+def locata_inputs(retain):
+    import soundfile as sf
+    source = ART/'outputs/phasecoder-research-20261130'
+    fetched = json.loads((source/'fetched.json').read_bytes())
+    inventory = json.loads((source/'inventory.json').read_bytes())
+    assert fetched['url'] == inventory['url'] == 'https://zenodo.org/records/3630471/files/eval.zip'
+    members = {r['name']: r for r in inventory['members']}
+    assert len(members) == len(fetched['files']) == 140
+    assert set(members) == {r['name'] for r in fetched['files']}
+    for row in fetched['files']:
+        relative = Path(row['name'])
+        assert len(relative.parts) == 5 and relative.parts[0] == 'eval' and relative.parts[3] == 'benchmark2'
+        path = source/'locata-eval-holdout'/relative
+        entry = members[row['name']]
+        assert (row['bytes'], row['crc32']) == (entry['size'], entry['crc32'])
+        retained = retain(path, row['sha256'], row['bytes'], '-'.join(relative.parts))
+        checksum = 0
+        with path.open('rb') as stream:
+            while block := stream.read(4 << 20):
+                checksum = zlib.crc32(block, checksum)
+                os.posix_fadvise(stream.fileno(), stream.tell()-len(block), len(block), os.POSIX_FADV_DONTNEED)
+        assert f'{checksum:08x}' == entry['crc32']
+        if path.suffix == '.wav':
+            with sf.SoundFile(path) as wav:
+                assert wav.channels == 12 and wav.samplerate == 48000 and len(wav) > 0
+                wav.seek(len(wav)-1)
+                assert wav.read(1, always_2d=True).shape == (1, 12)
+                loader = dict(channels=wav.channels, rate=wav.samplerate, frames=len(wav))
+        else:
+            assert path.suffix == '.txt'
+            with path.open() as stream:
+                columns = next(stream).split()
+                assert columns[0] in ('year', 'VAD') and len(next(stream).split()) == len(columns)
+                loader = dict(columns=columns)
+        retained['loader'] = dict(crc32=entry['crc32'], **loader)
+        yield row['name'], retained
+
+
+INPUTS = {'granite': granite_inputs, 'alimeeting-far': ali_inputs, 'ava-videos': ava_inputs,
+          'locata-research': locata_inputs}
+
+
 def run(kind, move):
     dest = MOUNT/f'baseline-{kind}-20261209'
     if move:
@@ -93,8 +164,10 @@ def run(kind, move):
             raise RuntimeError('Expected writable archive volume')
         private_directory(dest)
     before = shutil.disk_usage(ART).free
-    def retain(path, expected, size):
-        target = dest/path.name
+    def retain(path, expected, size, archive_name=None):
+        name = archive_name or path.name
+        assert name == Path(name).name
+        target = dest/name
         if move:
             assert move_closed_file(path, target, expected) == size
             assert path.samefile(target)
@@ -102,8 +175,7 @@ def run(kind, move):
             assert path.stat().st_size == size and digest(path) == expected
         return dict(source=str(path), destination=str(target), bytes=size, sha256=expected)
 
-    inputs = granite_inputs if kind == 'granite' else ali_inputs
-    items = dict(inputs(retain))
+    items = dict(INPUTS[kind](retain))
     total = sum(i['bytes'] for i in items.values())
     if move:
         receipt = HERE/f'{kind}-move.json'
@@ -117,7 +189,7 @@ def run(kind, move):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=('granite','alimeeting-far'))
+    parser.add_argument('kind', choices=INPUTS)
     parser.add_argument('action', choices=('inventory','move'))
     args = parser.parse_args()
     with (ART/f'.closed-{args.kind}-transfer.lock').open('a') as lock:
