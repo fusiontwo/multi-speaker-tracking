@@ -69,6 +69,13 @@ def write_report(dest, final, progress, development):
         native = full['modes']['native']['tasks'][task]
         zero = full['modes']['zero_projected']['tasks'][task]
         lines.append(f"| {task} | {native['ended']}/32 | {zero['ended']}/32 | {full['changed'][task]}/32 |")
+    exchanged = read(dest/'source-exchange.json')['tasks']
+    lines += ['', '| 화자 위치 교환 | 두 조건에서 각각 올바른 목표를 선호한 질문 | 두 답변의 텍스트가 달라진 질문 |',
+              '|---|---:|---:|']
+    for task in tasks:
+        result = exchanged[task]
+        lines.append(f"| {task} | {result['paired_hits']}/{result['cases']} | {result['text_changed']}/{result['cases']} |")
+    lines += ['', '[동일한 배열·방·모노 발화에서 화자 위치만 교환한 결과](source-exchange.json)']
     lines += ['', '[개발 128문항의 과제별 점수, 화자별 위치 정확도 및 전사 오류](full-development.json)']
     lines += ['', f"등록 G3는 {sum(final['g3_hits'].values())}/8이다. "
               f"공식 평가 {final['official_cells']}/24, 별도 로컬 평가 {len(final['local_cells'])}/24.",
@@ -106,7 +113,8 @@ def write_report(dest, final, progress, development):
 
 def publish_result(dest):
     """Publish the optimizer record, evaluation receipts and their source JSON on the approved branch."""
-    files = [dest/n for n in ('REPORT.md','result.json','optimizer.json','development.json','full-development.json')]
+    files = [dest/n for n in ('REPORT.md','result.json','optimizer.json','development.json','full-development.json','source-exchange.json')]
+    files.extend(sorted((TRAIN/f'source-exchange-{END}').glob('*.json')))
     files.extend(sorted((TRAIN/f'full-development-{END}').glob('*.json')))
     files.extend(TRAIN/n for n in ('commits.jsonl','timing.jsonl'))
     for step in (3500,5000,8000,END):
@@ -163,6 +171,8 @@ def verify_stage(step, dest):
         assert all(read(p)['step'] == step for p in paths)
     if step == 5000 and not (TRAIN/f'full-development-{step}/complete.json').is_file():
         return False
+    if step == 8000 and not (TRAIN/f'source-exchange-{step}/complete.json').is_file():
+        return False
     archive = TRAIN/'checkpoints'/f't1-first-{step:05d}.pt'
     dest.mkdir(exist_ok=True, parents=True)
     optimizer, development = dest/'optimizer.json', dest/'development.json'
@@ -179,7 +189,17 @@ def verify_stage(step, dest):
     assert set(dev['development_pairs'][panels[0].name]) == {'T1','T2','T3','T4'}
     if step == 5000:
         verify_full_development(step, dest, info['sha256'])
+    else:
+        verify_exchange(step, dest, info['sha256'])
     return True
+
+
+def verify_exchange(step, dest, checkpoint):
+    path = dest/'source-exchange.json'
+    subprocess.run([sys.executable, '-IB', str(HERE/'gemma_source_exchange.py'), '--verify', str(step),
+                    '--output', str(path)], check=True)
+    assert read(path)['checkpoint'] == checkpoint
+    return sha(path)
 
 
 def verify_full_development(step, dest, checkpoint):
@@ -200,6 +220,9 @@ def publish_stages():
         if step == 5000:
             files.append(dest/'full-development.json')
             files.extend(sorted((TRAIN/f'full-development-{step}').glob('*.json')))
+        else:
+            files.append(dest/'source-exchange.json')
+            files.extend(sorted((TRAIN/f'source-exchange-{step}').glob('*.json')))
         for prefix in ('tasks-dry','tasks'):
             files.extend(sorted((TRAIN/f'{prefix}-{step}').glob('T[1-4]-val-*.json')))
         publish_files(files,f'Verify Gemma Adam {step} curriculum draws and independent development generations')
@@ -245,6 +268,7 @@ def main():
     assert progress['step'] == END and progress['sha256'] == final['checkpoint']
     assert sum(progress['task_presentations'].values()) == 8*END and not progress['next_batch']
     final['full_development_sha256'] = verify_full_development(END, dest, final['checkpoint'])
+    final['source_exchange_sha256'] = verify_exchange(END, dest, final['checkpoint'])
     development = read(dest/'development.json')
     assert len(development['development_pairs']) == 10
     final['local_cells'] = []

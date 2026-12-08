@@ -305,6 +305,14 @@ def run():
                                           data.seal, lambda: stop)
             finally:
                 G._restore_training_rng(rng, dev)
+        if step in (8000,11000):
+            sys.path.insert(0, str(HERE.parent/'sprint-20261208'))
+            from gemma_source_exchange import evaluate as evaluate_exchange
+            rng = G._training_rng(dev)
+            try:
+                evaluate_exchange(val, step, ck, acoustic, tokens, generate_reply, data.seal, lambda: stop)
+            finally:
+                G._restore_training_rng(rng, dev)
         if step in (2000,11000):
             from paired_g3_eval import score_checkpoint
             immutable = OUT/'checkpoints'/f't1-first-{step:05d}.pt'

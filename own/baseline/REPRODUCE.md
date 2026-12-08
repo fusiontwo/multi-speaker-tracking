@@ -45,6 +45,13 @@ for script in spatex_gate spatex_residual; do
 done
 ```
 
+Gemma의 개발 화자 위치 교환 입력은 아래 명령으로 준비한다. 기존 두 발화와 마이크를 고정하고 방 안의 소스 위치를 바꿔 양쪽 파형을 다시 합성한다. 8,000·11,000에서 기존 GPU 학습기가 같은 질문으로 두 입력을 평가한다. 두 번째 명령은 각 답변이 자기 위치나 전사에 더 가까운지 재채점한다. [대상과 고정 조건](audit/sprint-20261208/interventions.md)
+
+```bash
+taskset -c 6,7 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PRA_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/gemma_source_exchange.py
+python3 -IB audit/sprint-20261208/gemma_source_exchange.py --verify 11000 --output /tmp/gemma-source-exchange-11000.json
+```
+
 SPATEX fixed-4의 실제 CPU 8-rank 비교는 아래 첫 명령으로 실행한다. 같은 입력의 16회 훈련 호출과 중단 전후 24회 훈련·개발 호출을 검증한다. 두 번째 명령은 Adam 750의 기존 optimizer에서 시작하며, 두 분기의 매 update를 별도 저장해 재개한다. 두 명령은 순서대로 실행한다. [검증 결과](audit/sprint-20261208/spatex-replica-resume.json) · [개발 패널과 사전 설정](audit/sprint-20261208/interventions.md)
 
 ```bash
