@@ -9,6 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'recipes/phasecoder_llm_20261202'))
 import pllm_common as common
+import pllm_score_independent as independent
 
 OUT = HERE.parent / 'final-20261206/gemma'
 
@@ -54,6 +55,31 @@ def matched(path):
     return dict(step=read(path)['step'], source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), **tally)
 
 
+def transcription(task, panel):
+    """Keep chronological speaker slots; absent text contributes all reference deletions."""
+    errors = words = empty_targets = empty_exact = ended = 0
+    for row in panel:
+        for reply, ref in zip(row['generated'], row['reference'], strict=True):
+            ended += reply['ended']
+            if task == 'T3':
+                expected = common.parse_fields(ref)
+                predicted = common.parse_fields(reply['text'])
+                fields = [('transcript', n) for n in (1, 2)]
+                pairs = [(expected[k], predicted.get(k)) for k in fields]
+            else:
+                pairs = [(independent.t4_hyp(ref), independent.t4_hyp(reply['text']))]
+                if ref.strip() == 'none':
+                    empty_targets += 1
+                    empty_exact += reply['text'].strip() == 'none'
+            for target, hypothesis in pairs:
+                ref_words = independent.normalise(target)
+                hyp_words = independent.normalise(hypothesis) if isinstance(hypothesis, str) else []
+                words += len(ref_words)
+                errors += independent.edit_distance(ref_words, hyp_words)
+    return dict(word_errors=errors, reference_words=words, completed_replies=ended,
+                **(dict(none_expected=empty_targets, none_exact=empty_exact) if task == 'T4' else {}))
+
+
 def stages(step):
     stages = {}
     for end in (2000, 3500, 5000, 8000, 11000):
@@ -74,6 +100,8 @@ def stages(step):
                     exact_replies=sum(g['text'].strip() == target.strip() for r in panel
                                       for g, target in zip(r['generated'], r['reference'], strict=True)),
                     replies=sum(len(r['generated']) for r in panel))
+                if task in ('T3', 'T4'):
+                    tasks[task]['transcription'] = transcription(task, panel)
             stages[folder.name] = tasks
     return stages
 

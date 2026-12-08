@@ -64,6 +64,16 @@ def write_report(dest, final, progress, development):
                      f"{final['g3_hits'][task]}/2 | {dev['free_pair_hits']}/{dev['pairs']} |")
     lines += ['', f"등록 G3는 {sum(final['g3_hits'].values())}/8이다. "
               f"공식 평가 {final['official_cells']}/24, 별도 로컬 평가 {len(final['local_cells'])}/24.",
+              '', '| 개발 입력 | 과제 | 전사 단어 오류 / 참조 단어 | 종료 토큰까지 생성 |',
+              '|---|---|---:|---:|']
+    for panel, name in [('tasks-dry-11000','원래 mono'), ('tasks-11000','잔향 mono')]:
+        for task in ('T3', 'T4'):
+            row = development['development_pairs'][panel][task]
+            score = row['transcription']
+            lines.append(f"| {name} | {task} | {score['word_errors']}/{score['reference_words']} | "
+                         f"{score['completed_replies']}/{row['replies']} |")
+    lines += ['', 'T3 전사는 먼저 들린 화자와 다음 화자를 각 위치 슬롯에 맞춰 채점했다. '
+              'T4 전사는 요청된 화자와 비교했다. 모든 개발 응답의 삽입·삭제·치환을 포함한다.',
               '', '| 32장면 T1 | 방위 | 고도 | 거리 | 두 화자 6필드 모두 일치 |', '|---|---:|---:|---:|---:|']
     for name, control in final['controls'].items():
         fields = [control['fields'][k] for k in ('azimuth_degrees','elevation_degrees','distance_meters')]
