@@ -21,18 +21,18 @@
 
 | 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
 |---|---|---:|---:|---|
-| Gemma 로컬 SFT | 16:58 기준 2,000 → 3,200 | 1,200 | 3.482 GPU 점유 시간(h), 저장·평가·대기 제외 | Adam 3,200에서 T1 방위 11/16, 고도 10/16, 거리 6/16, 두 화자 6필드 일치 1/8 |
-| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 3,200 | 245 | 0.736 h | 같은 개발 장면 네 개에서 공간 입력 회전 시 방위 필드 8/8 변경 |
+| Gemma 로컬 SFT | 16:58 기준 2,000 → 3,508 | 1,508 | 4.397 GPU-h, 저장·평가·대기 제외 | Adam 3,500의 독립 4장면 T3 전사 6/274 및 14/274 단어 오류, 원래·잔향 mono |
+| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 3,508 | 553 | 1.651 GPU-h | 동일한 개발 장면 T1의 회전 시 방위 8/8 변경, 두 화자 여섯 위치 필드 전체 일치 0/8 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
 | PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
 
-Gemma Adam 3,200까지 실제 제시 수는 T1 18,730, T2 0, T3 6,870, T4 0이다. 인수 뒤 245회에 해당하는 T1·T3는 각각 559개·1,401개다. 총 25,600개이며 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 학습률, RNG 4종과 2,000까지의 이력을 확인했다. 2,000과 3,200 가중치의 SHA 및 실제 update 구간의 측정 시간이 남아 있다. [체크포인트와 표본 검산](gemma-progress.json)
+Gemma Adam 3,508까지 실제 제시 수는 T1 19,438, T2 38, T3 8,588, T4 0이다. 인수 뒤 553회에 해당하는 표본은 각각 1,267·38·3,119·0개다. 총 28,064개의 표본 순서, 다음 8개 표본 ID, 490개 LoRA 텐서, projector 4개, Adam 상태 434개, 스케줄 학습률과 RNG 4종을 검산했다. 16:58 기준 2,000, 중간 3,500, 최신 검산 3,508을 별도 보관했다. [체크포인트 SHA-256과 표본 검산](gemma-progress.json)
 
-학습·개발의 발화 경로는 각각 7,261개·223개, 화자 ID는 251명·39명, 방 크기 조합은 5,400개·128개이며 각 교집합은 0이다. 고정된 4개 T1 개발 장면의 동일한 dry mono·원래/회전 공간 입력에서 Adam 2,000의 방위·고도·거리는 13/16·7/16·5/16이었다. Adam 2,944에서 12/16·11/16·7/16이었다. Adam 3,200에서는 11/16·10/16·6/16, 여섯 위치 필드 전체 일치는 1/8이다. 공간 입력의 효과와 거리 오류가 함께 남아 있다. 더 큰 32장면에서 실제 projector 제거를 검증한 시점은 Adam 2,000으로, 방위는 42/64에서 2/64로 내려갔다. [개발 답변과 필드 집계](gemma-development.json) · [32장면 제거 대조](../final-20261206/gemma/t1-controls-2000/summary.json)
+학습·개발의 발화 경로는 각각 7,261개·223개, 화자 ID는 251명·39명, 방 크기 조합은 5,400개·128개이며 각 교집합은 0이다. 고정된 4개 T1 개발 장면의 동일한 dry mono·원래/회전 공간 입력에서 Adam 2,000의 방위·고도·거리는 13/16·7/16·5/16이었다. Adam 2,944에서 12/16·11/16·7/16이었다. Adam 3,200에서는 11/16·10/16·6/16, 여섯 위치 필드 전체 일치는 1/8이다. Adam 3,500에서는 방위 11/16, 고도 9/16, 거리 4/16, 여섯 필드 전체 0/8이었다. 더 큰 32장면에서 실제 projector 제거를 검증한 시점은 Adam 2,000으로, 방위는 42/64에서 2/64로 내려갔다. [개발 답변과 필드 집계](gemma-development.json) · [32장면 제거 대조](../final-20261206/gemma/t1-controls-2000/summary.json)
 
-T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501부터, T4는 5,001부터 sampler에 들어간다. 각 단계 끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
+T1은 두 화자 위치, T2는 조건 질의, T3는 위치와 화자별 전사, T4는 지시된 대상 전사다. 단위는 방위각 0–350°, 극각 0–180°, 출력 거리 코드는 데시미터다. 원래 188개 공간 토큰과 188개 음향 토큰, 정답과 EOT 부분의 loss를 사용한다. T2는 3,501에서 실제로 시작됐다. T4의 첫 예정 update는 5,001이다. 각 단계 끝에 T1–T4의 dry mono와 잔향 입력 자유 생성을 측정한다. 마지막으로 확인된 등록 G3는 2,000의 3/8이고 공식 metric cell은 0/24다. [입력 및 loss 검사](../practical-20261208/gemma-tasks.json) · [학습과 평가 코드](../final-20261206/gemma.py)
 
-T3의 등록 공간 쌍 판정은 화자별 방위각을 사용한다. 전사 품질은 시간 순서로 고정한 두 화자의 단어 삽입·삭제·치환으로 별도 검산했다. Adam 2,000의 원래 mono에서 T3는 299오류/274참조단어, T4는 170/183이었다. 잔향 mono에서는 각각 353/274와 158/183이었다. 아래 단계별 JSON에는 모든 개발 답변과 종료 토큰 도달 수도 반영한다. [개발 점수](gemma-development.json) · [기존 G3 쌍 정의](../completion-20261203/gemma/paired_verdict.py)
+T3의 등록 공간 쌍 판정은 화자별 방위각을 사용한다. 전사 품질은 시간 순서로 고정한 두 화자의 단어 삽입·삭제·치환으로 별도 검산했다. Adam 2,000의 원래 mono에서 T3는 299오류/274참조단어, T4는 170/183이었다. 잔향 mono에서는 각각 353/274와 158/183이었다. Adam 3,500에서 같은 개발 답변을 다시 채점하니 T3는 6/274·14/274로 개선됐다. T4는 169/183·163/183이었다. 화자 두 명의 발화를 각 시간 슬롯에 고정해 채점했고 별도 파서와 RapidFuzz가 네 패널의 오류 수와 분모를 모두 재현했다. 3,500의 자유 생성 공간 쌍 적중(T1·T2·T3·T4)은 원래 mono 4·0·4·0, 잔향 mono 4·0·4·1로 과제당 4쌍이다. [개발 점수](gemma-development.json) · [독립 전사 검산](verify_gemma_transcripts.py) · [기존 G3 쌍 정의](../completion-20261203/gemma/paired_verdict.py)
 
 기존 GPU 학습 서비스가 11,000과 G3 결과를 쓴 뒤, CPU에서 최종 optimizer와 다음 표본, 다섯 단계의 실제 자유 생성 답변, 제거·회전 대조, G3 통과 시 기존 로컬 24셀을 검산한다. 결과는 `audit/sprint-20261208/gemma-terminal/REPORT.md`와 `result.json`에 기록한다. `baseline-sprint-gemma-evidence.service`는 이 파일, 단계별 개발 생성 답변, 최종 G3의 원본 JSON과 학습 원장을 지정된 원격 브랜치에 게시한다. CPU 수집기는 2,000의 실제 checkpoint와 G3를 읽어 검증했다. [최종 검산 코드](finalize_gemma.py)
 
@@ -49,7 +49,7 @@ T3의 등록 공간 쌍 판정은 화자별 방위각을 사용한다. 전사 �
 
 Small은 공개 6M과 같은 256점 STFT, hop 128, 33프레임의 마이크별 magnitude·phase, 중심 좌표로부터의 256차원 MPE, 세 분류 head를 쓴다. 별도 마이크 쌍 인덱스나 IPD 부호 변환이 없다. 채널 수별 배치를 사용한다. 6M의 Transformer는 5블록·4헤드, Small은 2블록·2헤드이고 임베딩·FF 폭은 256이다. 공개 repeat 순서와 frame-major patch의 마이크 순서가 4채널에서 132개 중 96개 다르다. 실제 tile 정렬 분기도 기존 G4에 실패했다. 거리·고도·방위 head의 출력 순서와 학습 라벨 순서는 loss에서 명시적으로 맞춘다. 논문의 13종 벽 재질과 150만 RIR에 비해 로컬 룸은 단일 방별 흡음 계수와 축소된 RIR 뱅크를 사용했다. 배치 512에서 측정된 464.32/340.13 step/min를 670k/30k에 외삽한 값은 25.52 GPU-h이고 전체 RIR 생성 시간은 별도다. 공식 진척은 0/700,000이다. 로컬 코드는 방위·고도·거리 교차엔트로피에 1·1·0.5를 곱한다. AdamW와 warmup 2,000, clean 최고 학습률 1e-4, distractor 최고 학습률 1e-5를 사용한다. 단축 실행에선 clean·distractor의 cosine 기간도 단축했고 논문 미기재 AdamW 세부값에는 로컬 기본값을 적용했다. [발표 논문](https://proceedings.mlr.press/v306/dementyev26a.html) · [코드](../../recipes/phasecoder_1p5m_retrain_20261202.py) · [마이크 순서 검사](../completion-20261203/phasecoder/geometry_regression.py) · [독립 G4](../final-20261206/phase/registered-gate4/)
 
-로컬 RIR 생성기 3개 프로세스가 완료한 414개 shard에는 26,496개 방의 52,992개 다채널 소스 응답이 있다. 생성 작업의 실측 경과시간은 9,058.8초였다. 같은 속도·직렬화 형식으로 논문의 150만 개를 준비하면 생성 약 71.23시간, 전체 동시 보관 약 241.15 GB가 필요하다. 스트리밍하면 동시 보관량이 줄고 GPU 연산과 RIR 생성을 겹칠 수 있다. 4,646개 방에는 image-source order 상한이 적용됐다. 저자의 13종 벽 재질 분포와 실제 생성 시간은 미확인이다. [기존 shard와 시간 기록 대조](phase-rir-cost.json) · [산출 코드](phase_rir_cost.py)
+로컬 RIR 생성기 3개 프로세스가 완료한 414개 shard에는 26,496개 방의 52,992개 다채널 소스 응답이 있다. 생성 작업의 실측 경과시간은 9,058.8초였다. 같은 속도·직렬화 형식으로 논문의 150만 개를 준비하면 생성 약 71.23시간, 전체 동시 보관 약 241.15 GB가 필요하다. 스트리밍하면 동시 보관량이 줄고 GPU 연산과 RIR 생성을 겹칠 수 있다. 4,646개 방에는 image-source order 상한이 적용됐다. 논문은 400만 개의 250 ms 음성 조각을 기술한다. 로컬 학습기는 update별 난수로 RIR·발화·시작점을 다시 뽑으므로 같은 크기의 고정된 음성 목록을 재생하지 않는다. 저자의 실제 음성 목록과 13종 벽 재질 분포는 미확인이다. [기존 shard와 시간 기록 대조](phase-rir-cost.json) · [산출 코드](phase_rir_cost.py)
 
 정상 Small 98,656은 알려진 배열·직접파에서 Acc@10 92.97%, 새 회전각에서 83.01%였다. 임의 배열의 직접파부터 낮은 성능이 관측되고 잔향에서도 지속된다. 이번 개발방 패널에서는 방 파형을 가상 정사각형으로 보간해도 두 seed에 걸친 개선이 없었다. 별도의 48k 붕괴 분기에서 원시 phase의 방향쌍 RMS 차이는 2.402, 입력 projection은 1.757, 두 블록 후 class token은 0.01850과 0.000175, logits은 0.000118이었다. 그 분기의 마지막 표현을 독립 화자에서 선형 판독한 Acc@10도 임의 배열에서 5.63%였다. 98,656/122,656 가중치 간 Transformer 이식에서도 임의 배열 적중률은 7.03%에 머물렀다. 방향 정보 약화는 확인되지만 이를 일으킨 단일 구현 결함이나 충분한 공식 훈련량은 아직 특정할 수 없다. [분기별 층간 추적](../completion-20261203/phasecoder/trace.json) · [화자 분리 probe](../completion-20261203/phasecoder/readout/frozen-probe.json) · [정상·붕괴 가중치 이식](../resolution-20261207/phase-graft.json)
 
@@ -89,6 +89,7 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_interpolation.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_small_evaluator.py
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/staging/shm-relocated/dixtral-torch210-1000/venv/bin/python -IB audit/sprint-20261208/dixtral_frontend.py
-taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03200.pt
+taskset -c 2,3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_progress.py 2955 --checkpoint audit/final-20261206/gemma/checkpoints/t1-first-03508.pt
 python3 -IB audit/sprint-20261208/gemma_development.py
+.artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
 ```
