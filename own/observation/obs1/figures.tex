@@ -1,0 +1,22 @@
+% Requires graphicx and cleveref. Add this folder to your graphics search path.
+% Suggested manuscript text:
+% In \Cref{fig:a1-seat-signatures}~(a) and (b), the median similarity to the
+% closest-matching other seat falls from 0.88 to 0.19 across bands.
+% Individual ranking selected neighboring seats in 1,729 of 1,791 windows.
+% Joint fitting recovered more separated pairs in \Cref{fig:a1-overlap-retrieval}~(a).
+% Its exact-pair accuracy fell from 90.7\% below 3 dB to 9.1\% at or above
+% 24 dB in \Cref{fig:a1-overlap-retrieval}~(b).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{a1-seat-signatures.pdf}
+  \caption{Seat signatures from isolated calibration sweeps recorded before and after the 45-minute ICSI Bmr031 replay. Each cell gives the mean squared magnitude of the inner product between unit-norm, 16-microphone spatial signatures across frequencies in the indicated band. Diagonal cells compare the same seat. In the higher band, the matching seat stands out more clearly from its neighbors.}
+  \label{fig:a1-seat-signatures}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{a1-overlap-retrieval.pdf}
+  \caption{Retrieval of both annotated seats in 1,791 two-talker windows from the same ICSI Bmr031 replay. Both methods use the same nine start-sweep signatures and return two seats. (a) Ranking individual seats favors adjacent pairs (672 windows). Fitting a pair jointly recovers more nonadjacent pairs (1,119 windows). (b) Absolute RMS level difference between the two digital playback tracks, with 332, 318, 443, 512, and 186 windows in successive bins. Bins include their lower endpoint.}
+  \label{fig:a1-overlap-retrieval}
+\end{figure*}
