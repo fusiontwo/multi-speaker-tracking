@@ -43,6 +43,8 @@ systemctl --user is-active --quiet baseline-sprint-disk.service ||
     systemd-run --user --collect --unit=baseline-sprint-disk --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/continue_sprint.py disk
 systemctl --user is-active --quiet baseline-sprint-post-gemma.service ||
     systemd-run --user --collect --unit=baseline-sprint-post-gemma --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/continue_sprint.py controls
+systemctl --user is-active --quiet baseline-sprint-fp16.service ||
+    systemd-run --user --collect --unit=baseline-sprint-fp16 --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/sprint-20261208/continue_sprint.py amp
 ```
 
 Gemma의 전체 개발 답변은 기존 GPU 작업이 단계 경계에서 저장한다. CPU 재채점은 `python3 -IB audit/sprint-20261208/gemma_full_development.py 5000 --output /tmp/gemma-dev-5000.json`으로 실행한다. 2,000에서는 기존 T1 32문항, 5,000에서는 T2 32문항, 8,000에서는 T1·T4 총 64문항, 11,000에서는 네 과제 총 128문항의 저장 응답을 사용한다. 입력과 checkpoint 해시를 확인하고 원래 채점기 두 구현으로 검산한다.

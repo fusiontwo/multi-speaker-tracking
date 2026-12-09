@@ -59,7 +59,18 @@ def controls():
         raise RuntimeError(f'{unit} exited before it wrote {cpu}')
 
 
+def amp_continuation():
+    while not (HERE/'spatex-backward-scale-cpu.json').exists() or not (HERE/'dixtral-encoder-exchange.json').exists():
+        time.sleep(15)
+    sys.path.insert(0,str(HERE.parent/'resolution-20261207'))
+    import serial
+    command = [*serial.dispatch.LOCK,'taskset','-c','4,5','env','OMP_NUM_THREADS=1','OPENBLAS_NUM_THREADS=1',
+               'CUBLAS_WORKSPACE_CONFIG=:4096:8','PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True',
+               str(SPATEX),'-IB',str(HERE/'spatex_amp_continuation.py')]
+    serial.resume_receipt('spx6',20,command,HERE/'spatex-amp-continuation.json')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('job', choices=('disk', 'controls'))
-    {'disk': disk, 'controls': controls}[parser.parse_args().job]()
+    parser.add_argument('job', choices=('disk', 'controls', 'amp'))
+    {'disk': disk, 'controls': controls, 'amp': amp_continuation}[parser.parse_args().job]()

@@ -1,10 +1,13 @@
 """Measure the fixed-four waveform gradient when averaging before or after backward on the same input."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
+import tempfile
 
 # The CPU control uses the same bounded oneDNN cache as the earlier full-waveform runs.
 if sys.argv[1:] == ['cpu']:
@@ -16,6 +19,30 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from spatex_rank_continuation import SOURCE, TREE, dataset as ds, f, s, InterleavedRanks
+
+
+def cpu_saved_tensors(directory):
+    """Spill large saved activations, preserving their original dtype, shape and strides."""
+    def pack(tensor):
+        size = tensor.untyped_storage().nbytes()
+        if size < 8 * 2**20 or tensor.device.type != 'cpu':
+            return tensor.detach()
+        if shutil.disk_usage(directory).free - size < 44_000_000_000:
+            return tensor.detach()
+        stream = tempfile.TemporaryFile(dir=directory)
+        torch.save(tensor.detach(), stream)
+        stream.flush()
+        os.fdatasync(stream.fileno())
+        os.posix_fadvise(stream.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+        return stream
+
+    def unpack(value):
+        if isinstance(value, torch.Tensor):
+            return value
+        value.seek(0)
+        return torch.load(value, weights_only=True, map_location='cpu')
+
+    return torch.autograd.graph.saved_tensors_hooks(pack,unpack)
 
 
 def main():
@@ -52,7 +79,8 @@ def main():
         net.load_state_dict(saved['model_state_dict'])
         net.zero_grad(set_to_none=True)
         f.train.set_random_seed(seed,dev.type=='cuda',rank=0,deterministic=cfg['deterministic'])
-        with torch.autocast(dev.type,dtype=torch.float16,enabled=dev.type=='cuda'):
+        cache = cpu_saved_tensors(HERE.parents[1]/'.artifacts/staging') if dev.type=='cpu' else nullcontext()
+        with cache, torch.autocast(dev.type,dtype=torch.float16,enabled=dev.type=='cuda'):
             wave,loss=net(mix,target,en,az,mic_mask=mask,mic_xyz=xyz,**ds.model_auxiliary_kwargs(item,dev))
             loss = loss.mean()
         (scale*(loss/divisor)).backward()

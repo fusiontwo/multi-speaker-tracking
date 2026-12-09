@@ -6,6 +6,8 @@ Practical 69/126, Strict 35/126, 전체 split 실측 88/126, 공개 inference 8/
 
 Gemma 로컬 재구성 평가에서 Synthetic·RSL 각 2,048문항, 24/24개 지표를 두 채점기로 실측했다. T1 방위 MAE는 7.45°·33.29°, T2 정확도는 80.08%·77.73%였다. RSL2019의 원음으로 사용한 RSR2015 원문을 확보하고 실제 파형으로 문장 ID 한 건을 수정했다. 같은 RSL 응답의 T3·T4 평균 WER는 48.57%·79.99%에서 43.45%·74.71%가 됐다. [전체 로컬 평가 결과](audit/sprint-20261208/gemma-terminal/REPORT.md) · [참조별 독립 채점](audit/sprint-20261208/rsl-published-scores.json)
 
+SPATEX fixed-4는 같은 학습 파형 64개로 기존·수정 CUDA 경로가 각각 Adam 750→758을 저장했다. 독립 개발 작은 화자는 모두 0/32였고 등록 G3는 기존 7/16이다. Dixtral은 두 원래 배치에서 다섯 번째 음향 창의 decoder 입력 375개를 교환해 원본 Plaza의 반복이 사라지는 구간을 확인했다. 독립 구현의 새로운 Practical PASS는 0건이다. [SPATEX의 실제 update와 개발 결과](audit/sprint-20261208/spatex-amp-continuation.json) · [Dixtral의 두 마이크 원본과 개입 결과](audit/sprint-20261208/dixtral-encoder-exchange.json)
+
 ## 2026년 12월 7일 검증 상태
 
 | 모델 | 08:38 Strict PASS | 신규 | 검증 후 Strict PASS | 필수 구성요소 | 이번에 확인한 결과 | 남은 문제 |

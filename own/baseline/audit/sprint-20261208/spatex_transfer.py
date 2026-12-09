@@ -14,16 +14,17 @@ from spatex_crossed_scenes import ds, f, s
 @torch.inference_mode()
 def evaluate(model, scenes):
     model.eval()
+    device = next(model.parameters()).device
     results = []
     for index, scene in enumerate(scenes):
         for level in (None, -9, 9):
             batch, images = f.batch(scene, 0, level or 0, level is None, False)
-            mix, _, en, _, mask, xyz, _ = ds.unpack_batch(batch, 'cpu')
+            mix, _, en, _, mask, xyz, _ = ds.unpack_batch(batch, device)
             # Both target queries run on precisely the same physical mixture.
             score = []
             for cue in scene['cues'][:2]:
-                out = model(mix, None, en, cue[None], mic_mask=mask, mic_xyz=xyz)
-                wave = out[0, 0].double().numpy()
+                out = model(mix, None, en, cue[None].to(device), mic_mask=mask, mic_xyz=xyz)
+                wave = out[0, 0].double().cpu().numpy()
                 score.append([float(f.si_snr(wave, ref)) for ref in images[:,0].double().numpy()])
             assert np.isfinite(score).all()
             chosen = np.argmax(score, axis=1)
@@ -58,7 +59,11 @@ def main():
     losses, elapsed = [], 0.
     if path.exists():
         saved = torch.load(path, map_location='cpu', weights_only=True)
-        if saved['binding'] != binding:
+        # The archived CPU-only evaluator produced this completed transfer checkpoint.
+        original_binding = dict(binding, source='d148af03c29acc999c81c4a7f2af8d0fe885960e21103f370818600960033d80')
+        archived = saved['binding'] == original_binding and len(saved['losses']) == 8 and (
+            s.sha(path) == s.read(HERE/'spatex-transfer.json')['checkpoint_sha256'])
+        if saved['binding'] != binding and not archived:
             raise ValueError('Saved transfer configuration differs')
         losses = saved['losses']
         assert saved['next_index'] == 100 + 8 * len(losses)

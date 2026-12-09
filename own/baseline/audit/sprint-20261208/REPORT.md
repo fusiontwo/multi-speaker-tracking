@@ -34,6 +34,8 @@
 
 공유 ext4 여유가 56.35 GB로 줄어든 뒤 완료된 Nemotron CUDA 12·13 평가의 예측 파일 39개를 같은 전용 NTFS로 추가 이전했다. 파일 합계는 5,581,621,360바이트, ext4 할당량은 4,641,992,704바이트다. 이전 후 원래 경로에서 SHA-256 39개, PyTorch 텐서 1,236개, 고유 녹음과 채점 파일의 녹음 수를 대조했다. 직후 ext4 여유는 61.27 GB, NTFS 여유는 253.58 GB였다. [사전 해시](nemo-native-inventory.json) · [원래 경로를 통한 검증](nemo-native-move.json)
 
+12월 9일 20:56 KST 최종 실측에서 ext4의 가용 공간은 66.70 GB, NTFS는 244.38 GB였다. Gemma, SPATEX 및 Dixtral의 이번 GPU 실행은 모두 종료됐다.
+
 12월 9일 17:28 KST에 Gemma가 Adam 11,000을 저장했다. SHA-256은 `bd2b89fac468b9a911189dcebfa6fe23751a1139cf6a9ef5cec0a57f869cbc87`이다. 저장본과 원래 sampler에서 88,000번의 제시를 대조했다. 아래 고유 수는 장면 ID와 질문 번호의 조합이다. [최종 Adam·표본 순서·체크포인트 경로](gemma-terminal/optimizer.json)
 
 | 실제 학습 표본 | T1 | T2 | T3 | T4 |
@@ -47,6 +49,7 @@
 | 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 11,000 | 8,045 | 15.160 GPU-h | 같은 4개 회전 쌍의 T4 전사는 원래 mono 59/183, 잔향 mono 38/183 단어 오류 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
 | SPATEX 단일 목표 FP32 누적 대조 | 기존 fixed-4 Adam 750 → 각 경로 Adam 758 | 각 8, 같은 64개 표본 | loss를 먼저 나눈 경로 CPU 0.996 h, 역전파 뒤 평균한 경로 CPU 0.986 h, GPU 0 h | 두 경로 모두 작은 화자 0/32, 자연 혼합에서 두 방향 동시 적중 0/16. [저장 가중치와 장면별 점수](spatex-rank-continuation.json) |
+| SPATEX 단일 목표 CUDA FP16 누적 대조 | fixed-4 Adam 750 → 각 경로 Adam 758 | 각 8, overflow로 건너뛴 update 0 | loss 선분할 53.666초, gradient 평균 50.271초 | 같은 64개 학습 파형, 독립 16장면의 3가지 음량 조건에서 두 모델 모두 작은 화자 0/32, 자연 혼합 두 방향 동시 적중 0/16. [실제 저장점과 장면별 SI-SNR](spatex-amp-continuation.json) |
 | PhaseCoder Small 연구용 전이 | 공개 6M의 첫·마지막 블록과 각 2개 헤드 → Small 전이 가중치 256 | 256 | CPU 전체 경과 27.68초, GPU 0 h | 4채널·7채널에서 초기 전이 가중치 8/125·9/120 → 학습 후 5/125·4/120. 동일 음성에서 공개 6M은 83/125·83/120. [가중치 해시와 개발 결과](phase-transfer.json) |
 | PhaseCoder Small | 정상 98,656 고정 | 0 | 0 GPU-h | 새 seed에서 가상 배열 적용 후 4채널 5/123, 7채널 2/121 |
 | PhaseCoder Small 고정 250 ms 음성 | 정상 Adam 98,656 → 독립 99,168 두 개 | 각 512, 독립 분기 | 전체 CPU 실행 139.1초, GPU 0 h | 미사용 방·화자 4·7채널의 네 패널에서 방향 출력과 ±10° 적중을 함께 만족한 수는 고정 좌표 75/979, 좌표 재추출 42/979, 시작점 54/979, 공개 6M 617/979. [발화별 예측](phase-fixed-clips-predictions.npz) |
@@ -189,6 +192,12 @@ SPATEX의 8회 전이에는 epoch 1의 100–163번 표본을 사용했다. 학�
 
 기존 Adam 750의 모델·optimizer에서 시작해 독립된 두 경로를 실제 758까지 저장했다. 같은 64개 학습 장면을 같은 순서·rank별 난수·단일 목표 loss로 제시했고, 각 장면의 파형 SHA-256을 두 경로에서 대조했다. 2초 전체 파형에서 loss를 8로 나눈 경로와 역전파 후 gradient를 평균한 경로 모두, 독립 개발 16장면의 ±9 dB 조건에서 작은 화자 0/32, 자연 혼합의 두 방향 동시 적중 0/16이었다. 별도 채점이 192개 출력의 SI-SNR 순위, 각 optimizer의 8회 update와 두 체크포인트의 해시를 확인했다. gradient 평균 수정은 원래 DDP의 수치 연산을 복원했지만 이 구간에서 방향 선택을 복구하지 못했다. 해당 수정 하나를 근거로 125,000회 학습을 시작할 수 없다. 독립 holdout은 기존 절차대로 보존했다. [훈련과 개발 원자료](spatex-rank-continuation.json) · [독립 채점](spatex_native_curve.py)
 
+Adam 750의 같은 2초 파형에서 전체 737개 gradient를 비교했다. 각 프로세스 안에서 loss를 그대로 두고 두 번 역전파하면 출력 파형·loss·gradient가 일치했다. loss를 8로 먼저 나눈 경우 원래 크기로 복원한 gradient의 상대 L2 차이는 CPU FP32에서 전체 10.536%, 방향 embedding 19.945%였다. CUDA FP16은 실제 GradScaler 1,024에서 두 프로세스가 각각 전체 3.669%·3.479%, 방향 embedding 9.425%·7.820%였다. 각 실행에서 유한하지 않은 gradient는 0개였다. CPU에서 큰 저장 activation의 dtype·stride를 유지해 임시 파일로 옮긴 뒤 동일한 2초 입력의 계산을 메모리 상한 안에서 마쳤다. [CPU](spatex-backward-scale-cpu.json) · [첫 CUDA 실행](spatex-backward-scale-cuda-first.json) · [두 번째 CUDA 실행](spatex-backward-scale-cuda.json)
+
+단일 파형 대조와 이전 64장면 학습은 같은 장면 8023을 렌더링할 때 다른 수치 reduction을 사용했다. 두 파형의 최대 절대 차이는 2.89×10⁻⁷이었다. 학습 재개에 사용한 방 응답 스레드 1개와 PyTorch 스레드 2개에서 이전 64개 학습 파형의 SHA-256이 모두 일치했다. [렌더별 해시와 수치 차이](spatex-render-inputs.json) · [독립 검산](verify_spatex_backward.py)
+
+CUDA에서 Adam 750의 모델·optimizer와 GradScaler 1,024를 두 번 복원했다. 첫 8개 장면은 두 경로의 개별 loss가 비트 일치했다. 각 경로가 8회 모두 Adam을 갱신해 758을 저장했고, scaler 종료값은 둘 다 1,024였다. GPU 학습 시간은 loss 선분할 53.666초, gradient 평균 50.271초였다. 저장점을 다시 읽어 같은 장치의 FP32로 개발 혼합을 추론했다. 시작점과 두 종료점 모두 ±9 dB의 작은 화자 적중 0/32, 자연 혼합에서 두 방향 동시 적중 0/16이었다. 독립 Python 설치에서 3개 모델 × 48개 혼합 × 2개 방향의 SI-SNR 순위, 64개 학습 파형 SHA, Adam 이력과 두 가중치 해시를 검산했다. 별도 PyTorch 설치에서 두 종료점의 모델 텐서 749개, Adam 상태 737개, scheduler와 8개 rank의 CPU·CUDA RNG를 다시 열어 확인했다. 이 개입을 종결했다. 기존 등록 G3는 7/16이고 사전 등록 holdout은 봉인 상태다. 공식 125,000-step 경로에 산입한 update는 0이다. [학습·복원·평가](spatex_amp_continuation.py) · [두 체크포인트와 실측](spatex-amp-continuation.json)
+
 Dixtral 원본 모델의 다섯 번째 음향 창(인덱스 4)에서 Beth의 Meetup·Plaza encoder 출력 1,500×1,280과 projection 출력 375×3,072를 보관했다. 마이크 간 평균 프레임 cosine은 각각 0.788636과 0.823730이었다. 원래 두 화자 배치와 4,500개 음향 위치 중 4,125개를 유지하고 해당 375개만 상대 마이크 것으로 바꿨다. Decoder 입력에서 교환 값을 직접 대조했다. Plaza 응답은 45번째 토큰 인덱스에서 달라져 100토큰 내 기존 11토큰 3회 반복이 사라졌고 Meetup은 32번째에서 달라졌다. 두 방향 모두 앞선 입력 특징 교환과 100토큰이 모두 같았다. 원래 배치의 동반 화자와 개입 전 두 응답도 모두 보존됐다. 별도 NumPy 설치에서 저장 배열의 SHA·cosine·RMS·토큰열을 다시 계산했다. [원본 CUDA 산출물](dixtral-encoder-exchange.json) · [독립 계산 코드](verify_dixtral_encoder.py)
 
 Dixtral의 3,953단어 반복을 한 구절까지만 남겨 오류에 귀속한 기존 대조에서 Plaza 구간은 4,019오류(361S, 45D, 3,613I)에서 465오류(67S, 384D, 14I)가 됐다. 전체 기준 3,554/235,726 = 1.508%p다. 이 대조는 논문과의 1.377269%p 차이를 설명할 만큼 크다. 공식 decoder 출력과 원장에는 원래 점수가 들어 있다. 원래 CUDA 배치에서 첫 100토큰을 재현한 뒤 원음 전체 RMS를 맞춘 −7.273046 dB를 적용했다. 동일한 Beth 입력에서 17번 토큰부터 달라지고 47번에서 시작하던 11토큰 반복이 사라졌다. 원본 모델·배치 구성·마스크·멈춤 규칙·4,000토큰 한도를 유지하고 Plaza 세 화자 모두 같은 음량으로 전체 재생성했다. Beth는 원래 4,000토큰에서 중단됐고, 개입 후 444번째 토큰에서 EOS를 냈다. Linda는 원래 441토큰과 완전히 같고 Rachel은 646→642토큰이었다. Meetup 세 화자의 전사는 모두 토큰 단위로 같았다. Plaza 오류는 4,019(3,613I·361S·45D) → 308(32I·191S·85D)이었다. 160개 녹음에서 Plaza 한 건의 결과를 교체한 진단 cpWER는 56,817/235,726 = 24.102984%로 1.574285%p 감소했다. 독립 최소 편집거리 채점으로 3!개 화자 배정을 전부 비교해 두 녹음의 원본·변경 후 오류 수를 재현했다. 이 음량 조정은 저자 평가에서 확인된 공통 입력 처리 규칙이 아니어서 공식 cpWER는 60,528/235,726 = 25.677269%다. [원래 100토큰 대조](dixtral-native-gain.json) · [전체 종료·오류 구성](dixtral-full-gain.json) · [실행·독립 검산 코드](dixtral_full_gain.py) · [원음 특성](dixtral-frontend.json)
@@ -250,6 +259,12 @@ taskset -c 8,9 nice -n 15 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_N
 .artifacts/env/dixtral/bin/python -IB audit/sprint-20261208/dixtral_full_gain.py --verify
 bash audit/completion-20261203/resources/bound.sh phase-room-readout 3 5 4 --start-ram 36 --floor 28 -- taskset -c 10,11 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/phase_room_readout.py
 taskset -c 3 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/verify_phase_room_readout.py
+python3 -IB audit/sprint-20261208/continue_sprint.py controls
+python3 -IB audit/sprint-20261208/continue_sprint.py amp
+taskset -c 2,3 env -u PRA_NUM_THREADS CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/verify_spatex_backward.py --render
+python3 -IB audit/sprint-20261208/verify_spatex_backward.py
+python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify-amp-continuation
+taskset -c 3 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/spatex_native_curve.py --verify-amp-checkpoints
 taskset -c 2 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_dixtral_encoder.py
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify
 python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify-continuation
