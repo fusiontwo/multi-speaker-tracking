@@ -15,6 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pllm_common as C
+import pllm_gemma_run as runner
 import pllm_score as scorer_a
 import pllm_score_independent as scorer_b
 
@@ -156,13 +157,25 @@ def score(data, out, stage):
         assert r['reference']==q['answer'] and r['user']==q['user']==corrected['user']
         assert r['audio_id']==r['spatial_id']==sid and r['condition']=='sft'
         updated.append(dict(r,reference=corrected['answer']))
+    folder = out/'scored'
+    for part in ('data','eval'):
+        (folder/part).mkdir(parents=True,exist_ok=True)
+    runner.install(folder/'data/specs-rsl.jsonl',new_path.read_bytes())
+    input_file = folder/'eval/sft-rsl.jsonl'
+    runner.install(input_file,b''.join(runner.encoded(row) for row in updated))
+    # This is the same entry point used for the original publication. A uses the
+    # speech environment and B independently parses the files in system Python.
+    runner.score_pair(folder,'rsl','sft')
+    cross = folder/'eval/score-AB-rsl.json'
+    companion = json.loads(cross.read_bytes())['sft']
+    assert companion['compared']>0 and not companion['over_1e9']
     results = {}
     for label, scorer in [('A',scorer_a),('B',scorer_b)]:
         original = scorer.score(rows, old)
         key = f'sft/eval/score-{label}-rsl.json'
         path = stage/'results'/key
         assert sha(path)==binding[key] and original==json.loads(path.read_bytes())['sft']
-        revised = scorer.score(updated, new)
+        revised = json.loads((folder/f'eval/score-{label}-rsl.json').read_bytes())['sft']
         for task in ('T1','T2'):
             assert original[task]==revised[task]
         assert original['T3']['primary']==revised['T3']['primary']
@@ -176,7 +189,9 @@ def score(data, out, stage):
         assert abs(a['T4_accuracy']-b['T4_accuracy'])<1e-9
     compare = dict(checkpoint=run['checkpoint'],original_publication_sha256=sha(pub),
                    unchanged_predictions_sha256=sha(pred_path),reference_receipt_sha256=sha(out/'references.json'),
-                   questions=len(rows),scorers=results,official_cells=0)
+                   questions=len(rows),published_truth_rows_sha256=sha(input_file),
+                   scorer_comparison_sha256=sha(cross),independent_shared_values=companion['compared'],
+                   scorers=results,official_cells=0)
     save(out/'scores.json',(json.dumps(compare,indent=2)+'\n').encode())
 
 

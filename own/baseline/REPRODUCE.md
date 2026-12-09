@@ -1,5 +1,19 @@
 # 재현 명령과 checkpoint
 
+## RSL2019 원 발화 전사로 재채점
+
+RSL2019 음원은 RSR2015의 발화 30종이다. 저자 보관 원고의 부록 A 표 A.13에서 문장을 읽고 표 내용의 SHA-256을 검산한다. 12월 2일에 고정한 1,024장면과 2,048문항, 종료된 Gemma 평가의 실제 응답이 필요하다. 두 참조의 원음·공간 입력·질문·생성 결과는 동일하다. 두 번째 참조는 네 위치의 원음으로 확인한 문장 ID 수정까지 적용한다. [자료 출처](https://hal.science/hal-01926338/document) · [입력 파일과 SHA](audit/sprint-20261208/rsl-published-references.json) · [파형 대조](audit/sprint-20261208/rsl-confirmed-phrases.json)
+
+```bash
+rsl_ref_dir=.artifacts/outputs/rsl-published-transcripts-20261209
+mkdir -p "$rsl_ref_dir"
+curl --fail --location https://hal.science/hal-01926338/document --output "$rsl_ref_dir/rsr2015-author.pdf"
+taskset -c 3 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB recipes/phasecoder_llm_20261202/pllm_rsl_published.py prepare
+taskset -c 3 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB recipes/phasecoder_llm_20261202/pllm_rsl_published.py prepare --out "$rsl_ref_dir/verified" --identity-evidence audit/sprint-20261208/rsl-confirmed-phrases.json
+taskset -c 3 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB recipes/phasecoder_llm_20261202/pllm_rsl_published.py score
+taskset -c 3 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral/bin/python -IB recipes/phasecoder_llm_20261202/pllm_rsl_published.py score --out "$rsl_ref_dir/verified"
+```
+
 ## Practical v1.0 동결과 재실행
 
 2026년 12월 8일 이후에는 [Practical 원장](PRACTICAL_REPRODUCTION_LEDGER.csv)의 동결 상태를 먼저 확인한다. 다음 명령은 기존 증빙을 읽어 126조건·283지표를 재집계하고, 실제로 변경한 공통 CLI를 검사한다. 기존 전체 평가를 다시 실행할 필요가 없다. [판정 기준](PRACTICAL_REPRODUCTION_POLICY.md) · [현재 투입 범위](FINAL_BASELINE_READINESS.md)
