@@ -1,0 +1,76 @@
+A1 calibrated seat retrieval
+============================
+Inputs are the 16 PCM32 mono WAVs under episodes/A1/unzipped_16channel,
+the A1 capture and QC metadata, and the matching Bmr031 program metadata
+and playback FLACs. Only the N01 A1 recording enters these figures.
+
+Calibration
+-----------
+For each occupied seat, take 60 Hann windows (512 samples, hop 160,
+16 kHz) beginning 10 ms before the detected onset of its 0.5 s sweep.
+The resulting 622 ms excerpt also covers the early decay. At each FFT
+frequency from 300 to 3200 Hz, use the principal eigenvector of the
+16-channel uncentered spatial covariance as a unit-norm signature.
+Start and end sweeps are processed separately. For the heatmaps,
+average |u_start^H u_end|^2 across the Fourier bins in [300,1000) Hz
+and [2000,3200] Hz. For the closest other seat, take the largest
+off-diagonal value in each end-seat column, then the median across the
+nine end seats. Only start signatures are used for retrieval.
+
+Overlap evaluation
+------------------
+Every 100 ms, score the 222 ms support of 20 consecutive STFT frames
+(same parameters as calibration). Each seat's two QC marker detections
+supply the linear map from its playback clock to the capture clock.
+Use windows fully covered by lexical segments of the same two people
+and free of overlapping annotations from any other participant.
+The annotations supply the two seats used to score predictions. They
+need not imply simultaneous acoustic activity at every instant.
+The level gap is the absolute difference of the two raw digital
+playback RMS levels over that support, before acoustic propagation.
+No microphone-energy threshold is applied. This yields 1,791 windows
+and 24 distinct seat pairs. Windows overlap and come from one replay
+with a fixed mapping between people and seats.
+
+The diagnostic assumes exactly two sources and nine occupied candidate
+seats. It does not estimate the number of talkers. For each STFT vector
+x(f,t), individual ranking sums |u_i(f)^H x(f,t)|^2 over time and
+frequency and returns the two highest-scoring seats. Joint fitting
+tests all 36 seat pairs and returns the pair maximizing the summed
+energy of x projected onto their two-signature span. It uses an
+orthonormal basis at each frequency, so two near-identical signatures
+cannot both count the same explained energy. Numerical checks compare
+the Gram-Schmidt calculation to direct QR projections for all 36
+pairs in every 250th eligible window and the displayed excerpt. Speaker identity, end signatures,
+playback-track levels and window labels do not enter either score.
+A hit requires both annotated seats in either order. Adjacent seats
+occupy consecutive positions on the nominal 36-degree ring. S10 is
+empty. Adjacent-pair accuracy and level-gap accuracy are descriptive
+marginals, with the observed mix of seats and utterances in each bin.
+
+Displayed example
+-----------------
+Panels (a)--(c) use the first eligible window annotated for seats 2 and 7,
+irrespective of the prediction. On the capture clock the annotated overlap
+is 864.240--864.552 s (rounded), and the scored support is 864.270--864.492 s.
+The schematic uses the start-marker azimuths from the episode QC. For the
+two microphone maps, match the known test sound to each recorded channel
+near the seat's start marker, subtract the earliest peak, and convert to ms.
+For (b) and (c), divide each projected energy by the total 16-channel STFT
+energy over the same frames and frequency bins and multiply by 100. Each
+candidate is evaluated separately. The values are not class probabilities.
+Panel (b) displays all nine seats and (c) displays the highest six of 36 pairs.
+
+Reproduction from the repository root
+----------------------------------------
+OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/tmp/uma16-observation-mpl own/baseline/.artifacts/env/lseend/bin/python own/observation/obs1/measure.py
+MPLCONFIGDIR=/tmp/uma16-observation-mpl own/baseline/.artifacts/env/lseend/bin/python own/observation/obs1/draw.py
+
+MPLCONFIGDIR=/tmp/uma16-observation-mpl own/baseline/.artifacts/env/lseend/bin/python own/observation/obs1/draw_experiment.py
+MPLCONFIGDIR=/tmp/uma16-observation-mpl own/baseline/.artifacts/env/lseend/bin/python own/observation/obs1/draw_experiment.py --panels
+
+excerpt_scores.csv contains all 45 candidates with capture support, reference
+seats, projected energy, total band energy, and percentage explained.
+sweep_similarity.csv contains every start/end similarity by frequency.
+pair_windows.csv contains every reference and prediction by capture frame.
+The figures use the paper palette and the shared Times New Roman setup.
