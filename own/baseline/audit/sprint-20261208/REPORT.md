@@ -36,8 +36,8 @@
 
 | 학습 경로 | 시작 → 확인 체크포인트 | 신규 update | 실측 학습 시간 | 독립 개발 성능 |
 |---|---|---:|---:|---|
-| Gemma 로컬 SFT | 16:58 기준 2,000 → 6,500 | 4,500 | 10.499 GPU-h, 저장·평가·대기 제외 | Adam 5,000에서 T2 개발 32문항의 자유 생성 적중은 정상 29/32, 공간 제거 25/32. 두 입력 모두 32개 응답이 종료됨 |
-| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 6,500 | 3,545 | 7.754 GPU-h | Adam 5,000의 원래 mono에서 두 회전 정답을 모두 선호한 장면은 T1 4/4, T2 3/4, T3 4/4, T4 0/4 |
+| Gemma 로컬 SFT | 16:58 기준 2,000 → 7,000 | 5,000 | 11.387 GPU-h, 저장·평가·대기 제외 | Adam 5,000에서 T2 개발 32문항의 자유 생성 적중은 정상 29/32, 공간 제거 25/32. 두 입력 모두 32개 응답이 종료됨 |
+| 위와 동일한 연속 경로의 인수 후 구간 | 2,955 → 7,000 | 4,045 | 8.641 GPU-h | Adam 5,000의 원래 mono에서 두 회전 정답을 모두 선호한 장면은 T1 4/4, T2 3/4, T3 4/4, T4 0/4 |
 | SPATEX 연구용 전이 | 공개 epoch 85 → 별도 Adam 8 | 8 | CPU 0.407 h, GPU 0 h | 독립 16장면에서 quiet 30/32 → 30/32, 원 혼합의 방향 두 개 모두 정답 15/16 → 15/16 |
 | SPATEX 단일 목표 FP32 누적 대조 | 기존 fixed-4 Adam 750 → 각 경로 Adam 758 | 각 8, 같은 64개 표본 | loss를 먼저 나눈 경로 CPU 0.996 h, 역전파 뒤 평균한 경로 CPU 0.986 h, GPU 0 h | 두 경로 모두 작은 화자 0/32, 자연 혼합에서 두 방향 동시 적중 0/16. [저장 가중치와 장면별 점수](spatex-rank-continuation.json) |
 | PhaseCoder Small 연구용 전이 | 공개 6M의 첫·마지막 블록과 각 2개 헤드 → Small 전이 가중치 256 | 256 | CPU 전체 경과 27.68초, GPU 0 h | 4채널·7채널에서 초기 전이 가중치 8/125·9/120 → 학습 후 5/125·4/120. 동일 음성에서 공개 6M은 83/125·83/120. [가중치 해시와 개발 결과](phase-transfer.json) |
@@ -50,6 +50,8 @@ Adam 6,000의 보관 체크포인트에서 누적 48,000개 표본의 ID와 학�
 
 Adam 6,500의 52,000개 표본은 T1 22,490개, T2 11,224개, T3 11,657개, T4 6,629개였다. T4의 정답은 첫 화자 전사 2,708회, 둘째 화자 전사 2,519회, 해당 화자 없음 1,402회였다. 저장본 SHA-256은 `d15a98036129946eda3cdea2dd5be15358d5b3e885ab32ca48efa3cd2cfed8e9`다. 6,501 뒤 새 worker가 다른 실제 입력에서 기존 방식과 음향 출력·마스크·CPU/CUDA 난수의 일치를 확인했다. 같은 입력의 처리 시간은 0.315초에서 0.099초가 됐고 이 worker의 다음 Adam도 저장됐다. [두 번째 프로세스의 비교](../final-20261206/gemma/audio-host/comparison-1.json) [optimizer와 실제 표본 검산](gemma-6500-answers.json)
 
+Adam 7,000의 저장본 SHA-256은 `7b374219bcca8b09a33e888cbb629029fe61f2f3f16f0fa49452e3c5761322eb`이다. 실제 T1·T2·T3·T4 제시는 22,922·12,111·12,092·8,875회로 총 56,000개였다. 6,912의 고정 개발 4장면에서 원본·회전 8개 응답의 방위 9/16, 극각 5/16, 거리 3/16이 맞았다. 회전 시 방위 8/8이 바뀌었고 여섯 필드 전체 일치는 0/8이었다. [7,000 저장본의 표본·Adam 검산](gemma-7000-answers.json) · [6,912 자유 생성 원본](../final-20261206/gemma/matched-dev/dev-06912.json)
+
 실제 GPU worker가 교체될 때 Adam 5,122의 저장본과 다음 worker가 처음 쓴 5,123을 보존했다. 동일한 학습 이력, 다음 여덟 표본, 학습률, 434개 파라미터의 Adam 상태를 확인했다. 두 저장본의 1차 모멘트에서 복원한 gradient로 2차 모멘트를 독립 계산한 상대 L2 오차는 3.54×10⁻⁸, 모멘트를 초기화한 계산은 0.99547이었다. 이전 가중치와 저장된 모멘트로 재계산한 파라미터의 실제 update 대비 상대 L2 오차는 0.00004198, Adam을 새로 시작하면 3.73985였다. 모멘트가 없는 공유 KV 파라미터 60개는 동일했고, 첫 update에서 CUDA RNG 상태가 진행됐다. 이 비교에 추가 학습 프로세스를 사용한 횟수는 0이다. [worker 시작·첫 커밋](gemma-resume-inputs.json) · [저장본 SHA-256·독립 계산](gemma-resume-update.json)
 
 독립 개발 T4 32문항에서 실제 위치와 질문으로 복원한 정답은 첫 화자 8개, 둘째 화자 18개, 해당 화자 없음 6개다. T4 학습 직전 Adam 5,000의 고정 개발 패널에서 원래 위치의 첫 화자를 요청한 두 응답은 67단어 중 39오류, 둘째 화자를 요청한 두 응답은 56단어 중 46오류였다. 전사를 정확히 생성한 횟수는 각각 1/2·0/2였다. 별도 설치의 채점기로 재검산했다. [질문과 원본 응답 해시](gemma-5000/t4-source-verification.json) · [독립 채점기](verify_gemma_transcripts.py)
@@ -57,6 +59,8 @@ Adam 6,500의 52,000개 표본은 T1 22,490개, T2 11,224개, T3 11,657개, T4 6
 Adam 6,248 이후 동결된 음성 인코더의 269개 파라미터 텐서와 108개 버퍼를 CPU에 한 벌 유지한다. 각 forward에서 같은 CUDA 연산을 실행한 뒤 GPU 사본을 해제한다. 기존 worker의 실제 입력에서 전체 음향 출력과 패딩 마스크의 SHA-256이 각각 일치했고 실행 뒤 CPU·CUDA RNG도 일치했다. 기존 방식과 새 방식의 같은 한 입력 처리 시간은 0.292초와 0.101초였다. 매 update의 GPU→CPU 가중치 복사 10.90 GB를 줄였다. 실제 Adam 6,121–6,248과 6,249–6,376에서 128회씩 비교한 평균 학습 시간은 7.252초와 6.480초였다. 과제 구성 34개에서 매 구간 84회 분량으로 가중치를 일치시킨 평균은 7.141초와 6.336초였다. 공유 장비에서 측정한 값이며 답변 길이는 표본마다 다르다. [원본과 비교한 입력·출력 해시](../final-20261206/gemma/audio-host/comparison-0.json) · [실제 update 시간 비교](gemma-audio-timing.json) · [학습 코드](../final-20261206/gemma_audio_host.py)
 
 Adam 6,621을 복원한 worker에서 같은 음성과 패딩 마스크의 동결 인코더 출력을 최대 2 GiB의 호스트 메모리에 유지했다. 첫 실제 재사용은 서로 다른 두 발화가 포함된 `train-s02933`의 11번째·31번째 호출이었다. 원본 FLAC에서 계산한 444,080개 샘플(0이 아닌 값 439,097개)의 특징·마스크 SHA가 실제 GPU 입력과 일치했다. 그 입력을 다시 계산한 결과와 저장한 결과의 두 텐서가 비트 단위로 같고 CPU·CUDA 난수는 변하지 않았다. 같은 입력의 순전파는 0.11134초, 호스트에 보관한 출력을 되돌리는 복사는 0.000092초였다. 입력 해시 계산과 LM 학습 시간은 이 두 시간에서 제외했다. 해당 worker에서 실제 Adam 6,656과 체크포인트 저장을 확인했다. [실제 호출과 원음 검산](gemma-audio-reuse-check.json) · [메모리 처리](../final-20261206/gemma_audio_reuse.py)
+
+음성 출력 재사용을 적용하기 직전 128 update의 순수 학습 평균은 6.522초였다. 적용 후 첫 128회는 6.334초, 7,000까지의 마지막 128회는 6.366초였다. 마지막 구간에서 네 과제의 개수가 같은 조합 39개를 공통 가중치로 맞추면 각 84회 상당의 평균은 6.439초와 6.282초다. 두 worker 각각 첫 1,024번의 음성 호출 중 재사용은 211회·219회였다. 09:13 KST에 SPATEX 2초 CPU 역전파 대조를 병행하던 중 메모리 압력 guard가 두 작업을 중지했다. 그 대조는 Gemma 뒤로 되돌렸고, 기존 서비스가 마지막 저장 Adam 6,759를 복원해 6,760부터 이어갔다. [실제 시간과 표본 구성](gemma-audio-reuse-timing.json) · [자원 기록](../completion-20261203/resources/bounded-events.jsonl)
 
 같은 개발 4장면의 원래 입력과 회전을 합쳐 방위 정답은 Adam 5,000의 12/16에서 6,144의 9/16, 6,272의 7/16으로 낮아졌다. 세 시점 모두 회전하면 두 화자의 방위 응답 8/8이 바뀌었다. 6,272의 극각은 7/16, 거리는 6/16, 여섯 필드 전체 일치는 0/8이었다. [6,272의 자유 생성 원본](../final-20261206/gemma/matched-dev/dev-06272.json)
 
@@ -201,6 +205,7 @@ taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/p
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_resume_update.py
 python3 -IB audit/sprint-20261208/gemma_development.py
 python3 -IB audit/sprint-20261208/gemma_audio_timing.py
+python3 -IB audit/sprint-20261208/gemma_audio_timing.py --reuse
 taskset -c 2,3 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_audio_reuse_check.py
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py --t4-sources audit/sprint-20261208/gemma-5000/t4-source-verification.json
 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/verify_gemma_transcripts.py
