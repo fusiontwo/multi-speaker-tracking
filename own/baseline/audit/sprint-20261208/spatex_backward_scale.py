@@ -2,8 +2,14 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
+
+# The CPU control uses the same bounded oneDNN cache as the earlier full-waveform runs.
+if sys.argv[1:] == ['cpu']:
+    for name in ('ONEDNN_PRIMITIVE_CACHE_CAPACITY', 'DNNL_PRIMITIVE_CACHE_CAPACITY'):
+        os.environ.setdefault(name, '1')
 
 import torch
 

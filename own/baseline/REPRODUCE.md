@@ -18,18 +18,20 @@ LS-EEND 공통 CLI의 Oracle SAD 입력은 공식 Kaldi `segments`(utterance, re
 python3 -m research_baseline.inference lseend IS1009a.wav oracle.rttm --frontend kaldi-file --max-speakers 5 --oracle-sad-segments segments
 ```
 
-Gemma는 저장된 T1-first optimizer와 sampler에서 재개한다. 아래 명령은 같은 호스트의 사용자 서비스를 확인하고 빠진 서비스만 시작한다. 학습 관리자는 이미 실행 중인 GPU worker가 반환될 때까지 기다린다. 디스크·메모리 기준과 GPU lock은 기존 worker가 적용한다. 나머지 두 서비스는 완료 증거를 수집하며 Dixtral 비교에는 승인된 별도 GPU 구간을 사용한다. 최종 등록 G3가 충족되면 기존 로컬 24셀 평가가 이어진다. [실측·경로·기준](audit/sprint-20261208/REPORT.md)
+Gemma는 저장된 T1-first optimizer와 sampler에서 재개한다. 아래 명령은 같은 호스트의 사용자 서비스를 확인하고 빠진 서비스만 시작한다. 학습 관리자는 이미 실행 중인 GPU worker가 반환될 때까지 기다린다. 디스크·메모리 기준과 GPU lock은 기존 worker가 적용한다. CPU 수집기가 저장본과 자유 생성 응답을 검산한다. 디스크 감시기는 여유 공간이 줄면 승인된 보관본을 검증해 이동한다. 종료 평가가 저장되면 후속 서비스가 고정 4채널 SPATEX의 실제 역전파와 원본 Dixtral 청크 교환을 기존 자원 제한 안에서 차례로 실행한다. 최종 등록 G3가 충족되면 기존 로컬 24셀 평가가 이어진다. [실측·경로·기준](audit/sprint-20261208/REPORT.md)
 
 ```bash
 systemctl --user is-active --quiet baseline-practical-gemma.service ||
     systemd-run --user --collect --unit=baseline-practical-gemma --working-directory="$PWD" -p Type=exec -p Nice=10 /usr/bin/python3 -IB audit/practical-20261208/resume_gemma.py
 systemctl --user is-active --quiet baseline-sprint-gemma-evidence.service ||
     systemd-run --user --collect --unit=baseline-sprint-gemma-evidence --working-directory="$PWD" -p Nice=15 /usr/bin/env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 /usr/bin/python3 -IB audit/sprint-20261208/finalize_gemma.py --wait --publish
-systemctl --user is-active --quiet baseline-sprint-dixtral-after-gemma.service ||
-    systemd-run --user --collect --unit=baseline-sprint-dixtral-after-gemma --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/dixtral_after_gemma.py
+systemctl --user is-active --quiet baseline-sprint-disk.service ||
+    systemd-run --user --collect --unit=baseline-sprint-disk --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/continue_sprint.py disk
+systemctl --user is-active --quiet baseline-sprint-post-gemma.service ||
+    systemd-run --user --collect --unit=baseline-sprint-post-gemma --working-directory="$PWD" -p Nice=15 /usr/bin/python3 -IB audit/sprint-20261208/continue_sprint.py controls
 ```
 
-Gemma의 전체 개발 답변은 기존 GPU 작업이 단계 경계에서 저장한다. CPU 재채점은 `python3 -IB audit/sprint-20261208/gemma_full_development.py 5000 --output /tmp/gemma-dev-5000.json`으로 실행한다. 단계 5,000은 T2 32문항, 11,000은 네 과제 128문항, 2,000은 기존 T1 32문항의 보존된 응답을 사용한다. 입력과 checkpoint 해시를 확인하고 원래 채점기 두 구현으로 검산한다.
+Gemma의 전체 개발 답변은 기존 GPU 작업이 단계 경계에서 저장한다. CPU 재채점은 `python3 -IB audit/sprint-20261208/gemma_full_development.py 5000 --output /tmp/gemma-dev-5000.json`으로 실행한다. 2,000에서는 기존 T1 32문항, 5,000에서는 T2 32문항, 8,000에서는 T1·T4 총 64문항, 11,000에서는 네 과제 총 128문항의 저장 응답을 사용한다. 입력과 checkpoint 해시를 확인하고 원래 채점기 두 구현으로 검산한다.
 
 12월 8일의 작은 실험을 독립적으로 재검산하는 명령이다. 1.5M 증류의 64 update는 수정 objective의 단일 진단 분기다. 로컬 checkpoint는 기존 `.artifacts/outputs/phasecoder-1p5m-retrain-20261202`에 저장하고 결과에 SHA-256을 남긴다. Dixtral은 녹음 전체의 ASR을 반복하지 않고, 고정 텍스트에서 12개의 다음 토큰 위치만 분석한다. [실험 결과](ROOT_CAUSE_RESOLUTION.md)
 
