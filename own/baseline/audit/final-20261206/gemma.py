@@ -417,9 +417,11 @@ def run():
         if not proof['all_eight_expected_changes']:
             raise ValueError('Registered Gemma G3 did not establish all eight functional changes')
         sys.path.insert(0,str(HERE.parent/'resolution-20261207'))
+        sys.path.insert(0,str(HERE.parent/'sprint-20261208'))
+        from gemma_eval_store import load_store
         from gemma_final_scores import evaluate as score_final
         score_final(ck,actual.SNAP,base,tok,ids,lambda mono:G.features(fe,mono),G.encode_example,
-                    fusion,G.SPATIAL_PH,M.Store)
+                    fusion,G.SPATIAL_PH,lambda split:load_store(M,split))
         os.close(fd)
         return
     if decode_replay:
