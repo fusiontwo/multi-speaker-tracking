@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE))
 from paired_verdict import pair
 from gemma_development import split_members
 import pllm_common as common
+import pllm_score_independent as independent
 
 
 def read(path):
@@ -85,8 +86,44 @@ def score(step):
     return dict(step=step, checkpoint=gate['checkpoint'], tasks=scores, split_membership=membership(gate))
 
 
+def evaluation_membership():
+    """Count distinct rooms, assigned voices, and acoustic recordings behind the full local QA counts."""
+    run = read(common.OUT/'gemma-runs/t1-first-11000-local-eval/run.json')
+    bound = run['assets']
+    for split in ('test','rsl'):
+        name = f'data/specs-{split}.jsonl'
+        assert hashlib.sha256((common.OUT/name).read_bytes()).hexdigest()==bound[name]
+    groups = {}
+    for split in ('train','val','test'):
+        rooms, paths, people, spoken = split_members(split)
+        groups[split] = dict(rooms=rooms,utterances={Path(p).stem for p in paths},speakers=people,
+                             audible_normalized_transcripts=spoken)
+    split = groups['test']
+    report = {key:dict(total=len(values),shared_with_train=len(values & groups['train'][key]),
+                       shared_with_development=len(values & groups['val'][key])) for key,values in split.items()}
+    plans = [json.loads(row) for row in (common.OUT/'data/specs-rsl.jsonl').read_bytes().splitlines()]
+    assigned = [s for scene in plans for s in scene['sources']]
+    audible = [s for s in assigned if not s['dropped']]
+    texts = {tuple(independent.normalise(s['text'])) for s in audible}
+    rsl = dict(scenes=len(plans),questions_per_scene=Counter(len(scene['qa']) for scene in plans),
+               source_assignments=len(assigned),assigned_recordings=len({s['member'] for s in assigned}),
+               audible_source_occurrences=len(audible),unique_audible_recordings=len({s['member'] for s in audible}),
+               assigned_speakers=len({s['spk'] for s in assigned}),filename_phrases=len({s['phrase'] for s in assigned}),
+               microphone_geometries=len({tuple(map(tuple,scene['mics_rel'])) for scene in plans}),
+               distinct_audible_reference_texts=len(texts),
+               reference_texts_shared_with_train=len(texts & groups['train']['audible_normalized_transcripts']))
+    roster = read(HERE.parent/'completion-20261203/gemma/g3-roster.json')['heldout']
+    registered = {(sid,qi) for pairs in roster.values() for sid,qi in pairs}
+    design = [json.loads(row) for row in (common.OUT/'data/specs-test.jsonl').read_bytes().splitlines()]
+    cohort = {(s['id'],i) for s in design for i in range(len(s['qa']))}
+    assert registered <= cohort
+    return dict(checkpoint=run['checkpoint'],synthetic=report,synthetic_scenes=len(design),
+                synthetic_questions=len(cohort),synthetic_questions_in_registered_g3=len(registered),
+                rsl=rsl,manifests={k:v for k,v in bound.items() if k.startswith('data/specs-')})
+
+
 if __name__ == '__main__':
-    info = score(int(sys.argv[1]))
+    info = evaluation_membership() if sys.argv[1]=='--evaluation-members' else score(int(sys.argv[1]))
     if len(sys.argv) > 2:
         dest = Path(sys.argv[2])
         temp = dest.with_suffix('.pending')

@@ -79,6 +79,28 @@ def check(split,stage):
                 retained_bytes=allocation,native_numpy_slice_indices=indices.tolist(),native_gpu_mono_sha256=checks)
 
 
+def first_replies(stage):
+    events = (HERE.parent/'completion-20261203/resources/bounded-events.jsonl').read_bytes().splitlines()
+    admissions = [json.loads(line) for line in events if b'gemma6' in line]
+    loader = HERE/'gemma-evaluation-loader.jsonl'
+    accelerated = {entry['pid'] for entry in map(json.loads,loader.read_bytes().splitlines())} if loader.exists() else set()
+    chunks = sorted((path.stat().st_mtime, path) for path in (stage/'chunks').glob('*.json'))
+    result = []
+    for index, event in enumerate(admissions):
+        if event.get('event')!='start' or 'GEMMA_SCORE_LOCAL_11000=1' not in event.get('cmd',[]):
+            continue
+        end = admissions[index+1]['at'] if index+1<len(admissions) else float('inf')
+        first = next(((when,path) for when,path in chunks if event['at']<=when<=end),None)
+        if first is None:
+            continue
+        when,path = first
+        row = json.loads(path.read_bytes())['payload']['rows'][0]
+        result.append(dict(pid=event['pid'],launch=event['at'],chunk=path.name,sha256=sha(path),
+            first_task=row['task'],chunk_mtime=when,first_reply_seconds=when-event['at'],
+            cached_reader=event['pid'] in accelerated))
+    return result
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=HERE/'gemma-evaluation-loader-check.json')
@@ -89,6 +111,7 @@ if __name__=='__main__':
     report = {split:check(split,stage) for split in ('test','rsl')}
     for split,filename in [('test','mrir-test.npz'),('rsl','rsl-mono.npz')]:
         assert report[split]['archive_sha256']==run['assets'][f'data/{filename}']
+    report['first_saved_replies']=first_replies(stage)
     report['run_sha256']=sha(stage/'run.json')
     report['loader_sha256']=sha(HERE/'gemma_eval_store.py')
     args.output.write_text(json.dumps(report,indent=2)+'\n')
