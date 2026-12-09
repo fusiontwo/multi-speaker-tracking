@@ -74,8 +74,18 @@ def published_questions(stage):
             capped[row['task']] += row['new_tokens'] == 1024
             blank[row['task']] += not row['prediction'].strip()
         assert seen == set(questions)
+        score_name = f'sft/eval/score-A-{split}.json'
+        assert sha(stage/'results'/score_name) == publication['files'][score_name]
+        scores = read(stage/'results'/score_name)['sft']
+        assert scores['n'] == dict(tasks)
+        populations = {task:{key:scores[task]['primary'][key] for key in
+                       ('n_az','n_el','n_dist','coverage','count_accuracy','slot_misses','slot_false_alarms')}
+                       for task in ('T1','T3')}
+        wer_counts = {task:{key:scores[task]['wer'][key] for key in ('n','filtered_over_3')}
+                      for task in ('T3','T4')}
         cohorts[split] = dict(scenes=len(scenes), questions=len(seen), task_counts=dict(tasks),
-            at_token_limit=dict(capped), blank_predictions=dict(blank), predictions_sha256=publication['files'][pred],
+            at_token_limit=dict(capped), blank_predictions=dict(blank), location_populations=populations,
+            wer_counts=wer_counts, predictions_sha256=publication['files'][pred],
             manifest_sha256=publication['files'][spec])
     return cohorts
 
@@ -181,6 +191,19 @@ def write_report(dest, final, progress, development):
             counts = ' | '.join(str(cohort['task_counts'][task]) for task in tasks)
             lines.append(f"| {name} | {cohort['scenes']:,} | {cohort['questions']:,} | {counts} | "
                          f"{sum(cohort['at_token_limit'].values())} | {sum(cohort['blank_predictions'].values())} |")
+        lines += ['', '| 입력 | 과제 | 방위·극각·거리 MAE에 들어간 필드 수 | 참조 화자의 방위 출력률 | 누락·오검출 슬롯 |',
+                  '|---|---|---|---:|---|']
+        for name, split in [('Synthetic','test'), ('RSL2019','rsl')]:
+            for task, counts in cohorts[split]['location_populations'].items():
+                fields = [str(counts[key]) for key in ('n_az','n_el','n_dist')]
+                coverage = '정의되지 않음' if counts['coverage'] is None else f"{100*counts['coverage']:.2f}%"
+                lines.append(f"| {name} | {task} | {' / '.join(fields)} | {coverage} | "
+                             f"{counts['slot_misses']} / {counts['slot_false_alarms']} |")
+        lines += ['', '| 입력 | 과제 | 전사가 있는 WER 표본 | 논문 WER > 3.0 제외 수 |',
+                  '|---|---|---:|---:|']
+        for name, split in [('Synthetic','test'), ('RSL2019','rsl')]:
+            for task, counts in cohorts[split]['wer_counts'].items():
+                lines.append(f"| {name} | {task} | {counts['n']} | {counts['filtered_over_3']} |")
         lines += ['', '| 로컬 평가 입력 | 과제 | 지표 | 실측 |', '|---|---|---|---:|']
         for cell in final['local_cells']:
             value = '정의되지 않음' if cell['local'] is None else f"{cell['local']:.4f}"
