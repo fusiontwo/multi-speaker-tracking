@@ -104,11 +104,25 @@ def observe():
                 if mode == 'native':
                     assert replies[slot] == returned[2*i+slot]['continuation'][:100]
         compare = {}
+        archive = ROOT/'.artifacts/outputs/dixtral-encoder-exchange-20261209'
+        archive.mkdir(exist_ok=True)
         for name in ('encoder','projection'):
             tensors = [snapshots[i][name] for i in (0,1)]
             values = [x.double() for x in tensors]
             assert all(torch.isfinite(x).all() for x in values)
-            compare[name] = dict(shape=list(tensors[0].shape), dtype=str(tensors[0].dtype),
+            locations = []
+            for microphone, tensor in zip(('Meetup','Plaza'), tensors, strict=True):
+                dst = archive/f'{microphone}-{name}.npy'
+                storage = tensor.contiguous().view(torch.uint8).numpy()
+                if dst.exists():
+                    np.testing.assert_array_equal(np.load(dst,allow_pickle=False),storage)
+                else:
+                    pending = dst.with_suffix('.pending')
+                    with pending.open('wb') as stream:
+                        np.save(stream,storage,allow_pickle=False)
+                    pending.replace(dst)
+                locations.append(dict(path=str(dst.relative_to(ROOT)), file_sha256=sha(dst)))
+            compare[name] = dict(archives=locations,shape=list(tensors[0].shape), dtype=str(tensors[0].dtype),
                 hashes=[hashlib.sha256(x.contiguous().view(torch.uint8).numpy()).hexdigest() for x in tensors],
                 rms=[float(x.square().mean().sqrt()) for x in values],
                 rms_difference=float((values[0]-values[1]).square().mean().sqrt()),
