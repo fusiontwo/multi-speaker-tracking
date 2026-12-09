@@ -17,6 +17,7 @@ import gemma
 from gemma_journal import read_commits
 
 sys.path.insert(0, str(HERE))
+from gemma_t2_range import physical_t2, relative_distance_bins
 from gemma_t4_targets import physical_t4_target
 
 
@@ -34,6 +35,7 @@ def training_answers(store, exposures):
     distinct = Counter()
     binary = {}
     targeted = {}
+    relative_distance = {}
     for (sid, qi), repeats in exposures.items():
         scene = store.scenes[sid]
         question = scene['qa'][qi]
@@ -41,8 +43,10 @@ def training_answers(store, exposures):
         distinct[task] += 1
         if task == 'T2':
             answer = question['answer']
-            assert answer in ('yes', 'no')
+            assert answer == physical_t2(scene, question), (sid, qi, question)
             binary.setdefault(question['category'], Counter())[answer] += repeats
+            if question['category'].startswith('Multi speaker distance'):
+                relative_distance.setdefault(relative_distance_bins(scene), Counter())[answer] += repeats
         if task == 'T4':
             index = physical_t4_target(scene, question)
             assert index == question['target_source'], (sid, qi, index, question['target_source'])
@@ -55,7 +59,8 @@ def training_answers(store, exposures):
                 assert not source['dropped'] and question['answer'] == '[' + source['text'] + ']'
                 label = f'source_{index+1}'
             targeted.setdefault(question['category'], Counter())[label] += repeats
-    return dict(distinct_scene_questions=dict(distinct), T2_answer_counts=binary, T4_target_counts=targeted)
+    return dict(distinct_scene_questions=dict(distinct), T2_answer_counts=binary,
+                T2_relative_distance=relative_distance, T4_target_counts=targeted)
 
 
 def verify(path, arrival):

@@ -54,6 +54,10 @@ Adam 7,000의 저장본 SHA-256은 `7b374219bcca8b09a33e888cbb629029fe61f2f3f16f
 
 Adam 8,000에서 실제로 학습한 64,000개 표본은 T1 23,810개, T2 13,905개, T3 12,952개, T4 13,333개였다. 독립 개발 T4에서 질문이 가리킨 발화를 정확하게 전사한 응답은 13/26개였다(첫 화자 5/8, 둘째 화자 8/18). 공간 projector를 제거하면 7/26개였다(3/8, 4/18). 목표 화자가 없는 별도 6문항의 `none` 응답은 각각 4개와 3개였다. 32문항 전체의 단어 오류는 정상 286/520, 공간 제거 501/520이었다. 동일한 모노 발화·질문을 유지하고 두 화자의 공간 위치만 교환했을 때 T4는 4/4쌍에서 출력이 달라지고 각 조건의 목표 전사를 선호했다. 같은 교환에서 T2의 세 거리 질문은 두 조건에 모두 no를 출력해 0/3쌍이었다. [실제 Adam과 전체 표본](gemma-8000/optimizer.json) · [32문항 응답과 전사 검산](gemma-8000/full-development.json) · [위치 교환](gemma-8000/source-exchange.json)
 
+T2에서 실제로 학습한 13,905개 정답은 질문에 인쇄된 기준값과 마이크 중심·화자 위치에서 독립적으로 계산한 결과와 일치했다. 두 화자 거리 비교 2,758회 가운데 거리 클래스가 다른 두 화자가 2,217회, 같은 클래스가 421회, 한 명 이상이 없는 경우가 120회였다. 원래 질문과 모노를 고정한 T2 위치 교환 세 쌍 중 두 쌍은 서로 다른 거리 클래스에 속했다.
+
+같은 15개 개발 위치 교환에 공개 6M의 거리 head를 적용했다. 두 위치에서 모두 화자 거리 순서를 맞힌 쌍은 기존 화자별 음량 보정에서 2/15, 두 화자·양쪽 위치에 공통인 음량 보정에서도 2/15였다. T2 거리 질문은 두 처리 모두 0/3쌍이었다. 창별 출력을 시간순 화자 구간 안에서 집계했고, 무출력 또는 최빈값 동률은 실패로 집계했다. 거리 클래스 자체의 적중은 6/60에서 9/60으로 달라졌으나 양쪽 순서가 개선되지 않아 학습 입력을 유지했다. 재합성한 원래 음성·특징의 해시 또는 값이 기존 위치 교환 자료와 일치했다. 이전 CPU archive의 1,145개 창에서 화자별 히스토그램 30/30이 같았다. 다른 GPU archive에서 최빈 거리까지 일치한 화자는 23/30이었다. 이 결과의 적용 범위는 동일 CPU에서 렌더링·인코딩한 두 조건이다. [15쌍·화자별 거리 분포](gemma-t2-range.json) · [물리 정답과 별도 환경 검산](gemma_t2_range.py)
+
 T1 개발 32장면 중 실제 두 화자가 발화하는 30장면에서, 2,000과 8,000의 방위는 38/60 → 40/60, 고도는 25/60 → 35/60, 거리는 7/60 → 10/60이었다. 두 화자의 여섯 필드를 모두 맞힌 장면은 두 시점 모두 0/30이었다. 전체 32장면에서 여섯 필드가 일치한 1건은 두 화자가 모두 없는 장면이었다. 8,000의 공간 제거 대조는 같은 30장면에서 방위 0/60, 고도 3/60, 거리 9/60이었다. 보관된 자유 생성 응답을 별도 설치의 두 번째 scorer에서 다시 읽어 화자 수와 정답을 대조했다. [2,000 저장 응답](gemma-development-t1-2000.json) · [8,000 저장 응답](gemma-8000/full-development.json)
 
 실제 GPU worker가 교체될 때 Adam 5,122의 저장본과 다음 worker가 처음 쓴 5,123을 보존했다. 동일한 학습 이력, 다음 여덟 표본, 학습률, 434개 파라미터의 Adam 상태를 확인했다. 두 저장본의 1차 모멘트에서 복원한 gradient로 2차 모멘트를 독립 계산한 상대 L2 오차는 3.54×10⁻⁸, 모멘트를 초기화한 계산은 0.99547이었다. 이전 가중치와 저장된 모멘트로 재계산한 파라미터의 실제 update 대비 상대 L2 오차는 0.00004198, Adam을 새로 시작하면 3.73985였다. 모멘트가 없는 공유 KV 파라미터 60개는 동일했고, 첫 update에서 CUDA RNG 상태가 진행됐다. 이 비교에 추가 학습 프로세스를 사용한 횟수는 0이다. [worker 시작·첫 커밋](gemma-resume-inputs.json) · [저장본 SHA-256·독립 계산](gemma-resume-update.json)
@@ -207,6 +211,8 @@ python3 -IB audit/sprint-20261208/spatex_native_curve.py --verify-continuation
 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/phase_saved_posteriors.py
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/phasecoder-independent/bin/python -IB audit/sprint-20261208/gemma_source_exchange.py --check-inputs
 taskset -c 8,9 env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .artifacts/env/dixtral-gpu/bin/python -IB audit/sprint-20261208/gemma_resume_update.py
+taskset -c 8,9 env CUDA_VISIBLE_DEVICES= JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PRA_NUM_THREADS=1 .artifacts/env/phasecoder-gpu/bin/python -IB audit/sprint-20261208/gemma_t2_range.py
+taskset -c 2 env CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 .artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/gemma_t2_range.py --verify
 python3 -IB audit/sprint-20261208/gemma_development.py
 python3 -IB audit/sprint-20261208/gemma_audio_timing.py
 python3 -IB audit/sprint-20261208/gemma_audio_timing.py --reuse
