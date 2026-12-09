@@ -123,6 +123,13 @@ def write_report(dest, final, progress, development):
         values = ' | '.join(f"{v['correct']}/{v['expected']}" for v in fields)
         lines.append(f"| {name} | {values} | {control['all_fields_correct']}/{control['n']} |")
     heldout = final['heldout_tasks']
+    members = final['heldout_membership']['fields']
+    lines += ['', '| 등록 G3 표본 구성 | 고유 수 | 학습과 일치 | 개발과 일치 |',
+              '|---|---:|---:|---:|']
+    for key, name in [('room_dimensions','방 크기 조합'), ('utterance_ids','배정된 발화 ID'),
+                      ('speaker_ids','배정된 화자 ID'), ('audible_transcripts','발화된 정규화 전사')]:
+        group = members[key]
+        lines.append(f"| {name} | {group['registered']} | {group['shared_with_train']} | {group['shared_with_development']} |")
     lines += ['', '| 독립 G3 과제 | 물리·질문 쌍 적중 | 원래 출력의 EOT | projector 제거 후 답이 바뀐 수 |',
               '|---|---:|---:|---:|']
     for task, row in heldout.items():
@@ -298,6 +305,7 @@ def main():
     breakdown = json.loads(heldout)
     assert breakdown['checkpoint'] == final['checkpoint']
     final['heldout_tasks'] = breakdown['tasks']
+    final['heldout_membership'] = breakdown['split_membership']
     progress = read(optimizer)
     assert progress['step'] == END and progress['sha256'] == final['checkpoint']
     assert sum(progress['task_presentations'].values()) == 8*END and not progress['next_batch']

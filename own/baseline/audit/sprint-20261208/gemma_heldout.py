@@ -1,5 +1,6 @@
 """Summarize the original G3 streams, including literal no-target replies and generation termination."""
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -7,12 +8,34 @@ import sys
 HERE = Path(__file__).resolve().parent
 TRAIN = HERE.parent/'final-20261206/gemma'
 sys.path.insert(0, str(HERE.parent/'completion-20261203/gemma'))
+sys.path.insert(0, str(HERE))
 from paired_verdict import pair
+from gemma_development import split_members
 import pllm_common as common
 
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+def membership(gate):
+    roster = HERE.parent/'completion-20261203/gemma/g3-roster.json'
+    assert hashlib.sha256(roster.read_bytes()).hexdigest() == gate['roster']
+    selected = {task: [[r['id'], r['qa']] for r in rows] for task, rows in gate['cases'].items()}
+    assert selected == read(roster)['heldout']
+    scene_ids = {sid for rows in selected.values() for sid, _ in rows}
+    held = split_members('test', scene_ids)
+    groups = {'g3': held, 'train': split_members('train'), 'development': split_members('val')}
+    # LibriSpeech utterance IDs remain comparable even when the enclosing split differs.
+    fields = ('room_dimensions', 'utterance_ids', 'speaker_ids', 'audible_transcripts')
+    members = {split: dict(zip(fields, (rooms, {Path(p).stem for p in paths}, speakers, texts), strict=True))
+               for split, (rooms, paths, speakers, texts) in groups.items()}
+    result = {}
+    for key in fields:
+        cohort = members['g3'][key]
+        result[key] = dict(registered=len(cohort), shared_with_train=len(cohort & members['train'][key]),
+                           shared_with_development=len(cohort & members['development'][key]))
+    return dict(roster_sha256=gate['roster'], scenes=len(scene_ids), fields=result)
 
 
 def score(step):
@@ -59,7 +82,7 @@ def score(step):
         if task in ('T2','T4'):
             scores[task]['registered_accuracy_pct'] = {
                 m:registered[m]['primary'][task]['accuracy_pct'] for m in ('sft','zero','temporal','different_spatial')}
-    return dict(step=step,checkpoint=gate['checkpoint'],tasks=scores)
+    return dict(step=step, checkpoint=gate['checkpoint'], tasks=scores, split_membership=membership(gate))
 
 
 if __name__ == '__main__':

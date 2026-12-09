@@ -18,17 +18,23 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def split_members(split):
+def split_members(split, scene_ids=None):
     rooms, utterances, speakers, spoken_texts = set(), set(), set(), set()
+    found = set()
     with (common.OUT / f'data/specs-{split}.jsonl').open() as stream:
         for line in stream:
             row = json.loads(line)
+            if scene_ids is not None and row['id'] not in scene_ids:
+                continue
+            found.add(row['id'])
             rooms.add(tuple(row['room']))
             for source in row['sources']:
                 utterances.add(source['utt'])
                 speakers.add(source['spk'])
                 if not source['dropped']:
                     spoken_texts.add(tuple(independent.normalise(source['text'])))
+    if scene_ids is not None and found != scene_ids:
+        raise ValueError(f'Missing {split} scenes: {sorted(scene_ids - found)}')
     return rooms, utterances, speakers, spoken_texts
 
 
