@@ -98,3 +98,5 @@ def install(tower, native, legacy, device, folder, revision):
             return output if reuse else reference
 
     tower.forward = staged
+    from gemma_audio_reuse import install as reuse_outputs
+    reuse_outputs(tower, folder, device, revision, tensor_sha)
