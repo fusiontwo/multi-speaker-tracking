@@ -1,5 +1,6 @@
 """Collect terminal evidence from the existing trainer without starting a training or evaluation worker."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -46,6 +47,37 @@ def evidence(step):
                 g3_receipt_sha256=sha(folder/'g3-verdict.json'), controls=controls['results']['all'],
                 bearings_sha256=sha(control_folder/'bearings-summary.json'),
                 official_cells=verdict['official_sft_measured_cells'])
+
+
+def published_questions(stage):
+    """Bind the scored manifests and the complete generated population to the final publication."""
+    publication = read(stage/'results/publication.json')
+    cohorts = {}
+    for split in ('test', 'rsl'):
+        pred = f'sft/eval/sft-{split}.jsonl'
+        spec = f'sft/data/specs-{split}.jsonl'
+        for name in (pred,spec):
+            assert sha(stage/'results'/name) == publication['files'][name]
+        scenes = [json.loads(line) for line in (stage/'results'/spec).read_bytes().splitlines()]
+        questions = {(s['id'],idx):q for s in scenes for idx,q in enumerate(s['qa'])}
+        tasks, capped, blank = Counter(), Counter(), Counter()
+        seen = set()
+        for line in (stage/'results'/pred).read_bytes().splitlines():
+            row = json.loads(line)
+            key = row['id'],row['qa']
+            assert key not in seen and key in questions
+            expected = questions[key]
+            assert (row['task'],row['user'],row['reference']) == (expected['task'],expected['user'],expected['answer'])
+            assert row['condition']=='sft' and row['audio_id']==row['spatial_id']==row['id']
+            seen.add(key)
+            tasks[row['task']] += 1
+            capped[row['task']] += row['new_tokens'] == 1024
+            blank[row['task']] += not row['prediction'].strip()
+        assert seen == set(questions)
+        cohorts[split] = dict(scenes=len(scenes), questions=len(seen), task_counts=dict(tasks),
+            at_token_limit=dict(capped), blank_predictions=dict(blank), predictions_sha256=publication['files'][pred],
+            manifest_sha256=publication['files'][spec])
+    return cohorts
 
 
 def write_report(dest, final, progress, development):
@@ -139,6 +171,22 @@ def write_report(dest, final, progress, development):
     lines += ['', f"T4 독립 패널에서 빈 위치에 실제로 `none`을 생성한 응답은 "
               f"{t4['literal_none']}/{t4['none_reference']}개다. 그중 빈 문자열로 정규화된 비어 있지 않은 "
               f"응답은 {t4['nonempty_normalized_away']}개다."]
+    if final['local_cells']:
+        cohorts = final['local_populations']
+        lines += ['', '## 로컬 재구성 Synthetic·RSL2019 전체 평가', '',
+                  '| 평가 입력 | 장면 | 자유 생성 문항 | T1 | T2 | T3 | T4 | 최대 토큰 도달 | 빈 응답 |',
+                  '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+        for name, split in [('Synthetic','test'), ('RSL2019','rsl')]:
+            cohort = cohorts[split]
+            counts = ' | '.join(str(cohort['task_counts'][task]) for task in tasks)
+            lines.append(f"| {name} | {cohort['scenes']:,} | {cohort['questions']:,} | {counts} | "
+                         f"{sum(cohort['at_token_limit'].values())} | {sum(cohort['blank_predictions'].values())} |")
+        lines += ['', '| 로컬 평가 입력 | 과제 | 지표 | 실측 |', '|---|---|---|---:|']
+        for cell in final['local_cells']:
+            value = '정의되지 않음' if cell['local'] is None else f"{cell['local']:.4f}"
+            lines.append(f"| {cell['dataset']} | {cell['task']} | {cell['metric']} | {value} |")
+        lines += ['', '공개 기반 모델에 독립 재구성한 학습 데이터를 사용했다. 두 채점기가 전체 예측을 독립적으로 읽었다. '
+                  '저자 공식 평가 24셀은 전부 미측정이다.']
     lines += ['', '[저장한 optimizer와 다음 표본](optimizer.json) · [단계별 개발 평가](development.json) · '
               '[종료 판정과 체크포인트 SHA-256](result.json)']
     pending = dest/'REPORT.pending'
@@ -321,6 +369,7 @@ def main():
         assert read(stage/'run.json')['checkpoint'] == final['checkpoint']
         assert sha(stage/'run.json') == local['run'] and sha(stage/'results/publication.json') == local['publication']
         final['local_cells'] = local['local_cells']
+        final['local_populations'] = published_questions(stage)
     pending = dest/'result.pending'
     pending.write_text(json.dumps(final, indent=2)+'\n')
     pending.replace(dest/'result.json')

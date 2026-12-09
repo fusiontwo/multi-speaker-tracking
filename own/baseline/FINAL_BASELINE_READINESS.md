@@ -11,7 +11,7 @@
 | Nemotron-3 | 0/32 | 16/32 | 완료 | 원본 NOTSOFAR-1 SC 및 16 GB 호환 streaming RTTM | 외부 자료·장비 | AliMeeting Near/NOTSOFAR MHM 믹스, 비공개 음성, 일부 카드 세부 지표 |
 | LS-EEND | 0/17 | 2/17 | 완료 | AMI 일반 eval/dev, 8 kHz offline·streaming RTTM | 내부·외부 | Oracle SAD 2조건의 DER, 제한 음성과 원본 모의 혼합 |
 | SPATEX | 0/12 | 8/12 | 부분 | 공개 variable-array epoch 85, 4채널 입력 포함 | 내부·외부 | fixed-4 학습의 독립 방향·quiet-target 일반화, 공식 97.pt |
-| PhaseCoder | 0/7 | 0/7 | 부분 | 공개 6M의 3–8채널 방위 및 무출력 inference | 내부·외부 | 6M 공식 채점, 1.5M G4, Gemma 자유 생성·학습·공식 평가 |
+| PhaseCoder | 0/7 | 0/7 | 부분 | 공개 6M의 3–8채널 방위 및 무출력 inference | 내부·외부 | 6M 공식 채점, 1.5M G4, Gemma 거리 추정·공식 평가 |
 | **전체** | **35/126** | **69/126** | **6/8** | **8/8, 지정 범위** | **5개 내부 문제군** | **Gemma 24셀은 별도** |
 
 ## 수치의 분모
@@ -37,4 +37,4 @@
 - Community-1 MSDWild는 8월 공개판을 명시하여 490개 few.val의 22.846463%를 승인했다. 원래 비교 판본은 A/B 모두 23.416193%였다. 논문 당시 revision은 미확인이다. DiariZen AISHELL-4는 SoX repeatable mono에서 20개 녹음씩 2화자·4화자 모두 설치 간 RTTM이 일치했다. 발표 9.8%와 10.1%에 대해 9.939412%, 10.049998%다. [8월 판본 근거](audit/completion-20261203/community/august-score.json) · [SoX 근거](audit/resolution-20261207/diarizen-repeatable.json)
 - LS-EEND 일반 AMI는 20.992594%, 21.451234%로 종결했다. Dixtral AMI SDM은 한쪽 전체 실행 19.685118%와 원본 재생·채점 증거로 종결했다. SPATEX는 3,500장면의 기존 결과를 재사용했다. 공차가 이미 있던 19지표가 모두 충족되었고 matched SI-SNRi는 14.230959 dB였다. [AMI 전수 채점](audit/resolution-20261207/lseend-oracle.json) · [Dixtral](audit/dixtral-meeting-followup/asr-results.json) · [SPATEX 공개 평가](research_baseline/paper_faithful/spatex_official_20261202.csv)
 - 공통 입력 처리의 실제 오류 **1건**을 수정했다. PhaseCoder에서 float WAV의 UMA16 채널을 선택할 때 유효한 진폭이 잘렸다. LS-EEND에는 공식 Oracle SAD를 명시적으로 실행할 수 있는 공통 경로 **1개**를 추가했다. 여전히 공차 밖인 공식 성능과 실패한 진단 분기는 해결 건수에서 제외했다. [새 파형 및 전수 마스크 검증](audit/practical-20261208/audio-verification.json)
-- 12월 9일 08:41 KST에 검산한 Gemma 로컬 체크포인트는 Adam 6,500/11,000이다. 12월 8일 기준 2,000 이후 실제 4,500회, 학습 구간 10.499 GPU시간이 늘었고 공식 평가는 **0/24**다. [가중치·Adam·과제별 표본](audit/sprint-20261208/gemma-6500-answers.json) 1.5M의 진단용 학습 update는 Gemma 또는 원본 1.5M 진척에 합산하지 않는다. [Gemma 공식 24셀](FINAL_GEMMA_METRICS.csv) · [잔여 문제와 자원](REMAINING_REAL_ISSUES.md)
+- Gemma 로컬 SFT는 Adam 11,000/11,000에서 완료했다. 2,000 이후 실제 9,000 update와 학습 시간 17.906 GPU-h를 확인했다. 최종 등록 G3는 8/8이며 공간 위치를 맞바꾼 개발 거리 질문은 0/3이다. 저자 공식 평가는 **0/24**다. [최종 등록 판정](audit/final-20261206/gemma/original-g3-11000/g3-verdict.json) · [실제 Adam과 과제별 표본](audit/sprint-20261208/gemma-terminal/optimizer.json) · [Gemma 공식 24셀](FINAL_GEMMA_METRICS.csv)

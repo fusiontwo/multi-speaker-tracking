@@ -605,7 +605,7 @@ def build(hp_overrides, seed=0):
     return hp, graphdef, params, rest, utils
 
 
-def forward_logits(model, x, mic_positional_embedding):
+def forward_logits(model, x, mic_positional_embedding, *, stages=None):
     """PhasecoderModel.__call__ (PRISTINE official 7db2e47c export, not the edited working tree) line by line, returning the three pre-softmax logits + embedding."""
     import jax.numpy as jnp
     from flax import nnx
@@ -613,6 +613,8 @@ def forward_logits(model, x, mic_positional_embedding):
     num_mics = x.shape[3] // 2
     num_frames = x.shape[1]
     mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]
+    if stages is not None:
+        stages['geometry'] = mic_positional_embedding.mean(1)
     if MIC_LAYOUT == 'repeat':           # pristine 7db2e47c phasecoder_model.py:225-226 (v1 training and every evaluation)
         mic_positional_embedding = jnp.repeat(mic_positional_embedding, num_frames, axis=1)
     elif MIC_LAYOUT == 'tile':           # patch p = f*C + c gets mic c (gates diagnostics, 2026-12-02 18:5x)
@@ -629,8 +631,14 @@ def forward_logits(model, x, mic_positional_embedding):
     x = x.at[:, model.num_cls_tokens:, :].add(mic_positional_embedding)
     x = model.sin_embedding_layer_frames(x, num_mics, num_frames * num_mics + model.num_cls_tokens)
     x = model.sin_embeddings(x)
-    for block in model.transformer_block_list:
+    if stages is not None:
+        stages['pre_attention'] = x[:, model.num_cls_tokens:].mean(1)
+    for index, block in enumerate(model.transformer_block_list):
+        if stages is not None:
+            stages[f'attention{index}'] = block.attention(x)[:, 0]
         x = block(x)
+        if stages is not None:
+            stages[f'block{index}'] = x[:, 0]
     x = model.dense_1(x[:, 0])
     x = nnx.relu(x)
     x = model.dense_2(x)

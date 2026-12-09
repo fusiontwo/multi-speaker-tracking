@@ -61,6 +61,14 @@ taskset -c 4-11 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 taskset -c 4,5 env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 PRA_NUM_THREADS=1 TORIO_USE_FFMPEG_VERSION=5 .artifacts/env/spatex-train-gpu/bin/python -IB audit/sprint-20261208/spatex_rank_continuation.py
 ```
 
+최종 저장본과 독립 응답의 검산은 GPU 없이 수행할 수 있다. 첫 명령은 가중치 검증 후 기존 등록 G3를 출력하고, 두 번째 명령은 보존된 128문항의 각 조건을 재채점한다. 세 번째 명령은 학습·개발의 화자, 원 발화 ID, 방 크기, 발화 전사와 G3 장면의 중복을 검사한다.
+
+```bash
+python3 -IB audit/sprint-20261208/finalize_gemma.py --check-existing 11000
+python3 -IB audit/sprint-20261208/gemma_full_development.py 11000 --output /tmp/gemma-dev-11000.json
+.artifacts/env/dicow-independent/bin/python -IB audit/sprint-20261208/gemma_heldout.py 11000
+```
+
 ## 이전 Strict 및 모델별 실행 기록
 
 저장소의 이 디렉터리에서 실행한다. 모델별 환경 생성·패키지 설치 명령은 [설치 기록](README.md), 소스 커밋은 [locks/sources.json](locks/sources.json), 설치별 패키지는 [locks/environments](locks/environments), 가중치 경로와 해시는 [공식 자산 원장](official_protocol_manifest.json)에 있다. 인증된 연구 호스트의 .artifacts 경로를 사용한다. 기존 정상 checkpoint를 새 파일로 덮어쓰지 않는다.

@@ -11,7 +11,7 @@
 | Nemotron-3 | 예 | 완료 | 원본 streaming 모델 및 16 GB 호환 실행 | 미달 | 미완 | latency별 RTTM. 원본 CUDA 배치는 NOTSOFAR-1 SC·MHM의 8조건에서 실행했다. AMI·AliMeeting 16조건에서 최대 묶음의 원본 CUDA 출력 대조가 남았다. [실행 증빙](audit/resolution-20261207/nemo-vram.json) |
 | LS-EEND | 예 | 완료 | 공개 AMI 체크포인트와 공식 scorer | 승인 조건 0개 | 미완 | 8 kHz diarization. AMI 및 oracle SAD의 DER 불일치 |
 | SPATEX | 예 | 부분 | variable-array epoch 85 | 승인 조건 0개 | 미완 | 공통 CLI는 4마이크 입력에도 공개 epoch 85를 사용한다. 직접파 지연으로 두 음원을 구별할 수 있는 개발 요청에서 조용한 목표 추출은 공개 모델 30/30, fixed-4 single-target Adam 3,400은 1/30이었다. [실제 RIR과 검증 결과](audit/resolution-20261207/spatex-linear-array.json) |
-| PhaseCoder | 예 | 부분 | 공개 6M RAW encoder | 승인 조건 0개 | 미완 | 3–8채널 방위 및 무출력 프레임. 1.5M 임의 배열 일반화 미달. Gemma 로컬 첫 단계 Adam 2,000에서 등록 G3는 3/8, 저자 공식 셀은 0/24. [G3 자유 생성 판정](audit/final-20261206/gemma/original-g3-2000/g3-verdict.json) |
+| PhaseCoder | 예 | 부분 | 공개 6M RAW encoder | 승인 조건 0개 | 미완 | 3–8채널 방위 및 무출력 프레임. 1.5M 임의 배열 일반화 미달. Gemma 로컬 Adam 11,000에서 등록 G3는 8/8, 개발 화자 위치 교환 T2 거리 순서는 0/3, 저자 공식 셀은 0/24. [G3 자유 생성 판정](audit/final-20261206/gemma/original-g3-11000/g3-verdict.json) |
 
 승인 범위 35조건에는 Community-1 6개, DiariZen 10개, DiCoW 8개, Dixtral 3개, Nemotron 8개가 들어 있다. 처음 네 모델의 27개가 통과했다. 남은 8개는 Nemotron의 AMI SDM·AliMeeting Far 각각 네 latency다. LS-EEND의 AMI 조건은 승인 범위에서 철회됐고 SPATEX·PhaseCoder의 등록 조건은 전체 논문 원장에 있다. 세 모델 모두 승인 범위 안에서 통과를 판정할 조건이 0개다. [승인 범위 정의](research_baseline/approved_scope.json) · [126조건 원장](FINAL_REPRODUCTION_LEDGER.csv)
 
