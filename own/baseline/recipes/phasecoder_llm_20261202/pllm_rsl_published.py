@@ -12,11 +12,11 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pllm_common as C
 import pllm_gemma_run as runner
-import pllm_score as scorer_a
 import pllm_score_independent as scorer_b
 
 PAPER_URL = 'https://hal.science/hal-01926338/document'
@@ -25,20 +25,9 @@ TABLE_DIGEST = 'b45c69081ba300319933bbaaa4692d3f7f7403f5bff26c1fe4dd5070b12dc358
 OUTPUT = C.ART/'outputs/rsl-published-transcripts-20261209'
 
 
-def sha(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream,'sha256').hexdigest()
-
-
 def lines(path):
     with path.open() as stream:
         return [json.loads(line) for line in stream]
-
-
-def save(path, data):
-    tmp = path.with_suffix('.pending')
-    tmp.write_bytes(data)
-    tmp.replace(path)
 
 
 def paper_prompts(pdf):
@@ -72,9 +61,9 @@ def prepare(data, pdf, out, evidence=None, original_binding=None):
     corrections = {}
     if evidence is not None:
         checked = json.loads(evidence.read_bytes())
-        assert sha(original_binding)==checked['binding_sha256']
+        assert runner.sha(original_binding)==checked['binding_sha256']
         initial = json.loads(original_binding.read_bytes())
-        assert initial['archived_manifest_sha256']==sha(manifest) and initial['table_sha256']==TABLE_DIGEST
+        assert initial['archived_manifest_sha256']==runner.sha(manifest) and initial['table_sha256']==TABLE_DIGEST
         assert (out/'references.json').resolve()!=original_binding.resolve()
         corrections = checked['corrections']
         for member, altered in corrections.items():
@@ -112,13 +101,13 @@ def prepare(data, pdf, out, evidence=None, original_binding=None):
             changed_questions[q['task']]+=C.norm_text(before)!=C.norm_text(q['answer'])
     assert len(scenes)==1024 and set(counts.values())=={512} and len(counts)==4
     dest = out/'specs-rsl-published.jsonl'
-    save(dest, b''.join((json.dumps(s,ensure_ascii=False)+'\n').encode() for s in scenes))
+    runner.install(dest, b''.join((json.dumps(s,ensure_ascii=False)+'\n').encode() for s in scenes))
     errors = sum(scorer_b.edit_distance(scorer_b.normalise(paper[i]),scorer_b.normalise(medoids[i]))
                  for i in paper)
     words = sum(len(scorer_b.normalise(t)) for t in paper.values())
     result = dict(source=PAPER_URL, doi=PAPER_DOI, part='Appendix A Table A.13, Part I',
-                  paper_sha256=sha(pdf), table_sha256=TABLE_DIGEST, archived_manifest_sha256=sha(manifest),
-                  published_text_manifest_sha256=sha(dest), asr_sha256=sha(asr_file), medoids_sha256=sha(medoid_file),
+                  paper_sha256=runner.sha(pdf), table_sha256=TABLE_DIGEST, archived_manifest_sha256=runner.sha(manifest),
+                  published_text_manifest_sha256=runner.sha(dest), asr_sha256=runner.sha(asr_file), medoids_sha256=runner.sha(medoid_file),
                   scenes=len(scenes), complete_task_counts=counts, assigned_recordings=len(used),
                   changed_questions=changed_questions, phrase_ids_changed=len(corrections),
                   phrases_with_different_words=sum(C.norm_text(medoids[i])!=C.norm_text(paper[i]) for i in paper),
@@ -129,24 +118,24 @@ def prepare(data, pdf, out, evidence=None, original_binding=None):
                   recordings={k:assignments[k] for k in sorted(used)})
     if evidence is not None:
         assert set(corrections)<=used
-        result.update(corrections=corrections,identity_evidence_sha256=sha(evidence),
-                      lexical_only_sha256=sha(original_binding))
-    save(out/'references.json',(json.dumps(result,indent=1)+'\n').encode())
+        result.update(corrections=corrections,identity_evidence_sha256=runner.sha(evidence),
+                      lexical_only_sha256=runner.sha(original_binding))
+    runner.install(out/'references.json',(json.dumps(result,indent=1)+'\n').encode())
     return result
 
 
 def score(data, out, stage):
     receipt = json.loads((out/'references.json').read_bytes())
     base_path, new_path = data/'specs-rsl.jsonl',out/'specs-rsl-published.jsonl'
-    assert sha(base_path)==receipt['archived_manifest_sha256']
-    assert sha(new_path)==receipt['published_text_manifest_sha256']
+    assert runner.sha(base_path)==receipt['archived_manifest_sha256']
+    assert runner.sha(new_path)==receipt['published_text_manifest_sha256']
     run = json.loads((stage/'run.json').read_bytes())
-    assert run['assets']['data/specs-rsl.jsonl']==sha(base_path)
+    assert run['assets']['data/specs-rsl.jsonl']==runner.sha(base_path)
     pub = stage/'results/publication.json'
     binding = json.loads(pub.read_bytes())['files']
     pred_name = 'sft/eval/sft-rsl.jsonl'
     pred_path = stage/'results'/pred_name
-    assert sha(pred_path)==binding[pred_name]
+    assert runner.sha(pred_path)==binding[pred_name]
     rows = lines(pred_path)
     old, new = [{s['id']:s for s in lines(p)} for p in (base_path,new_path)]
     assert len(set((r['id'],r['qa']) for r in rows))==len(rows)==sum(len(s['qa']) for s in old.values())
@@ -169,12 +158,20 @@ def score(data, out, stage):
     cross = folder/'eval/score-AB-rsl.json'
     companion = json.loads(cross.read_bytes())['sft']
     assert companion['compared']>0 and not companion['over_1e9']
+    # Python releases differ in the rounding of built-in sum(). Re-run both
+    # original interpreters and compare their published files byte for byte.
+    with tempfile.TemporaryDirectory(dir=out) as scratch:
+        raw = Path(scratch)
+        runner.install(raw/'data/specs-rsl.jsonl',base_path.read_bytes())
+        runner.install(raw/'eval/sft-rsl.jsonl',pred_path.read_bytes())
+        runner.score_pair(raw,'rsl','sft')
+        for label in ('A','B','AB'):
+            key = f'sft/eval/score-{label}-rsl.json'
+            assert runner.sha(raw/f'eval/score-{label}-rsl.json')==binding[key]==runner.sha(stage/'results'/key)
     results = {}
-    for label, scorer in [('A',scorer_a),('B',scorer_b)]:
-        original = scorer.score(rows, old)
-        key = f'sft/eval/score-{label}-rsl.json'
-        path = stage/'results'/key
-        assert sha(path)==binding[key] and original==json.loads(path.read_bytes())['sft']
+    for label in ('A','B'):
+        path = stage/f'results/sft/eval/score-{label}-rsl.json'
+        original = json.loads(path.read_bytes())['sft']
         revised = json.loads((folder/f'eval/score-{label}-rsl.json').read_bytes())['sft']
         for task in ('T1','T2'):
             assert original[task]==revised[task]
@@ -187,12 +184,12 @@ def score(data, out, stage):
             for metric in ('n','filtered_over_3','wer_mean_pct','wer_median_pct'):
                 assert abs(a[task][metric]-b[task][metric])<1e-9
         assert abs(a['T4_accuracy']-b['T4_accuracy'])<1e-9
-    compare = dict(checkpoint=run['checkpoint'],original_publication_sha256=sha(pub),
-                   unchanged_predictions_sha256=sha(pred_path),reference_receipt_sha256=sha(out/'references.json'),
-                   questions=len(rows),published_truth_rows_sha256=sha(input_file),
-                   scorer_comparison_sha256=sha(cross),independent_shared_values=companion['compared'],
+    compare = dict(checkpoint=run['checkpoint'],original_publication_sha256=runner.sha(pub),
+                   unchanged_predictions_sha256=runner.sha(pred_path),reference_receipt_sha256=runner.sha(out/'references.json'),
+                   questions=len(rows),published_truth_rows_sha256=runner.sha(input_file),
+                   scorer_comparison_sha256=runner.sha(cross),independent_shared_values=companion['compared'],
                    scorers=results,official_cells=0)
-    save(out/'scores.json',(json.dumps(compare,indent=2)+'\n').encode())
+    runner.install(out/'scores.json',(json.dumps(compare,indent=2)+'\n').encode())
 
 
 if __name__=='__main__':
@@ -205,9 +202,9 @@ if __name__=='__main__':
     parser.add_argument('--identity-evidence',type=Path,help='Apply source IDs independently verified from the replay waveforms')
     parser.add_argument('--lexical-receipt',type=Path,default=OUTPUT/'references.json')
     args = parser.parse_args()
-    args.out.mkdir(parents=True,exist_ok=True)
-    if args.action=='prepare':
-        stats = prepare(args.data,args.pdf,args.out,args.identity_evidence,args.lexical_receipt)
-        print(json.dumps({k:v for k,v in stats.items() if k!='recordings'},indent=2))
-    else:
-        score(args.data,args.out,args.stage)
+    with runner.exclusive(args.out):
+        if args.action=='prepare':
+            stats = prepare(args.data,args.pdf,args.out,args.identity_evidence,args.lexical_receipt)
+            print(json.dumps({k:v for k,v in stats.items() if k!='recordings'},indent=2))
+        else:
+            score(args.data,args.out,args.stage)
