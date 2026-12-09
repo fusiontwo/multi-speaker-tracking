@@ -89,6 +89,14 @@ def write_report(dest, final, progress, development):
             lines.append(f"| {label} | {display} | {counts['questions']} | {correct} | "
                          f"{counts.get('exact_other_audible_transcript', 0)} | "
                          f"{counts['word_errors']}/{counts['reference_words']} |")
+    lines += ['', '| 실제 두 화자가 있는 장면 | 입력 | 방위 | 고도 | 거리 | 두 화자의 6필드 전체 일치 |',
+              '|---|---|---:|---:|---:|---:|']
+    for task in ('T1', 'T3'):
+        for mode, display in [('native', '정상'), ('zero_projected', '공간 제거')]:
+            group = full['modes'][mode]['tasks'][task]['fields_by_audible_speakers']['2']
+            scores = [f"{group[k+'_exact']}/{group[k+'_expected']}" for k in
+                      ('azimuth_degrees', 'elevation_degrees', 'distance_meters', 'six_fields')]
+            lines.append(f"| {task} | {display} | " + " | ".join(scores) + " |")
     exchanged = read(dest/'source-exchange.json')['tasks']
     lines += ['', '| 화자 위치 교환 | 두 조건에서 각각 올바른 목표를 선호한 질문 | 두 답변의 텍스트가 달라진 질문 |',
               '|---|---:|---:|']
@@ -227,8 +235,12 @@ def verify_full_development(step, dest, checkpoint):
                     '--output', str(path)], check=True)
     receipt = read(path)
     assert receipt['checkpoint'] == checkpoint and receipt['questions'] == {5000:32, 8000:64, END:128}[step]
-    if 'T4' in receipt['modes']['native']['tasks']:
-        independent = ROOT/'.artifacts/env/dicow-independent/bin/python'
+    measured = receipt['modes']['native']['tasks']
+    independent = ROOT/'.artifacts/env/dicow-independent/bin/python'
+    if 'T1' in measured or 'T3' in measured:
+        subprocess.run([str(independent), '-IB', str(HERE/'verify_gemma_transcripts.py'), '--locations', str(path)],
+                       check=True)
+    if 'T4' in measured:
         subprocess.run([str(independent), '-IB', str(HERE/'verify_gemma_transcripts.py'), '--t4-sources', str(path)],
                        check=True)
     return sha(path)

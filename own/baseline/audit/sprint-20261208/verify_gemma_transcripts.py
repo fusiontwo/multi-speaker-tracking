@@ -1,4 +1,5 @@
 """Independently recount chronological T3 and requested T4 words from saved generated text."""
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import sys
@@ -117,8 +118,48 @@ def verify_t4_sources(summary):
     print('Verified T4 word errors and exact alternate speakers at Adam', results['step'])
 
 
+def verify_locations(path):
+    result = json.loads(path.read_bytes())
+    root = HERE.parent/'final-20261206/gemma'
+    specs = HERE.parents[1]/'.artifacts/outputs/phasecoder-llm-20261202/data/specs-val.jsonl'
+    scenes = {s['id']: s for s in map(json.loads, specs.read_text().splitlines())}
+    step = result['step']
+    for mode, entry in result['modes'].items():
+        for task, metrics in entry['tasks'].items():
+            if task not in ('T1', 'T3'):
+                continue
+            if step == 2000:
+                rows = [json.loads(p.read_bytes()) for p in (root/'t1-controls-2000').glob('val-t1-*.json')]
+            else:
+                rows = [json.loads(p.read_bytes()) for p in (root/f'full-development-{step}').glob(f'*-{mode}.json')]
+                rows = [row for row in rows if row['task'] == task]
+            groups = defaultdict(Counter)
+            for row in rows:
+                assert row['checkpoint'] == result['checkpoint']
+                ref = score_b.scan(row['reference'])
+                hyp = score_b.scan(row['predictions'][mode]['text'] if step == 2000 else row['prediction'])
+                fields = [(key, ref[key]) for key in ref if key[0] != 'transcript']
+                count = len(score_b.audible(scenes[row['id']]))
+                assert len(fields) == 6 and sum(val is not None for _, val in fields) == 3*count
+                stats = groups[str(count)]
+                matched = []
+                for key, val in fields:
+                    hit = key in hyp and val == hyp[key]
+                    field = 'absent' if val is None else key[0]
+                    stats[field+'_expected'] += 1
+                    stats[field+'_exact'] += hit
+                    matched.append(hit)
+                stats['six_fields_expected'] += 1
+                stats['six_fields_exact'] += all(matched)
+            assert len(rows) == metrics['questions'] == 32
+            assert dict(groups) == metrics['fields_by_audible_speakers']
+    print('Verified location fields by the number of audible speakers at Adam', step)
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--t4-sources':
         verify_t4_sources(Path(sys.argv[2]))
+    elif len(sys.argv) == 3 and sys.argv[1] == '--locations':
+        verify_locations(Path(sys.argv[2]))
     else:
         main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE/'gemma-development.json')

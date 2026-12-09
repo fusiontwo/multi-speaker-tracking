@@ -161,6 +161,14 @@ def summarize(scenes, step, digest, predictions):
             tasks[task] = dict(questions=len(selected), ended=sum(r['ended'] for r in selected),
                                fields=task_fields(task, panel), exact_text=sum(
                                    r['reference'].strip() == r['prediction'].strip() for r in selected))
+            if task in ('T1', 'T3'):
+                by_count = {}
+                for row, pair in zip(selected, panel, strict=True):
+                    audible = sum(not source['dropped'] for source in scenes[row['id']]['sources'])
+                    by_count.setdefault(str(audible), []).append(pair)
+                tasks[task]['fields_by_audible_speakers'] = {
+                    count: task_fields(task, group) for count, group in sorted(by_count.items())}
+                assert sum(r['six_fields_expected'] for r in tasks[task]['fields_by_audible_speakers'].values()) == len(panel)
             if task in ('T3', 'T4'):
                 tasks[task]['transcription'] = transcription(task, panel)
             if task == 'T4':
