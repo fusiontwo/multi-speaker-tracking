@@ -43,6 +43,8 @@ def arguments():
             p.add_argument("--azimuth", required=True, type=float, help="static target angle in degrees, +y toward +x")
             p.add_argument("--attention-groups", type=int, help="compute this many independent attention groups at once on CPU")
         if model == "phasecoder":
+            p.add_argument("--speech-decision", choices=("argmax", "binary-presence"), default="argmax",
+                           help="38-class native decision or summed directional probability versus no-source")
             p.add_argument("--gain", choices=["raw", "causal"], default="causal",
                            help="native signal level or frozen research gain (default: causal)")
         if model == "nemotron":
@@ -378,6 +380,8 @@ def extract_target(args, audio, work, geometry):
 def localize(args, audio, work, geometry, channels):
     import csv
     import numpy as np
+    sys.path.append(str(BASE / "by_model/phasecoder"))
+    from phase_decode import presence_counts
     import phasecoder_research_20261130 as phase
     from phasecoder_paperfaithful_20261202 import check_frozen_gain
 
@@ -416,6 +420,8 @@ def localize(args, audio, work, geometry, channels):
                 if post.shape != (1, 38) or not np.isfinite(post).all():
                     raise ValueError("invalid PhaseCoder azimuth posteriors")
                 label = post.argmax()
+                if args.speech_decision == "binary-presence":
+                    label = post[0, :37].argmax() if presence_counts(post)[0] else phase.NO_SOURCE
                 angle = "" if label == phase.NO_SOURCE else phase.pv.GRIDS["signed"](label)
                 rows.writerow([i * 0.25, (i + 1) * 0.25, label, angle, gain])
                 i += 1

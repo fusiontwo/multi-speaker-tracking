@@ -1,0 +1,113 @@
+{
+  "parameters": 6138437,
+  "checkpoint_state": "43c5b6ac598b91d5809ccc6fd8b7d48a73d0a9a8ff79dda358797c53d102ffd3",
+  "torch": "2.5.1+cpu",
+  "fvcore": "0.1.5.post20221221",
+  "audio_sha256": "3dd4d320be8e3ff5828dd163d8a6a8655bd5140abecb1bb077a9d12f954a55ed",
+  "recording": "dev/task3/recording1",
+  "scope": "Encoder only, forty independent 250 ms windows = 10 s, FP32. JAX and PyTorch receive identical official STFT and microphone features. fvcore counts fused multiply-add as one operation. Hardware latency and memory are not measured.",
+  "conditions": {
+    "2": {
+      "paper_gflops": 8.5,
+      "measured_gflops": 17.86059776,
+      "linear_only_gflops": 15.98759936,
+      "operators": {
+        "linear": 15987599360,
+        "matmul": 1838694400,
+        "layer_norm": 34304000
+      },
+      "unsupported": {
+        "aten::mul": 2,
+        "aten::repeat_interleave": 2,
+        "aten::add": 15,
+        "aten::div": 5,
+        "aten::softmax": 8
+      },
+      "output_checks": {
+        "azimuth": {
+          "max_absolute": 1.430511474609375e-06,
+          "argmax_changed": 0
+        },
+        "distance": {
+          "max_absolute": 4.708766937255859e-06,
+          "argmax_changed": 0
+        },
+        "elevation": {
+          "max_absolute": 1.6093254089355469e-06,
+          "argmax_changed": 0
+        },
+        "embedding": {
+          "max_absolute": 8.061528205871582e-06
+        }
+      }
+    },
+    "4": {
+      "paper_gflops": 16.87,
+      "measured_gflops": 39.04683008,
+      "linear_only_gflops": 31.73331968,
+      "operators": {
+        "linear": 31733319680,
+        "matmul": 7245414400,
+        "layer_norm": 68096000
+      },
+      "unsupported": {
+        "aten::mul": 2,
+        "aten::repeat_interleave": 2,
+        "aten::add": 15,
+        "aten::div": 5,
+        "aten::softmax": 8
+      },
+      "output_checks": {
+        "azimuth": {
+          "max_absolute": 4.947185516357422e-06,
+          "argmax_changed": 0
+        },
+        "distance": {
+          "max_absolute": 4.231929779052734e-06,
+          "argmax_changed": 0
+        },
+        "elevation": {
+          "max_absolute": 4.589557647705078e-06,
+          "argmax_changed": 0
+        },
+        "embedding": {
+          "max_absolute": 7.62939453125e-06
+        }
+      }
+    },
+    "8": {
+      "paper_gflops": 33.6,
+      "measured_gflops": 92.12460032,
+      "linear_only_gflops": 63.22476032,
+      "operators": {
+        "linear": 63224760320,
+        "matmul": 28764160000,
+        "layer_norm": 135680000
+      },
+      "unsupported": {
+        "aten::mul": 2,
+        "aten::repeat_interleave": 2,
+        "aten::add": 15,
+        "aten::div": 5,
+        "aten::softmax": 8
+      },
+      "output_checks": {
+        "azimuth": {
+          "max_absolute": 7.62939453125e-06,
+          "argmax_changed": 0
+        },
+        "distance": {
+          "max_absolute": 7.450580596923828e-06,
+          "argmax_changed": 0
+        },
+        "elevation": {
+          "max_absolute": 5.185604095458984e-06,
+          "argmax_changed": 0
+        },
+        "embedding": {
+          "max_absolute": 1.4543533325195312e-05
+        }
+      }
+    }
+  }
+}

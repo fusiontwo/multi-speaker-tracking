@@ -1,0 +1,150 @@
+"""Run a frozen independently trained Small checkpoint on all available paper datasets."""
+
+import argparse
+import hashlib
+import fcntl
+import io
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import resample_poly
+from scipy.optimize import linear_sum_assignment
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import phase_replay as replay  # noqa: E402
+from phase_decode import decode  # noqa: E402
+from phase_failure import HERE  # noqa: E402
+from phase_rsl_public import predict_directions  # noqa: E402
+import phasecoder_1p5m_retrain_20261202 as train  # noqa: E402
+
+
+def test_recordings(rows):
+    for row in rows:
+        raw = replay.rsl_wave_bytes(replay.evaluation.RSL_TEST_META / Path(row["member"]).name)
+        assert hashlib.sha256(raw).hexdigest() == row["raw_sha256"]
+        sr, pcm = wavfile.read(io.BytesIO(raw))
+        assert sr == 48000 and pcm.dtype == np.int16 and pcm.shape[1] == 6
+        wave = resample_poly(pcm[:, 1:5].astype(np.float32) / 32768, 1, 3, axis=0)
+        assert len(wave) // 4000 == row["frames"]
+        yield wave[: row["frames"] * 4000].reshape(-1, 4000, 4)
+
+
+def rsl(model, hp, split, cache, sha):
+    root = replay.ARCHIVE / "rsl"
+    rows = json.loads((root / f"rsl-{split}.json").read_bytes())["recordings"]
+    coords = np.array(
+        json.loads((root / "array-geometry.json").read_bytes())["meters"], dtype=np.float32
+    )
+    total = sum(row["frames"] for row in rows)
+    if split == "test":
+        pieces = test_recordings(rows)
+    else:
+        receipt = json.loads((cache / "complete.json").read_bytes())
+        assert (
+            receipt["archive_sha256"] == replay.evaluation.RSL_SHA and receipt["frames"]["dev"] == total
+        )
+        waves = np.load(cache / "dev.npy", mmap_mode="r")
+        assert waves.shape == (total, 4000, 4)
+        pieces = (waves[i : i + 1024] for i in range(0, total, 1024))
+    collected = []
+    for frames in pieces:
+        post = predict_directions(model, hp, frames, coords)
+        collected.append(np.stack([post[:, :37].argmax(1), post.argmax(1)], axis=1).astype(np.uint8))
+    classes = np.concatenate(collected)
+    assert classes.shape == (total, 2)
+    np.savez_compressed(HERE / f"small-{split}-classes.npz", classes=classes, checkpoint_sha256=sha)
+    print(split, len(rows), total, flush=True)
+
+
+def locata(model, hp, sha):
+    manifest = json.loads((replay.ARCHIVE / "locata/recordings.json").read_bytes())["recordings"]
+    records = {}
+    for row in manifest:
+        name = row["recording"]
+        if name.split("/")[1] not in ("task1", "task2"):
+            continue
+        wave, truth, vad, xyz, meta = replay.evaluation.rs.load_recording(
+            replay.evaluation.locata_source(name), name
+        )
+        assert meta["files_sha256"] == row["files_sha256"]
+        n = len(truth)
+        post = predict_directions(model, hp, wave[: n * 4000].reshape(n, 4000, 8), xyz)
+        active = vad >= 2 / 3
+        decoded = decode(post, active.sum(1))
+        oracle_errors = []
+        emitted_errors = []
+        for i, pred in enumerate(decoded):
+            t = truth[i, active[i]]
+            if not len(t) or not np.isfinite(t).all():
+                continue
+            distances = np.abs((np.asarray(pred)[:, None] - t + 180) % 360 - 180)
+            a, b = linear_sum_assignment(distances)
+            oracle_errors.append(float(distances[a, b].mean()))
+            if post[i].argmax() != 37:
+                angle = post[i].argmax() * 10 - 180
+                emitted_errors.append(float(np.abs((angle - t + 180) % 360 - 180).min()))
+        records[name] = dict(
+            active=len(oracle_errors),
+            emitted=len(emitted_errors),
+            oracle_frame_errors=oracle_errors,
+            native_emitted_errors=emitted_errors,
+        )
+    assert len(records) == 31 and sum(r["active"] for r in records.values()) == 522
+
+    def metrics(errors):
+        return [float(np.mean(errors)), float(100 * np.mean(np.asarray(errors) <= 10))]
+
+    splits = {
+        s: np.mean(
+            [
+                metrics(r["oracle_frame_errors"])
+                for k, r in records.items()
+                if k.startswith(s + "/") and r["active"]
+            ],
+            axis=0,
+        ).tolist()
+        for s in ("dev", "eval")
+    }
+    emitted = [v for r in records.values() for v in r["native_emitted_errors"]]
+    all_errors = [v for r in records.values() for v in r["oracle_frame_errors"]]
+    report = dict(
+        checkpoint_sha256=sha,
+        splits=splits,
+        equal_split_macro=np.mean(list(splits.values()), axis=0).tolist(),
+        oracle_pooled=metrics(all_errors),
+        native_frames=len(emitted),
+        native_coverage=100 * len(emitted) / 522,
+        native_conditional=metrics(emitted) if emitted else None,
+        native_all_acc10=100 * sum(v <= 10 for v in emitted) / 522,
+        recordings=records,
+    )
+    (HERE / "small-locata.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print("locata", report["equal_split_macro"], flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("checkpoint", type=Path)
+    p.add_argument("part", choices=["dev", "test", "locata"], nargs="+")
+    p.add_argument("--cache", type=Path)
+    a = p.parse_args()
+    if "dev" in a.part and not a.cache:
+        p.error("Dev requires the verified RSL cache")
+    sha = hashlib.sha256(a.checkpoint.read_bytes()).hexdigest()
+    model, hp, _ = train.load_trained_model(a.checkpoint)
+    for split in a.part:
+        if split == "locata":
+            locata(model, hp, sha)
+        elif split == "dev":
+            with (a.cache / ".lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_SH)
+                rsl(model, hp, split, a.cache, sha)
+        else:
+            rsl(model, hp, split, a.cache, sha)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1312 @@
+{
+  "source_revision": "7db2e47c4653041d5a526236f6f61e44debf3efa",
+  "checkpoint_roster_sha256": "53c4e4fa4618c54f8e656d82b8ab6d3543d04d5429788932a9c9ada776b5f707",
+  "input_roster_sha256": "3f6a6a05fa32ca62b89dbf5aa83340697dbdd1c4a9d3aedc55d48451ef9a75ae",
+  "platform": "cpu",
+  "versions": {
+    "jax": "0.12.1",
+    "jaxlib": "0.12.1",
+    "flax": "0.12.12",
+    "orbax-checkpoint": "0.12.12",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "webrtcvad-wheels": "2.0.14.post1"
+  },
+  "scope": "Signed 10-degree grid, 38-way argmax, original array order, raw PCM at unit scale, independent 250 ms windows, recording macro, inclusive 10 degrees.",
+  "summary": {
+    "model": {
+      "recordings": 80,
+      "scored_frames": 11841,
+      "macro_mae": 11.15144676520369,
+      "macro_acc10": 82.12866709173198
+    },
+    "webRTC_and_model": {
+      "recordings": 80,
+      "scored_frames": 11054,
+      "macro_mae": 10.262569058221178,
+      "macro_acc10": 83.37801583454922
+    }
+  },
+  "recordings": {
+    "test_100_00_t1.wav": {
+      "audio_sha256": "806c52240a52b7abe3855c5bcd47605ff1e5e7c4e722ec40198d57b069223d2f",
+      "frames": 413,
+      "webRTC_speech_frames": 176,
+      "prediction_classes_sha256": "4293d00c9d7a3b9447df6d7e3407c87109a3954eb342c1fb48fb61f9e17ae9b5",
+      "model": {
+        "frames": 149,
+        "absolute_error_degrees": 360,
+        "hits": 146
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 300,
+        "hits": 136
+      }
+    },
+    "test_100_00_t2.wav": {
+      "audio_sha256": "329ea38966faa2eeb1efe2c68dfe7ee898ac56f24cb05ab42dfce010ef4756ec",
+      "frames": 383,
+      "webRTC_speech_frames": 162,
+      "prediction_classes_sha256": "212d34dffba89fe312cc2bc5b11bfc9812926ad2f2ac5d0287786707ab8eaa1a",
+      "model": {
+        "frames": 145,
+        "absolute_error_degrees": 570,
+        "hits": 139
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 460,
+        "hits": 131
+      }
+    },
+    "test_100_0_t3.wav": {
+      "audio_sha256": "e768ad2c7b5073e475ea213bb50e1368b9da81d4bd5920fcf9b8f4340af36fdd",
+      "frames": 488,
+      "webRTC_speech_frames": 177,
+      "prediction_classes_sha256": "a5e5c0a2e64e823206292234938a90db430e6970806f319dcaf6c1698897da24",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1170,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 1040,
+        "hits": 134
+      }
+    },
+    "test_100_0_t4.wav": {
+      "audio_sha256": "5082f8fabc17a29d2d2d7ced0c932db827d5943789c0608f935dcf9c6cf5169b",
+      "frames": 435,
+      "webRTC_speech_frames": 171,
+      "prediction_classes_sha256": "ca70c0a5314693a6c6cff2f7f4e0538725bea62b266e7146b9b393c2383c2dd7",
+      "model": {
+        "frames": 152,
+        "absolute_error_degrees": 2390,
+        "hits": 92
+      },
+      "webRTC_and_model": {
+        "frames": 140,
+        "absolute_error_degrees": 2120,
+        "hits": 90
+      }
+    },
+    "test_100_140_t1.wav": {
+      "audio_sha256": "7c11a59c85aabb0ca928dc5a10d908f852b23cb7928a4b5207bd26bec1839e53",
+      "frames": 410,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "010c3f40fe57cdd3d80d83930104e586747210ef2c661258a70471e2c41a1db1",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 260,
+        "hits": 153
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 210,
+        "hits": 140
+      }
+    },
+    "test_100_140_t2.wav": {
+      "audio_sha256": "1d488b7d2837d6b8bb21e81ea646b453cf22fb8486de48328fcf97c2c680554b",
+      "frames": 477,
+      "webRTC_speech_frames": 165,
+      "prediction_classes_sha256": "f9de2a60f72aa0572204ba40f0dd60ee7a016f72b2ee5b995dea3aea78fe8500",
+      "model": {
+        "frames": 154,
+        "absolute_error_degrees": 540,
+        "hits": 144
+      },
+      "webRTC_and_model": {
+        "frames": 132,
+        "absolute_error_degrees": 50,
+        "hits": 131
+      }
+    },
+    "test_100_140_t3.wav": {
+      "audio_sha256": "e1e1b726a7417bea761cfc13da5d6232061176d809ccf1bb8687d28d44f9ff1c",
+      "frames": 345,
+      "webRTC_speech_frames": 147,
+      "prediction_classes_sha256": "d9476350b22a457182420ac7ab2bf2a8a14a6100be0efcc45a87281f1b712a87",
+      "model": {
+        "frames": 137,
+        "absolute_error_degrees": 120,
+        "hits": 137
+      },
+      "webRTC_and_model": {
+        "frames": 133,
+        "absolute_error_degrees": 100,
+        "hits": 133
+      }
+    },
+    "test_100_140_t4.wav": {
+      "audio_sha256": "eda4399410276164d76bb0df801a6b6ea0af0f102dc3aa5aecd666a39b00aa63",
+      "frames": 353,
+      "webRTC_speech_frames": 150,
+      "prediction_classes_sha256": "35be1d75dae9f21a39170dae4840fb33e7fe785bd817ebc9a0c2d85a0f63a923",
+      "model": {
+        "frames": 133,
+        "absolute_error_degrees": 2130,
+        "hits": 62
+      },
+      "webRTC_and_model": {
+        "frames": 127,
+        "absolute_error_degrees": 2050,
+        "hits": 58
+      }
+    },
+    "test_100_160_t1.wav": {
+      "audio_sha256": "c6acb40354bc42b93bf1fe2a3037729e04c3759fa506a7d1591a03f4b8b88212",
+      "frames": 399,
+      "webRTC_speech_frames": 176,
+      "prediction_classes_sha256": "065c8acea0204f2f94f5899398b76750ee830bc30affbabda55175e488b87653",
+      "model": {
+        "frames": 161,
+        "absolute_error_degrees": 360,
+        "hits": 158
+      },
+      "webRTC_and_model": {
+        "frames": 144,
+        "absolute_error_degrees": 320,
+        "hits": 141
+      }
+    },
+    "test_100_160_t2.wav": {
+      "audio_sha256": "325cc8e36a918d0b2f13e61ffb68be784ae26a97db9aa4ccc5c45dbea1e5e992",
+      "frames": 429,
+      "webRTC_speech_frames": 168,
+      "prediction_classes_sha256": "9ee3a917ff34d300c24e0c6bc3b4d71f39d64d6de9786e66ec05c435cf397bbe",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 610,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 140,
+        "absolute_error_degrees": 250,
+        "hits": 136
+      }
+    },
+    "test_100_160_t3.wav": {
+      "audio_sha256": "4fd262fad75508af8604fefb4c62dcb7bc329a6462806482b4b0e64d79a4750d",
+      "frames": 376,
+      "webRTC_speech_frames": 151,
+      "prediction_classes_sha256": "04b5761f659524d8b9ff195c4d5a07f9426cdd323e0f069b5adb610fe6f300b5",
+      "model": {
+        "frames": 147,
+        "absolute_error_degrees": 190,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 180,
+        "hits": 139
+      }
+    },
+    "test_100_160_t4.wav": {
+      "audio_sha256": "7a5099c691688849c1eb72ca25fb20a0fb93a0619213eedaf9fd0a613efd468c",
+      "frames": 427,
+      "webRTC_speech_frames": 159,
+      "prediction_classes_sha256": "84543e88d9b8a1a312a6a405fae2675b2a08fe54fc0bd31f8caac636e3f66cdb",
+      "model": {
+        "frames": 138,
+        "absolute_error_degrees": 950,
+        "hits": 125
+      },
+      "webRTC_and_model": {
+        "frames": 131,
+        "absolute_error_degrees": 840,
+        "hits": 120
+      }
+    },
+    "test_100_180_t1.wav": {
+      "audio_sha256": "a64760f39faa01832e63e71851d1d95c69fb127417949673429c1be44c254dd3",
+      "frames": 376,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "de9a14e39941eed60aa2eb44583dc114027294c0bde45fb676db720ab1763a09",
+      "model": {
+        "frames": 161,
+        "absolute_error_degrees": 600,
+        "hits": 157
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 290,
+        "hits": 141
+      }
+    },
+    "test_100_180_t2.wav": {
+      "audio_sha256": "19478b3082bdcba7cce91c98450cffbd3f4d329b0777436b0650c830dae3143e",
+      "frames": 419,
+      "webRTC_speech_frames": 173,
+      "prediction_classes_sha256": "3426a0f72c826e8edfafea154008bdc4f54d4a22155c5e2c013329a6fe8ed48e",
+      "model": {
+        "frames": 153,
+        "absolute_error_degrees": 910,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 630,
+        "hits": 138
+      }
+    },
+    "test_100_180_t3.wav": {
+      "audio_sha256": "7b8c48529966aa548a4e48a8def70c09df7d963b0baf5563a8bc5d84c04eaa4a",
+      "frames": 357,
+      "webRTC_speech_frames": 159,
+      "prediction_classes_sha256": "2f5d13ed6874a976e9ee052567cf838a6858816f0bc00efcb5d28b92605d5d16",
+      "model": {
+        "frames": 150,
+        "absolute_error_degrees": 310,
+        "hits": 149
+      },
+      "webRTC_and_model": {
+        "frames": 144,
+        "absolute_error_degrees": 210,
+        "hits": 144
+      }
+    },
+    "test_100_180_t4.wav": {
+      "audio_sha256": "494547af1c486a8b78c9db57ba61b17a617f9a5d3675f30aadef512a367d49de",
+      "frames": 399,
+      "webRTC_speech_frames": 142,
+      "prediction_classes_sha256": "a2dc2b548cc03dc4092cfd0743be955c1a127a64802b843227c44bebccf40511",
+      "model": {
+        "frames": 139,
+        "absolute_error_degrees": 1800,
+        "hits": 118
+      },
+      "webRTC_and_model": {
+        "frames": 129,
+        "absolute_error_degrees": 1630,
+        "hits": 112
+      }
+    },
+    "test_100_200_t1.wav": {
+      "audio_sha256": "113bada41ae1c3c2cfaadb4ecacf5567312eda58a8972432307b24b22793fc5b",
+      "frames": 653,
+      "webRTC_speech_frames": 173,
+      "prediction_classes_sha256": "c0a500405b0f64c29cb7e83191abb8809bba499bac63852b009ab47dc99b1cc4",
+      "model": {
+        "frames": 157,
+        "absolute_error_degrees": 1480,
+        "hits": 146
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 1210,
+        "hits": 134
+      }
+    },
+    "test_100_200_t2.wav": {
+      "audio_sha256": "608ca76e1e066ea6f55c74805fdea6e8c027137025c3c39b399c642ccfbf4adf",
+      "frames": 591,
+      "webRTC_speech_frames": 156,
+      "prediction_classes_sha256": "8409022212f45b337e4136440a7df4c8e9c581131648af7a50dc2e17436395a5",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 1800,
+        "hits": 143
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 980,
+        "hits": 134
+      }
+    },
+    "test_100_200_t3.wav": {
+      "audio_sha256": "1e3728e0b11a563333e6207a5510749478cfc5fd522e6594e9b16c5dbf20c550",
+      "frames": 377,
+      "webRTC_speech_frames": 154,
+      "prediction_classes_sha256": "9f2cafdf1a3aff357405c46f970a40ab5a4951d51b955cb4cfd46486055cc605",
+      "model": {
+        "frames": 152,
+        "absolute_error_degrees": 160,
+        "hits": 151
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 120,
+        "hits": 142
+      }
+    },
+    "test_100_200_t4.wav": {
+      "audio_sha256": "09647022ed5e0a538d417554d07c8e0d4ddb0279818a1b18b28192a25f2a850f",
+      "frames": 376,
+      "webRTC_speech_frames": 144,
+      "prediction_classes_sha256": "34e6766e8b4d92d2ddd461039aa9de2910ca87244d1836f8f9651c9827941a4e",
+      "model": {
+        "frames": 134,
+        "absolute_error_degrees": 940,
+        "hits": 132
+      },
+      "webRTC_and_model": {
+        "frames": 128,
+        "absolute_error_degrees": 900,
+        "hits": 126
+      }
+    },
+    "test_100_20_t1.wav": {
+      "audio_sha256": "3608778aedc04a4a2043face323c65388a638c7a71e17f7a4d17681e108763ef",
+      "frames": 603,
+      "webRTC_speech_frames": 171,
+      "prediction_classes_sha256": "270624ca1754e96abc668e971e4ad09f2bec10684b1668d7c45f75fe32b5b28c",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 430,
+        "hits": 152
+      },
+      "webRTC_and_model": {
+        "frames": 138,
+        "absolute_error_degrees": 310,
+        "hits": 136
+      }
+    },
+    "test_100_20_t2.wav": {
+      "audio_sha256": "67003ad5e960d8aed616a7fc128e771d981dec473eb0d3639feb8d5950b33cc8",
+      "frames": 441,
+      "webRTC_speech_frames": 171,
+      "prediction_classes_sha256": "ad794e28e21cf8dc270b31bbcca81929d82bb9ff185ee1ad74ee16c9a8112877",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 1220,
+        "hits": 142
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 740,
+        "hits": 133
+      }
+    },
+    "test_100_20_t3.wav": {
+      "audio_sha256": "c9c070374899ce4e5a514b1d78f6e7349a3037127981031f64f704a4b6c893e0",
+      "frames": 820,
+      "webRTC_speech_frames": 201,
+      "prediction_classes_sha256": "85af7ba1f786bac4647798ddc7c31bd1f46dd4d700ff1763e87a0f05c7c326d7",
+      "model": {
+        "frames": 167,
+        "absolute_error_degrees": 1700,
+        "hits": 144
+      },
+      "webRTC_and_model": {
+        "frames": 160,
+        "absolute_error_degrees": 1530,
+        "hits": 140
+      }
+    },
+    "test_100_20_t4.wav": {
+      "audio_sha256": "e0436461a063ec02c23a23521f9f4e1353878e83ea1e81b416cedb296af7399e",
+      "frames": 399,
+      "webRTC_speech_frames": 160,
+      "prediction_classes_sha256": "db26777b23868c5022fef48a91d94b19c5c757b779fdfbd7bddcca55cc9556a9",
+      "model": {
+        "frames": 142,
+        "absolute_error_degrees": 1770,
+        "hits": 102
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 1720,
+        "hits": 95
+      }
+    },
+    "test_100_220_t1.wav": {
+      "audio_sha256": "65fe0b73f94b306712a2ba8f4ccbeefd697623bc9def0a7b0f85c9618159c797",
+      "frames": 433,
+      "webRTC_speech_frames": 170,
+      "prediction_classes_sha256": "e190524ca4600c8fae589842777a9ecb8540259d4acd020dd5a724719ab352c5",
+      "model": {
+        "frames": 157,
+        "absolute_error_degrees": 520,
+        "hits": 153
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 470,
+        "hits": 140
+      }
+    },
+    "test_100_220_t2.wav": {
+      "audio_sha256": "94de26d01eb3478ba1109a1444aa7408c42ab0c35ae9795a83bd3d076f806ce4",
+      "frames": 447,
+      "webRTC_speech_frames": 151,
+      "prediction_classes_sha256": "e26a8d521a18a007ab58ec2038c2c8ecbe063577a4466d788d035cfc285f5f9d",
+      "model": {
+        "frames": 153,
+        "absolute_error_degrees": 1010,
+        "hits": 144
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 370,
+        "hits": 132
+      }
+    },
+    "test_100_220_t3.wav": {
+      "audio_sha256": "302ce87d00c8ec30224eb15ef6299478da103f631e5feeb9b81e2317519aa814",
+      "frames": 426,
+      "webRTC_speech_frames": 158,
+      "prediction_classes_sha256": "7058638a620b44c4c75be27e026d760be000c59f952c930ed66fd84b78ed6b27",
+      "model": {
+        "frames": 147,
+        "absolute_error_degrees": 120,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 90,
+        "hits": 135
+      }
+    },
+    "test_100_220_t4.wav": {
+      "audio_sha256": "c3b583164c4a571be3fb4573bc63924a06ac8ea0d0e97d978933eb33236e99b4",
+      "frames": 351,
+      "webRTC_speech_frames": 151,
+      "prediction_classes_sha256": "d45bfa0b479668399abba75b35bbfe7b503d33194684e1d2a24cdeba34da5e71",
+      "model": {
+        "frames": 134,
+        "absolute_error_degrees": 680,
+        "hits": 126
+      },
+      "webRTC_and_model": {
+        "frames": 125,
+        "absolute_error_degrees": 650,
+        "hits": 118
+      }
+    },
+    "test_100_320_t1.wav": {
+      "audio_sha256": "413dff3eb813ce4cbf3a13f9c467aac39d7903e5ccb12cf24b4410a251bfd3dc",
+      "frames": 432,
+      "webRTC_speech_frames": 165,
+      "prediction_classes_sha256": "9b1158fc08f1f5e89e905e22a38772ffd7249bc1451bd82d7dc8f1ecb8441990",
+      "model": {
+        "frames": 160,
+        "absolute_error_degrees": 1080,
+        "hits": 153
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 710,
+        "hits": 138
+      }
+    },
+    "test_100_320_t2.wav": {
+      "audio_sha256": "72b4f1aafcc03aca2b00e5755219f9be108c3dfa344a7290fa3a8841689c6173",
+      "frames": 393,
+      "webRTC_speech_frames": 157,
+      "prediction_classes_sha256": "1a50ab407a1f5dfc47abada57bb17b591f90aed79f0b6bb70ddfa4f2cd9fd605",
+      "model": {
+        "frames": 156,
+        "absolute_error_degrees": 2710,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 1250,
+        "hits": 132
+      }
+    },
+    "test_100_320_t3.wav": {
+      "audio_sha256": "0f2808bfe17f391323ec847194dffcffd10dc2d6dc7008672994719c1eaf2086",
+      "frames": 352,
+      "webRTC_speech_frames": 164,
+      "prediction_classes_sha256": "283edead1de86fb74ae7f296c7398fe5adcbd73da3d393df54a296184f526cf2",
+      "model": {
+        "frames": 160,
+        "absolute_error_degrees": 1450,
+        "hits": 150
+      },
+      "webRTC_and_model": {
+        "frames": 147,
+        "absolute_error_degrees": 1220,
+        "hits": 140
+      }
+    },
+    "test_100_320_t4.wav": {
+      "audio_sha256": "c61d973805b0d55610c5f14e1bf4325e7346ed9e3e923baa373978470bf1d5c2",
+      "frames": 464,
+      "webRTC_speech_frames": 172,
+      "prediction_classes_sha256": "a78cd6114b4edbeeebd99a13d5834ca24ebe37e9ede0d0160bb1634f400929bc",
+      "model": {
+        "frames": 139,
+        "absolute_error_degrees": 8900,
+        "hits": 2
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 8830,
+        "hits": 1
+      }
+    },
+    "test_100_340_t1.wav": {
+      "audio_sha256": "1ad7555b83ef745a37dd1ed030b1252a9a89d91969ff03167bc0be146fbae5b1",
+      "frames": 387,
+      "webRTC_speech_frames": 165,
+      "prediction_classes_sha256": "fc97488cd97fea3c5688c04d34a50722dc4768225519a6f186fb874227733df7",
+      "model": {
+        "frames": 167,
+        "absolute_error_degrees": 560,
+        "hits": 159
+      },
+      "webRTC_and_model": {
+        "frames": 144,
+        "absolute_error_degrees": 420,
+        "hits": 138
+      }
+    },
+    "test_100_340_t2.wav": {
+      "audio_sha256": "f39d014bee6937aacd84f01214f6c059e1313630b3f10499792d2d7a18617cbd",
+      "frames": 398,
+      "webRTC_speech_frames": 162,
+      "prediction_classes_sha256": "8e3ecd3bb05d4227a9a3559ced4a98d24d361b1c700528bd60f5f6061e72343f",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 700,
+        "hits": 141
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 380,
+        "hits": 134
+      }
+    },
+    "test_100_340_t3.wav": {
+      "audio_sha256": "c48b5308ba1860dfccf7a6756d3034d3905cbdfdb3486023276cfa03c7fc19da",
+      "frames": 335,
+      "webRTC_speech_frames": 164,
+      "prediction_classes_sha256": "bec977fa42b2766959778a1cdd89687e595d22b719f03857b2ceb5dd55263d78",
+      "model": {
+        "frames": 154,
+        "absolute_error_degrees": 1590,
+        "hits": 144
+      },
+      "webRTC_and_model": {
+        "frames": 144,
+        "absolute_error_degrees": 1510,
+        "hits": 134
+      }
+    },
+    "test_100_340_t4.wav": {
+      "audio_sha256": "e49715316afe47e4d45559d5c5b1d7482243e1ac7fea01b9aa81fb193c06a04c",
+      "frames": 453,
+      "webRTC_speech_frames": 168,
+      "prediction_classes_sha256": "16d4a7cd40cddc4ac07cccc8d29a71e1961e1e31d70174a23046bbe3e86678a0",
+      "model": {
+        "frames": 144,
+        "absolute_error_degrees": 8380,
+        "hits": 0
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 8040,
+        "hits": 0
+      }
+    },
+    "test_100_40_t1.wav": {
+      "audio_sha256": "ef6762a6d2dd4894429ba6781112e586436ae51815513606d05f832dea2e1915",
+      "frames": 419,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "52a7bcc34c7ac494e3d21b335c8db9d833ca6554fc90fb4d214fbb5d63e44719",
+      "model": {
+        "frames": 152,
+        "absolute_error_degrees": 680,
+        "hits": 147
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 620,
+        "hits": 138
+      }
+    },
+    "test_100_40_t2.wav": {
+      "audio_sha256": "7d674c86e4b3918b6f098820316a987ba4dff30e1f075dc2007a7e3c21843e15",
+      "frames": 450,
+      "webRTC_speech_frames": 171,
+      "prediction_classes_sha256": "155d7268ae0d2d35a2ab9fb74c449cee4f1db76836d8a43f7fb515e2a448ff8a",
+      "model": {
+        "frames": 149,
+        "absolute_error_degrees": 780,
+        "hits": 136
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 450,
+        "hits": 133
+      }
+    },
+    "test_100_40_t3.wav": {
+      "audio_sha256": "fd1b74bd0bfc3b86deea19cddaeaa00f8b3f2118df39733d0bd6820914c75491",
+      "frames": 441,
+      "webRTC_speech_frames": 170,
+      "prediction_classes_sha256": "02f8a1e48cd5842e5bef0b77bc6164aa15866e95118ab50aa13584a18fe77e0c",
+      "model": {
+        "frames": 149,
+        "absolute_error_degrees": 220,
+        "hits": 146
+      },
+      "webRTC_and_model": {
+        "frames": 133,
+        "absolute_error_degrees": 170,
+        "hits": 130
+      }
+    },
+    "test_100_40_t4.wav": {
+      "audio_sha256": "9f0089fcc1298bcf760b4bf7fcf5aa16db07ff7b9d6e50737e126a05307f61a9",
+      "frames": 444,
+      "webRTC_speech_frames": 155,
+      "prediction_classes_sha256": "c75f842a6c9484277a3294454392c4561bfda1144f524a9d4fe4d2b57755a6ec",
+      "model": {
+        "frames": 133,
+        "absolute_error_degrees": 3380,
+        "hits": 48
+      },
+      "webRTC_and_model": {
+        "frames": 128,
+        "absolute_error_degrees": 3180,
+        "hits": 45
+      }
+    },
+    "test_150_0_t1.wav": {
+      "audio_sha256": "64623f4c515ac4aeb2b5fd127e4557e748ea519dc81c9606b9b643b02980a804",
+      "frames": 518,
+      "webRTC_speech_frames": 176,
+      "prediction_classes_sha256": "d695d3121d81148a1f16d9178c27d513b14ca1aa74b4f2e65afb0345b1410dd2",
+      "model": {
+        "frames": 142,
+        "absolute_error_degrees": 880,
+        "hits": 131
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 740,
+        "hits": 128
+      }
+    },
+    "test_150_0_t2.wav": {
+      "audio_sha256": "1cf81006d53c7e2f791302527900c6e6edd0e7e95b6e3263549e44a82045b319",
+      "frames": 424,
+      "webRTC_speech_frames": 173,
+      "prediction_classes_sha256": "a4ac90ebc2c0ae63a962ea8096852213ef78f7ecac0c4ac6b789388956b8b8ec",
+      "model": {
+        "frames": 149,
+        "absolute_error_degrees": 1860,
+        "hits": 131
+      },
+      "webRTC_and_model": {
+        "frames": 136,
+        "absolute_error_degrees": 1120,
+        "hits": 125
+      }
+    },
+    "test_150_0_t3.wav": {
+      "audio_sha256": "7b26ead3d7479dd4c3df9ad9016e6cb6c45e3c2c7d6c6da1bf6bb72c77b9cbd3",
+      "frames": 543,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "cbb9bbe64a386bbdf0ce73f3c7ca281b4b91276ea69fa0334c809a9fd6618bd4",
+      "model": {
+        "frames": 143,
+        "absolute_error_degrees": 3550,
+        "hits": 104
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 3520,
+        "hits": 103
+      }
+    },
+    "test_150_0_t4.wav": {
+      "audio_sha256": "9c94a0b42a6bba8e974bcc9e347b6f2cd8a314e26cf6d4e70ccca25f3c91bdd0",
+      "frames": 684,
+      "webRTC_speech_frames": 158,
+      "prediction_classes_sha256": "8be3830e26786d0871023b3cb11a639d614e42c4eea27ce27c3c14fca5d12341",
+      "model": {
+        "frames": 138,
+        "absolute_error_degrees": 2550,
+        "hits": 84
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 2250,
+        "hits": 84
+      }
+    },
+    "test_150_150_t1.wav": {
+      "audio_sha256": "e795be7e9d72285155f7148eeec2fe72cfd8934ee1475190547255d77e41991a",
+      "frames": 401,
+      "webRTC_speech_frames": 170,
+      "prediction_classes_sha256": "f1360aa2e0cd9c7d1459749f06c4a862d83ee9785f67852345d7fab90cf8ab78",
+      "model": {
+        "frames": 147,
+        "absolute_error_degrees": 630,
+        "hits": 142
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 520,
+        "hits": 137
+      }
+    },
+    "test_150_150_t2.wav": {
+      "audio_sha256": "762e5aa7402140e4f7ded59df3a5eaae712cc9c684e92333d0928f8ba8fc9260",
+      "frames": 418,
+      "webRTC_speech_frames": 164,
+      "prediction_classes_sha256": "4cbdcd892157621ef679e5516b0fe4717f8fc6498a562a45eb52116eb453f9a6",
+      "model": {
+        "frames": 150,
+        "absolute_error_degrees": 1240,
+        "hits": 132
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 1080,
+        "hits": 124
+      }
+    },
+    "test_150_150_t3.wav": {
+      "audio_sha256": "e1914a7cf0d2cc735a854179765e2a66554af9444a30fbd0a4eebd8092998cb9",
+      "frames": 380,
+      "webRTC_speech_frames": 149,
+      "prediction_classes_sha256": "75a5ba47dac314b5923c4ced7c8a85f9809ffba5dfd1a6c74042ecd7198741a5",
+      "model": {
+        "frames": 139,
+        "absolute_error_degrees": 130,
+        "hits": 138
+      },
+      "webRTC_and_model": {
+        "frames": 132,
+        "absolute_error_degrees": 80,
+        "hits": 132
+      }
+    },
+    "test_150_150_t4.wav": {
+      "audio_sha256": "86b55f8bb6f182b11436e78508e396acd10c16f8e4fa6d56d67cde03a39f6e95",
+      "frames": 347,
+      "webRTC_speech_frames": 146,
+      "prediction_classes_sha256": "327f0f0aa41ff18b097a83d2b7060b49dbff09c30d373c6f23ea4afcdc63e0c7",
+      "model": {
+        "frames": 130,
+        "absolute_error_degrees": 2370,
+        "hits": 85
+      },
+      "webRTC_and_model": {
+        "frames": 126,
+        "absolute_error_degrees": 2330,
+        "hits": 82
+      }
+    },
+    "test_150_15_t1.wav": {
+      "audio_sha256": "6967fd229e27d53f0a73c26777ea3984b6544f1d40baf0d81d9e92844a48ebd9",
+      "frames": 368,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "d874fe4136c428ee4b2f189a2b7aa57cbae7b25fb557a9e73159faa7e8535f36",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1355,
+        "hits": 134
+      },
+      "webRTC_and_model": {
+        "frames": 145,
+        "absolute_error_degrees": 1155,
+        "hits": 132
+      }
+    },
+    "test_150_15_t2.wav": {
+      "audio_sha256": "f92d0048fb78b5fd299e79a739c8980e1630ead03df88158888a55052558cff3",
+      "frames": 394,
+      "webRTC_speech_frames": 170,
+      "prediction_classes_sha256": "8c682ae5615dcafc5d2ad6a8233813d28be88763ee62352ed6cd4ee6481beacd",
+      "model": {
+        "frames": 146,
+        "absolute_error_degrees": 1420,
+        "hits": 126
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 1065,
+        "hits": 120
+      }
+    },
+    "test_150_15_t3.wav": {
+      "audio_sha256": "762752979afe50587a55236c45578e33041aacbdcd1d39bc528e4d13ab73e55c",
+      "frames": 403,
+      "webRTC_speech_frames": 166,
+      "prediction_classes_sha256": "bdff5faf59b2144455282e89611fed6ef5cb8bef6cad6def3e3264b16f843ad0",
+      "model": {
+        "frames": 142,
+        "absolute_error_degrees": 1520,
+        "hits": 105
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 1355,
+        "hits": 104
+      }
+    },
+    "test_150_15_t4.wav": {
+      "audio_sha256": "cb8ca106c4e82aeea89e0c64b4e1a4d37715dbebded8d784b0d907d61df4856e",
+      "frames": 424,
+      "webRTC_speech_frames": 162,
+      "prediction_classes_sha256": "6d889289b68cd473e2c25b7db5befe61ed13ab5a49263532e1939ac64c98e26f",
+      "model": {
+        "frames": 143,
+        "absolute_error_degrees": 3005,
+        "hits": 51
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 2845,
+        "hits": 49
+      }
+    },
+    "test_150_165_t1.wav": {
+      "audio_sha256": "42c10718a51d7de6c81b82f7108eb2790fee982de9e9107fa1250cc6249cb1c7",
+      "frames": 465,
+      "webRTC_speech_frames": 175,
+      "prediction_classes_sha256": "e6ee48b7287a53d4e1c8ebf4249fc8ea4692cb010b9ebfcddc5c59e4dfa5f06f",
+      "model": {
+        "frames": 152,
+        "absolute_error_degrees": 1360,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 146,
+        "absolute_error_degrees": 1310,
+        "hits": 136
+      }
+    },
+    "test_150_165_t2.wav": {
+      "audio_sha256": "677a5cab0e66dc7c7683a5b714230af890219d890720c412e7d0f4725b4e21eb",
+      "frames": 430,
+      "webRTC_speech_frames": 166,
+      "prediction_classes_sha256": "58c66ad1c05ed69cdee3424502734260c2bead6b198aa6fc2d9ba913a5a55c89",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1235,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 1035,
+        "hits": 128
+      }
+    },
+    "test_150_165_t3.wav": {
+      "audio_sha256": "007f072ab458a71bd1b3b7db1033a80c4cbe8395aa8d1c39934c27152875ec53",
+      "frames": 529,
+      "webRTC_speech_frames": 148,
+      "prediction_classes_sha256": "3a1d159d8dc9a723dbe4a13d09f67e750de8f42af918d6966882f0a58d03809b",
+      "model": {
+        "frames": 142,
+        "absolute_error_degrees": 810,
+        "hits": 135
+      },
+      "webRTC_and_model": {
+        "frames": 134,
+        "absolute_error_degrees": 770,
+        "hits": 127
+      }
+    },
+    "test_150_165_t4.wav": {
+      "audio_sha256": "43d9c1b81b4e51abec5ee0b7a6a339c222c98e3e9a2ab3cb177c80e33714ddb5",
+      "frames": 384,
+      "webRTC_speech_frames": 150,
+      "prediction_classes_sha256": "a9374722a372cefef8246221f1e9fd9ce64082f5d987321342609090bf36d0b1",
+      "model": {
+        "frames": 130,
+        "absolute_error_degrees": 2360,
+        "hits": 52
+      },
+      "webRTC_and_model": {
+        "frames": 124,
+        "absolute_error_degrees": 2300,
+        "hits": 48
+      }
+    },
+    "test_150_180_t1.wav": {
+      "audio_sha256": "c56010b0b0d9d043dcf1083e3422f2faed107a38ee2f77aab74a9b2433cd0d80",
+      "frames": 450,
+      "webRTC_speech_frames": 169,
+      "prediction_classes_sha256": "19a75d00893d21a5e704cfff0853db16f4aa12ea9ca4fed7d45c6dd5b5ba1008",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 1190,
+        "hits": 143
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 1020,
+        "hits": 137
+      }
+    },
+    "test_150_180_t2.wav": {
+      "audio_sha256": "ddda77fd191f2810096b67340d9fe5a5205f4147775e66e6f277571170b64cbb",
+      "frames": 522,
+      "webRTC_speech_frames": 166,
+      "prediction_classes_sha256": "0e311140ebca2b7b0725af177aeebd356426307519af7e6e136a92a05e55979a",
+      "model": {
+        "frames": 156,
+        "absolute_error_degrees": 2220,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 1760,
+        "hits": 132
+      }
+    },
+    "test_150_180_t3.wav": {
+      "audio_sha256": "7ee19e94f8dae5f4cb3101b29dcb4730a84488ef2f32a50d1926da8969e6752e",
+      "frames": 383,
+      "webRTC_speech_frames": 170,
+      "prediction_classes_sha256": "34de5e055536425fdea2ff095b2c5532528c0aa9d5e6e618044bde4be0adca34",
+      "model": {
+        "frames": 147,
+        "absolute_error_degrees": 2530,
+        "hits": 75
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 2420,
+        "hits": 72
+      }
+    },
+    "test_150_180_t4.wav": {
+      "audio_sha256": "61ba42cf18dc535df817d9d53b9f88132e7ea3cf12e3b84e6ef6f54020f13018",
+      "frames": 451,
+      "webRTC_speech_frames": 148,
+      "prediction_classes_sha256": "682743dc9cc4f9b92b43a25785a0d5a04348cb55fc2dcd99d5e6d5d7201fd3e4",
+      "model": {
+        "frames": 131,
+        "absolute_error_degrees": 2350,
+        "hits": 87
+      },
+      "webRTC_and_model": {
+        "frames": 125,
+        "absolute_error_degrees": 2230,
+        "hits": 85
+      }
+    },
+    "test_150_195_t1.wav": {
+      "audio_sha256": "e0eed3ff06259e9aeb40165e6b5f975454d3696ac3c73dce7aaec5238b171721",
+      "frames": 445,
+      "webRTC_speech_frames": 177,
+      "prediction_classes_sha256": "d164e9bd7a9c58a7d483194bf4f04c5b69e826300dc721d9978116826018c3de",
+      "model": {
+        "frames": 155,
+        "absolute_error_degrees": 1345,
+        "hits": 136
+      },
+      "webRTC_and_model": {
+        "frames": 148,
+        "absolute_error_degrees": 1180,
+        "hits": 135
+      }
+    },
+    "test_150_195_t2.wav": {
+      "audio_sha256": "02301b3932dad968de16b47a838c61e26fb6454cd327164df84f6cef0b44bbfd",
+      "frames": 391,
+      "webRTC_speech_frames": 150,
+      "prediction_classes_sha256": "a57f1befe46173dbc4e8ac75d3ca88d55eec89c3a88238fab8f5e75d3c126eb6",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1495,
+        "hits": 133
+      },
+      "webRTC_and_model": {
+        "frames": 136,
+        "absolute_error_degrees": 1280,
+        "hits": 121
+      }
+    },
+    "test_150_195_t3.wav": {
+      "audio_sha256": "d334e11899ffb154d57cca094195a5f1ba816912eb22cc55cad075326a843c2a",
+      "frames": 380,
+      "webRTC_speech_frames": 156,
+      "prediction_classes_sha256": "fe5148bb19a0f9bb01177d1cd2f8313abd9366a1196bbb4c54e496a6575ebfd6",
+      "model": {
+        "frames": 148,
+        "absolute_error_degrees": 830,
+        "hits": 140
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 755,
+        "hits": 137
+      }
+    },
+    "test_150_195_t4.wav": {
+      "audio_sha256": "d3b922d943287f8b6ed8d0fede429b7c9473badb5686652a42eb014c7783cb19",
+      "frames": 402,
+      "webRTC_speech_frames": 143,
+      "prediction_classes_sha256": "2c44de2e1dadeec207dadd1c08eff25f77d924931a500d0ecd35858c25f26885",
+      "model": {
+        "frames": 137,
+        "absolute_error_degrees": 2295,
+        "hits": 66
+      },
+      "webRTC_and_model": {
+        "frames": 128,
+        "absolute_error_degrees": 2070,
+        "hits": 62
+      }
+    },
+    "test_150_210_t1.wav": {
+      "audio_sha256": "29963c31830b5602824393f208a19b0aa85e3b2328418266d74fb88aca4da66a",
+      "frames": 448,
+      "webRTC_speech_frames": 163,
+      "prediction_classes_sha256": "478115312f9c0e1611f4e6cebf7e5c7dbad53a8844dfa530408a0be5396d3dac",
+      "model": {
+        "frames": 154,
+        "absolute_error_degrees": 650,
+        "hits": 150
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 470,
+        "hits": 140
+      }
+    },
+    "test_150_210_t2.wav": {
+      "audio_sha256": "52f00a3658a039f73211a573ad69e70695cae2d1a14d76c477065ccea2cbfa12",
+      "frames": 438,
+      "webRTC_speech_frames": 155,
+      "prediction_classes_sha256": "27b03c15a597a8c1973340c790c8793a7c017934c04df18b90d3a76d2a277c5d",
+      "model": {
+        "frames": 152,
+        "absolute_error_degrees": 1450,
+        "hits": 141
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 1010,
+        "hits": 130
+      }
+    },
+    "test_150_210_t3.wav": {
+      "audio_sha256": "4a678146364042d2d6cc7a6b9d3fd85bf8bf9a1a2eed36f38b8580fb3cc082c8",
+      "frames": 346,
+      "webRTC_speech_frames": 157,
+      "prediction_classes_sha256": "f613042867c161e8693cb823f942d8c2de3272bc21046ef6c5a678e22e966098",
+      "model": {
+        "frames": 147,
+        "absolute_error_degrees": 110,
+        "hits": 147
+      },
+      "webRTC_and_model": {
+        "frames": 143,
+        "absolute_error_degrees": 100,
+        "hits": 143
+      }
+    },
+    "test_150_210_t4.wav": {
+      "audio_sha256": "627a64318ea0fc18a2ee16498b8aa4bb923e5187f68c512930d7b555e6db42de",
+      "frames": 402,
+      "webRTC_speech_frames": 145,
+      "prediction_classes_sha256": "0c0a3111256cfcfa142d2590ccc37dd2b92cd8917936fc5e21f8ab5da994e0e5",
+      "model": {
+        "frames": 136,
+        "absolute_error_degrees": 1750,
+        "hits": 105
+      },
+      "webRTC_and_model": {
+        "frames": 129,
+        "absolute_error_degrees": 1700,
+        "hits": 99
+      }
+    },
+    "test_150_30_t1.wav": {
+      "audio_sha256": "512ed9da97d86d3940474b443bac0d593078b62ab66c79a9f919bb9fdb2cb20e",
+      "frames": 724,
+      "webRTC_speech_frames": 185,
+      "prediction_classes_sha256": "5b0f811d5cec1af3840bd3f9715f25f7f332113599128b473442fd68d0679145",
+      "model": {
+        "frames": 154,
+        "absolute_error_degrees": 630,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 146,
+        "absolute_error_degrees": 380,
+        "hits": 139
+      }
+    },
+    "test_150_30_t2.wav": {
+      "audio_sha256": "f500ec6b101cee68628b81c38a1efd343445a7e7c516d1a0a48ba206b43f6e08",
+      "frames": 673,
+      "webRTC_speech_frames": 168,
+      "prediction_classes_sha256": "1ed3c78f5db615268a1faa26ece8bf8ef1c0b7b19ec4f8d6614ce6512ec16fc3",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 840,
+        "hits": 137
+      },
+      "webRTC_and_model": {
+        "frames": 141,
+        "absolute_error_degrees": 720,
+        "hits": 130
+      }
+    },
+    "test_150_30_t3.wav": {
+      "audio_sha256": "96e45c0b9bc1a19a27774ae41216b468841e95b427bc54e9528580109bb8e590",
+      "frames": 390,
+      "webRTC_speech_frames": 169,
+      "prediction_classes_sha256": "fe86ed715457d5529f3659149f80026e97da0ff2236860a2670cb43e4427c325",
+      "model": {
+        "frames": 146,
+        "absolute_error_degrees": 370,
+        "hits": 141
+      },
+      "webRTC_and_model": {
+        "frames": 140,
+        "absolute_error_degrees": 310,
+        "hits": 136
+      }
+    },
+    "test_150_30_t4.wav": {
+      "audio_sha256": "6c41435160f542e81c0def9e18e32f9638b4ef9f35f79c7ab072d487f1f3f001",
+      "frames": 556,
+      "webRTC_speech_frames": 164,
+      "prediction_classes_sha256": "598650b3db3824349341a61b6224e904ea4749d2ea9f8ab2db648f48f2e89e28",
+      "model": {
+        "frames": 141,
+        "absolute_error_degrees": 2640,
+        "hits": 97
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 2440,
+        "hits": 93
+      }
+    },
+    "test_150_330_t1.wav": {
+      "audio_sha256": "ee489408f12f4cc727e3cce649183b3700ec1c0c3dbe011e960030f0cdbd360c",
+      "frames": 461,
+      "webRTC_speech_frames": 168,
+      "prediction_classes_sha256": "10e92c5f33c3587f49df5f0bc6d13575f0ca47f18fb9b5fb26b094249e4e6f92",
+      "model": {
+        "frames": 146,
+        "absolute_error_degrees": 290,
+        "hits": 142
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 280,
+        "hits": 138
+      }
+    },
+    "test_150_330_t2.wav": {
+      "audio_sha256": "10a8fe8b62121b9e6a66879efa7068c553828e2e29ea4ce574b79efc2a806a56",
+      "frames": 413,
+      "webRTC_speech_frames": 163,
+      "prediction_classes_sha256": "c94a7630e780f90f61ee4049722639671ee589859b19f9d8da51735714155f41",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1570,
+        "hits": 134
+      },
+      "webRTC_and_model": {
+        "frames": 138,
+        "absolute_error_degrees": 1020,
+        "hits": 126
+      }
+    },
+    "test_150_330_t3.wav": {
+      "audio_sha256": "0b3817d90e51eb71c0096d03f4430950a72ca82b19d1736fe1347303e0c90994",
+      "frames": 368,
+      "webRTC_speech_frames": 161,
+      "prediction_classes_sha256": "74db0bd7d2b41da0eca49fc3babbcab058c632a6d5423d03355be220d4329085",
+      "model": {
+        "frames": 150,
+        "absolute_error_degrees": 710,
+        "hits": 145
+      },
+      "webRTC_and_model": {
+        "frames": 142,
+        "absolute_error_degrees": 410,
+        "hits": 139
+      }
+    },
+    "test_150_330_t4.wav": {
+      "audio_sha256": "ba9f7d9d021cc422d8f1ce801bfdf3701a85a3aff90d8ed8ff98534ee29162f8",
+      "frames": 436,
+      "webRTC_speech_frames": 188,
+      "prediction_classes_sha256": "01e68f4d0308aefec2ebf20049bc74af1f906dba3ae632263c5ae625d635b98b",
+      "model": {
+        "frames": 143,
+        "absolute_error_degrees": 9380,
+        "hits": 0
+      },
+      "webRTC_and_model": {
+        "frames": 138,
+        "absolute_error_degrees": 9030,
+        "hits": 0
+      }
+    },
+    "test_150_345_t1.wav": {
+      "audio_sha256": "80c0af956485179579c394c198365bc3e57375ce41f091678b5a03ca55cd2ad6",
+      "frames": 395,
+      "webRTC_speech_frames": 174,
+      "prediction_classes_sha256": "86b95f9e1e29e37234a1a40d97803bce9515811bb51337a0e3bf44e5177eb077",
+      "model": {
+        "frames": 156,
+        "absolute_error_degrees": 1910,
+        "hits": 130
+      },
+      "webRTC_and_model": {
+        "frames": 148,
+        "absolute_error_degrees": 1840,
+        "hits": 125
+      }
+    },
+    "test_150_345_t2.wav": {
+      "audio_sha256": "638403db4c7d84e4870256f8a9d21b819f9a84391ab39c91dea2b568c4f06ca3",
+      "frames": 402,
+      "webRTC_speech_frames": 161,
+      "prediction_classes_sha256": "9241702c7570ba90e40c66228a047568dd9727fe7f39ed5073f8847e13a1c2f5",
+      "model": {
+        "frames": 151,
+        "absolute_error_degrees": 1725,
+        "hits": 135
+      },
+      "webRTC_and_model": {
+        "frames": 137,
+        "absolute_error_degrees": 1445,
+        "hits": 126
+      }
+    },
+    "test_150_345_t3.wav": {
+      "audio_sha256": "654cf31e283e26060187f4eba6a940ed3dd8467a9f996652d2fdf839e1fc3f1f",
+      "frames": 347,
+      "webRTC_speech_frames": 168,
+      "prediction_classes_sha256": "663e17630aa8ece4fa9d3977bfca4c9464db78350d25340b24178dba3eee9858",
+      "model": {
+        "frames": 143,
+        "absolute_error_degrees": 1345,
+        "hits": 98
+      },
+      "webRTC_and_model": {
+        "frames": 135,
+        "absolute_error_degrees": 1165,
+        "hits": 94
+      }
+    },
+    "test_150_345_t4.wav": {
+      "audio_sha256": "98a8f040dffaf898bed630fb200383555d34edfc7c53525d40d4317775d1b690",
+      "frames": 358,
+      "webRTC_speech_frames": 175,
+      "prediction_classes_sha256": "d9eb2cacf49fa1caba4aefa5f1d6f9b56e2a5d90386b0848ca76677badd78a82",
+      "model": {
+        "frames": 143,
+        "absolute_error_degrees": 7935,
+        "hits": 0
+      },
+      "webRTC_and_model": {
+        "frames": 139,
+        "absolute_error_degrees": 7465,
+        "hits": 0
+      }
+    }
+  }
+}
