@@ -235,7 +235,7 @@ def main():
             followup_measurements=json.dumps(followup,ensure_ascii=False),
             followup_evidence=values("followup_evidence_A","followup_evidence_B"),
             next_action=next_action))
-    path = ROOT / "FINAL_REPRODUCTION_LEDGER.csv"
+    path = (ROOT / "FINAL_REPRODUCTION_LEDGER.csv").resolve()
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=result[0], lineterminator="\n")
     writer.writeheader()

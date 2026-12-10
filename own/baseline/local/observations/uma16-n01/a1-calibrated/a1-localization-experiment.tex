@@ -1,0 +1,27 @@
+% Requires graphicx. Add the figure folder to the graphics search path.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{a1-localization-experiment.pdf}
+  \caption{Localizing two concurrent talkers in a calibrated 16-microphone recording. (a) Each seat played the same test sound rising from 300 Hz to 6 kHz over 0.5 s. Each dot is a microphone. Color shows how much later the tone reached it than the first microphone for that seat, estimated by matching the known tone to each recording. The timeline shows lexical annotations from the ICSI Bmr031 replay, aligned to the array recording clock using each seat's start and end markers. The annotated overlap runs from 864.240 to 864.552 s and contains the first scored 222 ms window for this pair (864.270--864.492 s). Both methods assume two active sources among nine occupied seats. (b) Individual ranking selects the two highest single-seat scores. (c) Joint fitting selects the highest-scoring pair among 36 candidates. Both panels show the percentage of the same window's 300--3200 Hz energy explained by each candidate. Panel (c) shows the six highest-scoring pairs. (d) Measured exact-pair accuracy for one 45-minute replay. Parentheses give the number of overlapping analysis windows.}
+  \label{fig:a1-localization-experiment}
+\end{figure*}
+
+% Optional methods paragraph for the manuscript.
+For each seat $i$ and frequency bin $f$, we compute a unit-norm signature
+$u_i(f)$ as the principal eigenvector of the 16-channel spatial covariance
+of that seat's isolated test sound. Let $x_{ft}$ be the complex 16-channel
+STFT vector and $Q_{ij}(f)$ an orthonormal basis for the span of $u_i(f)$ and
+$u_j(f)$. The individual and pair scores are
+\[
+ S_i=\frac{1}{T}\sum_{f,t}|u_i(f)^H x_{ft}|^2,\qquad
+ J_{ij}=\frac{1}{T}\sum_{f,t}\|Q_{ij}(f)^H x_{ft}\|_2^2 .
+\]
+For display, each score is divided by the measured band energy $E=T^{-1}\sum_{f,t}\|x_{ft}\|_2^2$ and multiplied by 100.
+Individual ranking returns the two largest $S_i$ values' seat indices.
+Joint fitting returns the unordered pair maximizing $J_{ij}$. Both methods
+use 300--3200 Hz and $T=20$ frames (512-sample Hann window, 160-sample hop,
+16 kHz), spanning 222 ms. Windows are scored on a 100 ms grid. We retain
+windows fully covered by lexical annotations from the same two participants
+and free of any annotation from another participant. The annotations select
+the windows and supply the reference seats for evaluation. Both methods
+receive the same audio, calibration signatures and fixed source count.

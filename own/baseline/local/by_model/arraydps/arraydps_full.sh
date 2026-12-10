@@ -1,0 +1,1 @@
+../../recipes/arraydps_full.sh

@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 RELEASE = '99d873350c1346f6ded2bb1fc45c055381412b8f2d1bf1f2e4f2f7324896d815'
@@ -14,6 +15,10 @@ def read(path):
 
 
 def sha(path):
+    if not path.exists() and path.resolve() == HERE/'cuda-registration.md':
+        root = next(parent for parent in HERE.parents if (parent/'evidence/historical-documents.zip').is_file())
+        with ZipFile(root/'evidence/historical-documents.zip') as documents:
+            return hashlib.sha256(documents.read(path.resolve().relative_to(root).as_posix())).hexdigest()
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 

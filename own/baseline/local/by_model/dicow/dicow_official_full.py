@@ -1,0 +1,1 @@
+../../tools/dicow_official_full.py

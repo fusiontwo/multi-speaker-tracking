@@ -1,5 +1,0 @@
-# Resource and numerical checks
-
-CUDA was hidden for the CPU probes. Each numerical worker ran in a two-CPU, 5 GiB cgroup with swap disabled. Initially the full-waveform stage probe used CPUs 5 and 6. It moved to CPUs 0 and 1 when two other audits occupied its initial pair. A brief overlap with the rendering check shared the same two CPUs. Per-process receipts include elapsed measurement time, maximum RSS and final CPU affinity. A process RSS can include shared pages charged to another cgroup. [Affinity change](stages-affinity.log) · [Full-waveform timings](stages.json)
-
-The first gradient check required independent FP32 parameter vector-Jacobian products for PCM, IPD and coherence to sum to the native total within a relative 0.0001. It observed 0.00161 on the first retained case. The repeat checks additivity directly at the waveform gradient, reports each measured parameter residual, and measures the VJP of the combined native waveform gradient separately. Native total gradients drive the principal comparison. The component gradients come from independent backward passes. [Initial measurement](gradient-additivity-first.log)

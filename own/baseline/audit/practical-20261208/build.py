@@ -172,7 +172,7 @@ def build():
             additional_experiment='no; frozen' if status==PASS else ('targeted repair' if status==FIX else 'requires specified evidence'),
             remaining_issue=issue,metrics=json.dumps(numeric,ensure_ascii=False,separators=(',',':'))))
     assert sum(r['strict_status']=='PASS' for r in ledger)==35
-    dest=ROOT/'PRACTICAL_REPRODUCTION_LEDGER.csv'
+    dest=(ROOT/'PRACTICAL_REPRODUCTION_LEDGER.csv').resolve()
     tmp=dest.with_suffix('.pending')
     with tmp.open('w',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=ledger[0],lineterminator='\n')
