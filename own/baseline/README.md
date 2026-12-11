@@ -2,7 +2,7 @@
 
 **모델을 찾을 때는 [models/](models/), 우리가 작성한 코드를 수정할 때는 [local/](local/), 실험 점수를 확인할 때는 [평가 원장](evidence/ledgers/)에서 시작한다.** 모델 이름은 공식 프로토콜에 등록한 10개를 사용한다.
 
-## PhaseCoder 고정 표본 학습과 일반화 · 2026-12-11
+## PhaseCoder 고정 표본 학습, 연속 학습 및 실녹음 평가 · 2026-12-11
 
 | 무작위 초기화 모델 | 초기 적중 | 고정 표본 학습 후 | 새 발화 | 새 배열 | 새 방 | GPU update |
 |---|---:|---:|---:|---:|---:|---:|
@@ -19,6 +19,53 @@
 | Medium | 8 | 0 | 11 | 11 | 57 | 6 | 45 | 40 | 34 | 7 | 10 | 0 |
 
 고정 실험에서 배치 64를 16개씩 네 번 누적하고 3개 head의 가중 교차엔트로피로 AdamW를 한 번 갱신했다. 진단 LR은 3×10⁻⁴로 고정했다. Small의 마지막 방위·고도·거리 CE는 0.00508/0.00153/0.00348, 6M은 0.01398/0.00699/0.01104였다. 학습과 추론 호출의 mode를 명시했다. 이 공개 모델에서는 mode 전환에 따른 확률적 레이어 차이를 확인하지 못했다. 직접파 생성 조건에서 절대 gain을 주지 않고도 32개 후보 위치의 상대 위상 또는 채널별 상대 크기로 방위·고도·거리를 모두 식별했다. CPU 독립 반복도 Small 64회, 6M 96회에서 세 head 모두 64/64에 도달했다. [근거리 물리 대조](audit/phase-learning-20261211/range-control.json) · [CPU Small](audit/phase-learning-20261211/cpu-fixed-small/) · [CPU Medium](audit/phase-learning-20261211/cpu-fixed-medium/)
+
+### 공식 구조 Small 연속 학습과 독립 개발 결과
+
+| 조건 | 실제 update | 배치 | 누적 노출 | 고유 음원 RIR | GPU 기록시간 | 미사용 개발 결과 |
+|---|---:|---:|---:|---:|---:|---|
+| Small 고정 직접파 | 64 | 64 | 4,096 | 32 | 0.0070 h | 새 발화 3/64 |
+| Medium 고정 직접파 | 96 | 64 | 6,144 | 32 | 0.0031 h | 새 발화 8/64 |
+| Small clean, 무작위 초기화 | 2,048 | 512 | 1,048,576 | 8,192 | 1.1721 h | 깨끗한 방 12/188, MAE 94.07°. 간섭 방 7/172, MAE 88.74° |
+
+공간 배열 4,096개, 화자 251명, 원본 발화 16,495개, 서로 다른 dry crop 24,576개를 확인했다. 하나의 RIR에 평균 128회, 같은 crop·RIR 장면에 평균 42.67회의 노출이 있었다. 4백만 개의 후보 장면 중 실제 사용량은 24,576개였다. 기존 Small은 786,432회 노출에서 786,303개의 서로 다른 dry crop을 썼다. 이번에는 고유 RIR 수가 5,504→8,192개로 늘었지만 각 RIR과 묶어 제시하는 발화 구간의 다양성이 줄었다. 발화 부재인 4개 clean 창에서 오경보는 0개였고, 간섭 방의 부재 20개에서는 모두 오경보였다. 표의 GPU 시간은 저장된 업데이트까지의 벽시계 실측이며 학습 중 입력 대기를 포함한다. 체크포인트 사이에 실패한 시도와 재시작 준비 시간은 별도다. 같은 처리율을 단순 외삽한 clean 670,000회의 규모는 약 383 GPU 점유시간이다. noisy 30,000회와 저자 장비·데이터 파이프라인의 처리율은 이 추정에 포함하지 않았다. [가중치·Adam·전체 업데이트 기록](audit/phase-pipeline-20261211/training/clean/) · [사용한 crop과 개발 성능](audit/phase-learning-20261211/clean-2048/receipt.json)
+
+32회 간격의 동일 개발 평가를 512회씩 묶으면 학습 총 loss는 7.18→6.37→6.05→5.87로 떨어졌다. 반면 고정된 미사용 clean 방의 방위 CE는 3.68→3.78→3.94→4.03, 평균 적중은 11.19→12.00→10.56→11.50/188이었다. warm-up 뒤 첫 독립 평가 체크포인트를 실녹음 추론 전에 2,048회로 지정했다. 독립 방향 성능이 개선되지 않아 clean을 이 지점에 저장했다. [사전 선택과 채점 기준](audit/phase-learning-20261211/endpoint-plan.json)
+
+저장소 루트에서 다음 명령을 사용하면 2,048회까지 저장된 파라미터·Adam·step·사용 이력에서 이어진다. `--until`은 절대 목표 step이며, `--minutes`는 이번 실행 구간의 시간 한도다.
+
+```bash
+taskset -c 0-11 env JAX_PLATFORMS=cuda OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  own/baseline/.artifacts/env/phasecoder-gpu/bin/python -IBu \
+  own/baseline/local/by_model/phasecoder/phase_pipeline_train.py clean --until 4096 --minutes 55
+```
+
+### 실녹음 평가와 논문 표 1
+
+| 데이터 | 논문 MAE / Acc@10 | 독립 Small 2,048회 MAE / Acc@10 | 차이(독립 − 논문) | 독립 평가 분모 |
+|---|---:|---:|---:|---|
+| RSL Dev | 22.12° / 28.03% | 89.82° / 6.93% | +67.70° / -21.10%p | 25,919개 녹음 전체를 추론, 활성 창이 있는 25,843개 녹음·160,746창으로 채점 |
+| RSL Test | 27.77° / 45.73% | 89.69° / 8.45% | +61.92° / -37.28%p | 80개 녹음·13,135개 활성 창 |
+| LOCATA | 12.87° / 40.00% | 90.52° / 5.05% | +77.65° / -34.95%p | 31개 녹음·522개 활성 창, Dev/Eval 동일 가중 |
+
+RSL의 208,721개 Dev 창과 35,064개 Test 창 전체를 추론했다. Dev는 SHA-256 검증을 마친 원본을 스트리밍했고 이전 캐시의 여섯 위치에서 PCM 바이트가 일치했다. RSL 주 지표는 기존 WebRTC 활성 마스크·외부 화자 수를 쓴 녹음별 macro다. LOCATA 주 지표는 기존 외부 화자 수와 할당 규칙을 사용했다. 같은 실녹음의 native 출력으로 보아도 Test의 quiet 16,659개 중 16,627개를 활성으로 예측했다. 논문은 RSL 26,199개와 LOCATA 30개를 기술한다. 저자의 정확한 파일 목록·활성 마스크·scorer와 Small 가중치는 미확보다. RSL·LOCATA 모두 Practical 공차(MAE ±1°, Acc@10 ±2%p) 밖이다. 공식 PhaseCoder 0/7, 전체 Practical 69/126·Strict 35/126, Nemotron Table 1 12/24·확장 16/32, Gemma G3 8/8·Adam 11,000을 유지한다. [논문 표 1](https://arxiv.org/html/2601.21124v2#S4) · [실제 출력과 분모](audit/phase-learning-20261211/clean-2048/real/endpoint.json) · [체크포인트별 차이](audit/phase-learning-20261211/clean-2048/comparison.json)
+
+연속 관찰한 방 묶음 51개 모두에서 미사용 clean 방에 가장 자주 출력한 방향이 그 묶음 학습 표본의 상위 사분위 빈도에 속했다. 37개 방향의 두 빈도 벡터 간 Pearson 상관계수 중앙값은 0.774였다. 해당 학습 빈도는 각 update에서 실제로 뽑은 위치를 speech dropout 전 기준으로 계산한 값이다. [묶음별 입력·출력 히스토그램](audit/phase-learning-20261211/block-priors/)
+
+실녹음 재채점은 다음 명령으로 재실행할 수 있다. 임시 Dev PCM 캐시 없이 원본 TAR에서 읽는다.
+
+```bash
+py=own/baseline/.artifacts/env/phasecoder-gpu/bin/python
+pc=own/baseline/local/by_model/phasecoder
+run=own/baseline/audit/phase-learning-20261211
+ckpt=own/baseline/audit/phase-pipeline-20261211/training/clean/weights-2048.npz
+archive=own/baseline/.artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz
+env JAX_PLATFORMS=cpu "$py" -IBu "$pc/phase_small_endpoint.py" "$ckpt" dev test locata \
+  --archive "$archive" --dev-probes "$run/rsl-cache-verification.json" --output "$run/clean-2048/real"
+env JAX_PLATFORMS=cpu "$py" -IB "$pc/phase_pipeline_compare.py" endpoint \
+  --folder "$run/clean-2048/real" --checkpoint "$ckpt"
+env JAX_PLATFORMS=cpu "$py" -IB "$pc/phase_training_receipt.py" --real-summary 2048
+```
 
 ### 같은 표본과 예산에서 본 RIR·학습률 효과
 

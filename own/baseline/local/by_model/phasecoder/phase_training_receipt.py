@@ -296,13 +296,99 @@ def freeze():
     print(out, step, report["dry_crops"])
 
 
+def compare_real(step):
+    folder = RUN / f"clean-{step}"
+    receipt = json.loads((folder / "receipt.json").read_bytes())
+    scores = json.loads((folder / "real/endpoint.json").read_bytes())
+    expected = json.loads((RUN / "endpoint-plan.json").read_bytes())["expected"]
+    weights = ROOT / "clean" / f"weights-{step}.npz"
+    digest = hashlib.sha256(weights.read_bytes()).hexdigest()
+    assert receipt["weights_sha256"] == scores["checkpoint_sha256"] == digest
+    splits = {}
+    for split, paper in expected.items():
+        measured = scores["splits"][split]
+        if split == "locata":
+            mae, acc = measured["equal_split_macro"]
+            sample = dict(
+                active=sum(v["active"] for v in measured["recordings"].values()),
+                native_emitted=measured["native_frames"],
+                native_all_acc=measured["native_all_acc10"],
+            )
+        else:
+            main = measured["gi_known_count_250ms"]
+            mae, acc = main["macro_mae"], main["macro_acc10"]
+            sample = {k: main[k] for k in ("recordings", "units")}
+        splits[split] = dict(
+            mae=mae,
+            acc10=acc,
+            paper_mae=paper[0],
+            paper_acc10=paper[1],
+            mae_delta=mae - paper[0],
+            acc10_delta=acc - paper[1],
+            **sample,
+        )
+    windows = {}
+    for path in (ROOT / "clean").glob("update-*.json"):
+        n = int(path.stem.split("-")[1])
+        if n % 32 or n > step:
+            continue
+        row = json.loads(path.read_bytes())
+        clean = [v for k, v in row["panels"].items() if k.startswith("held_") and k.endswith("clean")]
+        ce = np.average([v["head_ce"][0] for v in clean], weights=[v["active"] for v in clean])
+        windows.setdefault((n - 1) // 512, []).append([ce, sum(v["hits"] for v in clean), row["loss"]])
+    bands = []
+    for idx, samples in sorted(windows.items()):
+        ce, hits, loss = np.mean(samples, axis=0)
+        bands.append(
+            dict(
+                end=min((idx + 1) * 512, step),
+                checkpoints=len(samples),
+                mean_dev_az_ce=ce,
+                mean_dev_hits=hits,
+                mean_training_loss=loss,
+            )
+        )
+    blocks = []
+    for path in sorted((RUN / "block-priors").glob("block-*.json")):
+        row = json.loads(path.read_bytes())
+        if row["step"] > step:
+            continue
+        requested = np.array(row["requested_azimuth"])
+        predicted = np.array(row["clean"]["native_histogram"][:-1])
+        if predicted.std():
+            blocks.append(
+                (
+                    row["block"],
+                    float(np.corrcoef(requested, predicted)[0, 1]),
+                    int(requested[predicted.argmax()] >= np.quantile(requested, 0.75)),
+                )
+            )
+    report = dict(
+        checkpoint_sha256=digest,
+        independent=splits,
+        rolling_validation=bands,
+        observed_blocks=len(blocks),
+    )
+    if blocks:
+        report.update(
+            first_block=blocks[0][0],
+            last_block=blocks[-1][0],
+            median_block_correlation=float(np.median([r[1] for r in blocks])),
+            top_quartile_count=sum(r[2] for r in blocks),
+        )
+    R.write_json(folder / "comparison.json", report)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--room-sample", action="store_true")
     parser.add_argument("--worker-upgrade", action="store_true")
     parser.add_argument("--watch-priors", type=int)
+    parser.add_argument("--real-summary", type=int)
     args = parser.parse_args()
-    if args.watch_priors:
+    if args.real_summary:
+        compare_real(args.real_summary)
+    elif args.watch_priors:
         record_block_priors(args.watch_priors)
     elif args.worker_upgrade:
         worker_upgrade()

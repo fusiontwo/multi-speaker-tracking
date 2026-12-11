@@ -14,6 +14,12 @@ from phase_pipeline_data import FS, R, OUT, save, circular, pct, convolution
 from phase_pipeline_stream import Stream, room, rt60
 
 
+def attempt_counts(room):
+    if "generation_attempts" in room:
+        return {"attempts": room["generation_attempts"]}
+    return {"attempts": None, "fallback_attempts": room["fallback_attempts"]}
+
+
 def distributions():
     synth = json.loads((OUT / "physical.json").read_bytes())
     real = json.loads((OUT / "real-features.json").read_bytes())
@@ -153,7 +159,7 @@ def stream_check():
                         target=rec["rt60"],
                         t20=rec["measured_rt60"],
                         decay_scale=rec["decay_scale"],
-                        attempts=rec["generation_attempts"],
+                        **attempt_counts(rec),
                     )
                 )
                 hashes.append(hashlib.sha256(rec["rirs"][0].tobytes()).hexdigest())
@@ -241,7 +247,7 @@ def timed_room(i):
     return dict(
         id=i,
         t20=rec["measured_rt60"],
-        attempts=rec["generation_attempts"],
+        **attempt_counts(rec),
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         rir_bytes=sum(h.nbytes for h in rec["rirs"]),
     )
@@ -350,7 +356,7 @@ if __name__ == "__main__":
                     after_t30=[t30(h) for h in new["rirs"]],
                     seconds=time.perf_counter() - t,
                     scale=new["decay_scale"],
-                    attempts=new["generation_attempts"],
+                    **attempt_counts(new),
                     geometry=new["geometry_draw"],
                 )
             )
