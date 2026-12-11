@@ -2,6 +2,105 @@
 
 **모델을 찾을 때는 [models/](models/), 우리가 작성한 코드를 수정할 때는 [local/](local/), 실험 점수를 확인할 때는 [평가 원장](evidence/ledgers/)에서 시작한다.** 모델 이름은 공식 프로토콜에 등록한 10개를 사용한다.
 
+## PhaseCoder 공개 JAX 검증 및 독립 평가 · 2026-12-11
+
+| 검증 항목 | 공식 JAX | 기존 로컬 | 수정 로컬 | 최초 차이 및 원인 | 수정 후 결과 |
+|---|---|---|---|---|---|
+| 마이크 위치와 패치 | 프레임 우선 패치, 마이크별 위치 반복 | 동일 | 매 프레임에 채널 순서대로 위치 배치 | 4채널 33프레임 중 96/132개 불일치 | 3·4·5·7·8채널의 원순서와 재배선에서 모두 0건 |
+| QKV·Transformer | 2 heads, head당 256, QKV 각각 256×2×256, scale 1/16 | 동일 | 동일 | 측정한 attention·블록·MLP·헤드 출력 차이 0 | Small 1,533,253개 파라미터 |
+| CE 입력·가중치 | 추론은 softmax 확률, 논문은 방위·고도·거리 CE에 1·1·0.5 | softmax 전 logits로 표본 평균 | 동일 | 독립 one-hot CE와 로컬 index CE 모두 7.655753. 이중 softmax 대조는 7.794898 | gradient 최대 절대차 5.96×10⁻⁸ |
+| 고도·거리·부재 | 마이크 극각은 수평 90°, 음원 고도는 수평 0°, 거리는 m | 동일 | 동일 | 좌표계·단위 차이 미검출 | 경계, ±180°, 부재 클래스 37·17·12 통과 |
+| 동일한 AdamW 첫 업데이트 | 공개 forward의 확률을 독립 미분 | log-softmax 미분 | 동일 설정 | 가장 큰 차이는 첫 블록 key bias의 10⁻⁹ 수준 gradient | 전체 업데이트 상대 L2 차이 0.104%, 최대 절대차 1.77×10⁻⁵ |
+
+| 모델 | RSL Dev MAE/Acc | RSL Test MAE/Acc | LOCATA MAE/Acc | Speech coverage | Noise FPR | 비oracle 실행 여부 |
+|---|---:|---:|---:|---:|---:|---|
+| 논문 Small 목표 | 22.12 / 28.03 | 27.77 / 45.73 | 12.87 / 40.00 | 미보고 | 미보고 | 미확인 |
+| 공식 구조 Small, 새 독립 학습 | 90.07 / 7.01 | 90.38 / 8.86 | 61.91 / 3.01 | 100.00% | 100.00% | 실행, native |
+| 위치 대응 수정 Small | 90.06 / 6.94 | 89.46 / 12.03 | 63.59 / 3.13 | 100.00% | 100.00% | 실행, native |
+| 위치 수정 + 보조 손실 warm-up | 89.95 / 6.99 | 89.88 / 12.78 | 76.44 / 1.80 | 100.00% | 100.00% | 실행, native |
+| 6M 무작위 초기화 대조, 4,096회 | 89.96 / 6.96 | 90.00 / 20.00 | 89.23 / 0.00 | 100.00% | 100.00% | 실행, native |
+| A. 기존 결합 모델의 Small 인코더 단독 | 89.77 / 6.92 | 89.35 / 4.98 | 108.43 / 1.94 | 0.45% | 0.47% | 실행, native |
+| B. 위상차 단독 | 6.12 / 96.61 | 24.55 / 70.53 | 10.01 / 67.03 | 82.89% | 0.13% | 실행, 음성·화자 수 추정 |
+| C. A + 위상차 | 6.26 / 95.94 | 24.93 / 70.25 | 9.61 / 74.20 | 82.89% | 0.13% | 실행, 음성·화자 수 추정 |
+| D. 공개 6M | 4.67 / 97.67 | 16.63 / 74.47 | 9.65 / 70.50 | 88.17% | 3.19% | 실행, native |
+| E. 공개 6M + 위상차 | 4.56 / 98.82 | 15.55 / 77.71 | 8.84 / 74.42 | 82.89% | 0.13% | 실행, 음성·화자 수 추정 |
+| 공개 6M + 음성 구간 RMS gain | 4.60 / 98.48 | 16.31 / 74.93 | 9.76 / 71.27 | 89.04% | 3.27% | 실행, native |
+
+MAE는 도, Acc는 ±10° 적중률(%)이다. 앞 세 열은 외부 활성 구간·정답 화자 수를 사용한 방향 점수다. RSL은 녹음별 평균이고 LOCATA는 Tasks 1·2의 녹음별 평균을 dev/eval에 같은 비중으로 합쳤다. 뒤 두 열은 같은 RSL Test 활성 13,135개와 비활성 16,659개 창에서 **정답 없이 실제 출력한 비율**이다. RSL의 비활성 기준은 현지에서 재구성한 WebRTC VAD다. A는 기존 위상차 결합에 사용한 `yaw_ce-5120` 가중치다. D의 다화자 외부 K 채점에는 공개 점수에 로컬 피크 판독을 적용했다. 원저자 Small 체크포인트, 학습 자산, 평가 목록·scorer는 미확보 상태다. Small의 논문 재현은 보류한다. Practical 69/126, Strict 35/126, Nemotron 16/32, Gemma Adam 11,000 및 G3 8/8을 보존했다. [전체 실녹음 결과](audit/phase-reference-20261211/real.json) · [원장·체크포인트 검증](audit/phase-reference-20261211/verification.json)
+
+### 구현과 학습에서 확인한 원인
+
+- 공개 JAX에 Appendix H 설정만 주입했다. 동일 가중치·동일 특징 주입과 원시 PCM부터 시작한 경로에서 CLS, Q/K/V, 출력 사상, 두 Transformer 블록, LayerNorm, 공간 MLP 및 세 헤드의 관측 출력은 일치했다. Attention 출력 커널은 2×256×256, 두 residual 뒤에 LayerNorm(ε=10⁻⁶), FFN은 ReLU다. Dense 계열 기본 커널은 LeCun normal, CLS는 Glorot uniform, bias 초기값은 0이다. 독립 SciPy STFT와 공식 STFT의 최대 magnitude 오차는 2.24×10⁻⁸, 유효 bin의 최대 wrapped phase 오차는 2.29×10⁻⁵ rad였다. 학습 창은 고정 길이로 표본별 동일 가중치를 주며, 시간축 STFT 패딩은 별도 분류 정답을 만들지 않는다. [공식 코드](https://github.com/google-deepmind/phasecoder/tree/7db2e47c4653041d5a526236f6f61e44debf3efa) · [논문 §3.1·3.2, 부록 A·B·H](https://arxiv.org/html/2601.21124v2) · [텐서·AdamW 대조](audit/phase-reference-20261211/reference.json)
+- 33프레임에서 공개 코드의 위치 불일치는 채널 수 3·4·5·7·8에 대해 66/99, 96/132, 132/165, 198/231, 224/264였다. frame-major 위치 배치를 적용해도 순차 위치 임베딩이 채널 순서를 구별한다. 기존 Adam 98,656의 익숙한 배열을 재배선하면 원형 Acc가 82.2%에서 14.4%로 떨어졌다. 위치 대응 수정과 순차 임베딩 제거를 함께 적용하면 재배선 전후 예측이 전부 같아졌지만 정확도는 양쪽 모두 6.8%였다. 공개 6M 원형은 100.0%와 97.5%였다. 공개 추론 소스만으로 저자 내부 학습기의 패치 순서는 확정할 수 없다. [전체 인덱스](audit/phase-reference-20261211/indices.json) · [배선과 순차 임베딩 교차 실험](audit/phase-reference-20261211/binding-ablation.json)
+- Adam 98,657에서 방위·고도·가중 거리의 공유 파라미터 gradient norm은 202.7·1,167.4·142.4였다. 방위·고도 cosine은 입력 사상 −0.842, 블록 1 −0.768, 블록 2 +0.116, 최종 CLS 표현 +0.223이었다. 공유 전체 cosine은 첫 배치 −0.813, 다음 배치 +0.414였다. 같은 Adam 상태에서 간섭을 투영·정규화하면 기존 배열의 첫 두 업데이트 정확도가 61.0→72.9%, 30.5→44.1%로 개선됐지만 32회 후에는 6.8%였다. 보조 손실을 계속 사용하는 warm-up도 독립 배열 일반화를 복구하지 못했다. [gradient·Adam 방향·32회 개입](audit/phase-reference-20261211/task-gradients.json)
+- 무작위 초기화에서 원형·위치 수정·warm-up Small을 각각 **12,288회 연속**, 배치 64로 학습했다. 분기당 786,432개 표본을 추출했다. 학습 시 3~8채널, 위치·간격·순서·방·발화를 바꿨다. 새 4채널 방의 최종 Acc는 4.9·5.7·4.1%, 같은 데이터의 Small/6M 4,096회 Acc는 8.2·6.6%였다. 채널만 원래 RIR의 인덱스순으로 정렬한 별도 4,096회 대조는 9.0%였다. 이 비교에서 Small 용량이나 채널 순서 하나로 실패를 설명할 근거는 부족하다. 선형 배열은 거울 방향, 평면 배열은 고도 부호의 물리적 모호성이 있다. 독립 검증에는 배열 간격과 형상 변화도 포함했다. 논문은 배치 512로 clean 670k회 및 noisy 30k회를 기술한다. 저자 Small에도 이 일정이 적용됐는지는 미확인이다. RTX 5080에서 유효 배치 512(128×4)를 12회 측정했고, 마지막 8회의 중앙값은 업데이트당 82.2 ms였다. [연속 학습·고정 패널](audit/phase-reference-20261211/scratch-curve.json) · [동일 장면의 고정 채널 순서 학습](audit/phase-reference-20261211/ordered-curve.json)
+
+### 잡음 전환 및 음성 검출
+
+학습 생성기에서 직접 렌더한 8,192개 중 음성 단독 392개, 음성+방향성 잡음 7,405개, 잡음 단독 377개, 완전 무음 18개였다. 잡음 단독 377개 모두 파형이 남았고, 음성 부재 395개 모두 세 헤드의 정답이 37·17·12였다. 음성과 잡음은 독립적으로 5% 드롭하며 SNR은 −5~15 dB다. 공식 학습 원음의 레벨 분포는 공개되지 않았다. [지도 신호·RMS·peak·STFT](audit/phase-reference-20261211/training-supervision.json)
+
+noisy 단계는 새 방 4·7채널 방향 Acc 50.0·73.6%를 확보한 **위상차 연구용 clean 모델**에서만 시작했다. 같은 Adam 상태와 같은 65,536개 새 혼합 표본에서 원래 가중 CE와 활동 균형 BCE 추가를 비교했다. 아래 결과는 독립 합성 1,344개 창(활성 768, 음성 부재 576)이다. 방향 Acc는 검출에 관계없이 방향을 반환했을 때, 전체 적중은 native 검출을 통과하고 맞혔을 때의 값이다. [체크포인트별 곡선](audit/phase-reference-20261211/noisy-curve.json) · [잡음 유형별 지표·ROC·PR](audit/phase-reference-20261211/noisy-validation.json)
+
+| 체크포인트 | 검출 AUROC / AUPRC | 평균 부재 확률 음성 / 부재 | 방향 엔트로피(nat) | 강제 방향 Acc / 전체 적중 | Coverage / FPR | 완전 무음 / 방향성 잡음 FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| 위상차 clean 4,096회 | .702 / .702 | .0001 / .333 | 2.38 | 56.9 / 56.9% | 100.0 / 66.7% | 0.0 / 100.0% |
+| + noisy CE 1,024회 | .698 / .697 | .068 / .377 | 2.38 | 58.1 / 57.2% | 96.1 / 64.8% | 0.0 / 96.9% |
+| + noisy CE와 균형 BCE 1,024회 | .698 / .697 | .342 / .563 | 2.38 | 57.7 / 8.2% | 9.4 / 5.9% | 0.0 / 8.3% |
+
+균형 BCE는 방향 분포를 유지하면서 native 검출 기준점을 크게 옮겼다. 이 분기에서 37개 방향 확률의 합으로 판정하면 coverage는 99.6%, FPR은 66.0%였다. 독립 음성 검출을 도입하자 전체 홀드아웃에서 AUROC/AUPRC가 .982/.991이었고 RSL Test에서 .972/.976이었다. [확률 기반 판정과 음성 검출기 비교](audit/phase-reference-20261211/acoustics-holdout.json)
+
+### 독립 방향·화자 수·gain 평가
+
+개발 세트 4,050창에서 Silero 음성 임계값 0.08844와 조건부 겹침 임계값 0.16280을 고정했다. 독립 평가는 8,748창 중 활성 또는 완전 비활성으로 채점 가능한 7,835창이다. 학습/개발용 LibriSpeech train-clean-100 및 ESC fold 1–4와 홀드아웃 dev-clean 및 ESC fold 5를 분리했다. 각각 20·54개 별도 합성 스트림과, 세트당 7가지 조건별 192창을 사용했다. 실행기는 250 ms 다채널 파형과 마이크 좌표만 받아 0~2개 방향을 출력한다. [고정 설정](audit/phase-reference-20261211/calibration.json) · [홀드아웃 판정](audit/phase-reference-20261211/acoustics-holdout.json)
+
+| C의 판정 조건 | 전체 활성 중 ≥1명 적중 | 두 화자 중 ≥1명 / 모두 적중 | 화자 수 정확도 | 누락 / 거짓 소스(정답 소스당) | 매칭 MAE |
+|---|---:|---:|---:|---:|---:|
+| 외부 활성 + 실제 화자 수 | 3,643/5,032 | 500/741 · 103/741 | 100.0% | 35.1 / 35.1% | 21.46° |
+| 추정 활성 + 실제 화자 수 | 3,360/5,032 | 469/741 · 97/741 | 93.7% | 40.1 / 30.8% | 20.74° |
+| 추정 활성 + 추정 화자 수, 실제 end-to-end | 3,624/5,032 | 553/741 · 30/741 | 70.5% | 36.7 / 45.0% | 13.61° |
+
+매칭 MAE는 대응된 소스만 포함한다. 거리가 10°를 넘는 매칭은 누락·거짓 소스에 각각 한 건씩 들어간다. 실제 화자 수 조건에서 비활성 창은 K=0이다. 비oracle의 조용한 음성 출력은 174/192, 완전 무음·확산 잡음 오검출은 각각 0/192, 방향성 환경 잡음은 45/192였다. RSL Test에서 C의 native 대비 gate 적용은 비활성 오검출 11,415→21/16,659, 활성 출력 12,229→10,888/13,135, 전체 활성 방향 적중 9,234→8,676/13,135였다. E의 동일 gate는 9,599/13,135를 맞혔다. [조건별 분모·매칭 오차](audit/phase-reference-20261211/acoustics-holdout.json) · [실녹음 프레임 채점](audit/phase-reference-20261211/real.json)
+
+홀드아웃에서 비oracle ≥1명 적중률은 A 7.0%, B 72.9%, C 72.0%, D 63.7%, E 75.2%였다. A·D에도 이 비교에서는 같은 음성 검출·화자 수를 적용했다. Small 표현을 다른 창과 교환한 C는 71.8%, 표현을 0으로 만든 C는 72.6%였다. 54개 독립 스트림의 겹침 조건을 방 단위로 10,000회 재표집했을 때 C−B는 −0.78%p(95% 구간 −1.91~+0.29), E−D는 +12.39%p(+9.89~+15.02)였다. 이 평가에서 위상차에 Small을 추가한 일반적 이득은 입증되지 않았다. [짝지은 녹음별 신뢰구간](audit/phase-reference-20261211/paired-ablation.json)
+
+설정을 잠근 뒤 RIR을 새로 생성한 32개 방에서도 확인했다. 이전 20·54개 스트림의 화자를 제외한 LibriSpeech test-clean 화자 28명으로 1,344창을 만들었다. 같은 검출·화자 수를 사용했을 때 활성 768창의 적중은 B 463, C 453, D 406, E 475개였다. C−B는 −1.30%p(방 단위 95% 구간 −2.93~+0.13), E−D는 +8.98%p(+5.90~+12.30)였다. 새 방의 두 화자 192창에서 C는 125창에서 한 명 이상, 10창에서 두 명을 모두 맞혔다. 공개 6M native에 추정 음성 RMS를 붙이면 전체 활성 적중이 370→388/768, 배경 FPR은 18.1→19.4%였다. [방·화자·설정 해시](audit/phase-reference-20261211/fresh-rooms.json) · [새 방 결과](audit/phase-reference-20261211/acoustics-fresh.json) · [방 단위 신뢰구간](audit/phase-reference-20261211/fresh-paired-ablation.json)
+
+RSL 정수 PCM은 32768로 나누며 LOCATA 31개 녹음의 원본은 모두 부동소수 PCM이었다. 독립 학습 음성의 RMS 중앙값은 .0309, 실녹음 활성 창은 RSL Dev .00528, Test .00833, LOCATA .00209였다. +6 dB의 동일 음성 32창에서 wrapped phase 오차 99백분위는 2.34×10⁻⁵ rad였고 공개 6M의 강제 방향은 13창에서 바뀌었다. 개발 지표(전체 활성 적중률 − 배경 FPR)가 선택한 전처리는 추정 음성에만 RMS gain을 적용한다. 목표는 −25 dBFS, gain 범위는 ±20 dB다. 공개 모델의 입력 크기 민감도는 관찰됐고, 원저자의 학습 레벨 분포는 미확인이다. [같은 PCM의 gain 실험](audit/phase-reference-20261211/gain-sweep.json) · [개발 세트 선택](audit/phase-reference-20261211/acoustics-config.json)
+
+| 6M 전처리 | 독립 활성 적중 native / 확률합 | 배경 FPR native / 확률합 | gain > 1인 배경 창 |
+|---|---:|---:|---:|
+| 원본 | 54.35 / 58.53% | 7.17 / 24.72% | 0/2,803 |
+| 고정 +12 dB | 52.86 / 54.57% | 16.91 / 39.56% | 2,803/2,803 |
+| RMS | 66.04 / 66.43% | 20.30 / 53.76% | 2,663/2,803 |
+| Peak | 61.51 / 61.92% | 29.93 / 54.05% | 2,801/2,803 |
+| 추정 음성에만 RMS | 64.59 / 65.48% | 7.67 / 25.15% | 51/2,803 |
+
+부동소수 혼합 파형은 full scale을 넘더라도 hard clip하지 않았다. 원본과 추정 음성 RMS의 full-scale 초과 창은 각각 187개와 4개였다. 위 네 조합 중 원본 native에서 추정 음성 RMS native로의 적중 증가는 10.24%p, 여기에 확률합을 더한 증가는 0.89%p였다. RSL Test에서 같은 네 조합(원본, gain만, 합산만, 둘 다)의 전체 활성 적중률은 71.65·72.29·73.61·74.10%였고 FPR은 3.19·3.27·45.96·45.99%였다. [독립 gain·decoder 비교](audit/phase-reference-20261211/acoustics-holdout.json) · [실녹음 비교](audit/phase-reference-20261211/real.json)
+
+### 실행과 비용
+
+RTX 5080, AMD Ryzen 7 9800X3D, 4채널, 배치 1, 250 ms 입력 기준이다. CPU는 두 논리 코어에 고정했다. 아래 지연은 4회 예열 뒤 25회 동기 측정한 전체 경로 중앙값이다. 위상차 세 경로에는 CPU Silero·화자 수 판정이 포함된다. 음성 RMS에는 CPU Silero가 포함된다. GFLOPs는 CPU XLA가 계산한 방향 경로 추정치로 외부 VAD·FFT 구현의 실제 명령 수를 모두 포함하지 않는다. VAD는 243,585개 학습 파라미터와 고정 STFT 계수 66,048개, 창당 약 5.44M MAC이다. 화자 수 판정은 계수 9개, 결합 방향 판독에는 스칼라 1개를 쓴다. GPU peak는 해당 모델 전용 프로세스에서 채널 수를 순차 측정할 때 JAX allocator가 기록한 누적 최고치다. [비용 측정 코드](local/by_model/phasecoder/phase_cost.py) · [채널별 지연·임시 메모리·프로세스 RSS](audit/phase-reference-20261211/)
+
+| 모델 | 방향 인코더 파라미터 | 방향 경로 GFLOPs | CPU / GPU ms | GPU allocator peak MiB |
+|---|---:|---:|---:|---:|
+| Small | 1,533,253 | .444 | 1.60 / .31 | 78.4 |
+| 위상차 단독 + gate | 0 | .003 | 1.45 / .79 | 64.1 |
+| Small + 위상차 + gate | 1,533,253 | .445 | 3.69 / .99 | 78.5 |
+| 공개 6M | 6,138,437 | 1.959 | 6.02 / .53 | 92.7 |
+| 공개 6M + 위상차 + gate | 6,138,437 | 1.960 | 7.18 / 1.33 | 92.8 |
+| 공개 6M + 음성 RMS | 6,138,437 | 1.959 | 6.55 / 1.08 | 92.7 |
+
+저장소 루트에서 실행한다. `mics.json`에는 WAV 채널 순서대로 미터 단위의 `[[x,y,z], …]`를 넣는다. `--model`은 `physics`, `small_physics`, `release_physics`를 지원한다. 출력 JSON에는 250 ms 창 시작 시각, 추정 화자 수, 방위각이 들어간다. 세 경로는 실제 RSL WAV 193창에서 일괄 평가의 화자 수와 방향을 모두 재현했다. [명령행 구현](local/by_model/phasecoder/phase_system.py) · [독립 검증](audit/phase-reference-20261211/verification.json)
+
+```bash
+py=own/baseline/.artifacts/env/phasecoder-gpu/bin/python
+model_dir=own/baseline/local/by_model/phasecoder
+"$py" -IB "$model_dir/phase_system.py" recording.wav mics.json directions.json --model release_physics
+"$py" -IB "$model_dir/phase_verify_reference.py" --smoke
+```
+
+학습을 다시 실행할 때는 같은 환경에서 `phase_reference.py`로 공개 코드와 수치를 대조한 뒤 `phase_scratch.py`(clean), `phase_scratch.py --ordered`(채널 순서 대조), `phase_scratch.py --noisy` 순으로 실행한다. 분석은 `phase_acoustic_study.py`(개발 설정 고정 및 홀드아웃), `phase_acoustic_study.py --fresh-rooms`, `phase_noise_validation.py` 순이다. 실녹음 원시 평가에는 `phase_rsl_cache.py CACHE --archive RSL2019.tar.gz`로 검증한 임시 캐시를 사용한다. 이어서 `phase_real_system.py system --cache CACHE`, `phase_real_system.py trained --cache CACHE`, `phase_real_system.py score`로 프레임별 결과를 재생성한다. 이미 보존된 프레임을 채점할 때는 `phase_verify_reference.py`만 실행하면 된다. [학습 코드](local/by_model/phasecoder/phase_scratch.py) · [실녹음 채점 코드](local/by_model/phasecoder/phase_real_system.py) · [학습 가중치](local/by_model/phasecoder/training_runs/reference-20261211/)
+
 ## PhaseCoder Small 붕괴 추적 및 복구 실험 · 2026-12-11
 
 **공개 구조 그대로의 Small은 세 실녹음에서 논문 수치를 재현하지 못했다.** 학습 파형의 위상에는 방위 정보가 남아 있었다. 이를 최종 방향 판정에 직접 제공한 연구용 모델은 RSL Test MAE를 24.93°로 낮췄다. 반면 VAD 비활성 구간의 오검출률은 68.5%였다. 기존 Small 107,727스텝, Gemma 체크포인트와 재현 원장을 보존했다. Nemotron은 Table 1에서 12/24, 기존 원장에서 16/32이며 전체 Practical 69/126, Strict 35/126이다. [실녹음 점수와 분모](audit/small-recovery-20261211/real-comparison.json)

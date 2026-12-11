@@ -514,11 +514,23 @@ def target_reaches_frame(speech, filters):
     return bool(np.any(occupied[stop - taps] != occupied[start - taps]))
 
 
-def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False, source_metadata=False):
+def source_targets(offset):
+    """Appendix B angles and distance relative to the selected microphone centroid."""
+    import numpy as np
+    az_g, el_g, di_g = grids()
+    az = np.degrees(np.arctan2(offset[:, 1], offset[:, 0]))
+    el = np.degrees(np.arctan2(offset[:, 2], np.hypot(offset[:, 0], offset[:, 1])))
+    di = np.linalg.norm(offset, axis=1)
+    lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.abs(el_g[None] - el[:, None]).argmin(1),
+                    np.abs(di_g[None] - di[:, None]).argmin(1)], axis=1).astype(np.int32)
+    truth = np.stack([az, el, di], axis=1)
+    return lab, truth
+
+
+def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False, source_metadata=False, room_metadata=False):
     """Host side of one micro-batch: dry speech contexts, RIR subsets, embeddings, labels (+ distractor inputs).
     All random draws are vectorised from `rng`; the per-example loop only copies arrays."""
     import numpy as np
-    az_g, el_g, di_g = grids()
     cum = np.cumsum([0] + list(win.counts))
     flat = rng.integers(cum[-1], size=B)
     si = np.searchsorted(cum, flat, side='right') - 1
@@ -540,6 +552,8 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
         do = rng.random(B)
         dsp = np.zeros((B, CTX), np.float32)
         drir = np.zeros((B, C, LH), np.float16)
+        if source_metadata:
+            distractor_xyz = np.empty((B, 3))
     for b in range(B):
         sh = win.shards[win.keys[si[b]]]
         e = int(ei[b])
@@ -555,6 +569,8 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
             drop[b] = not target_reaches_frame(spc[b], rir[b, :, :L])
         if esc is not None:
             q = int(sh['pair'][e])
+            if source_metadata:
+                distractor_xyz[b] = sh['src'][q]
             Lq = int(sh['length'][q])
             drir[b, :, :Lq] = sh['rir'][sh['off'][q]:sh['off'][q + 1]].reshape(8, Lq)[sel[b]]
             d = esc[di_idx[b]]
@@ -570,12 +586,7 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
     cen = m.mean(axis=1, keepdims=True)
     mt = np.einsum('bij,bcj->bci', R, m - cen)
     st = np.einsum('bij,bj->bi', R, src - cen[:, 0])
-    az = np.degrees(np.arctan2(st[:, 1], st[:, 0]))
-    el = np.degrees(np.arctan2(st[:, 2], np.hypot(st[:, 0], st[:, 1])))
-    di = np.linalg.norm(st, axis=1)
-    lab = np.stack([np.abs(az_g[None] - az[:, None]).argmin(1), np.abs(el_g[None] - el[:, None]).argmin(1),
-                    np.abs(di_g[None] - di[:, None]).argmin(1)], axis=1).astype(np.int32)
-    truth = np.stack([az, el, di], axis=1)
+    lab, truth = source_targets(st)
     if label_empty_context and not label_rir_support:
         # An all-zero causal speech context contributes zero at every microphone,
         # including the reverberation tail. Leave quiet or partially voiced contexts intact.
@@ -584,8 +595,13 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
     truth[drop] = np.nan
     keep_s = (~drop).astype(np.float32)
     out = dict(spc=spc, rir=rir, mpe=mpe_batch(mt).astype(np.float32), lab=lab, keep_s=keep_s, truth=truth, mics=mt)
+    if room_metadata:
+        out["room_id"] = np.array([win.shards[win.keys[j]]["room"][i] for j, i in zip(si, ei)], dtype=np.int64)
     if source_metadata:
         out["source_xyz"] = st
+        out["channel_indices"] = sel
+        if esc is not None:
+            out["distractor_xyz"] = np.einsum("bij,bj->bi", R, distractor_xyz - cen[:, 0])
     if esc is not None:
         dsp *= np.float32(1.0 / 32768.0)
         out.update(dsp=dsp, drir=drir, snr=snr, keep_d=keep_d)
@@ -607,7 +623,7 @@ def build(hp_overrides, seed=0):
     return hp, graphdef, params, rest, utils
 
 
-def forward_logits(model, x, mic_positional_embedding, *, stages=None, spatial_token=None):
+def forward_logits(model, x, mic_positional_embedding, *, stages=None, spatial_token=None, layout=None, sequential=True):
     """PhasecoderModel.__call__ (PRISTINE official 7db2e47c export, not the edited working tree) line by line, returning the three pre-softmax logits + embedding."""
     import jax.numpy as jnp
     from flax import nnx
@@ -617,12 +633,13 @@ def forward_logits(model, x, mic_positional_embedding, *, stages=None, spatial_t
     mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]
     if stages is not None:
         stages['geometry'] = mic_positional_embedding.mean(1)
-    if MIC_LAYOUT == 'repeat':           # pristine 7db2e47c phasecoder_model.py:225-226 (v1 training and every evaluation)
+    binding = MIC_LAYOUT if layout is None else layout
+    if binding == 'repeat':           # pristine 7db2e47c phasecoder_model.py:225-226 (v1 training and every evaluation)
         mic_positional_embedding = jnp.repeat(mic_positional_embedding, num_frames, axis=1)
-    elif MIC_LAYOUT == 'tile':           # patch p = f*C + c gets mic c (gates diagnostics, 2026-12-02 18:5x)
+    elif binding == 'tile':           # patch p = f*C + c gets mic c (gates diagnostics, 2026-12-02 18:5x)
         mic_positional_embedding = jnp.tile(mic_positional_embedding, (1, num_frames, 1))
     else:
-        raise ValueError(MIC_LAYOUT)
+        raise ValueError(binding)
     mags, phases = jnp.split(x, 2, axis=3)
     x = jnp.concatenate([mags, phases], axis=2)
     x = jnp.transpose(x, (0, 1, 3, 2))
@@ -632,7 +649,8 @@ def forward_logits(model, x, mic_positional_embedding, *, stages=None, spatial_t
     x = jnp.concatenate([cls_tokens_broadcasted, x], axis=1)
     x = x.at[:, model.num_cls_tokens:, :].add(mic_positional_embedding)
     x = model.sin_embedding_layer_frames(x, num_mics, num_frames * num_mics + model.num_cls_tokens)
-    x = model.sin_embeddings(x)
+    if sequential:
+        x = model.sin_embeddings(x)
     if spatial_token is not None:
         # Optional research arm. The native public trace uses the unmodified CLS token.
         x = x.at[:, 0, :spatial_token.shape[1]].add(spatial_token)
