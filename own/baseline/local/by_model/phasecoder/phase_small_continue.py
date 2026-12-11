@@ -31,9 +31,11 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def train(out):
+def train(out, observe=None):
     out.mkdir(parents=True, exist_ok=True)
     root = R.OUT / "sprint-finite-clean/redrawn-99168.npz"
+    if not root.is_file():
+        root = BASE / "local/by_model/phasecoder/training_runs/recovery-20261211/redrawn-99168.npz"
     assert sha(root) == PARENT and jax.default_backend() == "gpu"
     hp, graph, params, rest, utils = R.build(R.SMALL)
     fns = R.make_fns(graph, rest, hp, utils)
@@ -135,6 +137,8 @@ def train(out):
             g = part if g is None else grad_sum(g, part)
         state = update(state, mean_grad(g), np.float32(lr))
         n = step + 1
+        if observe is not None:
+            observe(n, state[0])
         if n % BLOCK == 0 or n == CLEAN + NOISY:
             vs = np.array([validation(state[0], *b) for b in val_batches])
             assert np.isfinite(vs).all() and np.isfinite(losses).all()

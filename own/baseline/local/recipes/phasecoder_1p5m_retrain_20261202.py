@@ -514,7 +514,7 @@ def target_reaches_frame(speech, filters):
     return bool(np.any(occupied[stop - taps] != occupied[start - taps]))
 
 
-def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False):
+def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False, source_metadata=False):
     """Host side of one micro-batch: dry speech contexts, RIR subsets, embeddings, labels (+ distractor inputs).
     All random draws are vectorised from `rng`; the per-example loop only copies arrays."""
     import numpy as np
@@ -584,6 +584,8 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
     truth[drop] = np.nan
     keep_s = (~drop).astype(np.float32)
     out = dict(spc=spc, rir=rir, mpe=mpe_batch(mt).astype(np.float32), lab=lab, keep_s=keep_s, truth=truth, mics=mt)
+    if source_metadata:
+        out["source_xyz"] = st
     if esc is not None:
         dsp *= np.float32(1.0 / 32768.0)
         out.update(dsp=dsp, drir=drir, snr=snr, keep_d=keep_d)
@@ -605,7 +607,7 @@ def build(hp_overrides, seed=0):
     return hp, graphdef, params, rest, utils
 
 
-def forward_logits(model, x, mic_positional_embedding, *, stages=None):
+def forward_logits(model, x, mic_positional_embedding, *, stages=None, spatial_token=None):
     """PhasecoderModel.__call__ (PRISTINE official 7db2e47c export, not the edited working tree) line by line, returning the three pre-softmax logits + embedding."""
     import jax.numpy as jnp
     from flax import nnx
@@ -631,6 +633,9 @@ def forward_logits(model, x, mic_positional_embedding, *, stages=None):
     x = x.at[:, model.num_cls_tokens:, :].add(mic_positional_embedding)
     x = model.sin_embedding_layer_frames(x, num_mics, num_frames * num_mics + model.num_cls_tokens)
     x = model.sin_embeddings(x)
+    if spatial_token is not None:
+        # Optional research arm. The native public trace uses the unmodified CLS token.
+        x = x.at[:, 0, :spatial_token.shape[1]].add(spatial_token)
     if stages is not None:
         stages['pre_attention'] = x[:, model.num_cls_tokens:].mean(1)
     for index, block in enumerate(model.transformer_block_list):

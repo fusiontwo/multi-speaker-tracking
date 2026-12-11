@@ -32,7 +32,22 @@ def test_recordings(rows):
         yield wave[: row["frames"] * 4000].reshape(-1, 4000, 4)
 
 
-def rsl(model, hp, split, cache, sha):
+def direction_predictor(coords, microphone_frame, spatial_predict=None):
+    if spatial_predict is not None:
+        return lambda model, hp, wave: spatial_predict(wave, coords), 0.0
+    if not microphone_frame:
+        return lambda model, hp, wave: predict_directions(model, hp, wave, coords), 0.0
+    from phase_channel_recovery import microphone_frame as transform
+
+    channels = np.arange(len(coords), dtype=float)[None, None, :]
+    order, xyz, offset = transform(channels, coords[None], True)
+    indices = order[0, 0].astype(int)
+    return lambda model, hp, wave: predict_directions(model, hp, wave[:, :, indices], xyz[0]), float(
+        offset[0]
+    )
+
+
+def rsl(model, hp, split, cache, sha, output=HERE, microphone_frame=False, spatial_predict=None):
     root = replay.ARCHIVE / "rsl"
     rows = json.loads((root / f"rsl-{split}.json").read_bytes())["recordings"]
     coords = np.array(
@@ -49,17 +64,21 @@ def rsl(model, hp, split, cache, sha):
         waves = np.load(cache / "dev.npy", mmap_mode="r")
         assert waves.shape == (total, 4000, 4)
         pieces = (waves[i : i + 1024] for i in range(0, total, 1024))
+    infer, offset = direction_predictor(coords, microphone_frame, spatial_predict)
     collected = []
     for frames in pieces:
-        post = predict_directions(model, hp, frames, coords)
+        post = infer(model, hp, frames)
         collected.append(np.stack([post[:, :37].argmax(1), post.argmax(1)], axis=1).astype(np.uint8))
     classes = np.concatenate(collected)
     assert classes.shape == (total, 2)
-    np.savez_compressed(HERE / f"small-{split}-classes.npz", classes=classes, checkpoint_sha256=sha)
+    metadata = {"direction_offset_deg": offset} if microphone_frame else {}
+    np.savez_compressed(
+        output / f"small-{split}-classes.npz", classes=classes, checkpoint_sha256=sha, **metadata
+    )
     print(split, len(rows), total, flush=True)
 
 
-def locata(model, hp, sha):
+def locata(model, hp, sha, output=HERE, microphone_frame=False, spatial_predict=None):
     manifest = json.loads((replay.ARCHIVE / "locata/recordings.json").read_bytes())["recordings"]
     records = {}
     for row in manifest:
@@ -71,7 +90,8 @@ def locata(model, hp, sha):
         )
         assert meta["files_sha256"] == row["files_sha256"]
         n = len(truth)
-        post = predict_directions(model, hp, wave[: n * 4000].reshape(n, 4000, 8), xyz)
+        infer, offset = direction_predictor(xyz, microphone_frame, spatial_predict)
+        post = infer(model, hp, wave[: n * 4000].reshape(n, 4000, 8))
         active = vad >= 2 / 3
         decoded = decode(post, active.sum(1))
         oracle_errors = []
@@ -80,11 +100,11 @@ def locata(model, hp, sha):
             t = truth[i, active[i]]
             if not len(t) or not np.isfinite(t).all():
                 continue
-            distances = np.abs((np.asarray(pred)[:, None] - t + 180) % 360 - 180)
+            distances = np.abs((np.asarray(pred)[:, None] + offset - t + 180) % 360 - 180)
             a, b = linear_sum_assignment(distances)
             oracle_errors.append(float(distances[a, b].mean()))
             if post[i].argmax() != 37:
-                angle = post[i].argmax() * 10 - 180
+                angle = post[i].argmax() * 10 - 180 + offset
                 emitted_errors.append(float(np.abs((angle - t + 180) % 360 - 180).min()))
         records[name] = dict(
             active=len(oracle_errors),
@@ -121,7 +141,7 @@ def locata(model, hp, sha):
         native_all_acc10=100 * sum(v <= 10 for v in emitted) / 522,
         recordings=records,
     )
-    (HERE / "small-locata.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    (output / "small-locata.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print("locata", report["equal_split_macro"], flush=True)
 
 
@@ -130,20 +150,47 @@ def main():
     p.add_argument("checkpoint", type=Path)
     p.add_argument("part", choices=["dev", "test", "locata"], nargs="+")
     p.add_argument("--cache", type=Path)
+    p.add_argument("--output", type=Path, default=HERE)
+    variants = p.add_mutually_exclusive_group()
+    variants.add_argument(
+        "--spatial-readout", type=Path, help="Apply the separate train-room-fitted spatial likelihood."
+    )
+    variants.add_argument(
+        "--spatial-feature", action="store_true", help="Use the separately trained GCC-PHAT token model."
+    )
+    variants.add_argument(
+        "--microphone-frame",
+        action="store_true",
+        help="Apply the separately trained four-channel coordinate transform.",
+    )
     a = p.parse_args()
+    a.output.mkdir(exist_ok=True, parents=True)
     if "dev" in a.part and not a.cache:
         p.error("Dev requires the verified RSL cache")
     sha = hashlib.sha256(a.checkpoint.read_bytes()).hexdigest()
     model, hp, _ = train.load_trained_model(a.checkpoint)
+    spatial_predict = None
+    if a.spatial_feature:
+        from phase_spatial_feature import inference
+
+        spatial_predict = inference(model, hp)
+    if a.spatial_readout:
+        from functools import partial
+        from phase_spatial_feature import inference
+        from phase_spatial_readout import fuse
+
+        calibration = json.loads(a.spatial_readout.read_bytes())
+        assert calibration["checkpoint_sha256"] == sha
+        spatial_predict = inference(model, hp, readout=partial(fuse, scale=calibration["scale"]))
     for split in a.part:
         if split == "locata":
-            locata(model, hp, sha)
+            locata(model, hp, sha, a.output, a.microphone_frame, spatial_predict)
         elif split == "dev":
             with (a.cache / ".lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_SH)
-                rsl(model, hp, split, a.cache, sha)
+                rsl(model, hp, split, a.cache, sha, a.output, a.microphone_frame, spatial_predict)
         else:
-            rsl(model, hp, split, a.cache, sha)
+            rsl(model, hp, split, a.cache, sha, a.output, a.microphone_frame, spatial_predict)
 
 
 if __name__ == "__main__":
