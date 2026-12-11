@@ -144,7 +144,7 @@ def grids():
 
 
 # ------------------------------------------------------------------------------------------------ room / RIR generation
-def make_room(seed):
+def make_room(seed, *, materials_for_room=None, used_channels=8, rt60_target=None):
     """One shoebox room, one 8-microphone array (i.i.d. uniform in a ball of diameter U[7, 18] cm), two sources.
 
     Paper (Sec. 3.2): image-source RIRs; 3-8 microphones within a sphere of 7-18 cm diameter; source >= 0.1 m from the
@@ -159,6 +159,8 @@ def make_room(seed):
     rng = np.random.default_rng(seed)
     while True:
         rt60 = float(np.exp(rng.uniform(np.log(0.08), np.log(1.42))))
+        if rt60_target is not None:
+            rt60 = float(rt60_target)
         for _ in range(1000):
             dims = np.array([rng.uniform(3.0, 10.5), rng.uniform(3.0, 10.5), rng.uniform(2.5, 5.0)])
             try:
@@ -178,12 +180,14 @@ def make_room(seed):
     srcs = []
     while len(srcs) < 2:
         s = np.array([rng.uniform(0.1, dims[i] - 0.1) for i in range(3)])
-        if np.linalg.norm(s - centre) >= 0.1:
+        origin = centre if materials_for_room is None else mics[:used_channels].mean(axis=0)
+        if np.linalg.norm(s - origin) >= 0.1:
             srcs.append(s)
     order_used = min(int(max_order), MAX_ORDER_CAP)      # memory cap (coordinator 10:19: RSS ~ images ~ order^3)
+    materials = pra.Material(e_abs) if materials_for_room is None else materials_for_room(dims, e_abs)
     rirs, cut_full = [], []
     for k in range(2):                                     # one simulation per source keeps the image list small
-        room = pra.ShoeBox(dims, fs=FS, materials=pra.Material(e_abs), max_order=order_used)
+        room = pra.ShoeBox(dims, fs=FS, materials=materials, max_order=order_used)
         room.add_source(srcs[k])
         room.add_microphone_array(mics.T)
         room.compute_rir()
@@ -527,12 +531,14 @@ def source_targets(offset):
     return lab, truth
 
 
-def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False, source_metadata=False, room_metadata=False):
+def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label_rir_support=False, source_metadata=False, room_metadata=False, provenance=False, fixed_layout=False, aligned_contexts=False, entry_ids=None):
     """Host side of one micro-batch: dry speech contexts, RIR subsets, embeddings, labels (+ distractor inputs).
     All random draws are vectorised from `rng`; the per-example loop only copies arrays."""
     import numpy as np
     cum = np.cumsum([0] + list(win.counts))
-    flat = rng.integers(cum[-1], size=B)
+    flat = rng.integers(cum[-1], size=B) if entry_ids is None else np.asarray(entry_ids)
+    if flat.shape != (B,) or np.any(flat < 0) or np.any(flat >= cum[-1]):
+        raise ValueError('Invalid flat RIR indices')
     si = np.searchsorted(cum, flat, side='right') - 1
     ei = flat - cum[si]
     sel = np.argsort(rng.random((B, 8)), axis=1)[:, :C]                 # random subset and channel order
@@ -540,6 +546,14 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
     mirror = rng.random(B) < 0.5                                         # frame mirror y -> -y
     ui = rng.integers(len(pool), size=B)
     uo = rng.random(B)
+    if fixed_layout:
+        sel = np.broadcast_to(np.arange(C), (B, C))
+        ang = np.zeros(B)
+        mirror = np.zeros(B, dtype=bool)
+    if aligned_contexts:
+        if len(pool) != B or any(len(x) != CTX for x in pool):
+            raise ValueError('Expected one complete causal context per example')
+        ui = np.arange(B)
     drop = rng.random(B) < P_SPEECH_DROP                                 # 5 % speech dropout -> no-source labels
     spc = np.zeros((B, CTX), np.float32)
     rir = np.zeros((B, C, LH), np.float16)
@@ -562,7 +576,7 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
         m[b] = sh['mics'][e][sel[b]]
         src[b] = sh['src'][e]
         u = pool[ui[b]]
-        o = int(uo[b] * (len(u) - FRAME + 1))
+        o = LH - 1 if aligned_contexts else int(uo[b] * (len(u) - FRAME + 1))
         seg = u[max(0, o - LH + 1):o + FRAME]
         spc[b, CTX - len(seg):] = seg
         if label_rir_support and not drop[b]:
@@ -602,6 +616,15 @@ def assemble(rng, C, B, win, pool, esc=None, *, label_empty_context=False, label
         out["channel_indices"] = sel
         if esc is not None:
             out["distractor_xyz"] = np.einsum("bij,bj->bi", R, distractor_xyz - cen[:, 0])
+    if provenance:
+        out['shard_index'] = np.asarray(win.keys)[si]
+        out['entry_index'] = ei
+        out['speech_index'] = ui
+        out['crop_start'] = (np.full(B, LH - 1) if aligned_contexts else
+                             np.array([int(v * (len(pool[j]) - FRAME + 1)) for j, v in zip(ui, uo)]))
+        if esc is not None:
+            out['noise_index'] = di_idx
+            out['noise_crop_start'] = np.array([int(v * max(1, len(esc[j]) - FRAME + 1)) for j, v in zip(di_idx, do)])
     if esc is not None:
         dsp *= np.float32(1.0 / 32768.0)
         out.update(dsp=dsp, drir=drir, snr=snr, keep_d=keep_d)

@@ -2,6 +2,137 @@
 
 **모델을 찾을 때는 [models/](models/), 우리가 작성한 코드를 수정할 때는 [local/](local/), 실험 점수를 확인할 때는 [평가 원장](evidence/ledgers/)에서 시작한다.** 모델 이름은 공식 프로토콜에 등록한 10개를 사용한다.
 
+## PhaseCoder 학습 데이터 검산과 재개 상태 · 2026-12-11
+
+**공개 6M은 기존 학습 생성기의 직접파 154/160개, 잔향 음성 123/160개를 ±10° 안에서 식별했다. 같은 데이터를 본 독립 Small의 깨끗한 6채널 시험 성능은 5/64였다.** 좌표와 파형의 전반적인 불일치보다 고유 RIR의 재사용, 학습률 조기 감소, 실현 잔향과 목표값의 차이가 실측으로 확인됐다. 각각이 Small 성능 저하에 기여한 비율은 아직 모른다. 기준 커밋은 `2800f72799`다. 신규 GPU 업데이트는 0회이며 사용자 지정 재개 시점은 루트 여유 25 GB 확보 알림 이후다.
+
+### 1. 학습 데이터와 recipe
+
+논문 §3.1·3.2·4.1 및 Appendix A·B·G·H를 기준으로 삼았다. 공개 저장소에서 확인한 범위는 encoder, 특징 추출, 마이크 좌표 임베딩 및 6M 가중치다. Small 전용 optimizer 설정, 음원 목록 및 원래 simulator는 미공개다. 아래 후보 열에는 작성한 로컬 구현과 실제 검산 규모를 함께 적었다. [논문](https://arxiv.org/html/2601.21124v2) · [공식 코드](https://github.com/google-deepmind/phasecoder/tree/7db2e47c4653041d5a526236f6f61e44debf3efa)
+
+| 항목 | 논문 | 기존 독립 학습 | 재개 후보 및 이번 검산 | 차이와 조치 |
+|---|---|---|---|---|
+| 공간 장면과 250 ms 표본 | 고유 RIR 150만, 합성 후 snippet 400만 | 고유 음원별 다채널 RIR 5,504개, 방·물리 배열 2,752개. Small 분기당 서로 다른 dry crop 786,303개 | 음원 RIR과 dry crop을 고정한 400만 개 인덱스, 두 음원씩 75만 개 방을 결정론적으로 생성 가능. CPU 소형 검산에서 512회 추출, 실제 고유 장면 36개 | 이전에는 같은 RIR에 발화·좌표계·채널 순서를 계속 재추출했다. 400만은 정의한 표본 공간의 크기다. 전체 생성·학습은 대기 |
+| 깨끗한 발화와 활동 | LibriSpeech, 세부 split·파일 수·voicing 규칙 미공개 | train-clean-100, Small 분기당 15,360발화·251화자. dev-clean 독립 화자 | 같은 split, 인덱스로 파일과 오프셋 고정. 고정 subset만 활동 구간을 선택 | 본 학습에는 RIR 지지와 5% dropout 적용. 목표 부재와 실제 조용한 음성을 구별 |
+| 배열·마이크 | 3–8개, 지름 7–18 cm 구 안에 무작위 배치 | 8점 중 매번 3–8개 부분집합·순열, yaw 회전·반사. 360,928개 방별 부분집합 | 방마다 3–8개 배선과 전역 좌표 고정, 유효 중심 기준 거리 ≥0.1 m | 이전 부분집합 수에 같은 방 재사용 포함. 논문은 재배선·회전 증강을 특정하지 않음 |
+| 방, 벽과 잔향 | 최대 10.5×10.5×5 m, 13종 재질, RT60 평균 0.47 s 및 범위 0.08–1.42 s | 3–10.5 × 3–10.5 × 2.5–5 m. 방마다 단일 역-Sabine 흡음률. 생성기 목표와 실제 T20 다름 | 13종 PRA 카탈로그에서 여섯 면별 추출, 1 kHz 흡음률 사용. 실제 RIR의 T20을 재측정하며 벽 손실 조정 | 재질명·대역·T20 계산법·면별 분포는 로컬 가정. 독립 방 12개 결과는 아래 표 |
+| 음원 위치와 정답 | 무작위 위치, 최소 0.1 m. 사용 마이크 중심에서 방위·고도·거리 최근접 bin | 방 안 균일, 방위 atan2(y,x), 고도 atan2(z, 수평거리), 거리 m | 기존 생성기 160개에서 원래 방 좌표와 변환 좌표의 마이크별 거리 및 세 target 검산. 28/160개는 6 m 초과로 마지막 거리 bin | 마이크 임베딩의 polar angle과 정답 elevation은 별개. 거리 상한 초과는 Appendix B 최근접 bin 규칙 유지 |
+| convolution·크기 | ISM RIR과 음성 합성. 원래 gain·초기 이력·RIR 절단 세부 미공개 | 16 kHz, 4,000샘플, FFT overlap-save, 과거 dry 이력, ISM order ≤100, RIR ≤1.792 s, float16 저장 후 float32 렌더 | 같은 파형 계약. 160장면의 원음·RIR·실제 JAX 혼합 파형 보존, 독립 float64 선형 합성과 비교 | 최대 절대 오차 3.95×10⁻⁵ 미만, 최대 상대 L2 7.44×10⁻⁵ 미만. 실녹음 gain 조정 없음 |
+| 잡음·clean/noisy | Freesound, −5~+15 dB, 음성·잡음 독립 5% drop. clean 후 noisy | ESC-50 fold 1–4 사용, 별도 음원 위치와 RIR. 독립 Small 12,288회는 clean | 동일한 공개 대체 음원. 이번에 같은 16장면에서 음성·잡음·혼합 각각 16/16 비영, 둘 다 제거하면 16/16 영파형 확인 | 원본 Freesound 목록·실제 SNR 정규화 기준 필요 |
+| optimizer·loss | AdamW, CE 방위/고도/거리 가중 1/1/0.5, global batch 512 | 공식 구조 Small·6M은 같은 CE. batch 64, 누적 1. 보조손실 변형은 별도 | 본 학습은 32×16 microbatch 평균 후 AdamW 1회. float32, clipping 없음. β=(0.9,0.999), ε=1e−8, weight decay=1e−4 | β·weight decay·정밀도는 로컬 가정. 동일한 512개 선형 CE 표본의 평균 gradient 차이 2.23×10⁻¹⁶ 미만, AdamW 상태·변화량 차이 0. 실제 encoder 누적 업데이트는 대기 |
+| LR·warm-up | 2,000 warm-up. clean 1e−4→1e−5, 명목 cosine 150만 step. noisy 1e−5→9e−6 | warm-up 중에도 cosine 감소, 12,288회에 최저점. 실제 update 12,287에서 1.00000015e−5 | update 2,000에서 1e−4, 12,287에서 9.99895e−5, 670,000에서 6.26076e−5 | scheduler를 optimizer update 단위로 복원. noisy 2,000 warm-up과 단계별 Adam 초기화는 로컬 가정 |
+| checkpoint·중단 | clean은 validation loss 상승 시 670k에서 종료, noisy 30k. TPU v5p 8개에서 14일+17시간 | Small 3개 각각 12,288회 종료. 무작위 6M은 4,096회 종료 | 같은 시드에서 독립 실행. Adam·step·샘플/RIR 사용 비트맵을 원자적으로 저장. clean→noisy는 선택한 clean step 명시 | 공개 recipe의 Small 적용 범위와 정확한 선택 규칙은 저자 확인 필요 |
+
+독립 방 12개에서 위치, 음원 및 마이크 좌표를 고정했다. 아래 수치는 두 음원씩 24개 RIR이다. T20은 다채널 에너지 감쇠 −5~−25 dB의 기울기로 추정했고 T30은 −5~−35 dB에서 별도로 측정했다. 논문 범위는 실제 생성 결과와 비교했으며, 측정법 자체의 동등성은 미확인이다. [샘플별 결과](audit/phase-pipeline-20261211/held-materials.json)
+
+| 벽 흡음 설정 | 목표 대비 T20 평균 절대오차 | 논문 범위 밖 T20 | 목표 대비 T30 평균 절대오차 |
+|---|---:|---:|---:|
+| 기존 단일 흡음률 | 0.107 s | 4/24 | 0.165 s |
+| 첫 13재질 후보, 목표 흡음률만 적용 | 0.472 s | 8/24 | 0.553 s |
+| 실현 RIR을 측정해 벽 손실을 조정한 후보 | **0.027 s** | **0/24** | **0.082 s** |
+
+동일 dev-clean 발화 96개에 기존·수정 RIR을 각각 적용했다. 공개 6M 방향 적중은 62→69개, 방 단위 95% 구간은 −2.08~+17.71%p였다. 위상차 단독은 56→56개였다. 잔향 오차 감소는 확인됐고 모델 정확도 개선은 불확실하다. [대응 표본](audit/phase-pipeline-20261211/material-transfer.json) · [방 단위 구간](audit/phase-pipeline-20261211/material-transfer-paired.json)
+
+### 2. 공간 정보와 학습 가능성
+
+방위 정확도는 연속 정답과의 원형 거리 ≤10°다. 공개 6M의 ‘방향’은 37개 방향 bin 중 최댓값을 택한다. ‘실제 출력 적중’은 no-source가 최댓값인 활성 창도 분모에 넣는다. 기존 학습·미사용 방에서 각각 80개 장면을 추출했다. 미사용 방에서도 같은 학습 발화 풀을 사용해 방 효과를 분리했다. [원본·RIR·실제 혼합 파형](audit/phase-pipeline-20261211/physical/) · [장면별 정답과 예측](audit/phase-pipeline-20261211/physical.json)
+
+| 입력 | 활성 창 | 위상차 방향 | 공개 6M 방향 | 공개 6M 실제 출력 적중 |
+|---|---:|---:|---:|---:|
+| 동일 장면 직접파 | 160 | 149 | 154 | 117 |
+| 동일 장면 잔향 음성 | 160 | 122 | 123 | 115 |
+| 생성기 실제 noisy 분포, dropout 포함 | 155 | 88 | 89 | 84 |
+
+기존 Small의 실제 optimizer 입력도 별도로 복원했다. 0부터 센 step 5·3,087·6,144·9,219·12,258에서 64개씩 원래 순서로 재생하고 배치마다 같은 위치 16개를 저장했다. 활성 79개 중 위상차는 **56개**, 공개 6M은 **61개**를 ±10° 안에서 맞혔다. 공개 6M이 방향을 실제 출력한 창은 73개였다. 원래 sampler와 추적용 sampler의 모든 기존 반환 배열은 일치했고 JAX 파형과 독립 선형 합성의 최대 차이는 3.58×10⁻⁷이었다. [실제 배치·정답·예측](audit/phase-pipeline-20261211/consumed.json) · [실제 학습 파형](audit/phase-pipeline-20261211/consumed/)
+
+직접파의 마이크 쌍 TDOA 중앙 절대오차는 학습 방 0.040, 미사용 방 0.037샘플이었다. 160개의 실제 target 중 활성으로 표시됐는데 해당 창에 음성이 도달하지 않은 사례는 0개였다. 기준 회전 배열은 공개 6M이 활성 118/118개 방향을 맞혔다. 이 기준의 활성 RMS 중앙값은 0.0252였다. 이번 잔향 학습 방은 0.0290, 실녹음 RSL Dev/Test 및 LOCATA는 각각 0.00434/0.00968/0.00195였다. 실녹음 표본은 Dev 320창, Test 320창, LOCATA 248창이며 로컬 활성 마스크를 사용했다. Dev는 보관된 원음 중 SHA-256이 일치한 거리별 표본이다. 공식 학습 gain 분포와 실녹음 RT60은 미공개다. [크기·clipping·STFT·위상·coherence·TDOA·배열 간격](audit/phase-pipeline-20261211/distributions.json) · [기준 배열](audit/phase-pipeline-20261211/known-yaw.json) · [음성·잡음 개입](audit/phase-pipeline-20261211/source-intervention.json)
+
+| 모델 | 데이터 조건 | 누적 학습 노출 | Training 성능 | 독립 개발 성능 | 판정 |
+|---|---|---:|---|---|---|
+| 기존 Small, 전체 CE | 과거 고정 원형 배열, 1,152개 예제 | 750 update 시점 | 방위 exact 100%, MAE 0°, loss 0.0395 | 같은 음원이 위치별로 반복되고 단채널에서도 위치 식별 가능 | 암기 가능. 공간 일반화 근거 부족 |
+| 기존 공식 구조 Small | 기존 다양한 방에서 학습, 이번 고정 6채널 직접파로 새 평가 | 786,432 | 마지막 학습 loss 6.811. 이번 고정 패널 **5/64**, 고도·거리 exact 각각 0/64 | 새 방·배열·화자 복합 패널 **6/64** | 고정 패널에 새로 적합하기 전의 전이 성능 |
+| 기존 무작위 초기화 6M | 동일 비교 | 262,144 | 마지막 학습 loss 6.808. 고정 패널 **0/64**, 출력 방위 1종 | 복합 패널 **0/64** | 전이 실패 |
+| 위상차 물리 추정 | 위와 같은 파형·좌표·scorer | 0 | 고정 패널 **64/64** | 복합 패널 **64/64**, 0 dB 방해음 **8/64** | 직접파의 방향 식별 가능성 확인 |
+| 새 고정 subset Small·무작위 6M | 같은 비공면 6채널, 8방위×2고도×2거리×2발화 | **각 0** | 신규 학습 전 | 적합 후 개발 성능 미측정 | 저장 공간 알림 대기 |
+
+고정 패널의 36방향 균등 무작위 기대값은 8.33%, 학습 label prior·고정 0°·다수 클래스는 각각 12.50%, 위상차 출력을 섞은 대조는 9.38%였다. 13개 패널에 입력 해시와 방향·고도·거리, logit 변화량, 출력률을 보존했다. 배선 변경은 같은 순열을 파형과 좌표에 함께 적용했다. 방 크기와 벽 반사는 잔향 anchor에서 각각 하나씩 바꿨다. 새 화자 비교에는 다른 녹음의 발화 내용 차이도 포함된다. 고정 subset을 새로 학습한 뒤 처음 무너지는 요인은 아직 결정할 수 없다. [고정 subset 정의](audit/phase-pipeline-20261211/subset-manifest.json) · [전체 패널과 대조군](audit/phase-pipeline-20261211/subset-controls.json)
+
+### 3. 실제 학습량과 계산 비용
+
+| 모델 | 실제 optimizer update | 유효 batch | 누적 노출 | 고유 음원 RIR | GPU 시간과 recipe |
+|---|---:|---:|---:|---:|---|
+| 논문 명목 clean | 670,000 | 512 | 343,040,000 | 전체 학습 데이터 1,500,000 | 8 TPU v5p, 14일 |
+| 논문 명목 noisy | 30,000 | 512 | 15,360,000 | 단계별 고유 수 미공개 | 같은 TPU, 17시간 |
+| 공식 구조 Small · 기존 | 12,288 | 64 | 786,432 | 5,504 | 개별 GPU시간 미기록, 로컬 |
+| 위치 수정 Small · 기존 | 12,288 | 64 | 786,432 | 5,504 | 개별 GPU시간 미기록, 변형 |
+| 위치 수정·보조손실 Small · 기존 | 12,288 | 64 | 786,432 | 5,504 | 개별 GPU시간 미기록, 변형 |
+| 무작위 초기화 6M · 기존 | 4,096 | 64 | 262,144 | 5,504 | 개별 GPU시간 미기록, 로컬 |
+| 새 고정 Small·6M / 연속 Small | 0 | 예정 64 / 512 | 0 | 학습 소비 0 | 신규 학습 0 GPU시간 |
+
+Small 한 분기는 논문 명목 clean 노출의 0.229%다. 실제 고유 RIR은 한 분기에서 평균 142.88회 재사용됐다. 독립 6M은 5,120발화·251화자·262,103개 고유 dry crop, RIR당 평균 47.63회였다. 3개 Small 분기는 같은 추출 순서를 공유한다. 논문이 보고한 400만은 합성 결과의 snippet 수이며 논문 고유 원본 발화 수는 알 수 없다. [학습 샘플 선택 재생](audit/phase-pipeline-20261211/exposure.json)
+
+2개 CPU worker가 검산용 독립 방 12개·음원 RIR 24개를 **10.81초**에 생성했다. 프로세스 시작을 포함하며 기존 단일 worker의 T20을 전부 동일하게 복구했다. 이 작은 측정값을 그대로 외삽하면 한 번의 75만 방 생성에 약 **188시간**이다. 64개 방을 32 update마다 교체하는 현 구현에서 700k update의 방 생성은 약 140만 회이며 같은 속도로 약 **350시간**이다. 이는 RIR 생성만의 규모 추정이다. 디코딩, 디스크, GPU 역전파 및 체크포인트 I/O를 포함한 끝단 시간은 미측정이다. 기존 캐시 기반 B512 12-step 벤치 결과를 이번 GPU 소요시간으로 외삽하지 않았다. 실제 학습기는 업데이트마다 표본 수, 벽시계 처리량, 생성·로더 대기, GPU/RAM, checkpoint 시간과 크기를 기록한다. [CPU 실측](audit/phase-pipeline-20261211/producer-timing.json) · [결정론·누적 연산 검산](audit/phase-pipeline-20261211/stream-check.json)
+
+### 4. 공식 재현 상태
+
+수치는 MAE° / Acc@10% 순이다. 최종 열의 숫자는 보존된 마지막 실측이다. 이번에는 공개 6M 실녹음 추론이나 기존 PASS 69조건을 재실행하지 않았다. 허용 공차는 MAE ±1°, Acc ±2%p, DER ±0.5%p다.
+
+| 모델 · 조건 ID (`phasecoder-` 접두어) | 논문 | 기존 실측 = 마지막 실측 | 절대 차이 | 프로토콜 · 판정 |
+|---|---:|---:|---:|---|
+| 공개 6M · RSL Dev · 41534eecf1a97d19 | 4.33 / 95.54 | 4.67 / 97.67 | 0.34 / 2.13 | 저자 목록·활성 마스크 미확인. Acc 공차 0.13%p 초과 |
+| 공개 6M · RSL Test · dc7ab2d6036ceff6 | 11.63 / 82.31 | 16.63 / 74.47 | 5.00 / 7.84 | 저자 활성 마스크·no-source 규칙 미확인 |
+| 공개 6M · LOCATA Tasks 1·2 · 5ae45567aeca9d7a | 7.44 / 86.96 | 9.65 / 70.50 | 2.21 / 16.46 | Task 2의 14개 ID와 overlap decoder 미확인 |
+| 공개 6M · LOCATA 이동 Task 3 · 43d14d5387a7d3bd | 9.85 | 10.98 | 1.13 | 8개 녹음, 발화 마스크·시간 집계 미확인 |
+| 독립 Small · RSL Dev · 93edd60c57a3e67a | 22.12 / 28.03 | 90.07 / 7.01 | 67.95 / 21.02 | 공식 가중치 미확보, 독립 학습 공차 밖 |
+| 독립 Small · RSL Test · 66dee0996bed961e | 27.77 / 45.73 | 90.38 / 8.86 | 62.61 / 36.87 | 동일 |
+| 독립 Small · LOCATA · c683d08799e3d716 | 12.87 / 40.00 | 61.91 / 3.01 | 49.04 / 36.99 | 동일 |
+
+위 6M의 앞 세 행은 외부 활성 및 정답 화자 수를 사용한 방향 점수다. 공개 native head의 출력은 단일 공간 표현에서 나온다. 실제 native 출력으로 전체 활성 중 방향을 맞힌 창은 Dev 155,454/160,746, Test 9,411/13,135, LOCATA 168/522였다. 출력한 활성 창에서의 조건부 매칭 MAE는 각각 4.55°, 12.01°, 6.58°다. native 출력률은 각각 98.65%, 88.17%, 39.66%, 정숙 창 FPR은 26.00%, 3.19%, 0.58%였다. 추정 VAD·화자 수를 적용한 LOCATA는 421/522, 정답 활성·화자 수 및 로컬 피크 매칭은 426/522였다. gain·위상차 결합 점수는 로컬 변형이다. 저자가 dominant source, 시간 분리, 복수 후보, 겹침 포함 여부 및 순열 매칭 중 무엇을 사용했는지 미확인이다. [저장된 native·oracle·추정·gain 결과](audit/phase-reference-20261211/real.json) · [조건별 원장](evidence/ledgers/PRACTICAL_REPRODUCTION_LEDGER.csv)
+
+Nemotron Table 1은 실측 18/24조건이 DER 공차 내, 공식 입력까지 확인한 Practical PASS는 12/24이며 확장 원장은 16/32다. AliMeeting Near·NOTSOFAR-1 MHM 6조건은 저자의 채널 목록·정렬·혼합 가중치·정규화·최종 mono 해시가 필요하다. DIHARD III/SRE2000 6조건은 LDC2022S14 및 LDC2001S97의 승인 음원·manifest가 필요하다. 로컬 DIHARD 목록에는 설명과 주석만 확인했고 기존 요청에 대한 새 답변은 확인되지 않았다. Gemma는 로컬 Adam 11,000회·평가 24/24·G3 8/8, 공식 0/24다. 저자 SFT 데이터·adapter·spatial projector·평가 자산이 필요하다. Practical **69/126**, Strict **35/126**, 공식 PhaseCoder **0/7**. 정본 원장 파일을 기준 커밋과 바이트 비교했고 기존 독립 체크포인트 해시를 대조했다. [보존 확인](audit/phase-pipeline-20261211/preservation.json) · [Nemotron 24조건별 실측](audit/protocol-recovery-20261211/conditions.csv)
+
+### 5. 연구용 위상차 평가
+
+새 방 32개, 활성 768창·정숙 576창에 동결된 같은 VAD와 화자 수 추정기를 사용했다. 방향 적중은 한 창에서 적어도 한 명, 두 화자 모두 적중은 서로 다른 예측·정답을 일대일로 매칭한 결과다.
+
+| 모델 | 방향 적중 | 출력률 · noise FPR | 두 화자 모두 | 시스템 지연 | 공식 모델 여부 |
+|---|---:|---:|---:|---:|---|
+| 위상차 단독 | 463/768 | 92.58% · 6.77% | 9/192 | CPU 1.45 / GPU 0.79 ms | 연구 구현 |
+| Small + 위상차 | 453/768 | 동일 | 10/192 | CPU 3.69 / GPU 0.99 ms | 연구 변형 |
+| 공개 6M + 같은 검출·화자 수 | 406/768 | 동일 | 7/192 | 공개 encoder만 GPU 0.53 ms. 이 조합 전체 미측정 | 가중치 공개, 시스템 로컬 |
+| 공개 6M + 위상차 | 475/768 | 동일 | 13/192 | CPU 7.18 / GPU 1.33 ms | 연구 변형 |
+
+6M 결합 − 위상차 단독의 방 단위 paired bootstrap 10,000회 결과는 전체 **+1.56%p [−0.91, +4.09]**, 단일 화자 **+2.78 [+0.34, +5.50]** (335→351/576), 두 화자 중 한 명 이상 **−2.08 [−8.78, +4.65]** (128→124/192), 두 명 모두 **+2.08 [−1.71, +5.70]**이었다. 54개 별도 녹음 overlay에서도 전체 +0.58 [−1.44, +2.49], 단일 화자 +2.08 [+0.16, +3.97]이었다. 구간은 지표별이며 다중비교 보정은 적용하지 않았다. 두 시스템 모두 speech miss 57/768, false-positive 39/576, 화자 수 일치 911/1,344였다. 겹침 전체 복원과 전체 적중 이득은 입증되지 않았다. [대응 비교 원자료·구간](audit/phase-pipeline-20261211/paired.json)
+
+4채널 batch 1 기준 위상차 단독·6M 결합의 방향 경로는 각각 약 0.003·1.960 GFLOPs, 별도 Silero VAD는 공통 5.44M MAC/창이다. 지연에는 VAD IPC·화자 수 추정·decode가 포함된다. GPU allocator peak는 각각 64.1·92.8 MiB다. 두 연산을 FLOP/MAC 하나로 맞추면 VAD는 약 0.0109 GFLOPs 추가이며, count·매칭 CPU 부동소수점 연산은 별도 계수하지 않았다. [단독 비용](audit/phase-reference-20261211/cost-gpu-physics.json) · [결합 비용](audit/phase-reference-20261211/cost-gpu-release_physics.json)
+
+### 재개 명령
+
+저장소 루트에서 같은 명령을 반복하면 완료한 optimizer step의 상태에서 이어진다. 첫 작업은 같은 고정 subset에서 두 모델을 각각 학습하는 것이다. 2,048은 진단 예산의 상한이며 공식 학습량이 아니다. 실제 성능과 전이 패널을 읽은 뒤 단일 Small clean 경로의 다음 구간을 실행한다. 각 명령은 기본 45분 세그먼트이며 가용 공간, 기존 20 GB 하한, RAM/PSI 및 GPU lease를 확인한다. 새 상태는 `audit/phase-pipeline-20261211/training/`에 저장한다. 완료한 데이터 검산에는 GPU가 사용되지 않았다. [배치·시뮬레이터 수정](local/recipes/phasecoder_1p5m_retrain_20261202.py) · [RIR·음성 샘플러](local/by_model/phasecoder/phase_pipeline_stream.py) · [학습과 재개](local/by_model/phasecoder/phase_pipeline_train.py) · [캐시 재개 검산](audit/phase-pipeline-20261211/cache-check.json)
+
+```bash
+py=own/baseline/.artifacts/env/phasecoder-gpu/bin/python
+pc=own/baseline/local/by_model/phasecoder
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$py" -IBu "$pc/phase_pipeline_train.py" fixed-small --until 2048 --minutes 45
+"$py" -IBu "$pc/phase_pipeline_train.py" fixed-medium --until 2048 --minutes 45
+```
+
+고정 subset에서 방향 학습을 확인한 후의 첫 연속학습 구간은 `"$py" -IBu "$pc/phase_pipeline_train.py" clean --until 256 --minutes 45`다. 이후 동일 stage에서 `--until`을 늘린다. clean을 선택한 뒤에만 `noisy --parent-step <clean step> --until <noisy step>`을 사용한다. 저장한 Small은 기존 독립 평가기로 채점한다. 다음 명령의 디렉터리는 그때 생성되는 체크포인트마다 분리한다. RSL Dev에는 원본 아카이브에서 만든 검증 캐시가 필요하다. 캐시가 없으면 공개 아카이브가 읽기 전용으로 연결된 시점에 아래 준비 명령을 실행한다. 캐시에 약 13.36 GB가 필요하다.
+
+```bash
+stage=clean
+step=256
+run=own/baseline/audit/phase-pipeline-20261211/training/$stage
+"$py" -IB "$pc/phase_small_endpoint.py" "$run/weights-$step.npz" test locata --output "$run/eval-$step"
+cache=/dev/shm/phase-final-reference-rsl
+if [ ! -f "$cache/complete.json" ]; then
+  "$py" -IB "$pc/phase_rsl_cache.py" "$cache" --archive own/baseline/.artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz
+fi
+"$py" -IB "$pc/phase_small_endpoint.py" "$run/weights-$step.npz" dev --cache "$cache" --output "$run/eval-$step"
+"$py" -IB "$pc/phase_pipeline_compare.py" endpoint --folder "$run/eval-$step" --checkpoint "$run/weights-$step.npz"
+```
+
 ## PhaseCoder 공개 JAX 검증 및 독립 평가 · 2026-12-11
 
 | 검증 항목 | 공식 JAX | 기존 로컬 | 수정 로컬 | 최초 차이 및 원인 | 수정 후 결과 |
