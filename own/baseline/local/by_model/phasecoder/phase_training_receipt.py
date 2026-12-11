@@ -286,6 +286,9 @@ def freeze():
         pool_counts(slots),
         curve=curve,
         resume_sha256=state_sha,
+        mean_scene_reuse=current["sample_exposure"] / len(slots),
+        measured_wall_hours=current["run_gpu_wall_seconds"] / 3600,
+        projected_clean_hours_at_observed_rate=current["run_gpu_wall_seconds"] / step * 670000 / 3600,
         parameter_digest=params_digest,
         weights_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
     )

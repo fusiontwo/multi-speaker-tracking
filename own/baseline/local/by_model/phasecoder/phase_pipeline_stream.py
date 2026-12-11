@@ -108,7 +108,63 @@ def room(room_id):
             scale *= np.clip(ratio, 0.25, 4.0)
         if best is not None:
             return room_id, best
-    raise RuntimeError(f"No physical realization in RT60 range for room {room_id}")
+    return bounded_room(room_id)
+
+
+def bounded_room(room_id):
+    """Recover exhausted mean-only calibration by bracketing individual-source T20 bounds."""
+    channels = 3 + room_id % 6
+    target = None
+    attempts = 0
+    for geometry in range(16):
+        lower = upper = None
+        scale = 1.0
+        best = None
+        best_loss = np.inf
+        for _ in range(16):
+            seed = [SEED, room_id] if not geometry else [SEED, room_id, geometry]
+            rec = R.make_room(
+                seed,
+                used_channels=channels,
+                rt60_target=target if geometry else None,
+                materials_for_room=functools.partial(material_draw, room_id, decay_scale=scale),
+            )
+            target = rec["rt60"]
+            times = [rt60(h[:channels]) for h in rec["rirs"]]
+            attempts += 1
+            if any(t is None for t in times):
+                break
+            too_long = max(times) > 1.42
+            too_short = min(times) < 0.08
+            if too_long and too_short:
+                break
+            ratio = np.mean(times) / target
+            loss = abs(np.log(ratio))
+            if not (too_long or too_short) and loss < best_loss:
+                best_loss = loss
+                best = rec
+                best.update(
+                    measured_rt60=times,
+                    decay_scale=scale,
+                    geometry_draw=geometry,
+                    fallback="bracket_individual_t20",
+                    fallback_attempts=attempts,
+                )
+                if loss < np.log(1.15):
+                    return room_id, best
+            if too_long or (not too_short and ratio > 1):
+                lower = scale
+            else:
+                upper = scale
+            if upper is None:
+                scale *= 2
+            elif lower is None:
+                scale /= 2
+            else:
+                scale = np.sqrt(lower * upper)
+        if best is not None:
+            return room_id, best
+    raise RuntimeError(f"No physical realization after individual-source refit for room {room_id}")
 
 
 class Stream:
@@ -176,9 +232,7 @@ class Stream:
             win.shards = {0: R.load_shard(path)}
             win.keys = [0]
             win.counts = [len(win.shards[0]["room"])]
-            assert np.array_equal(
-                win.shards[0]["room"][::2], [i for i in ids if 3 + i % 6 == channels]
-            )
+            assert np.array_equal(win.shards[0]["room"][::2], [i for i in ids if 3 + i % 6 == channels])
             self.bank[channels] = win
         R.write_json(receipt, dict(block=block, files=checks))
         self.block = block
