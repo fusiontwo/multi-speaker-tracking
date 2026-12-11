@@ -13,6 +13,21 @@
 
 고정 실험에서 배치 64를 16개씩 네 번 누적하고 3개 head의 가중 교차엔트로피로 AdamW를 한 번 갱신했다. 진단 LR은 3×10⁻⁴로 고정했다. Small의 마지막 방위·고도·거리 CE는 0.00508/0.00153/0.00348, 6M은 0.01398/0.00699/0.01104였다. 학습과 추론 호출의 mode를 명시했다. 이 공개 모델에서는 mode 전환에 따른 확률적 레이어 차이를 확인하지 못했다. 직접파 생성 조건에서 절대 gain을 주지 않고도 32개 후보 위치의 상대 위상 또는 채널별 상대 크기로 방위·고도·거리를 모두 식별했다. CPU 독립 반복도 Small 64회, 6M 96회에서 세 head 모두 64/64에 도달했다. [근거리 물리 대조](audit/phase-learning-20261211/range-control.json) · [CPU Small](audit/phase-learning-20261211/cpu-fixed-small/) · [CPU Medium](audit/phase-learning-20261211/cpu-fixed-medium/)
 
+### 같은 표본과 예산에서 본 RIR·학습률 효과
+
+네 조건을 같은 Small 초기값, 32개 학습 방, 512개 장면, 배치 16, 2,304 update로 비교했다. 음원·배열 좌표·crop·정답·배치 순서를 고정했다. 모든 조건의 평가에는 같은 독립 16개 방을 사용했다. 활성 185개와 음성 부재 7개를 별도 집계했다. 표의 학습 loss는 부재를 포함한 512개 전체의 가중 교차엔트로피다. [입력 쌍 검증](audit/phase-learning-20261211/factorial/data.json) · [방 단위 대응 구간](audit/phase-learning-20261211/factorial/paired-effects.json)
+
+| RIR / LR | 학습 loss | 독립 방, 기존 RIR /185 | 독립 방, 보정 RIR /185 | 직접파 /64 | 새 배열 /64 | 반사 방 /64 | 보정 평가의 활성 누락 /185, 부재 오경보 /7 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 기존 / 기존 | 0.011 | 12 | 5 | 9 | 7 | 8 | 0, 1 |
+| 기존 / 수정 | 0.010 | 8 | 9 | 9 | 7 | 8 | 0, 1 |
+| 보정 / 기존 | 0.010 | 10 | 11 | 8 | 4 | 6 | 1, 1 |
+| 보정 / 수정 | 0.009 | 11 | 15 | 7 | 2 | 5 | 1, 1 |
+
+수정 LR은 보정 RIR 평가에서 기존·보정 학습 RIR 양쪽 모두 +2.16%p였다. 16개 방을 단위로 한 대응 bootstrap 95% 구간은 각각 [+0.54, +3.85], [+0.53, +4.26]%p다. 기존 RIR 평가에서는 각각 −2.16, +0.54%p였다. 훈련 RIR을 보정한 효과는 보정 평가에서 두 LR 모두 +3.24%p였고 구간은 모두 0을 포함했다. 방향 적중은 37개 방향 출력에서 골랐고 활성 누락은 38번째 no-source까지 포함했다. 학습 단계 2,304에서는 기존 LR도 최고값에 가깝다. 과거 12,287번째 update에서 발생한 약 10배의 LR 차이가 장기 성능에 주는 효과는 이 대조로 정량화할 수 없다. [A](audit/phase-learning-20261211/factorial/A/endpoint.json) · [B](audit/phase-learning-20261211/factorial/B/endpoint.json) · [C](audit/phase-learning-20261211/factorial/C/endpoint.json) · [D](audit/phase-learning-20261211/factorial/D/endpoint.json)
+
+고정 표본 학습을 마친 동일한 Small에서 24개 학습 발화와 16개 평가 발화를 분리했다. 화자, 6마이크 배열, 32개 위치를 유지했다. 발화당 한 구간을 반복하면 512회 후 학습 768/768, 미사용 발화 66/512였다. 같은 24개 발화에서 유성 구간 후보 31,237개 중 매 update에 두 구간을 뽑아 32개 위치에 균등하게 배치하면 1,536회 후 미사용 발화 70/512였다. 공통 초기값은 53/512, 여덟 방위 중 균등 선택의 기대 적중 수는 64/512다. [고정 구간](audit/phase-learning-20261211/utterance-small/step-00512.json) · [변경 구간](audit/phase-learning-20261211/utterance-fresh-small/step-01536.json)
+
 승인한 Qwen GGUF 한 개(22,134,528,992바이트)를 NTFS에 보관했다. 원본과 보관본 SHA-256은 `ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61`로 일치한다. 원래 Qwen 경로는 마운트된 UUID `1897C4D00B061E53`의 보관본을 가리킨다. 루트 여유는 이동 직후 8.44→30.57 GB였다. 12월 10일자 Git 임시 pack 14.04 GB와 loose 임시 객체 19개 3.39 GB도 확인했다. 이 파일들은 보존했다. [경로·해시·용량 원장](audit/phase-learning-20261211/storage.json)
 
 ## PhaseCoder 학습 데이터 검산과 재개 전 상태 · 2026-12-11

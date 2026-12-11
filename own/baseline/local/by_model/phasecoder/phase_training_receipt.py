@@ -113,6 +113,61 @@ def room_sample():
     raise SystemExit("No complete consumed block available. Retry after the next saved update.")
 
 
+def record_block_priors(until):
+    """Track clean predictions against the azimuth mix in each just-consumed block."""
+    from phase_pipeline_stream import NROOMS, SNIPPETS
+
+    source = ROOT / "clean"
+    dest = RUN / "block-priors"
+    dest.mkdir(exist_ok=True)
+    while True:
+        latest = max(int(p.stem.split("-")[-1]) for p in source.glob("update-*.json"))
+        for folder in source.glob("rir-slot-*"):
+            manifest = json.loads((folder / "rir-cache.json").read_bytes())
+            block = manifest["block"]
+            end = (block + 1) * UPDATES_PER_BLOCK
+            out = dest / f"block-{block:05d}.json"
+            score = source / f"update-{end}.json"
+            if out.exists() or not score.exists() or end > until:
+                continue
+            azimuths = {}
+            candidates = {}
+            for name, digest in manifest["files"].items():
+                raw = (folder / name).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != digest:
+                    break
+                c = int(Path(name).stem.split("-")[-1])
+                with np.load(io.BytesIO(raw)) as shard:
+                    ids = 2 * shard["room"] + np.arange(len(shard["room"])) % 2
+                    labels, _ = R.source_targets(shard["src"] - shard["mics"][:, :c].mean(axis=1))
+                azimuths.update(zip(ids, labels[:, 0], strict=True))
+                slots = (ids[:, None] + 2 * NROOMS * np.arange(3)).ravel()
+                candidates[c] = slots[slots < SNIPPETS]
+            else:
+                sampled = []
+                for step in range(end - UPDATES_PER_BLOCK, end):
+                    for micro in range(32):
+                        rng = np.random.default_rng([SEED, step, micro, 0])
+                        c = int(rng.integers(3, 9))
+                        slots = rng.choice(candidates[c], size=16)
+                        sampled.extend(azimuths[i] for i in slots % (2 * NROOMS))
+                panels = json.loads(score.read_bytes())["panels"]
+                R.write_json(
+                    out,
+                    dict(
+                        block=block,
+                        step=end,
+                        scenes_before_dropout=len(sampled),
+                        requested_azimuth=np.bincount(sampled, minlength=37).tolist(),
+                        clean=held(panels, "clean"),
+                        noisy=held(panels, "noisy"),
+                    ),
+                )
+        if latest >= until:
+            break
+        time.sleep(8)
+
+
 def worker_upgrade():
     """Accept just the measured, byte-identical change from two pools to four shared workers."""
     source = ROOT / "clean"
@@ -242,8 +297,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--room-sample", action="store_true")
     parser.add_argument("--worker-upgrade", action="store_true")
+    parser.add_argument("--watch-priors", type=int)
     args = parser.parse_args()
-    if args.worker_upgrade:
+    if args.watch_priors:
+        record_block_priors(args.watch_priors)
+    elif args.worker_upgrade:
         worker_upgrade()
     elif args.room_sample:
         room_sample()
