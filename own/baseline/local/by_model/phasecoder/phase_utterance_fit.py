@@ -26,9 +26,7 @@ def speech_files(paths, n):
         assert sr == 16000
         for off in range(16000, len(audio) - 4000, 4000):
             if (
-                min(
-                    np.sqrt(np.mean(v * v)) for v in np.array_split(audio[off - 1000 : off + 4000], 5)
-                )
+                min(np.sqrt(np.mean(v * v)) for v in np.array_split(audio[off - 1000 : off + 4000], 5))
                 <= 0.015
             ):
                 continue
@@ -48,13 +46,14 @@ def fresh_crops(files, positions):
     history = max(h.shape[-1] for h in filters) - 1
     length = history + R.FRAME
     size = fft.next_fast_len(length)
-    transfer = fft.rfft(np.stack([np.pad(h, ((0, 0), (0, history + 1 - h.shape[1]))) for h in filters]),
-                        n=size, axis=-1)
+    transfer = fft.rfft(
+        np.stack([np.pad(h, ((0, 0), (0, history + 1 - h.shape[1]))) for h in filters]), n=size, axis=-1
+    )
     audio = []
     for path in files:
         s, rate = sf.read(path, dtype="float32")
         assert rate == R.FS
-        power = np.r_[0., np.cumsum(s.astype("f8") ** 2)]
+        power = np.r_[0.0, np.cumsum(s.astype("f8") ** 2)]
         offsets = np.arange(max(history, 1000), len(s) - R.FRAME + 1, 80)
         chunks = offsets[:, None] + np.arange(-1000, R.FRAME, 1000)
         ok = ((power[chunks + 1000] - power[chunks]) / 1000 > 0.015**2).all(axis=1)
@@ -73,7 +72,7 @@ def fresh_crops(files, positions):
             wave = fft.irfft(shared * transfer, n=size, axis=-1)[..., history:length].transpose(0, 2, 1)
             if step == 0:
                 dry = np.zeros(R.CTX, "f4")
-                dry[-len(crop):] = crop
+                dry[-len(crop) :] = crop
                 np.testing.assert_allclose(wave[0], convolution(dry, filters[0]), rtol=1e-4, atol=2e-6)
             waves.append(wave)
         return np.concatenate(waves)

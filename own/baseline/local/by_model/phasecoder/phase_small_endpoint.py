@@ -5,8 +5,10 @@ import hashlib
 import fcntl
 import io
 import json
+from math import gcd
 from pathlib import Path
 import sys
+import tarfile
 
 import numpy as np
 from scipy.io import wavfile
@@ -47,7 +49,61 @@ def direction_predictor(coords, microphone_frame, spatial_predict=None):
     )
 
 
-def rsl(model, hp, split, cache, sha, output=HERE, microphone_frame=False, spatial_predict=None):
+def dev_archive(archive, rows, verification):
+    """Read the verified recordings once, preserving manifest order independently of TAR order."""
+    with archive.open("rb") as fp:
+        assert hashlib.file_digest(fp, "sha256").hexdigest() == replay.evaluation.RSL_SHA
+    probes = {}
+    if verification:
+        receipt = json.loads(verification.read_bytes())
+        assert receipt["archive_sha256"] == replay.evaluation.RSL_SHA
+        probes = {int(k): v for k, v in receipt["samples_sha256"].items()}
+    offsets = np.cumsum([0] + [row["frames"] for row in rows])
+    pending = {row["member"]: (row, off) for row, off in zip(rows, offsets[:-1], strict=True)}
+    assert len(pending) == len(rows)
+    data, indices, count = [], [], 0
+    with tarfile.open(archive, mode="r|gz") as source:
+        for member in source:
+            if member.name not in pending:
+                continue
+            row, offset = pending.pop(member.name)
+            raw = source.extractfile(member).read()
+            assert hashlib.sha256(raw).hexdigest() == row["raw_sha256"]
+            rate, pcm = wavfile.read(io.BytesIO(raw))
+            assert rate == row["sample_rate"] and pcm.dtype == np.int16
+            channels = [0, 1, 2, 3] if pcm.shape[1] == 4 else [1, 2, 3, 4]
+            factor = gcd(rate, 16000)
+            w = resample_poly(
+                pcm[:, channels].astype("f4") / 32768, 16000 // factor, rate // factor, axis=0
+            )
+            n = row["frames"]
+            assert len(w) // 4000 == n
+            frames = w[: n * 4000].reshape(n, 4000, 4)
+            for index in [i for i in probes if offset <= i < offset + n]:
+                assert hashlib.sha256(frames[index - offset].tobytes()).hexdigest() == probes.pop(index)
+            data.append(frames)
+            indices.append(np.arange(offset, offset + n))
+            count += n
+            if count >= 512:
+                yield np.concatenate(indices), np.concatenate(data)
+                data, indices, count = [], [], 0
+    assert not pending and not probes
+    if count:
+        yield np.concatenate(indices), np.concatenate(data)
+
+
+def rsl(
+    model,
+    hp,
+    split,
+    cache,
+    sha,
+    output=HERE,
+    microphone_frame=False,
+    spatial_predict=None,
+    archive=None,
+    verification=None,
+):
     root = replay.ARCHIVE / "rsl"
     rows = json.loads((root / f"rsl-{split}.json").read_bytes())["recordings"]
     coords = np.array(
@@ -56,7 +112,7 @@ def rsl(model, hp, split, cache, sha, output=HERE, microphone_frame=False, spati
     total = sum(row["frames"] for row in rows)
     if split == "test":
         pieces = test_recordings(rows)
-    else:
+    elif archive is None:
         receipt = json.loads((cache / "complete.json").read_bytes())
         assert (
             receipt["archive_sha256"] == replay.evaluation.RSL_SHA and receipt["frames"]["dev"] == total
@@ -65,12 +121,18 @@ def rsl(model, hp, split, cache, sha, output=HERE, microphone_frame=False, spati
         assert waves.shape == (total, 4000, 4)
         pieces = (waves[i : i + 1024] for i in range(0, total, 1024))
     infer, offset = direction_predictor(coords, microphone_frame, spatial_predict)
-    collected = []
-    for frames in pieces:
+
+    def classify(frames):
         post = infer(model, hp, frames)
-        collected.append(np.stack([post[:, :37].argmax(1), post.argmax(1)], axis=1).astype(np.uint8))
-    classes = np.concatenate(collected)
-    assert classes.shape == (total, 2)
+        return np.stack([post[:, :37].argmax(1), post.argmax(1)], axis=1).astype(np.uint8)
+
+    if split == "dev" and archive:
+        classes = np.full((total, 2), 255, dtype=np.uint8)
+        for indices, frames in dev_archive(archive, rows, verification):
+            classes[indices] = classify(frames)
+    else:
+        classes = np.concatenate([classify(frames) for frames in pieces])
+    assert classes.shape == (total, 2) and classes[:, 0].max() <= 36 and classes[:, 1].max() <= 37
     metadata = {"direction_offset_deg": offset} if microphone_frame else {}
     np.savez_compressed(
         output / f"small-{split}-classes.npz", classes=classes, checkpoint_sha256=sha, **metadata
@@ -149,14 +211,23 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkpoint", type=Path)
     p.add_argument("part", choices=["dev", "test", "locata"], nargs="+")
-    p.add_argument("--cache", type=Path)
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--cache", type=Path)
+    source.add_argument(
+        "--archive", type=Path, help="Stream RSL Dev directly from the pinned original TAR."
+    )
+    p.add_argument(
+        "--dev-probes", type=Path, help="Cross-check windows against an earlier verified cache."
+    )
     p.add_argument("--output", type=Path, default=HERE)
     variants = p.add_mutually_exclusive_group()
     variants.add_argument(
         "--spatial-readout", type=Path, help="Apply the separate train-room-fitted spatial likelihood."
     )
     variants.add_argument(
-        "--spatial-feature", action="store_true", help="Use the separately trained GCC-PHAT token model."
+        "--spatial-feature",
+        action="store_true",
+        help="Use the separately trained GCC-PHAT token model.",
     )
     variants.add_argument(
         "--microphone-frame",
@@ -165,8 +236,8 @@ def main():
     )
     a = p.parse_args()
     a.output.mkdir(exist_ok=True, parents=True)
-    if "dev" in a.part and not a.cache:
-        p.error("Dev requires the verified RSL cache")
+    if "dev" in a.part and not (a.cache or a.archive):
+        p.error("Dev requires the verified RSL cache or original archive")
     sha = hashlib.sha256(a.checkpoint.read_bytes()).hexdigest()
     model, hp, _ = train.load_trained_model(a.checkpoint)
     spatial_predict = None
@@ -185,6 +256,19 @@ def main():
     for split in a.part:
         if split == "locata":
             locata(model, hp, sha, a.output, a.microphone_frame, spatial_predict)
+        elif split == "dev" and a.archive:
+            rsl(
+                model,
+                hp,
+                split,
+                None,
+                sha,
+                a.output,
+                a.microphone_frame,
+                spatial_predict,
+                archive=a.archive,
+                verification=a.dev_probes,
+            )
         elif split == "dev":
             with (a.cache / ".lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_SH)

@@ -112,13 +112,14 @@ def room(room_id):
 
 
 class Stream:
-    def __init__(self, run, noisy=False):
+    def __init__(self, run, noisy=False, simulator=None):
         self.run = run
         self.noise = R.load_esc({1, 2, 3, 4}) if noisy else None
         self.files = R.libri_files("train-clean-100")
         self.decoder = ThreadPoolExecutor(max_workers=4)
         self.cached_excerpt = functools.lru_cache(maxsize=512)(self.excerpt)
-        self.simulator = None
+        self.simulator = simulator
+        self.owns_simulator = simulator is None
         self.bank = {}
         self.block = None
         self.rir_seconds = 0.0
@@ -128,7 +129,7 @@ class Stream:
     def close(self):
         self.decoder.shutdown()
         self.cached_excerpt.cache_clear()
-        if self.simulator is not None:
+        if self.owns_simulator and self.simulator is not None:
             self.simulator.shutdown()
 
     def prepare(self, step):
@@ -145,6 +146,7 @@ class Stream:
         metadata = json.loads(receipt.read_text()) if receipt.is_file() else {}
         stored = metadata.get("files", {}) if metadata.get("block") == block else {}
         checks = {}
+        missing = {}
         for channels in range(3, 9):
             path = self.run / f"working-rir-{channels}.npz"
             expected = stored.get(path.name)
@@ -152,15 +154,24 @@ class Stream:
                 hashlib.sha256(path.read_bytes()).hexdigest() if expected and path.exists() else None
             )
             if not expected or digest != expected:
-                if self.simulator is None:
-                    self.simulator = ProcessPoolExecutor(
-                        max_workers=2, mp_context=multiprocessing.get_context("spawn")
-                    )
-                selected = [i for i in ids if 3 + i % 6 == channels]
-                rooms = list(self.simulator.map(room, selected))
+                missing[channels] = [i for i in ids if 3 + i % 6 == channels]
+            else:
+                checks[path.name] = digest
+        if missing:
+            if self.simulator is None:
+                self.simulator = ProcessPoolExecutor(
+                    max_workers=2, mp_context=multiprocessing.get_context("spawn")
+                )
+            selected = [i for i in ids if 3 + i % 6 in missing]
+            results = dict(self.simulator.map(room, selected))
+            for channels, subset in missing.items():
+                path = self.run / f"working-rir-{channels}.npz"
+                rooms = [(i, results.pop(i)) for i in subset]
+                expected = stored.get(path.name)
                 R.write_shard(path, rooms, expected_sha256=expected)
-                digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            checks[path.name] = digest
+                checks[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        for channels in range(3, 9):
+            path = self.run / f"working-rir-{channels}.npz"
             win = R.Window()
             win.shards = {0: R.load_shard(path)}
             win.keys = [0]

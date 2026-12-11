@@ -3,12 +3,9 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import hashlib
-import json
 import multiprocessing
-import os
 from pathlib import Path
 import sys
-import tempfile
 import time
 import numpy as np
 
@@ -119,9 +116,13 @@ def prepare():
 
 
 def measure(logits, lab, t):
+    from scipy.special import logsumexp
+
     active = lab[:, 0] != 37
     r = score([x[active] for x in logits], lab[active], t[active])
+    ce = [logsumexp(z, axis=1) - z[np.arange(len(lab)), lab[:, i]] for i, z in enumerate(logits)]
     r.update(
+        total_loss=float(np.mean(ce[0] + ce[1] + 0.5 * ce[2])),
         active=int(active.sum()),
         negative=int((~active).sum()),
         false_active=int(((logits[0].argmax(1) != 37) & ~active).sum()),
@@ -129,7 +130,7 @@ def measure(logits, lab, t):
     return r
 
 
-def fit(until):
+def fit(until, summarize=False):
     resources("cpu")
     hp, g, initial, rest, u = ctx = public()
     pred, grad, apply, tx = functions(ctx, "reference")
@@ -171,6 +172,8 @@ def fit(until):
             step = int(count)
         histories[name] = dict(rir=rir, lrtype=lrtype, w=w, m=m, step=step)
 
+    room_counts = {}
+
     def assess(name, v):
         result = {}
         for key, values in sets.items():
@@ -179,10 +182,39 @@ def fit(until):
                 continue
             x, m, y, t = values
             pieces = [pred(v["w"], x[i : i + 16], m[i : i + 16], empty) for i in range(0, len(x), 16)]
-            result[f"{split}-{variant}"] = measure(list(map(np.concatenate, zip(*pieces))), y, t)
+            logits = list(map(np.concatenate, zip(*pieces)))
+            result[f"{split}-{variant}"] = measure(logits, y, t)
+            if summarize and split == "dev":
+                with np.load(CACHE / f"dev-{variant}.npz") as samples:
+                    rooms = samples["room"]
+                    noisy = samples["noisy"]
+                native = logits[0].argmax(1)
+                forced = logits[0][:, :37].argmax(1)
+                error = np.abs((forced * 10 - 180 - t[:, 0] + 180) % 360 - 180)
+                active = y[:, 0] != 37
+                counts = []
+                for room_id in np.unique(rooms):
+                    mask = rooms == room_id
+                    counts.append(
+                        [
+                            int(np.sum(m & mask))
+                            for m in (
+                                active,
+                                active & (error <= 10),
+                                active & (error <= 10) & (native != 37),
+                                ~active,
+                                ~active & (native != 37),
+                            )
+                        ]
+                    )
+                room_counts[name, variant] = np.array(counts)
+                for subset, use in (("clean", ~noisy), ("mixed", noisy)):
+                    result[f"{split}-{variant}-{subset}"] = measure(
+                        [z[use] for z in logits], y[use], t[use]
+                    )
         folder = OUT / name
         R.write_json(
-            folder / f"step-{v['step']:05d}.json",
+            folder / ("endpoint.json" if summarize else f"step-{v['step']:05d}.json"),
             dict(
                 step=v["step"],
                 batch=16,
@@ -193,6 +225,34 @@ def fit(until):
             ),
         )
 
+    if summarize:
+        steps = {v["step"] for v in histories.values()}
+        if steps != {until}:
+            raise ValueError(f"Four matched checkpoints required at {until}, found {steps}")
+        for name, v in histories.items():
+            assess(name, v)
+        receipt = {}
+        for variant in ("scalar", "calibrated"):
+            draws = np.random.default_rng(19851).integers(16, size=(10000, 16))
+            for a, b in (("A", "B"), ("C", "D"), ("A", "C"), ("B", "D")):
+                left, right = room_counts[a, variant], room_counts[b, variant]
+                np.testing.assert_array_equal(left[:, [0, 3]], right[:, [0, 3]])
+                for metric, num, denom in (("forced", 1, 0), ("native", 2, 0), ("false_alarm", 4, 3)):
+                    diff, count = right[:, num] - left[:, num], left[:, denom]
+                    total = count[draws].sum(1)
+                    deltas = 100 * diff[draws].sum(1)[total > 0] / total[total > 0]
+                    receipt[f"{variant}/{b}-{a}/{metric}"] = dict(
+                        denominator=int(count.sum()),
+                        before=int(left[:, num].sum()),
+                        after=int(right[:, num].sum()),
+                        delta_pp=float(100 * diff.sum() / count.sum()),
+                        ci95_pp=np.percentile(deltas, [2.5, 97.5]).tolist(),
+                    )
+        R.write_json(
+            OUT / "paired-effects.json",
+            dict(step=until, clusters=16, resamples=10000, contrasts=receipt),
+        )
+        return
     start = min(v["step"] for v in histories.values())
     if start == 0:
         for n, v in histories.items():
@@ -227,10 +287,10 @@ def fit(until):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["prepare", "fit"])
+    p.add_argument("mode", choices=["prepare", "fit", "summarize"])
     p.add_argument("--until", type=int, default=2304)
     a = p.parse_args()
     if a.mode == "prepare":
         prepare()
     else:
-        fit(a.until)
+        fit(a.until, a.mode == "summarize")

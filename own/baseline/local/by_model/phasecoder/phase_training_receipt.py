@@ -1,0 +1,251 @@
+"""Freeze a resumable clean checkpoint and count the actual room, scene and dry crop population."""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import fcntl
+import functools
+import hashlib
+import io
+import json
+import multiprocessing
+from pathlib import Path
+import sys
+import tempfile
+import time
+
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from phase_fixed_fit import R, RUN, resources
+from phase_pipeline_stream import BLOCK_ROOMS, SEED, UPDATES_PER_BLOCK, Stream, rt60
+from phase_pipeline_train import ROOT, PLAN
+
+
+def pool_counts(slots):
+    files = R.libri_files("train-clean-100")
+
+    @functools.lru_cache(maxsize=None)
+    def length(index):
+        return sf.info(files[index]).frames
+
+    crops = set()
+    for slot in slots:
+        rng = np.random.default_rng([SEED, int(slot), 41])
+        while True:
+            index = int(rng.integers(len(files)))
+            frames = length(index)
+            if frames >= R.FRAME:
+                break
+        crops.add((index, int(rng.integers(frames - R.FRAME + 1))))
+    utterances = {files[i] for i, _ in crops}
+    return dict(
+        dry_crops=len(crops),
+        utterance_files=len(utterances),
+        speakers=len({p.parent.parent.name for p in utterances}),
+    )
+
+
+def held(panels, suffix):
+    group = [v for k, v in panels.items() if k.startswith("held_") and k.endswith(suffix)]
+    count = sum(v["active"] for v in group)
+    hist = np.sum([v["native_histogram"] for v in group], axis=0)
+    return dict(
+        active=count,
+        forced_hits=sum(v["hits"] for v in group),
+        native_hits=sum(round(v["all_active_hits"] * v["active"]) for v in group),
+        mae=sum(v["mae"] * v["active"] for v in group) / count,
+        native_histogram=hist.tolist(),
+        no_source=int(hist[-1]),
+        quiet=sum(v["negatives"] for v in group),
+        false_active=sum(v["false_active"] for v in group),
+    )
+
+
+def room_sample():
+    source = ROOT / "clean"
+    latest = max(int(p.stem.split("-")[-1]) for p in source.glob("update-*.json"))
+    for folder in sorted(source.glob("rir-slot-*")):
+        manifest = json.loads((folder / "rir-cache.json").read_bytes())
+        block = manifest["block"]
+        end = (block + 1) * UPDATES_PER_BLOCK
+        if end > latest:
+            continue
+        rows = []
+        for name, expected in manifest["files"].items():
+            raw = (folder / name).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != expected:
+                break
+            channels = int(Path(name).stem.split("-")[-1])
+            with np.load(io.BytesIO(raw)) as shard:
+                data = {k: shard[k] for k in ("rir", "length", "off", "room", "rt60")}
+            for i, length in enumerate(data["length"]):
+                room_id = int(data["room"][i])
+                assert room_id // BLOCK_ROOMS == block
+                h = data["rir"][data["off"][i] : data["off"][i + 1]].reshape(8, length)
+                rows.append(
+                    dict(
+                        room=room_id,
+                        source=i % 2,
+                        channels=channels,
+                        target=float(data["rt60"][i]),
+                        t20=rt60(h[:channels]),
+                    )
+                )
+        else:
+            assert len(rows) == 2 * BLOCK_ROOMS
+            error = [abs(row["target"] - row["t20"]) for row in rows]
+            scores = json.loads((source / f"update-{end}.json").read_bytes())
+            R.write_json(
+                RUN / f"consumed-room-block-{block}.json",
+                dict(
+                    step=end,
+                    block=block,
+                    source_rirs=len(rows),
+                    learning_rate=scores["lr"],
+                    t20_mae_seconds=float(np.mean(error)),
+                    manifest=manifest,
+                    sources=rows,
+                ),
+            )
+            print("Consumed block", block, "T20 MAE", np.mean(error))
+            return
+    raise SystemExit("No complete consumed block available. Retry after the next saved update.")
+
+
+def worker_upgrade():
+    """Accept just the measured, byte-identical change from two pools to four shared workers."""
+    source = ROOT / "clean"
+    allowed = {
+        "phase_pipeline_train.py": (
+            "d5c23b41382328649cb9a7fd154c9bff2fed029487a796d2c82a35b47f34f016",
+            "a2c6a42ab7403903fb2987e47630e9ff2d5dd527f433522c721123a2e29a8efb",
+        ),
+        "phase_pipeline_stream.py": (
+            "5d7638b3ce04e195e9063ac6eae9efc625f6861115f23d62c55eb16e2f92c702",
+            "a2a09c7f00225cfa5ecb5404f38a7775d53bc484ba4afbf1ebd7204c37461081",
+        ),
+    }
+    with (source / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        config = json.loads((source / "config.json").read_bytes())
+        for name, (before, after) in allowed.items():
+            assert config["code_sha256"][name] == before
+            assert hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() == after
+        with np.load(source / "resume.npz") as state:
+            i = list(state["__names__"]).index("[2]")
+            step = int(state[f"{i:04d}"])
+        block = step // UPDATES_PER_BLOCK
+        old = source / f"rir-slot-{block % 2}"
+        manifest = json.loads((old / "rir-cache.json").read_bytes())
+        assert manifest["block"] == block
+        for name, checksum in manifest["files"].items():
+            assert hashlib.sha256((old / name).read_bytes()).hexdigest() == checksum
+        resources("cpu")
+        start = time.monotonic()
+        with (
+            tempfile.TemporaryDirectory(dir=source) as tmp,
+            ProcessPoolExecutor(
+                max_workers=4, mp_context=multiprocessing.get_context("spawn")
+            ) as workers,
+        ):
+            stream = Stream(Path(tmp), simulator=workers)
+            try:
+                stream.prepare(step)
+                assert json.loads((Path(tmp) / "rir-cache.json").read_bytes()) == manifest
+            finally:
+                stream.close()
+        R.write_json(source / "config-before-worker-change.json", config)
+        R.write_json(
+            RUN / "worker-upgrade.json",
+            dict(
+                step=step,
+                complete_manifest=manifest,
+                simulation_seconds=time.monotonic() - start,
+                changed_sources=allowed,
+                resume_sha256=hashlib.sha256((source / "resume.npz").read_bytes()).hexdigest(),
+            ),
+        )
+        config["code_sha256"].update({k: v[1] for k, v in allowed.items()})
+        R.write_json(source / "config.json", config)
+        print("Verified complete worker replay", block, step)
+
+
+def freeze():
+    source = ROOT / "clean"
+    with (source / "resume.npz").open("rb") as latest:
+        state_sha = hashlib.file_digest(latest, "sha256").hexdigest()
+        latest.seek(0)
+        with np.load(latest) as archive:
+            keys = {name: f"{i:04d}" for i, name in enumerate(archive["__names__"])}
+            step = int(archive[keys["[2]"]])
+            slots = np.flatnonzero(np.unpackbits(archive[keys["[4]"]], bitorder="little"))
+            rirs = np.unpackbits(archive[keys["[3]"]], bitorder="little")
+            weights = {k[3:]: archive[idx] for k, idx in keys.items() if k.startswith("[0]")}
+    current = json.loads((source / f"update-{step}.json").read_bytes())
+    assert current["scene_slots"] == len(slots) and current["source_rirs"] == rirs.sum()
+    assert current["unique_arrays"] == rirs.reshape(-1, 2).any(1).sum()
+    assert current["lr"] == R.lr_at(PLAN, 1, step - 1)
+    out = RUN / f"clean-{step}"
+    out.mkdir(exist_ok=True)
+    checkpoint = out / "weights.npz"
+    with R.atomic_output(checkpoint, "wb") as f:
+        np.savez(
+            f,
+            __names__=np.array(list(weights)),
+            **{f"{i:04d}": a for i, a in enumerate(weights.values())},
+        )
+    _, _, params_digest = R.load_trained_model(checkpoint)
+    curve = []
+    for f in [
+        source / "initial.json",
+        *sorted(source.glob("update-*.json"), key=lambda f: int(f.stem.split("-")[-1])),
+    ]:
+        row = json.loads(f.read_bytes())
+        n = row.get("step", 0)
+        if n <= step:
+            panels = row.get("panels", row)
+            curve.append(
+                dict(
+                    step=n,
+                    loss=row.get("loss"),
+                    lr=row.get("lr"),
+                    clean=held(panels, "clean"),
+                    noisy=held(panels, "noisy"),
+                )
+            )
+    report = {
+        k: current[k]
+        for k in (
+            "step",
+            "batch",
+            "sample_exposure",
+            "source_rirs",
+            "scene_slots",
+            "unique_arrays",
+            "mean_rir_reuse",
+            "run_gpu_wall_seconds",
+        )
+    }
+    report.update(
+        pool_counts(slots),
+        curve=curve,
+        resume_sha256=state_sha,
+        parameter_digest=params_digest,
+        weights_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+    )
+    R.write_json(out / "receipt.json", report)
+    print(out, step, report["dry_crops"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--room-sample", action="store_true")
+    parser.add_argument("--worker-upgrade", action="store_true")
+    args = parser.parse_args()
+    if args.worker_upgrade:
+        worker_upgrade()
+    elif args.room_sample:
+        room_sample()
+    else:
+        freeze()

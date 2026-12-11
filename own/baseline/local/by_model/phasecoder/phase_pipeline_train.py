@@ -1,13 +1,14 @@
 """Resume the fixed-subset test or one bounded paper-scale-schedule training segment."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import ExitStack
 import fcntl
 import hashlib
 import json
 from importlib.metadata import version
 import os
+import multiprocessing
 from pathlib import Path
 import resource
 import shutil
@@ -222,10 +223,13 @@ def run(args):
             return
         streams = []
         if not fixed:
+            workers = stack.enter_context(
+                ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context("spawn"))
+            )
             for slot in range(2):
                 cache = directory / f"rir-slot-{slot}"
                 cache.mkdir(exist_ok=True)
-                streams.append(Stream(cache, noisy))
+                streams.append(Stream(cache, noisy, simulator=workers))
                 stack.callback(streams[-1].close)
             producer = stack.enter_context(ThreadPoolExecutor(max_workers=1))
         stream = None
