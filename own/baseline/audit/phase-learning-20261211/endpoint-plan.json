@@ -1,0 +1,54 @@
+{
+  "stage": "clean; native Small only",
+  "checkpoint_selection": "Precommitted 2048 optimizer updates. If the guarded run stops earlier for a persistent resource floor or sustained native-output collapse, freeze its last durable optimizer state. Real recordings are evaluated only after selection.",
+  "monitor": "Frozen unseen simulated rooms, clean and noisy 4/6/8 channel panels. Record forced-direction localization, native hits, activity errors and output histograms. Test excluded from training decisions.",
+  "metrics": {
+    "rsl": "Previously frozen recording-macro gi_known_count_250ms and native all-window diagnostic",
+    "locata": "Previously frozen 31 recordings, 522 active frames, macro dev/eval equal weighting"
+  },
+  "expected": {
+    "dev": [
+      22.12,
+      28.03
+    ],
+    "test": [
+      27.77,
+      45.73
+    ],
+    "locata": [
+      12.87,
+      40.0
+    ]
+  },
+  "tolerance": {
+    "mae_degrees": 1.0,
+    "acc10_percentage_points": 2.0
+  },
+  "frozen_counts": {
+    "practical": [
+      69,
+      126
+    ],
+    "strict": [
+      35,
+      126
+    ],
+    "phasecoder": [
+      0,
+      7
+    ],
+    "nemotron_table1": [
+      12,
+      24
+    ],
+    "nemotron_extended": [
+      16,
+      32
+    ],
+    "gemma_g3": [
+      8,
+      8
+    ],
+    "gemma_adam_updates": 11000
+  }
+}

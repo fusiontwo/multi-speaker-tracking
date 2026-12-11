@@ -170,6 +170,10 @@ def score(logits, y, t):
     rolled = np.roll(a, 8, axis=0)
     return dict(
         loss=float(np.mean(ce[0] + ce[1] + 0.5 * ce[2])),
+        head_ce=[float(h.mean()) for h in ce],
+        native_histogram=np.bincount(a.argmax(1), minlength=38).tolist(),
+        no_source=int(np.sum(~active)),
+        hits=int(np.sum(err <= 10)),
         acc10=float(np.mean(err <= 10)),
         all_active_hits=float(np.mean((err <= 10) & active)),
         mae=float(err.mean()),

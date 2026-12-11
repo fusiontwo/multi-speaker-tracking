@@ -1,6 +1,7 @@
 """Resume the fixed-subset test or one bounded paper-scale-schedule training segment."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import fcntl
 import hashlib
@@ -20,7 +21,7 @@ os.environ.setdefault("XLA_FLAGS", "--xla_gpu_enable_triton_gemm=false --xla_gpu
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from phase_pipeline_data import OUT, R
 from phase_pipeline_subset import make_bank, score
-from phase_pipeline_stream import Stream, NROOMS, SNIPPETS
+from phase_pipeline_stream import Stream, NROOMS, SNIPPETS, UPDATES_PER_BLOCK
 from phase_reference import public
 from phase_scratch import functions
 import jax
@@ -49,6 +50,53 @@ def guard(start=False):
         raise SystemExit("Storage or host memory floor reached")
 
 
+def guarded_wait(start=False):
+    while True:
+        try:
+            guard(start=start)
+            return
+        except SystemExit as exc:
+            if not str(exc).startswith("Memory pressure"):
+                raise
+            print("Paused for transient memory pressure", exc, flush=True)
+            time.sleep(10)
+
+
+def independent_rooms(render):
+    win = R.Window()
+    win.keys = [0]
+    win.shards = {0: R.load_shard(R.VALBANK)}
+    win.counts = [len(win.shards[0]["room"])]
+    pool = R.load_pool(R.val_pool_files(160))
+    noise = R.load_esc({5})
+    panels = {}
+    for c in (4, 6, 8):
+        for noisy in (False, True):
+            b = R.assemble(
+                np.random.default_rng([491430, c, int(noisy)]),
+                c,
+                64,
+                win,
+                pool,
+                noise if noisy else None,
+                label_rir_support=True,
+            )
+            keys = ("spc", "rir", "keep_s", "dsp", "drir", "keep_d", "snr")
+            waves = np.concatenate(
+                [
+                    np.asarray(render({k: b[k][i : i + 16] for k in keys if k in b}))
+                    for i in range(0, 64, 16)
+                ]
+            )
+            panels[f"held_{c}ch_" + ("noisy" if noisy else "clean")] = (
+                waves,
+                b["mics"],
+                b["lab"],
+                b["truth"],
+            )
+    return panels
+
+
 def measured_gpu():
     fields = "utilization.gpu,memory.used,memory.free"
     line = subprocess.check_output(
@@ -58,7 +106,7 @@ def measured_gpu():
 
 
 def run(args):
-    guard(start=True)
+    guarded_wait(start=True)
     fixed = args.stage.startswith("fixed")
     medium = args.stage == "fixed-medium"
     noisy = args.stage == "noisy"
@@ -172,11 +220,21 @@ def run(args):
             if step == args.until and not (directory / f"weights-{step}.npz").exists():
                 R.tree_save(directory / f"weights-{step}.npz", weights)
             return
-        stream = None if fixed else Stream(directory, noisy)
-        if stream:
-            stack.callback(stream.close)
+        streams = []
+        if not fixed:
+            for slot in range(2):
+                cache = directory / f"rir-slot-{slot}"
+                cache.mkdir(exist_ok=True)
+                streams.append(Stream(cache, noisy))
+                stack.callback(streams[-1].close)
+            producer = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        stream = None
+        pending = None
+        current_block = None
         render = R.make_fns(g, rest, hp, u)["wave"]
         features = jax.jit(lambda w: u.get_mag_phase_features(w, hparams=hp))
+        if not fixed:
+            bank.update(independent_rooms(render))
         # The public objective ignores the profile argument in both ordinary architectures.
         empty = jnp.zeros((MICRO, 1))
         factor = np.float32(1)
@@ -199,7 +257,12 @@ def run(args):
                     fn(weights, x[i : i + MICRO], m[i : i + MICRO], empty)
                     for i in range(0, len(y), MICRO)
                 ]
-                rows[name] = score(list(map(np.concatenate, zip(*outs))), y, t)
+                logits = list(map(np.concatenate, zip(*outs)))
+                active = y[:, 0] != 37
+                rows[name] = score([z[active] for z in logits], y[active], t[active])
+                rows[name]["active"] = int(active.sum())
+                rows[name]["negatives"] = int((~active).sum())
+                rows[name]["false_active"] = int(np.sum((logits[0].argmax(1) != 37) & ~active))
             return rows
 
         if step == 0 and not (directory / "initial.json").exists():
@@ -211,10 +274,24 @@ def run(args):
         while step < args.until:
             if time.perf_counter() - start >= args.minutes * 60 and not update_times:
                 break
-            guard()
+            guarded_wait()
             tick = time.perf_counter()
-            if stream:
-                stream.prepare(step + (args.parent_step if noisy else 0))
+            if streams:
+                data_step = step + (args.parent_step if noisy else 0)
+                block = data_step // UPDATES_PER_BLOCK
+                if block != current_block:
+                    stream = streams[block % 2]
+                    if pending is None:
+                        stream.prepare(data_step)
+                    else:
+                        pending.result()
+                    current_block = block
+                    next_step = (block + 1) * UPDATES_PER_BLOCK
+                    pending = (
+                        producer.submit(streams[(block + 1) % 2].prepare, next_step)
+                        if next_step < args.until + (args.parent_step if noisy else 0)
+                        else None
+                    )
             load_done = time.perf_counter()
             loader += load_done - tick
             summed = None
@@ -246,12 +323,13 @@ def run(args):
             step += 1
             update_times.append(time.perf_counter() - tick)
             if (
-                step % 64 == 0
+                step in (1, 8)
+                or step % 32 == 0
                 or step == args.until
                 or time.perf_counter() - start >= args.minutes * 60
             ):
-                if stream:
-                    for bits, ids in [(rbits, stream.active_ids), (sbits, stream.slots)]:
+                for sampled in streams:
+                    for bits, ids in [(rbits, sampled.active_ids), (sbits, sampled.slots)]:
                         pos = np.fromiter(ids, "i8")
                         np.bitwise_or.at(bits, pos // 8, (1 << (pos % 8)).astype("u1"))
                         ids.clear()
@@ -271,7 +349,17 @@ def run(args):
                     segment_update_seconds=update_times,
                     sample_per_second=batch * len(update_times) / sum(update_times),
                     loader_including_rir_seconds=loader,
-                    session_rir_seconds=stream.rir_seconds if stream else 0,
+                    session_rir_seconds=sum(s.rir_seconds for s in streams),
+                    unique_arrays=int(
+                        np.unpackbits(rbits, bitorder="little").reshape(-1, 2).any(1).sum()
+                    )
+                    if stream
+                    else 1,
+                    mean_rir_reuse=batch * step / max(1, int(np.unpackbits(rbits).sum()))
+                    if stream
+                    else None,
+                    sampler_block=current_block,
+                    transfer_eval_source="independent validation bank and dev-clean",
                     checkpoint_seconds=checkpoint_seconds,
                     checkpoint_bytes=state.stat().st_size,
                     run_gpu_wall_seconds=clock,
@@ -284,7 +372,7 @@ def run(args):
                 )
                 R.write_json(directory / f"update-{step}.json", recorded)
                 print(step, metrics["train"], metrics["development"], flush=True)
-                if step == args.until:
+                if step == args.until or (not fixed and step % 512 == 0):
                     R.tree_save(directory / f"weights-{step}.npz", weights)
                 if time.perf_counter() - start >= args.minutes * 60:
                     break

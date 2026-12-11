@@ -21,9 +21,9 @@ CLEAN = 12288
 PHYSICAL_SCALE = 1.4691889720627898
 
 
-def forward(network, x, geo, kind, profile=None):
+def forward(network, x, geo, kind, profile=None, *, train=False):
     if kind in ("reference", "medium", "ordered"):
-        prob = network(x, geo, train=False)
+        prob = network(x, geo, train=train)
         h = prob[-1]
         return network.dense_azimuth(h), network.dense_elevation(h), network.dense_dist(h)
     a, d, e, _ = R.forward_logits(network, x, geo, layout="tile")
@@ -33,15 +33,15 @@ def forward(network, x, geo, kind, profile=None):
 def functions(ctx, kind):
     hp, g, p, rest, u = ctx
 
-    def logits(w, x, geo, profile):
-        return forward(nnx.merge(g, w, rest), x, geo, kind, profile)
+    def logits(w, x, geo, profile, train=False):
+        return forward(nnx.merge(g, w, rest), x, geo, kind, profile, train=train)
 
     tx = optax.adamw(1.0, **R.CFG["adamw"])
 
     @jax.jit
     def grad(w, x, m, prof, y, aux):
         def objective(v):
-            a, e, d = logits(v, x, m, prof)
+            a, e, d = logits(v, x, m, prof, train=True)
             parts = [
                 optax.softmax_cross_entropy_with_integer_labels(z, y[:, i])
                 for i, z in enumerate((a, e, d))
