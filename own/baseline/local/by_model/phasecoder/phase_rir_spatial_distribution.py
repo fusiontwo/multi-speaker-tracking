@@ -14,7 +14,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from phase_room_cache import unpack
 
 
-def analyze(bank, training, output, indices):
+def analyze(bank, training, output, indices, rebuild=False):
+    if rebuild:
+        from concurrent.futures import ProcessPoolExecutor
+        import multiprocessing
+        from phase_crossed_rooms import read_block
+        from phase_room_cache import cached_block
+
+        bank.mkdir(parents=True, exist_ok=True)
+        sys.path[:] = [p for p in sys.path if "followup-20261205" not in p]
+        with ProcessPoolExecutor(
+            4, mp_context=multiprocessing.get_context("spawn")
+        ) as workers:
+            for i in indices:
+                cached_block(i, bank, lambda: read_block(i, workers))
+
     bands = ((150, 500), (500, 1500), (1500, 3500), (3500, 7800))
     rows = []
     for number in indices:
@@ -96,4 +110,9 @@ if __name__ == "__main__":
     for key in ("bank", "training", "output"):
         p.add_argument(key, type=Path)
     p.add_argument("indices", nargs="+", type=int)
+    p.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="Regenerate missing RIR blocks from their training seeds",
+    )
     analyze(**vars(p.parse_args()))

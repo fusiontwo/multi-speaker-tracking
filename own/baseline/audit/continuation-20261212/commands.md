@@ -256,9 +256,9 @@ export XLA_FLAGS='--xla_gpu_enable_triton_gemm=false --xla_gpu_autotune_level=0 
 
 CPU RIR producer는 위의 동일한 target으로 실행한다. 호스트 메모리 하한에서 새 trainer는 그 시점까지 마친 update를 원자적으로 저장하고 종료한다. CPU simulator worker 수와 GPU 메모리 점유율은 각자 별도 설정이다. [중단과 재생 검증](memory-handoff.json) · [호스트 임시 캐시 이전](host-cache-handoff.json) · [승인된 레거시 파일 처리](storage-recovery.json)
 
-학습에 실제 노출된 RIR의 주파수대별 마이크 간 coherence를 재계산하려면 [CSV](rir-spatial.csv)의 block ID를 사용한다. `phase_crossed_rooms.read_block`과 `phase_room_cache.pack`으로 해당 블록의 캐시를 다시 만든 뒤 다음을 실행한다. CSV의 RIR SHA-256을 학습 manifest의 개별 source RIR과 대조한다.
+학습에 실제 노출된 RIR의 주파수대별 마이크 간 coherence를 재계산하려면 [CSV](rir-spatial.csv)의 block ID를 사용한다. `--rebuild`는 비어 있는 임시 캐시에 실제 학습 seed와 동일한 C++ 시뮬레이터로 필요한 블록만 생성한다. CSV의 RIR SHA-256을 학습 manifest의 개별 source RIR과 대조한다.
 
 ```bash
 cpu "$pc/phase_rir_spatial_distribution.py" "$run/physics-blocks" "$restore/crossed" "$run/rir-spatial.json" \
-  1663 1683 1708 3218 3228 3239 3249 3260
+  1663 1683 1708 3218 3228 3239 3249 3260 --rebuild
 ```

@@ -79,7 +79,7 @@ def run(root, baseline, output):
             )
         )
     actual = {}
-    for n in (5000, 25000, 50000):
+    for n in (5000, 10000, 25000, 50000):
         j = read(output / f"real-{n}/endpoint.json")["splits"]
         row = {
             k: [j[k]["gi_known_count_250ms"][a] for a in ("macro_mae", "macro_acc10")]

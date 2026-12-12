@@ -55,6 +55,7 @@ def run(a):
     while (step := stored_step(a.output / "resume.npz")) < a.until:
         with a.log.open("ab") as f:
             begin = f.tell()
+            started_ns = time.time_ns()
             child = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
             trace = None
             if a.trace:
@@ -107,6 +108,14 @@ def run(a):
             )
         )
         current = stored_step(a.output / "resume.npz")
+        last_receipt = max(
+            (
+                int(p.stem[5:])
+                for p in a.output.glob("step-*.json")
+                if p.stat().st_mtime_ns >= started_ns
+            ),
+            default=step,
+        )
         with a.events.open("a") as f:
             f.write(
                 json.dumps(
@@ -114,6 +123,8 @@ def run(a):
                         epoch=time.time(),
                         start=step,
                         saved=current,
+                        last_written_receipt=last_receipt,
+                        discarded_presentations=max(0, last_receipt - current) * 512,
                         reason=reason,
                         exit_status=ret,
                         resource_retry=resource,
