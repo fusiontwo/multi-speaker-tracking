@@ -1,0 +1,136 @@
+{
+ "mode": "full",
+ "channel": "ali-far",
+ "indices": [
+  11
+ ],
+ "recordings": [
+  "R8009_M8028"
+ ],
+ "first_cohort_size": 17,
+ "full_card_padded_samples": 33488219,
+ "offset_samples": 0,
+ "padded_samples": 33488219,
+ "sample_lengths": [
+  30768696
+ ],
+ "original_lengths": [
+  30768696
+ ],
+ "source_window_validated_against_dataset": true,
+ "torch": "2.12.0+cu132",
+ "seed": 1741,
+ "configured_dither": 1e-05,
+ "effective_eval_dither": 0,
+ "checkpoint_sha256": "867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d",
+ "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+ "manifest_sha256": "69b2b6bfefe4ee40bbe520af30de0f448312d5ce5865b7644bef7bd7de6fc40e",
+ "cohort_trace_sha256": "6d51bf367097155f2d02f2fd46eff6052cb164aa0337cc94b4c11ed5820ec02b",
+ "cpu_affinity": [
+  8,
+  9
+ ],
+ "memory_limit": 4831838208,
+ "positive": {
+  "input": {
+   "shape": [
+    1,
+    33488219
+   ],
+   "dtype": "torch.float32",
+   "rows": {
+    "R8009_M8028": "f9ede132c6f78eefea8e19b8808d31981faf60369d84d36d5a5b1af4872eba11"
+   }
+  },
+  "runs": {
+   "official": {
+    "observed": {
+     "mel_fp32": {
+      "shape": [
+       1,
+       128,
+       209312
+      ],
+      "dtype": "torch.float32",
+      "rows": {
+       "R8009_M8028": "3883416c75f2fa74e0dd86e227f39d96dca98423040b473483f02e0816a00c2e"
+      }
+     },
+     "mel_bf16": {
+      "shape": [
+       1,
+       128,
+       209312
+      ],
+      "dtype": "torch.bfloat16",
+      "rows": {
+       "R8009_M8028": "bce0379efb05cc9bbce7d9bb1696cc9f8113a8634d4fe379a52b88b1f4468c39"
+      }
+     },
+     "valid_mel_bf16": {
+      "R8009_M8028": "5250d97e6495165df2c10ead1daa1db4b846eb4118de18e47b054f7fa2c864ca"
+     },
+     "feature_lengths": [
+      192304
+     ]
+    },
+    "calls": {
+     "featurizer_forward_official": 1,
+     "featurizer_forward_lean": 0,
+     "lean_stft": 0,
+     "lean_power_sum": 0,
+     "process_signal": 0
+    },
+    "seconds": 1.2377763010154013
+   },
+   "lean": {
+    "observed": {
+     "mel_fp32": {
+      "shape": [
+       1,
+       128,
+       209312
+      ],
+      "dtype": "torch.float32",
+      "rows": {
+       "R8009_M8028": "3883416c75f2fa74e0dd86e227f39d96dca98423040b473483f02e0816a00c2e"
+      }
+     },
+     "mel_bf16": {
+      "shape": [
+       1,
+       128,
+       209312
+      ],
+      "dtype": "torch.bfloat16",
+      "rows": {
+       "R8009_M8028": "bce0379efb05cc9bbce7d9bb1696cc9f8113a8634d4fe379a52b88b1f4468c39"
+      }
+     },
+     "valid_mel_bf16": {
+      "R8009_M8028": "5250d97e6495165df2c10ead1daa1db4b846eb4118de18e47b054f7fa2c864ca"
+     },
+     "feature_lengths": [
+      192304
+     ]
+    },
+    "calls": {
+     "featurizer_forward_official": 0,
+     "featurizer_forward_lean": 1,
+     "lean_stft": 1,
+     "lean_power_sum": 1,
+     "process_signal": 1
+    },
+    "seconds": 1.1795648999977857
+   }
+  },
+  "equals": {
+   "mel_fp32": true,
+   "mel_bf16": true,
+   "valid_mel_bf16": true,
+   "feature_lengths": true
+  }
+ },
+ "rss_peak_bytes": 2838159360,
+ "cgroup_peak_bytes": 2717335552
+}

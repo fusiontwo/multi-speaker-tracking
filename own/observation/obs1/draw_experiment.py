@@ -171,20 +171,40 @@ def scene(fig):
     timeline.text(center,.53,f"{(stop-start)*1000:.0f} ms",fontsize=7,va="center",ha="center")
 
 
-def score_panel(fig, x, heading, categories, values, selected, color, pale):
+def score_panel(fig, x, heading, categories, values, selected, color, pale,
+                *, omitted, upper_limit, ticks):
     label(fig, x, 1.96, heading, 9.6, True)
-    ax = axes(fig, x + .37, 2.27, 2.84, 1.16)
-    ax.set(ylim=(0,120), yticks=[0,50,100], ylabel="Explained energy (%)",
-           xticks=np.arange(len(values)), xticklabels=categories, xlim=(-.55,len(values)-.45))
-    ax.grid(axis="y", color=GRID, alpha=.35, lw=.45)
-    ax.set_axisbelow(True)
-    for i, y in enumerate(values):
-        ax.bar(i, y, width=.64, color=color if i in selected else pale, edgecolor="black", lw=.8)
-        if i in selected:
-            inside = y > 95
-            ax.text(i, y-2 if inside else y+1.6, f"{y:.1f}", ha="center",
-                    va="top" if inside else "bottom", fontsize=7)
-    return ax
+    low_end, high_start = omitted
+    assert 0 < low_end < high_start < min(values) <= max(values) < upper_limit
+    bottom = axes(fig, x + .37, 3.28, 2.84, .15)
+    top = axes(fig, x + .37, 2.27, 2.84, 1.01)
+    indices = np.arange(len(values))
+    colors = [color if i in selected else pale for i in indices]
+    for ax in (bottom, top):
+        ax.set_xlim(-.55, len(values) - .45)
+        ax.bar(indices, values, width=.64, color=colors, edgecolor="black", lw=.8)
+    bottom.set(ylim=(0, low_end), yticks=[0], xticks=indices, xticklabels=categories)
+    bottom.spines["top"].set_visible(False)
+    top.set(ylim=(high_start, upper_limit), yticks=ticks, ylabel="Explained energy (%)")
+    top.spines["bottom"].set_visible(False)
+    top.tick_params(axis="x", bottom=False, labelbottom=False)
+    top.grid(axis="y", color=GRID, alpha=.35, lw=.45)
+    top.set_axisbelow(True)
+    top.yaxis.set_label_coords(-.09, .43)
+
+    # Mask the join with two parallel waves across all bars in print coordinates.
+    phase = np.linspace(0, 1, 401)
+    wave = .012 * np.sin(2 * np.pi * 5 * phase)
+    top.fill_between(phase, wave - .018, wave + .018, transform=top.transAxes,
+                     facecolor="white", edgecolor="none", clip_on=False, zorder=4)
+    for offset in (-.018, .018):
+        top.plot(phase, wave + offset, transform=top.transAxes, color="#484848",
+                 lw=.55, clip_on=False, solid_capstyle="butt", zorder=5)
+    for i, value in enumerate(values):
+        top.annotate(f"{value:.1f}", (i, value), xytext=(0, 1.5), textcoords="offset points",
+                     ha="center", va="bottom", fontsize=7,
+                     bbox=dict(facecolor="white", edgecolor="none", pad=.2))
+    return top
 
 
 def results(fig):
@@ -240,7 +260,7 @@ def show_prediction(ax, predicted, truth, match_color="black"):
     true_pair = " + ".join(f"Spk{seat}" for seat in truth)
     outcome = f"Predicted ({predicted_pair}) {relation} GT ({true_pair})"
     color = RED if miss else match_color
-    ax.text(.5, .96, outcome, transform=ax.transAxes, ha="center", va="top",
+    ax.text(.5, 1.035, outcome, transform=ax.transAxes, ha="center", va="bottom",
             fontsize=8.6, color=color, path_effects=[pe.withStroke(linewidth=.24, foreground=color)],
             bbox=dict(facecolor="white", edgecolor="none", pad=.7))
 
@@ -250,7 +270,8 @@ def individual_scores(fig):
     seats = sorted(values, key=int)
     predicted = ranked[:2]
     ax = score_panel(fig, .10, "(b)  Individual seat ranking", seats, [values[s] for s in seats],
-                     {seats.index(s) for s in predicted}, YELLOW, "#FEF4CD")
+                     {seats.index(s) for s in predicted}, YELLOW, "#FEF4CD",
+                     omitted=(1, 50), upper_limit=90, ticks=[50, 60, 70, 80, 90])
     show_prediction(ax, predicted, truth)
 
 
@@ -260,11 +281,12 @@ def joint_scores(fig):
     heading = f"(c)  Joint seat fitting (Top-{len(shown)} of {len(ranked)} Pairs)"
     predicted = ranked[0].split("+")
     ax = score_panel(fig, 3.67, heading, shown, [values[s] for s in shown],
-                     {0}, BLUE, "#D4E6F3")
+                     {0}, BLUE, "#D4E6F3", omitted=(1, 90), upper_limit=101.5,
+                     ticks=[90, 92, 94, 96, 98, 100])
     show_prediction(ax, predicted, truth, match_color=BLUE)
 
 
-def export_panels():
+def export_panels(names=()):
     # Bounds in layout inches (left, top, width, height). Draw each panel
     # on its own canvas so its PDF contains only that panel's artwork.
     panels = [
@@ -274,6 +296,8 @@ def export_panels():
         ("d-accuracy", results, 0, 4.01, 7.10, 1.89),
     ]
     for name, draw, left, top, width, height in panels:
+        if names and name not in names:
+            continue
         fig = plt.figure(figsize=(WIDTH, HEIGHT))
         draw(fig)
         bounds = Bbox.from_bounds(left, HEIGHT - top - height, width, height)
@@ -284,11 +308,12 @@ def export_panels():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--panels", action="store_true", help="export four standalone 600 dpi PNGs and vector PDFs")
+    parser.add_argument("--panels", nargs="*", choices=("a-setup", "b-individual", "c-joint", "d-accuracy"),
+                        help="export selected standalone panels, or all four when no names are given")
     args = parser.parse_args()
     setup(DEFAULT_FONT)
-    if args.panels:
-        export_panels()
+    if args.panels is not None:
+        export_panels(args.panels)
         return
     fig = plt.figure(figsize=(WIDTH, HEIGHT))
     scene(fig)

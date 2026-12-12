@@ -1,0 +1,30 @@
+{
+  "run_id": "20261203T233924KST",
+  "deadline": "2026-12-04T09:00:00+09:00",
+  "seed": 20261203,
+  "bootstrap": 10000,
+  "protocols": {
+    "A": "frozen 902 across releases",
+    "B": "same extraction on official eval release only",
+    "C": "relaxed coverage; report separately",
+    "D": "non-oracle interval detection"
+  },
+  "experiments": [
+    "baseline_audit",
+    "dataset_audit",
+    "enrollment_ablation",
+    "llm_context",
+    "linguistic_ambiguity",
+    "spatial_ambiguity",
+    "acoustic_ambiguity",
+    "error_complementarity",
+    "cross_dataset",
+    "speaker_scalability",
+    "reliability_estimation",
+    "adaptive_fusion",
+    "realistic_segmentation",
+    "channel_selection",
+    "accuracy_compute"
+  ],
+  "policy": "official train for fitting, dev for validation, eval held out; never select on eval labels; pre-existing full-cohort observations are exploratory"
+}

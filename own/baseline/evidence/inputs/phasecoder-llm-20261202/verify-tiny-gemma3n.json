@@ -1,0 +1,148 @@
+{
+ "status": "ARCHITECTURE IMPLEMENTED (random tiny Gemma3n, no official weights)",
+ "config": {
+  "text": {
+   "hidden_size": 64,
+   "num_hidden_layers": 6,
+   "vocab_size": 262400,
+   "vocab_size_per_layer_input": 262144,
+   "num_kv_shared_layers": 2,
+   "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+   ]
+  },
+  "audio": {
+   "hidden_size": 64,
+   "conf_num_hidden_layers": 2,
+   "input_feat_size": 128,
+   "vocab_offset": 262272
+  },
+  "token_ids": {
+   "boa": 256000,
+   "eoa": 262272,
+   "audio": 262273,
+   "BSA": 7,
+   "ESA": 8,
+   "spatial_placeholder": 262244,
+   "audio_soft_tokens_per_image": 188
+  }
+ },
+ "shapes": {
+  "input_ids": [
+   2,
+   948
+  ],
+  "input_features": [
+   2,
+   2997,
+   128
+  ],
+  "input_features_mask": [
+   2,
+   2997
+  ],
+  "spatial_in": [
+   2,
+   188,
+   256
+  ],
+  "n_spatial_per_example": [
+   188,
+   188
+  ],
+  "n_audio_per_example": [
+   188,
+   188
+  ],
+  "bsa_before_spatial": [
+   true,
+   true
+  ],
+  "esa_then_boa": [
+   true,
+   true
+  ],
+  "audio_tower_tokens": [
+   2,
+   188,
+   64
+  ]
+ },
+ "forward_backward": {
+  "layout": "single unpadded example",
+  "loss": 12.482074737548828,
+  "logits": [
+   1,
+   948,
+   262400
+  ],
+  "hook_calls": 1,
+  "trainable_tensors": 88,
+  "tensors_with_finite_nonzero_grad": 42,
+  "tensors_with_nan_grad": 0,
+  "grad_only_on_trainable": true,
+  "frozen_tensors_with_grad": [],
+  "projector_grad": true,
+  "lora_modules": 42,
+  "lora_B_with_grad": 38,
+  "lora_A_zero_grad_expected_at_init": 42,
+  "lora_B_without_grad": [
+   "layers.4.self_attn.k_proj.lora_B.default.weight",
+   "layers.4.self_attn.v_proj.lora_B.default.weight",
+   "layers.5.self_attn.k_proj.lora_B.default.weight",
+   "layers.5.self_attn.v_proj.lora_B.default.weight"
+  ],
+  "kv_shared_layers": [
+   4,
+   5
+  ],
+  "trainable_params": 69760,
+  "frozen_params": 42476312,
+  "audio_tower_frozen": true,
+  "embed_audio_frozen": true,
+  "note": "LoRA B is zero-initialised, so LoRA A receives zero gradient at step 0 by construction (standard LoRA)"
+ },
+ "padded_batch_backward": {
+  "right": {
+   "loss": 12.480108261108398,
+   "finite_logits": true,
+   "tensors_with_finite_nonzero_grad": 42,
+   "tensors_with_nan_grad": 0
+  },
+  "left": {
+   "loss": 12.480108261108398,
+   "finite_logits": true,
+   "tensors_with_finite_nonzero_grad": 0,
+   "tensors_with_nan_grad": 80
+  },
+  "conclusion": "train with batch 1 (paper) or RIGHT padding; LEFT-padded batches give NaN gradients in transformers 4.55 Gemma3n (generation-only left padding is fine)"
+ },
+ "label_mask": {
+  "hf_loss": 12.480108261108398,
+  "manual_answer_ce": 12.480109214782715,
+  "equal": true,
+  "answer_tokens": 182,
+  "loss_unchanged_when_prompt_labels_masked": true,
+  "loss_changes_with_answer_label": true
+ },
+ "spatial_path": {
+  "max_answer_logit_change_other_scene": 0.6862832307815552,
+  "max_answer_logit_change_no_scatter": 0.6950666904449463,
+  "spatial_tokens_influence_answer": true
+ },
+ "masks": {
+  "causal_spatial_hidden_change_when_audio_changes": 0.0,
+  "audio_hidden_change_when_audio_changes": 2.7869889736175537,
+  "causal_ok": true,
+  "left_padding_max_logit_diff": 0.00016795843839645386,
+  "left_padding_max_logit_diff_with_position_ids": 1.3418495655059814e-05,
+  "left_padding_ok": true,
+  "attention": "Gemma3n causal (full) + sliding-window causal masks from the library"
+ },
+ "ok": true
+}

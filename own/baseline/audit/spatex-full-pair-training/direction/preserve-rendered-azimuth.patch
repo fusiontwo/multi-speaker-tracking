@@ -1,0 +1,21 @@
+--- a/src/training/dataset.py
++++ b/src/training/dataset.py
+@@ -111,8 +111,16 @@
+     source_positions = []
+     for az_deg in azimuths_deg:
+         az_rad = az_deg * np.pi / 180.0
+-        sx = float(np.clip(cx + source_distance * np.sin(az_rad), margin, room_dim[0] - margin))
+-        sy = float(np.clip(cy + source_distance * np.cos(az_rad), margin, room_dim[1] - margin))
++        # Shorten the source ray at the first wall to retain its labeled azimuth.
++        dx = source_distance * np.sin(az_rad)
++        dy = source_distance * np.cos(az_rad)
++        fraction = 1.0
++        if abs(dx) > cx - margin:
++            fraction = (cx - margin) / abs(dx)
++        if abs(dy) > cy - margin:
++            fraction = min(fraction, (cy - margin) / abs(dy))
++        sx = float(cx + fraction * dx)
++        sy = float(cy + fraction * dy)
+         sz = float(np.clip(cz, margin, room_dim[2] - margin))
+         source_position = [sx, sy, sz]
+         source_positions.append(source_position)

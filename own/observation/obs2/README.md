@@ -2,6 +2,8 @@
 
 [한국어 결과 보고서](REPORT.md) · [실험 명세](SPEC.md) · [실측 결과](results/) · [논문 그림](figures/)
 
+[마이크 조합 선택 개념도](figures/obs2-quality-based-microphone-selection.pdf)는 같은 화자 위치에서 중앙 2×2 채널을 고정한 예시(6·7·10·11번)와 화자에 가까운 네 채널을 고르는 예시(2·3·4·7번)를 비교한다. 채널 번호는 설명용 배열의 행 순서다.
+
 ## 실행
 
 저장소 루트에서 `bash own/observation/obs2/run.sh`를 실행한다. baseline의 기존 Python 환경, ffmpeg, PDF 점검용 Poppler를 쓴다. 데이터셋이나 obs1 원본에 출력하지 않는다. 재현 스크립트는 현재 디렉터리의 결과 및 로그를 갱신한다. CPU 정보, 배열 좌표, 입력 WAV 해시, 패키지 버전과 분할 기준은 config.json에 기록했다.

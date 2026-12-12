@@ -1,0 +1,134 @@
+{
+  "recording": "TS3003c",
+  "duration_s": 2570,
+  "precision": "fp32",
+  "trace_steps": 10709,
+  "cohort_index_zero_based": 2,
+  "first_cohort_size": 12,
+  "frontend_equal": true,
+  "per_stage": {
+    "chunk": {
+      "unequal_steps": 0,
+      "first_unequal": null
+    },
+    "encoder": {
+      "unequal_steps": 0,
+      "first_unequal": null
+    },
+    "cache": {
+      "unequal_steps": 0,
+      "first_unequal": null
+    },
+    "posterior": {
+      "unequal_steps": 0,
+      "first_unequal": null
+    }
+  },
+  "first_nonempty_cache_steps": {
+    "official": {
+      "fifo": 0,
+      "spkcache": 88,
+      "first_compression": 162
+    },
+    "lean": {
+      "fifo": 0,
+      "spkcache": 88,
+      "first_compression": 162
+    }
+  },
+  "cumulative_frames_before_native_trim": [
+    257000,
+    257000
+  ],
+  "final_posterior_shape": [
+    1,
+    257000,
+    8
+  ],
+  "posterior_bitwise_equal": true,
+  "changed_posterior_values": 0,
+  "max_abs_posterior_difference": 0.0,
+  "rttm_byte_equal": true,
+  "arms": {
+    "official": {
+      "score": {
+        "DER_percent": 8.710603884815919,
+        "confusion_percent": 0.7951468698732959,
+        "false_alarm_percent": 3.067736050659305,
+        "miss_percent": 4.847720964283318,
+        "reference_speakers": 4,
+        "predicted_speakers": 4,
+        "SCA_percent": 100,
+        "turns": 1244,
+        "rttm_sha256": "d754ff3c6d51f1a82216d0921de5e0fb05534d2ee432b709630e75226b0de841"
+      },
+      "infer_seconds": 7194.224883085,
+      "rtf": 2.799309293029183,
+      "rss_peak_bytes": 3221020672,
+      "cgroup_peak_bytes": 2818695168,
+      "frontend_calls": {
+        "featurizer_forward_official": 1,
+        "featurizer_forward_lean": 0,
+        "lean_stft": 0,
+        "lean_power_sum": 0
+      },
+      "posterior": [
+        [
+          1,
+          257000,
+          8
+        ],
+        "torch.float32",
+        "87d70287db5e6bea1141ce24cc38b80ad36885dd91235d5dcc322d49d19d12be"
+      ]
+    },
+    "lean": {
+      "score": {
+        "DER_percent": 8.710603884815919,
+        "confusion_percent": 0.7951468698732959,
+        "false_alarm_percent": 3.067736050659305,
+        "miss_percent": 4.847720964283318,
+        "reference_speakers": 4,
+        "predicted_speakers": 4,
+        "SCA_percent": 100,
+        "turns": 1244,
+        "rttm_sha256": "d754ff3c6d51f1a82216d0921de5e0fb05534d2ee432b709630e75226b0de841"
+      },
+      "infer_seconds": 6603.786933268013,
+      "rtf": 2.5695669001042853,
+      "rss_peak_bytes": 3158343680,
+      "cgroup_peak_bytes": 2818695168,
+      "frontend_calls": {
+        "featurizer_forward_official": 0,
+        "featurizer_forward_lean": 1,
+        "lean_stft": 1,
+        "lean_power_sum": 1
+      },
+      "posterior": [
+        [
+          1,
+          257000,
+          8
+        ],
+        "torch.float32",
+        "87d70287db5e6bea1141ce24cc38b80ad36885dd91235d5dcc322d49d19d12be"
+      ]
+    }
+  },
+  "arm_evidence": {
+    "official": {
+      "result.json": "4738b932d70a999f460bfd98baef83ef6a88f5c326d0c2c5c46a37aa16ce08ff",
+      "audio.jsonl": "af2a185b19e65f717b76d8a3aed58663a7ebc39480f756148dd72a9ac758a3d5",
+      "posterior.npy": "6e54b4e6e479007573e974c0461727d7866610753cfc1f0244c369209412f26a",
+      "steps.jsonl.gz": "c1342647a9dfdec5dd62d61d9110efb03fa0b9665a82d647d2e262f5ce547eff",
+      "rttm/TS3003c.rttm": "d754ff3c6d51f1a82216d0921de5e0fb05534d2ee432b709630e75226b0de841"
+    },
+    "lean": {
+      "result.json": "70ecc6aa1479e46701294ae17f15a4b5829c5eb8af0ad3a9b0ea34cb510c7de9",
+      "audio.jsonl": "af2a185b19e65f717b76d8a3aed58663a7ebc39480f756148dd72a9ac758a3d5",
+      "posterior.npy": "6e54b4e6e479007573e974c0461727d7866610753cfc1f0244c369209412f26a",
+      "steps.jsonl.gz": "da99a8ea2ee650af1b8b9ca45f6a0bc0dc2fda899376d133d45fcf93bf867b24",
+      "rttm/TS3003c.rttm": "d754ff3c6d51f1a82216d0921de5e0fb05534d2ee432b709630e75226b0de841"
+    }
+  }
+}

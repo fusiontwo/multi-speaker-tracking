@@ -1,0 +1,23 @@
+[Unit]
+Description=LS-EEND section 5 single matched device comparison after reserved speech jobs
+ConditionPathExists=!%h/proj/multi-speaker/own/baseline/audit/lseend-background-followup/block3-attribution/device-pair/outcome.json
+
+[Service]
+Type=exec
+WorkingDirectory=%h/proj/multi-speaker/own/baseline/audit/lseend-background-followup/block3-attribution/device-pair
+ExecStart=/usr/bin/python3 -IB queue_job.py serve
+Environment=CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+CPUAffinity=9
+CPUQuota=100%
+MemoryMax=4G
+MemorySwapMax=0
+Nice=15
+IOWeight=10
+UMask=0077
+Restart=on-failure
+RestartSec=30
+KillMode=control-group
+TimeoutStopSec=10
+
+[Install]
+WantedBy=default.target

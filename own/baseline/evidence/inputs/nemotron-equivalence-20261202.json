@@ -1,0 +1,4231 @@
+{
+ "title": "Nemotron 16 GB compatibility patch: equivalence with the unmodified default path, mismatching conditions, Strict decision basis",
+ "registration": "PROTOCOL.md \"Registered 2026-12-02 10:10 KST: Nemotron patch equivalence vs unmodified default path (NEM)\"",
+ "tools": {
+  "tools/nemotron_equivalence_20261202.py": "f31758d7b73ca9f20d79cfbef19045a489b0e57e48a1f8592a838042f6d1f12e",
+  "tools/nemotron_equivalence_diff_20261202.py": "a78d8051f611078ac0b62360263ef61a7df86d59940c9ac086ce2574db6af410",
+  "tools/nemotron_equivalence_record_20261202.py": "8493cbfdf81ea4e121335a81f6c835a20ae47e55dcb53cbe75113c77908e6061",
+  "tools/nemotron_lean_frontend.py": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+  "recipes/nemotron_equivalence_20261202_gpu.sh": "ccd28f1af23a97c7a7f7063218426bc67a61c7397f599eae4f6805e6996dff40"
+ },
+ "earlier_comparisons": {
+  "feature_checks_10": {
+   "summary": "NOTSOFAR-1 SC (both stacks, 160/160): patch at the card value == UNMODIFIED official default path (official_card; the batch is never split there, so the patch's split code did not run) == official 3000. AMI SDM/MHM and AliMeeting Far/Near: patch at the card value == UNMODIFIED official path at max_batch_dur=3000 (different sub-batches, per-recording features equal), lean_3000 == official_3000; cu12 only: also == the stored 2026-11-28 unified-memory features of the unmodified default path. cu13 AMI/AliMeeting: no unmodified-default reference.",
+   "per_check": {
+    "check-cu12-ali-far": {
+     "recordings": 20,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": true,
+     "patch_valid": true
+    },
+    "check-cu12-ali-near": {
+     "recordings": 20,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": true,
+     "patch_valid": true
+    },
+    "check-cu12-ihm": {
+     "recordings": 16,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": true,
+     "patch_valid": true
+    },
+    "check-cu12-nsf-sc": {
+     "recordings": 160,
+     "lean_card_equals_official_card": true,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": true,
+     "patch_valid": true
+    },
+    "check-cu12-sdm": {
+     "recordings": 16,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": true,
+     "patch_valid": true
+    },
+    "check-cu13-ali-far": {
+     "recordings": 20,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": null,
+     "patch_valid": true
+    },
+    "check-cu13-ali-near": {
+     "recordings": 20,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": null,
+     "patch_valid": true
+    },
+    "check-cu13-ihm": {
+     "recordings": 16,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": null,
+     "patch_valid": true
+    },
+    "check-cu13-nsf-sc": {
+     "recordings": 160,
+     "lean_card_equals_official_card": true,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": null,
+     "patch_valid": true
+    },
+    "check-cu13-sdm": {
+     "recordings": 16,
+     "lean_card_equals_official_card": null,
+     "lean_card_equals_official_3000": true,
+     "lean_3000_equals_official_3000": true,
+     "lean_card_equals_stored_official_card": null,
+     "patch_valid": true
+    }
+   }
+  },
+  "end_to_end_31": {
+   "summary": "32 patched card-composition runs (AMI SDM/MHM, AliMeeting Far/Near x 4 latencies x 2 stacks) compared with the STORED max_batch_dur=3000 runs of the unmodified code (31) and with today's Track-B call (cu12 AliMeeting Near 30.4). None compared with the unmodified default (36000) path end to end; no NOTSOFAR-1 patched run existed.",
+   "per_run": {
+    "card-lean-cu12-ali-far-0.32": {
+     "reference": "nemo-official-cu12-ali-far-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-far-0.64": {
+     "reference": "nemo-official-cu12-ali-far-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-far-1.04": {
+     "reference": "nemo-official-cu12-ali-far-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-far-30.4": {
+     "reference": "nemo-official-cu12-ali-far-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-far-30.4-spyrep": {
+     "reference": "nemo-official-cu12-ali-far-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-near-0.32": {
+     "reference": "nemo-official-cu12-ali-near-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-near-0.64": {
+     "reference": "nemo-official-cu12-ali-near-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-near-1.04": {
+     "reference": "nemo-official-cu12-ali-near-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ali-near-30.4": {
+     "reference": null,
+     "identical_to_reference": null
+    },
+    "card-lean-cu12-ihm-0.32": {
+     "reference": "nemo-official-cu12-ihm-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ihm-0.64": {
+     "reference": "nemo-official-cu12-ihm-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ihm-1.04": {
+     "reference": "nemo-official-cu12-ihm-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-ihm-30.4": {
+     "reference": "nemo-official-cu12-ihm-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-sdm-0.32": {
+     "reference": "nemo-official-cu12-sdm-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-sdm-0.64": {
+     "reference": "nemo-official-cu12-sdm-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-sdm-1.04": {
+     "reference": "nemo-official-cu12-sdm-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-sdm-30.4": {
+     "reference": "nemo-official-cu12-sdm-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu12-sdm-30.4-spyrep": {
+     "reference": "nemo-official-cu12-sdm-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-far-0.32": {
+     "reference": "nemo-official-cu13-ali-far-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-far-0.64": {
+     "reference": "nemo-official-cu13-ali-far-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-far-1.04": {
+     "reference": "nemo-official-cu13-ali-far-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-far-30.4": {
+     "reference": "nemo-official-cu13-ali-far-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-far-30.4-spyrep": {
+     "reference": "nemo-official-cu13-ali-far-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-near-0.32": {
+     "reference": "nemo-official-cu13-ali-near-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-near-0.64": {
+     "reference": "nemo-official-cu13-ali-near-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-near-1.04": {
+     "reference": "nemo-official-cu13-ali-near-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ali-near-30.4": {
+     "reference": "nemo-official-cu13-ali-near-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ihm-0.32": {
+     "reference": "nemo-official-cu13-ihm-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ihm-0.64": {
+     "reference": "nemo-official-cu13-ihm-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ihm-1.04": {
+     "reference": "nemo-official-cu13-ihm-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-ihm-30.4": {
+     "reference": "nemo-official-cu13-ihm-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-sdm-0.32": {
+     "reference": "nemo-official-cu13-sdm-0.32",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-sdm-0.64": {
+     "reference": "nemo-official-cu13-sdm-0.64",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-sdm-1.04": {
+     "reference": "nemo-official-cu13-sdm-1.04",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-sdm-30.4": {
+     "reference": "nemo-official-cu13-sdm-30.4",
+     "identical_to_reference": true
+    },
+    "card-lean-cu13-sdm-30.4-spyrep": {
+     "reference": "nemo-official-cu13-sdm-30.4",
+     "identical_to_reference": true
+    }
+   }
+  }
+ },
+ "code_diff": {
+  "index": {
+   "torch": "2.12.0+cu132",
+   "cuda": "13.2",
+   "official_sha256": {
+    "nemo/collections/asr/parts/preprocessing/features.py": "e6d88e90a19700e263b12f6783992d96c967b0ea71ac364594ced1ba86d46da1",
+    "nemo/collections/asr/models/sortformer_diar_models.py": "d50bb9448bec5cd8b35c18129e2c6a9ce0ac938ea3d7fea2a0668a540e4b6f16"
+   },
+   "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+   "functions": [
+    {
+     "name": "SortformerEncLabelModel.test_batch",
+     "patched": "lean_test_batch",
+     "lines_added": 5,
+     "lines_removed": 10
+    },
+    {
+     "name": "SortformerEncLabelModel.process_signal",
+     "patched": "lean_process_signal",
+     "lines_added": 9,
+     "lines_removed": 25
+    },
+    {
+     "name": "SortformerEncLabelModel.oom_safe_feature_extraction",
+     "patched": "lean_oom_safe_feature_extraction",
+     "lines_added": 7,
+     "lines_removed": 15
+    },
+    {
+     "name": "FilterbankFeatures.forward",
+     "patched": "lean_featurizer_forward",
+     "lines_added": 18,
+     "lines_removed": 12
+    },
+    {
+     "name": "FilterbankFeatures.stft + torch.functional.stft (centre padding, then ATen stft)",
+     "patched": "_lean_stft",
+     "lines_added": 31,
+     "lines_removed": 198
+    },
+    {
+     "name": "view_as_real(x).pow(2).sum(-1) (inside FilterbankFeatures.forward)",
+     "patched": "_lean_power_sum",
+     "lines_added": 20,
+     "lines_removed": 198
+    }
+   ]
+  },
+  "file": ".artifacts/outputs/nemotron-equivalence-20261202/code-diff/patch-vs-official.diff",
+  "classification": [
+   {
+    "function": "SortformerEncLabelModel.test_batch",
+    "change": "waveform batch not moved to the GPU (lengths and targets moved as before); call counter",
+    "klass": "device placement / allocation only",
+    "value_effect": "none: the host tensor is moved unchanged inside the featurizer"
+   },
+   {
+    "function": "SortformerEncLabelModel.process_signal",
+    "change": "audio kept on host (.cpu() instead of .to(device)); featurizer instance switched to the lean body; offline-mode peak normalisation replaced by RuntimeError",
+    "klass": "device placement + guard",
+    "value_effect": "none in streaming mode (the card command); offline mode would stop with an error, never run differently"
+   },
+   {
+    "function": "SortformerEncLabelModel.oom_safe_feature_extraction",
+    "change": "verbatim split loop (same boundaries, local_max_length trimming, output dtype self.dtype, pad_value fill); sub-batch sliced on host; torch.cuda.empty_cache() after each sub-batch",
+    "klass": "allocation only; batch composition verbatim",
+    "value_effect": "none (spy records boundaries; equal to the official formula)"
+   },
+   {
+    "function": "FilterbankFeatures.forward",
+    "change": "host->GPU move at the top; del timemask; snip_edges branch replaced by assert (checkpoint snip_edges=False); nn.functional.pad spelled torch.nn.functional.pad (same object)",
+    "klass": "allocation/lifetime only",
+    "value_effect": "none"
+   },
+   {
+    "function": "torch.stft (via FilterbankFeatures.stft)",
+    "change": "replaced by _lean_stft: torch/functional.py centre padding (F.pad constant, n_fft//2), ATen stft core (window zero-padded to n_fft, as_strided framing, window product, at::_fft_r2c norm none onesided, transpose), intermediates freed early",
+    "klass": "RE-IMPLEMENTATION of the STFT call (value-changing class in principle)",
+    "value_effect": "same primitives on same shapes/strides/dtypes (float32, autocast off); bitwise equal on every recording checked (10/10 whole-condition checks; new default-vs-patch runs)"
+   },
+   {
+    "function": "view_as_real(X).pow(2).sum(-1) in FilterbankFeatures.forward",
+    "change": "_lean_power_sum: computed one batch row at a time into an output with the full reduction's layout (probed), complex spectrum freed before sqrt; sqrt(x + guard) with guard 0",
+    "klass": "RE-IMPLEMENTATION of a reduction (value-changing class in principle)",
+    "value_effect": "each element is one IEEE add a^2+b^2 (commutative), independent of chunking; bitwise equal as above"
+   },
+   {
+    "function": "featurizer instance binding",
+    "change": "featurizer.forward (instance attribute set by features.py:429) replaced by torch.no_grad()(MethodType(lean_featurizer_forward)); official bound wrapper kept and call-counted",
+    "klass": "dispatch",
+    "value_effect": "none; proves which body ran"
+   },
+   {
+    "function": "everything else (checkpoint, manifest presort, loader, batch_size 32, bf16 model, encoder, streaming forward, posteriors, binarisation, RTTM writer, scorer)",
+    "change": "none (official code, same process)",
+    "klass": "unchanged",
+    "value_effect": "none"
+   }
+  ]
+ },
+ "new_default_vs_patch": {
+  "registered": "PROTOCOL.md \"Registered 2026-12-02 ...: Nemotron patch equivalence vs unmodified default path (NEM)\"",
+  "tool_sha256": "f31758d7b73ca9f20d79cfbef19045a489b0e57e48a1f8592a838042f6d1f12e",
+  "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0",
+  "pairs": [
+   {
+    "case": "nsf-sc-30.4",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     29.4,
+     26.3
+    ],
+    "features": {
+     "recordings": 160,
+     "same_ids_same_order": true,
+     "valid_equal": 160,
+     "full_padded_equal": 160,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "160/160",
+      "default_equals_check_official_3000": "160/160",
+      "default_equals_check_official_card": "160/160"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 5,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 9.061
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 6.089,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 5,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 5,
+       "lean_stft": 5,
+       "lean_power_sum": 5,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        32,
+        47938,
+        512
+       ],
+       [
+        32,
+        36591,
+        512
+       ],
+       [
+        32,
+        36016,
+        512
+       ],
+       [
+        32,
+        35910,
+        512
+       ],
+       [
+        32,
+        35814,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 160,
+     "DER_percent": 10.994349605722029,
+     "confusion_percent": 2.2491987687662003,
+     "false_alarm_percent": 2.7273219395206367,
+     "miss_percent": 6.017828897435192,
+     "SCA_percent": 80.625,
+     "speaker_count_MAE": 0.19375,
+     "DER_3_4_spk_percent": 7.867729769119249,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 13.2628864661932,
+     "recordings_5_7_spk": 90
+    },
+    "score_patch": {
+     "recordings": 160,
+     "DER_percent": 10.994349605722029,
+     "confusion_percent": 2.2491987687662003,
+     "false_alarm_percent": 2.7273219395206367,
+     "miss_percent": 6.017828897435192,
+     "SCA_percent": 80.625,
+     "speaker_count_MAE": 0.19375,
+     "DER_3_4_spk_percent": 7.867729769119249,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 13.2628864661932,
+     "recordings_5_7_spk": 90
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "nsf-sc-30.4",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     23.2,
+     23.2
+    ],
+    "features": {
+     "recordings": 160,
+     "same_ids_same_order": true,
+     "valid_equal": 160,
+     "full_padded_equal": 160,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "160/160",
+      "default_equals_check_official_3000": "160/160",
+      "default_equals_check_official_card": "160/160"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 5,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 9.061
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 6.089,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 5,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 5,
+       "lean_stft": 5,
+       "lean_power_sum": 5,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        32,
+        47938,
+        512
+       ],
+       [
+        32,
+        36591,
+        512
+       ],
+       [
+        32,
+        36016,
+        512
+       ],
+       [
+        32,
+        35910,
+        512
+       ],
+       [
+        32,
+        35814,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 160,
+     "DER_percent": 10.95626515009874,
+     "confusion_percent": 2.2382515816995503,
+     "false_alarm_percent": 2.7157296765986447,
+     "miss_percent": 6.002283891800545,
+     "SCA_percent": 79.375,
+     "speaker_count_MAE": 0.20625,
+     "DER_3_4_spk_percent": 7.907184440559334,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 13.168543054552053,
+     "recordings_5_7_spk": 90
+    },
+    "score_patch": {
+     "recordings": 160,
+     "DER_percent": 10.95626515009874,
+     "confusion_percent": 2.2382515816995503,
+     "false_alarm_percent": 2.7157296765986447,
+     "miss_percent": 6.002283891800545,
+     "SCA_percent": 79.375,
+     "speaker_count_MAE": 0.20625,
+     "DER_3_4_spk_percent": 7.907184440559334,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 13.168543054552053,
+     "recordings_5_7_spk": 90
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "nsf-sc-1.04",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     162.0,
+     161.9
+    ],
+    "features": {
+     "recordings": 160,
+     "same_ids_same_order": true,
+     "valid_equal": 160,
+     "full_padded_equal": 160,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "160/160",
+      "default_equals_check_official_3000": "160/160",
+      "default_equals_check_official_card": "160/160"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 5,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 9.061
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 6.089,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 5,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 5,
+       "lean_stft": 5,
+       "lean_power_sum": 5,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        32,
+        47938,
+        512
+       ],
+       [
+        32,
+        36591,
+        512
+       ],
+       [
+        32,
+        36016,
+        512
+       ],
+       [
+        32,
+        35910,
+        512
+       ],
+       [
+        32,
+        35814,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 160,
+     "DER_percent": 12.89479303586101,
+     "confusion_percent": 3.544669783759407,
+     "false_alarm_percent": 2.6578462413060975,
+     "miss_percent": 6.692277010795506,
+     "SCA_percent": 61.875,
+     "speaker_count_MAE": 0.39375,
+     "DER_3_4_spk_percent": 8.934571504095967,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 15.768154362130247,
+     "recordings_5_7_spk": 90
+    },
+    "score_patch": {
+     "recordings": 160,
+     "DER_percent": 12.89479303586101,
+     "confusion_percent": 3.544669783759407,
+     "false_alarm_percent": 2.6578462413060975,
+     "miss_percent": 6.692277010795506,
+     "SCA_percent": 61.875,
+     "speaker_count_MAE": 0.39375,
+     "DER_3_4_spk_percent": 8.934571504095967,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 15.768154362130247,
+     "recordings_5_7_spk": 90
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "nsf-sc-1.04",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     160.1,
+     161.9
+    ],
+    "features": {
+     "recordings": 160,
+     "same_ids_same_order": true,
+     "valid_equal": 160,
+     "full_padded_equal": 160,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "160/160",
+      "default_equals_check_official_3000": "160/160",
+      "default_equals_check_official_card": "160/160"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 5,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 9.061
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 6.089,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 5,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 5,
+       "lean_stft": 5,
+       "lean_power_sum": 5,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ],
+       [
+        0,
+        32
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        32,
+        47938,
+        512
+       ],
+       [
+        32,
+        36591,
+        512
+       ],
+       [
+        32,
+        36016,
+        512
+       ],
+       [
+        32,
+        35910,
+        512
+       ],
+       [
+        32,
+        35814,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 160,
+     "DER_percent": 12.74807134074625,
+     "confusion_percent": 3.431450889331848,
+     "false_alarm_percent": 2.6508371027412814,
+     "miss_percent": 6.665783348673123,
+     "SCA_percent": 60.625,
+     "speaker_count_MAE": 0.4125,
+     "DER_3_4_spk_percent": 8.96445081683403,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 15.493298798221957,
+     "recordings_5_7_spk": 90
+    },
+    "score_patch": {
+     "recordings": 160,
+     "DER_percent": 12.74807134074625,
+     "confusion_percent": 3.431450889331848,
+     "false_alarm_percent": 2.6508371027412814,
+     "miss_percent": 6.665783348673123,
+     "SCA_percent": 60.625,
+     "speaker_count_MAE": 0.4125,
+     "DER_3_4_spk_percent": 8.96445081683403,
+     "recordings_3_4_spk": 70,
+     "DER_5_7_spk_percent": 15.493298798221957,
+     "recordings_5_7_spk": 90
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      160,
+      160
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 160,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      160,
+      160
+     ],
+     "identical": true,
+     "recordings_compared": 160,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-sub4-30.4",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     15.2,
+     15.2
+    ],
+    "features": {
+     "recordings": 4,
+     "same_ids_same_order": true,
+     "valid_equal": 4,
+     "full_padded_equal": 4,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "4/4",
+      "default_equals_check_official_3000": "4/4"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 4.313
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.929,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        4
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        4,
+        178685,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 4,
+     "DER_percent": 14.973658864743475,
+     "confusion_percent": 1.920182213441375,
+     "false_alarm_percent": 5.339689535528578,
+     "miss_percent": 7.713787115773521,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 4,
+     "DER_percent": 14.973658864743475,
+     "confusion_percent": 1.920182213441375,
+     "false_alarm_percent": 5.339689535528578,
+     "miss_percent": 7.713787115773521,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      4,
+      4
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 4,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      4,
+      4
+     ],
+     "identical": true,
+     "recordings_compared": 4,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-sub4-30.4",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     12.1,
+     12.1
+    ],
+    "features": {
+     "recordings": 4,
+     "same_ids_same_order": true,
+     "valid_equal": 4,
+     "full_padded_equal": 4,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "4/4",
+      "default_equals_check_official_3000": "4/4"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 4.313
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.929,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        4
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        4,
+        178685,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 4,
+     "DER_percent": 14.68847356075914,
+     "confusion_percent": 1.4318504217673758,
+     "false_alarm_percent": 5.342145787513422,
+     "miss_percent": 7.914477351478347,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 4,
+     "DER_percent": 14.68847356075914,
+     "confusion_percent": 1.4318504217673758,
+     "false_alarm_percent": 5.342145787513422,
+     "miss_percent": 7.914477351478347,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      4,
+      4
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 4,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      4,
+      4
+     ],
+     "identical": true,
+     "recordings_compared": 4,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-sub4-0.32",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     89.9,
+     89.9
+    ],
+    "features": {
+     "recordings": 4,
+     "same_ids_same_order": true,
+     "valid_equal": 4,
+     "full_padded_equal": 4,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "4/4",
+      "default_equals_check_official_3000": "4/4"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 4.313
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.929,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        4
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        4,
+        178685,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 4,
+     "DER_percent": 17.501257745501764,
+     "confusion_percent": 3.3678393391584045,
+     "false_alarm_percent": 5.307642671396708,
+     "miss_percent": 8.82577573494665,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 4,
+     "DER_percent": 17.501257745501764,
+     "confusion_percent": 3.3678393391584045,
+     "false_alarm_percent": 5.307642671396708,
+     "miss_percent": 8.82577573494665,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      4,
+      4
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 4,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      4,
+      4
+     ],
+     "identical": true,
+     "recordings_compared": 4,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-sub4-0.32",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     88.5,
+     87.5
+    ],
+    "features": {
+     "recordings": 4,
+     "same_ids_same_order": true,
+     "valid_equal": 4,
+     "full_padded_equal": 4,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "4/4",
+      "default_equals_check_official_3000": "4/4"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 4.313
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.929,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        4
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        4,
+        178685,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 4,
+     "DER_percent": 18.707566440893785,
+     "confusion_percent": 4.598941731056621,
+     "false_alarm_percent": 5.273428526101485,
+     "miss_percent": 8.835196183735679,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 4,
+     "DER_percent": 18.707566440893785,
+     "confusion_percent": 4.598941731056621,
+     "false_alarm_percent": 5.273428526101485,
+     "miss_percent": 8.835196183735679,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      4,
+      4
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 4,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      4,
+      4
+     ],
+     "identical": true,
+     "recordings_compared": 4,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "ali-far-sub3-30.4",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     10.1,
+     18.2
+    ],
+    "features": {
+     "recordings": 3,
+     "same_ids_same_order": true,
+     "valid_equal": 3,
+     "full_padded_equal": 3,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "3/3",
+      "default_equals_check_official_3000": "3/3"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 3.36
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.299,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        3
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        3,
+        183219,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 3,
+     "DER_percent": 12.836725603733749,
+     "confusion_percent": 1.1724474052843021,
+     "false_alarm_percent": 4.494354823091989,
+     "miss_percent": 7.169923375357458,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 3,
+     "DER_percent": 12.836725603733749,
+     "confusion_percent": 1.1724474052843021,
+     "false_alarm_percent": 4.494354823091989,
+     "miss_percent": 7.169923375357458,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      3,
+      3
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 3,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      3,
+      3
+     ],
+     "identical": true,
+     "recordings_compared": 3,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "ali-far-sub3-30.4",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     14.1,
+     13.1
+    ],
+    "features": {
+     "recordings": 3,
+     "same_ids_same_order": true,
+     "valid_equal": 3,
+     "full_padded_equal": 3,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "3/3",
+      "default_equals_check_official_3000": "3/3"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 1,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 3.36
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       36000.0
+      ],
+      "peak_allocated_gib": 2.299,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 0,
+       "featurizer_forward_lean": 1,
+       "lean_stft": 1,
+       "lean_power_sum": 1,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        3
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        3,
+        183219,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 3,
+     "DER_percent": 12.887077095880834,
+     "confusion_percent": 1.200689428123225,
+     "false_alarm_percent": 4.4804758861539975,
+     "miss_percent": 7.205911781603612,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "score_patch": {
+     "recordings": 3,
+     "DER_percent": 12.887077095880834,
+     "confusion_percent": 1.200689428123225,
+     "false_alarm_percent": 4.4804758861539975,
+     "miss_percent": 7.205911781603612,
+     "SCA_percent": 100.0,
+     "speaker_count_MAE": 0.0
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      3,
+      3
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 3,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      3,
+      3
+     ],
+     "identical": true,
+     "recordings_compared": 3,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-3000-30.4",
+    "stack": "cu13",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     23.2,
+     28.5
+    ],
+    "features": {
+     "recordings": 16,
+     "same_ids_same_order": true,
+     "valid_equal": 16,
+     "full_padded_equal": 16,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "16/16",
+      "default_equals_check_official_3000": "16/16"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 15,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       3000.0
+      ],
+      "peak_allocated_gib": 5.609
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       3000.0
+      ],
+      "peak_allocated_gib": 2.926,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 1,
+       "featurizer_forward_lean": 15,
+       "lean_stft": 15,
+       "lean_power_sum": 15,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        10,
+        11
+       ],
+       [
+        11,
+        12
+       ],
+       [
+        12,
+        13
+       ],
+       [
+        13,
+        14
+       ],
+       [
+        14,
+        16
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        1,
+        297226,
+        512
+       ],
+       [
+        1,
+        261821,
+        512
+       ],
+       [
+        1,
+        257001,
+        512
+       ],
+       [
+        1,
+        234550,
+        512
+       ],
+       [
+        1,
+        233437,
+        512
+       ],
+       [
+        1,
+        222230,
+        512
+       ],
+       [
+        1,
+        221031,
+        512
+       ],
+       [
+        1,
+        220990,
+        512
+       ],
+       [
+        1,
+        214271,
+        512
+       ],
+       [
+        1,
+        205244,
+        512
+       ],
+       [
+        1,
+        194467,
+        512
+       ],
+       [
+        1,
+        182085,
+        512
+       ],
+       [
+        1,
+        178685,
+        512
+       ],
+       [
+        1,
+        150565,
+        512
+       ],
+       [
+        2,
+        104936,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 16,
+     "DER_percent": 11.110406061193217,
+     "confusion_percent": 1.177675266781479,
+     "false_alarm_percent": 4.095792141050918,
+     "miss_percent": 5.8369386533608205,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "score_patch": {
+     "recordings": 16,
+     "DER_percent": 11.110406061193217,
+     "confusion_percent": 1.177675266781479,
+     "false_alarm_percent": 4.095792141050918,
+     "miss_percent": 5.8369386533608205,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      16,
+      16
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 16,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      16,
+      16
+     ],
+     "identical": true,
+     "recordings_compared": 16,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      16,
+      16
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 16,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      16,
+      16
+     ],
+     "identical": true,
+     "recordings_compared": 16,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   },
+   {
+    "case": "sdm-3000-30.4",
+    "stack": "cu12",
+    "default_exit": 0,
+    "patch_exit": 0,
+    "wall_s": [
+     20.2,
+     19.2
+    ],
+    "features": {
+     "recordings": 16,
+     "same_ids_same_order": true,
+     "valid_equal": 16,
+     "full_padded_equal": 16,
+     "lengths_equal": true,
+     "batch_shapes_equal": true,
+     "dtypes": [
+      "torch.bfloat16"
+     ],
+     "against_0207_check": {
+      "default_equals_check_lean_card": "16/16",
+      "default_equals_check_official_3000": "16/16"
+     }
+    },
+    "spy": {
+     "default": {
+      "process_signal_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.process_signal",
+      "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel.test_batch",
+      "torch_stft_calls": 15,
+      "featurizer_forward_bound": [
+       "FilterbankFeatures.forward"
+      ],
+      "any_lean": false,
+      "audio_devices": [
+       "cuda:0"
+      ],
+      "max_batch_dur": [
+       3000.0
+      ],
+      "peak_allocated_gib": 5.585
+     },
+     "patch": {
+      "process_signal_impl": "nemotron_lean_frontend.lean_process_signal",
+      "test_batch_impl": "nemotron_lean_frontend.lean_test_batch",
+      "torch_stft_calls": 0,
+      "featurizer_forward_bound": [
+       "lean_featurizer_forward"
+      ],
+      "all_lean": true,
+      "audio_devices": [
+       "cpu"
+      ],
+      "max_batch_dur": [
+       3000.0
+      ],
+      "peak_allocated_gib": 2.903,
+      "lean_counters": {
+       "test_batch": 1,
+       "process_signal": 1,
+       "oom_safe_feature_extraction": 1,
+       "featurizer_forward_lean": 15,
+       "lean_stft": 15,
+       "lean_power_sum": 15,
+       "featurizer_forward_official": 0
+      },
+      "sub_batches": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        10,
+        11
+       ],
+       [
+        11,
+        12
+       ],
+       [
+        12,
+        13
+       ],
+       [
+        13,
+        14
+       ],
+       [
+        14,
+        16
+       ]
+      ],
+      "fft_input_shapes": [
+       [
+        1,
+        297226,
+        512
+       ],
+       [
+        1,
+        261821,
+        512
+       ],
+       [
+        1,
+        257001,
+        512
+       ],
+       [
+        1,
+        234550,
+        512
+       ],
+       [
+        1,
+        233437,
+        512
+       ],
+       [
+        1,
+        222230,
+        512
+       ],
+       [
+        1,
+        221031,
+        512
+       ],
+       [
+        1,
+        220990,
+        512
+       ],
+       [
+        1,
+        214271,
+        512
+       ],
+       [
+        1,
+        205244,
+        512
+       ],
+       [
+        1,
+        194467,
+        512
+       ],
+       [
+        1,
+        182085,
+        512
+       ],
+       [
+        1,
+        178685,
+        512
+       ],
+       [
+        1,
+        150565,
+        512
+       ],
+       [
+        2,
+        104936,
+        512
+       ]
+      ],
+      "patched_code_ran": true,
+      "patch_sha256": "9483387f36d7bc1b901faa83d47cd003483841dec1c68e51082c9d36732c4fa0"
+     }
+    },
+    "spy_ok": true,
+    "score_default": {
+     "recordings": 16,
+     "DER_percent": 11.128408165518215,
+     "confusion_percent": 1.1755775285337664,
+     "false_alarm_percent": 4.121094541628436,
+     "miss_percent": 5.831736095356014,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "score_patch": {
+     "recordings": 16,
+     "DER_percent": 11.128408165518215,
+     "confusion_percent": 1.1755775285337664,
+     "false_alarm_percent": 4.121094541628436,
+     "miss_percent": 5.831736095356014,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "posteriors_rttm": {
+     "recordings": [
+      16,
+      16
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 16,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      16,
+      16
+     ],
+     "identical": true,
+     "recordings_compared": 16,
+     "per_recording_differences": {}
+    },
+    "default_vs_stored": {
+     "recordings": [
+      16,
+      16
+     ],
+     "same_ids_same_order": true,
+     "same_id_set": true,
+     "duplicates": [],
+     "missing_in_b": [],
+     "missing_in_a": [],
+     "counts_consistent": true,
+     "settings_equal": true,
+     "settings_differing": [],
+     "model_equal": true,
+     "manifest_equal": true,
+     "bitwise_recordings": 16,
+     "differing_recordings": [],
+     "bitwise_agrees_with_hashes": true,
+     "rttm_same_names": true,
+     "rttm_differing": [],
+     "rttm_files": [
+      16,
+      16
+     ],
+     "identical": true,
+     "recordings_compared": 16,
+     "per_recording_differences": {}
+    },
+    "der_equal_bitwise": true,
+    "equivalent": true
+   }
+  ],
+  "all_equivalent": true
+ },
+ "joint_counts": {
+  "definition": "tolerances of tools/results.py: DER_* and SCA 0.10 absolute, speaker_count_MAE 0.01 absolute; values as registered (A = cu13, B = cu12 paper-faithful records); no environment chosen after the fact",
+  "DER": {
+   "A": 20,
+   "B": 21,
+   "both": 19
+  },
+  "SCA": {
+   "A": 16,
+   "B": 17,
+   "both": 15
+  },
+  "DER_and_SCA": {
+   "A": 14,
+   "B": 15,
+   "both": 12
+  },
+  "DER_SCA_MAE": {
+   "A": 14,
+   "B": 15,
+   "both": 12
+  },
+  "all_published_metrics_incl_subgroup_DERs": {
+   "A": 14,
+   "B": 14,
+   "both": 12
+  },
+  "conditions": 24,
+  "passing_all_metrics_both_stacks": [
+   "AMI Test SDM 30.4 s",
+   "AMI Test MHM 30.4 s",
+   "AMI Test MHM 1.04 s",
+   "AMI Test MHM 0.64 s",
+   "AMI Test MHM 0.32 s",
+   "AliMeeting Test Far 30.4 s",
+   "AliMeeting Test Far 1.04 s",
+   "AliMeeting Test Far 0.32 s",
+   "AliMeeting Test Near 1.04 s",
+   "AliMeeting Test Near 0.64 s",
+   "AliMeeting Test Near 0.32 s",
+   "NOTSOFAR1 MHM 30.4 s"
+  ]
+ },
+ "per_condition": [
+  {
+   "condition": "AMI Test SDM 30.4 s",
+   "channel": "sdm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 11.14,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "DER_percent": 11.110406061193217,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "B": {
+    "DER_percent": 11.128408165518215,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AMI Test SDM 1.04 s",
+   "channel": "sdm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 12.8,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "DER_percent": 12.815482810532888,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "B": {
+    "DER_percent": 12.697407727012052,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": false,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "AMI Test SDM 0.64 s",
+   "channel": "sdm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 13.06,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "DER_percent": 13.175955309462658,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "B": {
+    "DER_percent": 13.080132130661074,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "pass_A": {
+    "DER_percent": false,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AMI Test SDM 0.32 s",
+   "channel": "sdm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 12.95,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "DER_percent": 13.39177998081325,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "B": {
+    "DER_percent": 13.088690234109915,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "pass_A": {
+    "DER_percent": false,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": false,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "AMI Test MHM 30.4 s",
+   "channel": "ihm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 9.25,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "A": {
+    "DER_percent": 9.200022583071599,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "B": {
+    "DER_percent": 9.240677753215062,
+    "SCA_percent": 87.5,
+    "speaker_count_MAE": 0.125
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AMI Test MHM 1.04 s",
+   "channel": "ihm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 9.48,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "DER_percent": 9.510287263183981,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "B": {
+    "DER_percent": 9.486965595533551,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AMI Test MHM 0.64 s",
+   "channel": "ihm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 9.62,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "DER_percent": 9.68980685506016,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "B": {
+    "DER_percent": 9.607556293447079,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AMI Test MHM 0.32 s",
+   "channel": "ihm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 10.05,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "A": {
+    "DER_percent": 10.014872708227156,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "B": {
+    "DER_percent": 10.044892930481291,
+    "SCA_percent": 81.25,
+    "speaker_count_MAE": 0.1875
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Far 30.4 s",
+   "channel": "ali-far",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 10.47,
+    "SCA_percent": 100.0,
+    "speaker_count_MAE": 0.0
+   },
+   "A": {
+    "DER_percent": 10.473178981375131,
+    "SCA_percent": 100.0,
+    "speaker_count_MAE": 0.0
+   },
+   "B": {
+    "DER_percent": 10.484806345725366,
+    "SCA_percent": 100.0,
+    "speaker_count_MAE": 0.0
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Far 1.04 s",
+   "channel": "ali-far",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 10.8,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "A": {
+    "DER_percent": 10.820957098936141,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "B": {
+    "DER_percent": 10.837668176399163,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Far 0.64 s",
+   "channel": "ali-far",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 11.03,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "DER_percent": 11.019717246483735,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "B": {
+    "DER_percent": 11.038644301457468,
+    "SCA_percent": 90.0,
+    "speaker_count_MAE": 0.1
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "AliMeeting Test Far 0.32 s",
+   "channel": "ali-far",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 11.6,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "DER_percent": 11.639174206856087,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "B": {
+    "DER_percent": 11.628068248978938,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Near 30.4 s",
+   "channel": "ali-near",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 6.4,
+    "SCA_percent": 90.0,
+    "speaker_count_MAE": 0.1
+   },
+   "A": {
+    "DER_percent": 6.4100668990575205,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "B": {
+    "DER_percent": 6.419843270428248,
+    "SCA_percent": 95.0,
+    "speaker_count_MAE": 0.05
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "AliMeeting Test Near 1.04 s",
+   "channel": "ali-near",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 6.59,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "DER_percent": 6.580410393820908,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "B": {
+    "DER_percent": 6.595844025424801,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Near 0.64 s",
+   "channel": "ali-near",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 6.74,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "A": {
+    "DER_percent": 6.737536234491093,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "B": {
+    "DER_percent": 6.717279593010966,
+    "SCA_percent": 85.0,
+    "speaker_count_MAE": 0.15
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "AliMeeting Test Near 0.32 s",
+   "channel": "ali-near",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 7.19,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2
+   },
+   "A": {
+    "DER_percent": 7.208522701646778,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2
+   },
+   "B": {
+    "DER_percent": 7.212746094078925,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 30.4 s",
+   "channel": "nsf-sc",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 11.0,
+    "SCA_percent": 78.12,
+    "speaker_count_MAE": 0.2188,
+    "DER_3_4_spk_percent": 7.94,
+    "DER_5_7_spk_percent": 13.21
+   },
+   "A": {
+    "DER_percent": 10.994349605722029,
+    "SCA_percent": 80.625,
+    "speaker_count_MAE": 0.19375,
+    "DER_3_4_spk_percent": 7.867729769119249,
+    "DER_5_7_spk_percent": 13.2628864661932
+   },
+   "B": {
+    "DER_percent": 10.95626515009874,
+    "SCA_percent": 79.375,
+    "speaker_count_MAE": 0.20625,
+    "DER_3_4_spk_percent": 7.907184440559334,
+    "DER_5_7_spk_percent": 13.168543054552053
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "NOTSOFAR1 SC 1.04 s",
+   "channel": "nsf-sc",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 12.77,
+    "SCA_percent": 60.62,
+    "speaker_count_MAE": 0.4062,
+    "DER_3_4_spk_percent": 8.96,
+    "DER_5_7_spk_percent": 15.44
+   },
+   "A": {
+    "DER_percent": 12.89479303586101,
+    "SCA_percent": 61.875,
+    "speaker_count_MAE": 0.39375,
+    "DER_3_4_spk_percent": 8.934571504095967,
+    "DER_5_7_spk_percent": 15.768154362130247
+   },
+   "B": {
+    "DER_percent": 12.74807134074625,
+    "SCA_percent": 60.625,
+    "speaker_count_MAE": 0.4125,
+    "DER_3_4_spk_percent": 8.96445081683403,
+    "DER_5_7_spk_percent": 15.493298798221957
+   },
+   "pass_A": {
+    "DER_percent": false,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 0.64 s",
+   "channel": "nsf-sc",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 13.35,
+    "SCA_percent": 55.0,
+    "speaker_count_MAE": 0.4625,
+    "DER_3_4_spk_percent": 9.47,
+    "DER_5_7_spk_percent": 16.16
+   },
+   "A": {
+    "DER_percent": 13.3204402409075,
+    "SCA_percent": 56.25,
+    "speaker_count_MAE": 0.45625,
+    "DER_3_4_spk_percent": 9.426164828407495,
+    "DER_5_7_spk_percent": 16.145953984107482
+   },
+   "B": {
+    "DER_percent": 13.293623306146914,
+    "SCA_percent": 55.0,
+    "speaker_count_MAE": 0.4625,
+    "DER_3_4_spk_percent": 9.492318675206509,
+    "DER_5_7_spk_percent": 16.051681568368465
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "NOTSOFAR1 SC 0.32 s",
+   "channel": "nsf-sc",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 14.53,
+    "SCA_percent": 55.0,
+    "speaker_count_MAE": 0.4625,
+    "DER_3_4_spk_percent": 10.28,
+    "DER_5_7_spk_percent": 17.61
+   },
+   "A": {
+    "DER_percent": 14.406268950021673,
+    "SCA_percent": 53.125,
+    "speaker_count_MAE": 0.475,
+    "DER_3_4_spk_percent": 10.27693894373871,
+    "DER_5_7_spk_percent": 17.402327894776786
+   },
+   "B": {
+    "DER_percent": 14.377219964636343,
+    "SCA_percent": 55.625,
+    "speaker_count_MAE": 0.45625,
+    "DER_3_4_spk_percent": 10.225078241863516,
+    "DER_5_7_spk_percent": 17.38983008043634
+   },
+   "pass_A": {
+    "DER_percent": false,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": false,
+    "SCA_percent": false,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 30.4 s",
+   "channel": "nsf-mhm",
+   "latency": "30.4",
+   "paper": {
+    "DER_percent": 6.77,
+    "SCA_percent": 93.75,
+    "speaker_count_MAE": 0.0625,
+    "DER_3_4_spk_percent": 5.25,
+    "DER_5_7_spk_percent": 7.86
+   },
+   "A": {
+    "DER_percent": 6.757332690393049,
+    "SCA_percent": 93.75,
+    "speaker_count_MAE": 0.0625,
+    "DER_3_4_spk_percent": 5.1956455462211,
+    "DER_5_7_spk_percent": 7.890423707600756
+   },
+   "B": {
+    "DER_percent": 6.748898213377936,
+    "SCA_percent": 93.75,
+    "speaker_count_MAE": 0.0625,
+    "DER_3_4_spk_percent": 5.216403805597006,
+    "DER_5_7_spk_percent": 7.860808274146434
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_A": true,
+   "all_metrics_A": true,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": true,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_B": true,
+   "all_metrics_B": true
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 1.04 s",
+   "channel": "nsf-mhm",
+   "latency": "1.04",
+   "paper": {
+    "DER_percent": 7.7,
+    "SCA_percent": 79.37,
+    "speaker_count_MAE": 0.2062,
+    "DER_3_4_spk_percent": 5.85,
+    "DER_5_7_spk_percent": 9.02
+   },
+   "A": {
+    "DER_percent": 7.789571612618534,
+    "SCA_percent": 77.5,
+    "speaker_count_MAE": 0.225,
+    "DER_3_4_spk_percent": 5.879130456783751,
+    "DER_5_7_spk_percent": 9.175703092703221
+   },
+   "B": {
+    "DER_percent": 7.757097406689279,
+    "SCA_percent": 78.75,
+    "speaker_count_MAE": 0.2125,
+    "DER_3_4_spk_percent": 5.860329205025764,
+    "DER_5_7_spk_percent": 9.133308396867923
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 0.64 s",
+   "channel": "nsf-mhm",
+   "latency": "0.64",
+   "paper": {
+    "DER_percent": 7.99,
+    "SCA_percent": 79.37,
+    "speaker_count_MAE": 0.2062,
+    "DER_3_4_spk_percent": 6.07,
+    "DER_5_7_spk_percent": 9.39
+   },
+   "A": {
+    "DER_percent": 8.026794952221204,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2,
+    "DER_3_4_spk_percent": 6.04687396689218,
+    "DER_5_7_spk_percent": 9.463337918992476
+   },
+   "B": {
+    "DER_percent": 7.98656220297491,
+    "SCA_percent": 80.0,
+    "speaker_count_MAE": 0.2,
+    "DER_3_4_spk_percent": 6.080632348301509,
+    "DER_5_7_spk_percent": 9.369420482764042
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": true,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 0.32 s",
+   "channel": "nsf-mhm",
+   "latency": "0.32",
+   "paper": {
+    "DER_percent": 8.65,
+    "SCA_percent": 74.38,
+    "speaker_count_MAE": 0.2687,
+    "DER_3_4_spk_percent": 6.57,
+    "DER_5_7_spk_percent": 10.16
+   },
+   "A": {
+    "DER_percent": 8.574624520300153,
+    "SCA_percent": 76.25,
+    "speaker_count_MAE": 0.25,
+    "DER_3_4_spk_percent": 6.571981046660791,
+    "DER_5_7_spk_percent": 10.02765391810158
+   },
+   "B": {
+    "DER_percent": 8.68462538255645,
+    "SCA_percent": 77.5,
+    "speaker_count_MAE": 0.2375,
+    "DER_3_4_spk_percent": 6.609933015822827,
+    "DER_5_7_spk_percent": 10.189930265796512
+   },
+   "pass_A": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": false
+   },
+   "DER_and_SCA_A": false,
+   "all_metrics_A": false,
+   "pass_B": {
+    "DER_percent": true,
+    "SCA_percent": false,
+    "speaker_count_MAE": false,
+    "DER_3_4_spk_percent": true,
+    "DER_5_7_spk_percent": true
+   },
+   "DER_and_SCA_B": false,
+   "all_metrics_B": false
+  }
+ ],
+ "mismatch_analysis": [
+  {
+   "condition": "AMI Test SDM 1.04 s",
+   "failing": [
+    "B:DER_percent"
+   ],
+   "recordings": 16,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-1.04",
+    "B": "speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-1.04",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-sdm-1.04"
+   },
+   "DER": {
+    "A": 12.8155,
+    "B": 12.6974,
+    "torch280": 12.863,
+    "paper": 12.8
+   },
+   "count_correct": {
+    "A": 14,
+    "B": 14,
+    "torch280": 13,
+    "paper_implied": 14
+   },
+   "count_abs_error_sum": {
+    "A": 2,
+    "B": 2,
+    "torch280": 4,
+    "paper_implied": 2
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 0,
+    "A_vs_torch280": 1,
+    "B_vs_torch280": 1
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1656,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.1656 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; 1-LSB PCM dither alone moves AMI SDM 30.4 s DER over 11.03-12.02 (sd 0.30 pp, evidence/inputs/nemo-ami-sdm-dither-sensitivity.json)",
+    "dataset_channel_selection": "EXCLUDED: Array1-01 PCM equal to the Edinburgh release sample for sample (evidence/inputs/nemo-ami-sdm-headset-events.json)"
+   },
+   "der_failure": true,
+   "count_failure": false
+  },
+  {
+   "condition": "AMI Test SDM 0.64 s",
+   "failing": [
+    "A:DER_percent"
+   ],
+   "recordings": 16,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.64",
+    "B": "speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.64",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-sdm-0.64"
+   },
+   "DER": {
+    "A": 13.176,
+    "B": 13.0801,
+    "torch280": 12.698,
+    "paper": 13.06
+   },
+   "count_correct": {
+    "A": 14,
+    "B": 14,
+    "torch280": 14,
+    "paper_implied": 14
+   },
+   "count_abs_error_sum": {
+    "A": 2,
+    "B": 2,
+    "torch280": 2,
+    "paper_implied": 2
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 0,
+    "A_vs_torch280": 0,
+    "B_vs_torch280": 0
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.478,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.478 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; 1-LSB PCM dither alone moves AMI SDM 30.4 s DER over 11.03-12.02 (sd 0.30 pp, evidence/inputs/nemo-ami-sdm-dither-sensitivity.json)",
+    "dataset_channel_selection": "EXCLUDED: Array1-01 PCM equal to the Edinburgh release sample for sample (evidence/inputs/nemo-ami-sdm-headset-events.json)"
+   },
+   "der_failure": true,
+   "count_failure": false
+  },
+  {
+   "condition": "AMI Test SDM 0.32 s",
+   "failing": [
+    "A:DER_percent",
+    "B:DER_percent"
+   ],
+   "recordings": 16,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-official-cu13-sdm-0.32",
+    "B": "speech-official-XyMSS1/outputs/nemo-official-cu12-sdm-0.32",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-sdm-0.32"
+   },
+   "DER": {
+    "A": 13.3918,
+    "B": 13.0887,
+    "torch280": 12.8946,
+    "paper": 12.95
+   },
+   "count_correct": {
+    "A": 14,
+    "B": 14,
+    "torch280": 13,
+    "paper_implied": 14
+   },
+   "count_abs_error_sum": {
+    "A": 2,
+    "B": 2,
+    "torch280": 3,
+    "paper_implied": 2
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 0,
+    "A_vs_torch280": 1,
+    "B_vs_torch280": 1
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.4972,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.4972 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; 1-LSB PCM dither alone moves AMI SDM 30.4 s DER over 11.03-12.02 (sd 0.30 pp, evidence/inputs/nemo-ami-sdm-dither-sensitivity.json)",
+    "dataset_channel_selection": "EXCLUDED: Array1-01 PCM equal to the Edinburgh release sample for sample (evidence/inputs/nemo-ami-sdm-headset-events.json)"
+   },
+   "der_failure": true,
+   "count_failure": false
+  },
+  {
+   "condition": "AliMeeting Test Far 0.64 s",
+   "failing": [
+    "B:SCA_percent",
+    "B:speaker_count_MAE"
+   ],
+   "recordings": 20,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-official-cu13-ali-far-0.64",
+    "B": "speech-official-XyMSS1/outputs/nemo-official-cu12-ali-far-0.64",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-ali-far-0.64"
+   },
+   "DER": {
+    "A": 11.0197,
+    "B": 11.0386,
+    "torch280": 11.0066,
+    "paper": 11.03
+   },
+   "count_correct": {
+    "A": 17,
+    "B": 18,
+    "torch280": 17,
+    "paper_implied": 17
+   },
+   "count_abs_error_sum": {
+    "A": 3,
+    "B": 2,
+    "torch280": 3,
+    "paper_implied": 3
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 1,
+    "A_vs_torch280": 0,
+    "B_vs_torch280": 1
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.032,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): count: recordings whose hypothesis count differs between environments {'A_vs_B': 1, 'A_vs_torch280': 0, 'B_vs_torch280': 1}; paper count inside the local range: True",
+    "dataset_channel_selection": "not separable: array channel 0 (card unspecified) in every environment; A and torch 2.8.0 match the card on the same input, so the B-only count flip is a stack effect"
+   },
+   "der_failure": false,
+   "count_failure": true
+  },
+  {
+   "condition": "AliMeeting Test Near 30.4 s",
+   "failing": [
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "B:SCA_percent",
+    "B:speaker_count_MAE"
+   ],
+   "recordings": 20,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-official-cu13-ali-near-30.4",
+    "B": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/trackb-cu12-ali-near-30.4",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-ali-near-30.4"
+   },
+   "DER": {
+    "A": 6.4101,
+    "B": 6.4198,
+    "torch280": 6.4079,
+    "paper": 6.4
+   },
+   "count_correct": {
+    "A": 19,
+    "B": 19,
+    "torch280": 19,
+    "paper_implied": 18
+   },
+   "count_abs_error_sum": {
+    "A": 1,
+    "B": 1,
+    "torch280": 1,
+    "paper_implied": 2
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 0,
+    "A_vs_torch280": 0,
+    "B_vs_torch280": 0
+   },
+   "paper_DER_inside_local_environment_range": false,
+   "local_DER_range_pp": 0.0119,
+   "paper_count_inside_local_environment_range": false,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "NOT the cause (measured): count: recordings whose hypothesis count differs between environments {'A_vs_B': 0, 'A_vs_torch280': 0, 'B_vs_torch280': 0}; paper count inside the local range: False -> the stacks agree on every recording, so the stack is NOT the count cause",
+    "dataset_channel_selection": "MAIN: A, B and torch 2.8.0 agree on every recording (19/20 correct vs the card 18/20), so no stack effect; the input is the local equal-weight mean of the near-field channels (8 meetings with unequal channel lengths zero-padded); NVIDIA mix unpublished (evidence/inputs/nemo-ali-headset-pcm.json, nemotron-speaker-count-first-divergence.json alimeeting_near)"
+   },
+   "der_failure": false,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 30.4 s",
+   "failing": [
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "B:SCA_percent",
+    "B:speaker_count_MAE"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-30.4",
+    "B": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-30.4",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-sc-30.4"
+   },
+   "DER": {
+    "A": 10.9943,
+    "B": 10.9563,
+    "torch280": 10.9697,
+    "paper": 11.0
+   },
+   "count_correct": {
+    "A": 129,
+    "B": 127,
+    "torch280": 126,
+    "paper_implied": 125
+   },
+   "count_abs_error_sum": {
+    "A": 31,
+    "B": 33,
+    "torch280": 34,
+    "paper_implied": 35
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 8,
+    "A_vs_torch280": 5,
+    "B_vs_torch280": 5
+   },
+   "paper_DER_inside_local_environment_range": false,
+   "local_DER_range_pp": 0.038,
+   "paper_count_inside_local_environment_range": false,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): count: recordings whose hypothesis count differs between environments {'A_vs_B': 8, 'A_vs_torch280': 5, 'B_vs_torch280': 5}; paper count inside the local range: False; all local environments lie on the same side of the card, so a residual common offset remains that no local factor explains (author environment / GPU not separable)",
+    "dataset_channel_selection": "EXCLUDED: the 160 official sc_*/ch0.wav recordings, as the card and the CHiME-8 layout define them"
+   },
+   "der_failure": false,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 1.04 s",
+   "failing": [
+    "A:DER_percent",
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "A:DER_5_7_spk_percent"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-1.04",
+    "B": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-1.04",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-sc-1.04"
+   },
+   "DER": {
+    "A": 12.8948,
+    "B": 12.7481,
+    "torch280": 12.8969,
+    "paper": 12.77
+   },
+   "count_correct": {
+    "A": 99,
+    "B": 97,
+    "torch280": 94,
+    "paper_implied": 97
+   },
+   "count_abs_error_sum": {
+    "A": 63,
+    "B": 66,
+    "torch280": 68,
+    "paper_implied": 65
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 11,
+    "A_vs_torch280": 13,
+    "B_vs_torch280": 12
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1488,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.1488 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; count: recordings whose hypothesis count differs between environments {'A_vs_B': 11, 'A_vs_torch280': 13, 'B_vs_torch280': 12}; paper count inside the local range: True",
+    "dataset_channel_selection": "EXCLUDED: the 160 official sc_*/ch0.wav recordings, as the card and the CHiME-8 layout define them"
+   },
+   "der_failure": true,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 0.64 s",
+   "failing": [
+    "A:SCA_percent",
+    "B:DER_5_7_spk_percent"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.64",
+    "B": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.64",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-sc-0.64"
+   },
+   "DER": {
+    "A": 13.3204,
+    "B": 13.2936,
+    "torch280": 13.3115,
+    "paper": 13.35
+   },
+   "count_correct": {
+    "A": 90,
+    "B": 88,
+    "torch280": 87,
+    "paper_implied": 88
+   },
+   "count_abs_error_sum": {
+    "A": 73,
+    "B": 74,
+    "torch280": 75,
+    "paper_implied": 74
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 17,
+    "A_vs_torch280": 24,
+    "B_vs_torch280": 7
+   },
+   "paper_DER_inside_local_environment_range": false,
+   "local_DER_range_pp": 0.0268,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.0268 pp (paper inside the local range: False); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; count: recordings whose hypothesis count differs between environments {'A_vs_B': 17, 'A_vs_torch280': 24, 'B_vs_torch280': 7}; paper count inside the local range: True",
+    "dataset_channel_selection": "EXCLUDED: the 160 official sc_*/ch0.wav recordings, as the card and the CHiME-8 layout define them"
+   },
+   "der_failure": true,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 SC 0.32 s",
+   "failing": [
+    "A:DER_percent",
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "A:DER_5_7_spk_percent",
+    "B:DER_percent",
+    "B:SCA_percent",
+    "B:DER_5_7_spk_percent"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu13-nsf-sc-0.32",
+    "B": "speech-official-XyMSS1/outputs/nemo-card-card-default-cu12-nsf-sc-0.32",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-sc-0.32"
+   },
+   "DER": {
+    "A": 14.4063,
+    "B": 14.3772,
+    "torch280": 14.5571,
+    "paper": 14.53
+   },
+   "count_correct": {
+    "A": 85,
+    "B": 89,
+    "torch280": 91,
+    "paper_implied": 88
+   },
+   "count_abs_error_sum": {
+    "A": 76,
+    "B": 73,
+    "torch280": 72,
+    "paper_implied": 74
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 21,
+    "A_vs_torch280": 20,
+    "B_vs_torch280": 19
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1799,
+   "paper_count_inside_local_environment_range": true,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.1799 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; count: recordings whose hypothesis count differs between environments {'A_vs_B': 21, 'A_vs_torch280': 20, 'B_vs_torch280': 19}; paper count inside the local range: True",
+    "dataset_channel_selection": "EXCLUDED: the 160 official sc_*/ch0.wav recordings, as the card and the CHiME-8 layout define them"
+   },
+   "der_failure": true,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 1.04 s",
+   "failing": [
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "A:DER_5_7_spk_percent",
+    "B:SCA_percent",
+    "B:DER_5_7_spk_percent"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-1.04",
+    "B": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-1.04",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-mhm-1.04"
+   },
+   "DER": {
+    "A": 7.7896,
+    "B": 7.7571,
+    "torch280": 7.6233,
+    "paper": 7.7
+   },
+   "count_correct": {
+    "A": 124,
+    "B": 126,
+    "torch280": 126,
+    "paper_implied": 127
+   },
+   "count_abs_error_sum": {
+    "A": 36,
+    "B": 34,
+    "torch280": 34,
+    "paper_implied": 33
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 2,
+    "A_vs_torch280": 6,
+    "B_vs_torch280": 4
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1663,
+   "paper_count_inside_local_environment_range": false,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.1663 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; count: recordings whose hypothesis count differs between environments {'A_vs_B': 2, 'A_vs_torch280': 6, 'B_vs_torch280': 4}; paper count inside the local range: False",
+    "dataset_channel_selection": "MAIN (necessary): the local headset mix maps the two device sessions of each meeting to the same waveform (80 unique WAVs for 160 rows; pairs give identical posteriors, RTTMs and counts, evidence/inputs/nemo-nsf-headset-native-batches-full.json), so correct counts and error sums are even; the card's implied 127 correct / 33 error sum is odd: unreachable with this input definition; NVIDIA mix unpublished"
+   },
+   "der_failure": true,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 0.64 s",
+   "failing": [
+    "A:SCA_percent",
+    "B:SCA_percent"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.64",
+    "B": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.64",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-mhm-0.64"
+   },
+   "DER": {
+    "A": 8.0268,
+    "B": 7.9866,
+    "torch280": 8.0973,
+    "paper": 7.99
+   },
+   "count_correct": {
+    "A": 128,
+    "B": 128,
+    "torch280": 128,
+    "paper_implied": 127
+   },
+   "count_abs_error_sum": {
+    "A": 32,
+    "B": 32,
+    "torch280": 32,
+    "paper_implied": 33
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 4,
+    "A_vs_torch280": 4,
+    "B_vs_torch280": 4
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1107,
+   "paper_count_inside_local_environment_range": false,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): count: recordings whose hypothesis count differs between environments {'A_vs_B': 4, 'A_vs_torch280': 4, 'B_vs_torch280': 4}; paper count inside the local range: False",
+    "dataset_channel_selection": "MAIN (necessary): the local headset mix maps the two device sessions of each meeting to the same waveform (80 unique WAVs for 160 rows; pairs give identical posteriors, RTTMs and counts, evidence/inputs/nemo-nsf-headset-native-batches-full.json), so correct counts and error sums are even; the card's implied 127 correct / 33 error sum is odd: unreachable with this input definition; NVIDIA mix unpublished"
+   },
+   "der_failure": false,
+   "count_failure": true
+  },
+  {
+   "condition": "NOTSOFAR1 MHM 0.32 s",
+   "failing": [
+    "A:SCA_percent",
+    "A:speaker_count_MAE",
+    "A:DER_5_7_spk_percent",
+    "B:SCA_percent",
+    "B:speaker_count_MAE"
+   ],
+   "recordings": 160,
+   "environments": {
+    "A": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu13-nsf-mhm-0.32",
+    "B": "speech-official-XyMSS1/outputs/nemotron-paperfaithful-20261202/card-default-cu12-nsf-mhm-0.32",
+    "torch280": "speech-official-XyMSS1/outputs/nemo-nsf-mhm-0.32"
+   },
+   "DER": {
+    "A": 8.5746,
+    "B": 8.6846,
+    "torch280": 8.6998,
+    "paper": 8.65
+   },
+   "count_correct": {
+    "A": 122,
+    "B": 124,
+    "torch280": 124,
+    "paper_implied": 119
+   },
+   "count_abs_error_sum": {
+    "A": 40,
+    "B": 38,
+    "torch280": 38,
+    "paper_implied": 43
+   },
+   "scores_recomputed_match": {
+    "A": true,
+    "B": true,
+    "torch280": true
+   },
+   "hypothesis_count_differs": {
+    "A_vs_B": 6,
+    "A_vs_torch280": 10,
+    "B_vs_torch280": 8
+   },
+   "paper_DER_inside_local_environment_range": true,
+   "local_DER_range_pp": 0.1252,
+   "paper_count_inside_local_environment_range": false,
+   "causes": {
+    "feature_extraction": "EXCLUDED: features bitwise equal across cu13/cu12 (first differing operation is a bf16 GELU in the encoder, evidence/inputs/nemotron-first-divergence-ops-nemo-official-cu13-sdm-30.4-EN2002b.json) and across the 3000, card and patched compositions (check-<stack>-<channel>, 10/10); the CPU featurizer is never used",
+    "precision": "EXCLUDED as a deviation: bf16 and compile_encoder=false as in the card command in every stack (the model is precision-sensitive, NeMo PR #16276, but no run here differs from the card in precision)",
+    "official_postprocessing": "EXCLUDED: bypass branch (onset=offset=0.5, no min duration) re-applied to the stored posteriors reproduces all 3,136 RTTMs byte for byte (evidence/inputs/nemo-timestamp-mode-full.json)",
+    "scoring": "EXCLUDED: NeMo score_labels and _count_speakers_in_manifest_region (recipes/nemo_score.py), regression-tested (evidence/inputs/nemo-count-export-regression.json); counts recomputed here from the RTTMs agree with every score.json",
+    "speaker_count_threshold": "EXCLUDED as an implementation cause: the official rule counts any speaker with positive overlap (no minimum duration); alternative thresholds would be tuning (evidence/inputs/nemotron-speaker-count-first-divergence.json single_rule_test is exploratory only)",
+    "gpu_architecture": "NOT SEPARABLE here: one GPU (RTX 5080, sm_120); the card names an RTX PRO 5000 only for its speed table, the accuracy hardware is unpublished",
+    "cuda_pytorch_stack": "MAIN (measured): DER: same inputs, command and checkpoint; A, B and torch 2.8.0 span 0.1252 pp (paper inside the local range: True); same-stack repeats are bitwise identical, features are equal across stacks, first divergence is a bf16 GELU in the encoder; count: recordings whose hypothesis count differs between environments {'A_vs_B': 6, 'A_vs_torch280': 10, 'B_vs_torch280': 8}; paper count inside the local range: False",
+    "dataset_channel_selection": "MAIN (necessary): the local headset mix maps the two device sessions of each meeting to the same waveform (80 unique WAVs for 160 rows; pairs give identical posteriors, RTTMs and counts, evidence/inputs/nemo-nsf-headset-native-batches-full.json), so correct counts and error sums are even; the card's implied 119 correct / 43 error sum is odd: unreachable with this input definition; NVIDIA mix unpublished"
+   },
+   "der_failure": true,
+   "count_failure": true
+  }
+ ],
+ "strict_decision_basis": {
+  "existing_criteria": [
+   "tools/results.py nemo_card(): a Nemotron row takes its A/B values only from records of tools/nemo_card_full_runs.py at its current sha256, mode card-default (PyTorch allocator) or card-managed (unified-memory allocator), passed, allocator_active, exit 0, no guard, whole-condition recording count; status FULLY_REPRODUCED only if A and B are inside the tolerance on every metric row",
+   "PROTOCOL.md \"Nemotron: the card's command on a 16 GB GPU\" (2026-11-28): the admitted 16 GB route changes only where bytes live (\"The official code runs unchanged\"); steps 1-6 (compare selftest, allocator smoke, controls, full-batch feature equivalence, representatives); a host-memory feature path was explicitly abandoned there",
+   "tools/results.py AUDIT_PROVISIONAL nemotron (finding N1): resolved only by the card's command on the whole condition in both stacks",
+   "tolerances (tools/results.py registered_tolerance): DER_* and SCA 0.10 absolute, speaker_count_MAE 0.01; approved scope (research_baseline/approved_scope.json): ['AMI Test SDM', 'AliMeeting Test Far'] x 4 latencies, every published metric",
+   "READY (tools/status_levels.py readiness): every in-scope condition PASS on every metric row + a VERIFIED re-audit bound to the sha256 of the verdict code (tools/results.py among them)"
+  ],
+  "patch_route_admissible_as_is": false,
+  "why": [
+   "the patched route replaces four official functions and the torch.stft call (code change, not an allocator change), so its runs are not \"the card's command\" and no existing record type (card-default / card-managed of tools/nemo_card_full_runs.py) can carry them; counting them needs a new registered criterion AND a change of tools/results.py (verdict code)",
+   "any change of tools/results.py voids the verdict_code_sha256 binding of every VERIFIED re-audit, i.e. the 4 READY models would need new independent re-audits",
+   "whole-condition equivalence with the UNMODIFIED default path is directly shown for NOTSOFAR-1 (both stacks) and, at feature level, for cu12 AMI/AliMeeting (2026-11-28 unified-memory features); for cu13 AMI SDM and AliMeeting Far the first card sub-batch ([0,12) / [0,17), ~21 GiB unmodified) has no unmodified-default reference on this GPU: only the last sub-batch is shown directly (this stream), the rest by transitivity through the 3000 route (lean_card == official_3000 at features, 31/31 end to end)"
+  ],
+  "scope_conditions": [
+   "AMI Test SDM 30.4 s",
+   "AMI Test SDM 1.04 s",
+   "AMI Test SDM 0.64 s",
+   "AMI Test SDM 0.32 s",
+   "AliMeeting Test Far 30.4 s",
+   "AliMeeting Test Far 1.04 s",
+   "AliMeeting Test Far 0.64 s",
+   "AliMeeting Test Far 0.32 s"
+  ],
+  "scope_conditions_meeting_every_metric_tolerance_in_both_stacks": [
+   "AMI Test SDM 30.4 s",
+   "AliMeeting Test Far 30.4 s",
+   "AliMeeting Test Far 1.04 s",
+   "AliMeeting Test Far 0.32 s"
+  ],
+  "scope_conditions_failing_regardless_of_route": [
+   {
+    "condition": "AMI Test SDM 1.04 s",
+    "failing": [
+     "B:DER_percent"
+    ]
+   },
+   {
+    "condition": "AMI Test SDM 0.64 s",
+    "failing": [
+     "A:DER_percent"
+    ]
+   },
+   {
+    "condition": "AMI Test SDM 0.32 s",
+    "failing": [
+     "A:DER_percent",
+     "B:DER_percent"
+    ]
+   },
+   {
+    "condition": "AliMeeting Test Far 0.64 s",
+    "failing": [
+     "B:SCA_percent",
+     "B:speaker_count_MAE"
+    ]
+   }
+  ],
+  "ready_possible": false,
+  "ready_reason": "4 of 8 in-scope conditions fail a tolerance in A or B whatever the route",
+  "new_default_vs_patch_all_equivalent": true
+ }
+}

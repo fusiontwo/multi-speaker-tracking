@@ -1,0 +1,1132 @@
+OneLogger: Setting error_handling_strategy to DISABLE_QUIETLY_AND_REPORT_METRIC_ERROR for rank (rank=0) with OneLogger disabled. To override: explicitly set error_handling_strategy parameter.
+No exporters were provided. This means that no telemetry data will be collected.
+Seed set to 42
+[NeMo W 2026-12-12 13:03:46 nemo_logging:365] /home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/hydra/_internal/hydra.py:119: UserWarning: Future Hydra versions will no longer change working directory at job runtime by default.
+    See https://hydra.cc/docs/1.2/upgrades/1.1_to_1.2/changes_to_job_working_dir/ for more information.
+      ret = run_job(
+    
+[NeMo W 2026-12-12 13:03:46 modelPT:176] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-12 13:03:46 modelPT:183] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 13:03:46 modelPT:190] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 13:03:46 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-12 13:03:46 save_restore_connector:288] Model SortformerEncLabelModel was successfully restored from /home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo.
+[NeMo W 2026-12-12 13:03:46 nemo_logging:365] /home/yereum/speech-official-XyMSS1/tools/nemo-ivan-logger/lightning/fabric/connector.py:571: `precision=bf16` is supported for historical reasons but its usage is discouraged. Please set your precision to bf16-mixed instead!
+    
+Using bfloat16 Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+[NeMo I 2026-12-12 13:03:46 speaker_utils:92] Number of files to diarize: 16
+[NeMo I 2026-12-12 13:03:46 dataloader:613] We will be using a Lhotse DataLoader.
+[NeMo W 2026-12-12 13:03:46 dataloader:1283] The following configuration keys are ignored by Lhotse dataloader: num_spks,soft_targets,session_len_sec,subsampling_factor
+[NeMo I 2026-12-12 13:03:46 dataloader:1015] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo I 2026-12-12 13:03:46 vad_utils:90] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s]
+Streaming Steps:   0%|          | 0/4129 [00:00<?, ?it/s][A
+Streaming Steps:   0%|          | 1/4129 [00:00<1:03:47,  1.08it/s][A
+Streaming Steps:   0%|          | 12/4129 [00:01<04:26, 15.45it/s] [A
+Streaming Steps:   0%|          | 19/4129 [00:01<03:34, 19.17it/s][A
+Streaming Steps:   1%|          | 26/4129 [00:01<02:35, 26.36it/s][A
+Streaming Steps:   1%|          | 32/4129 [00:01<02:10, 31.29it/s][A
+Streaming Steps:   1%|          | 38/4129 [00:01<01:59, 34.33it/s][A
+Streaming Steps:   1%|          | 43/4129 [00:01<01:55, 35.34it/s][A
+Streaming Steps:   1%|          | 48/4129 [00:01<01:56, 35.01it/s][A
+Streaming Steps:   1%|▏         | 53/4129 [00:02<02:00, 33.73it/s][A
+Streaming Steps:   1%|▏         | 57/4129 [00:02<02:05, 32.53it/s][A
+Streaming Steps:   1%|▏         | 61/4129 [00:02<01:59, 34.18it/s][A
+Streaming Steps:   2%|▏         | 65/4129 [00:02<01:57, 34.48it/s][A
+Streaming Steps:   2%|▏         | 69/4129 [00:02<01:58, 34.14it/s][A
+Streaming Steps:   2%|▏         | 73/4129 [00:02<02:02, 33.06it/s][A
+Streaming Steps:   2%|▏         | 77/4129 [00:02<02:07, 31.73it/s][A
+Streaming Steps:   2%|▏         | 81/4129 [00:02<02:06, 31.95it/s][A
+Streaming Steps:   2%|▏         | 86/4129 [00:03<01:57, 34.50it/s][A
+Streaming Steps:   2%|▏         | 90/4129 [00:03<01:57, 34.51it/s][A
+Streaming Steps:   2%|▏         | 94/4129 [00:03<01:58, 33.98it/s][A
+Streaming Steps:   2%|▏         | 98/4129 [00:03<02:01, 33.18it/s][A
+Streaming Steps:   2%|▏         | 102/4129 [00:03<02:05, 32.09it/s][A
+Streaming Steps:   3%|▎         | 106/4129 [00:03<02:03, 32.58it/s][A
+Streaming Steps:   3%|▎         | 111/4129 [00:03<01:54, 35.14it/s][A
+Streaming Steps:   3%|▎         | 115/4129 [00:03<01:54, 35.09it/s][A
+Streaming Steps:   3%|▎         | 119/4129 [00:04<01:57, 34.24it/s][A
+Streaming Steps:   3%|▎         | 123/4129 [00:04<02:00, 33.14it/s][A
+Streaming Steps:   3%|▎         | 127/4129 [00:04<02:06, 31.63it/s][A
+Streaming Steps:   3%|▎         | 131/4129 [00:04<02:05, 31.88it/s][A
+Streaming Steps:   3%|▎         | 136/4129 [00:04<01:56, 34.16it/s][A
+Streaming Steps:   3%|▎         | 140/4129 [00:04<01:56, 34.38it/s][A
+Streaming Steps:   3%|▎         | 144/4129 [00:04<01:57, 33.85it/s][A
+Streaming Steps:   4%|▎         | 148/4129 [00:04<02:00, 33.04it/s][A
+Streaming Steps:   4%|▎         | 152/4129 [00:05<02:05, 31.65it/s][A
+Streaming Steps:   4%|▍         | 156/4129 [00:05<01:58, 33.40it/s][A
+Streaming Steps:   4%|▍         | 161/4129 [00:05<01:51, 35.45it/s][A
+Streaming Steps:   4%|▍         | 165/4129 [00:05<01:51, 35.46it/s][A
+Streaming Steps:   4%|▍         | 169/4129 [00:05<01:53, 34.82it/s][A
+Streaming Steps:   4%|▍         | 173/4129 [00:05<01:56, 33.87it/s][A
+Streaming Steps:   4%|▍         | 177/4129 [00:05<02:03, 32.12it/s][A
+Streaming Steps:   4%|▍         | 181/4129 [00:05<01:58, 33.27it/s][A
+Streaming Steps:   4%|▍         | 185/4129 [00:06<01:53, 34.87it/s][A
+Streaming Steps:   5%|▍         | 189/4129 [00:06<01:53, 34.67it/s][A
+Streaming Steps:   5%|▍         | 193/4129 [00:06<01:56, 33.85it/s][A
+Streaming Steps:   5%|▍         | 197/4129 [00:06<02:00, 32.71it/s][A
+Streaming Steps:   5%|▍         | 201/4129 [00:06<02:07, 30.69it/s][A
+Streaming Steps:   5%|▍         | 205/4129 [00:06<02:07, 30.88it/s][A
+Streaming Steps:   5%|▌         | 209/4129 [00:06<01:59, 32.86it/s][A
+Streaming Steps:   5%|▌         | 213/4129 [00:06<01:57, 33.31it/s][A
+Streaming Steps:   5%|▌         | 217/4129 [00:07<01:58, 33.03it/s][A
+Streaming Steps:   5%|▌         | 221/4129 [00:07<02:00, 32.39it/s][A
+Streaming Steps:   5%|▌         | 225/4129 [00:07<02:03, 31.52it/s][A
+Streaming Steps:   6%|▌         | 229/4129 [00:07<02:01, 32.00it/s][A
+Streaming Steps:   6%|▌         | 234/4129 [00:07<01:52, 34.65it/s][A
+Streaming Steps:   6%|▌         | 238/4129 [00:07<01:51, 34.85it/s][A
+Streaming Steps:   6%|▌         | 242/4129 [00:07<01:52, 34.41it/s][A
+Streaming Steps:   6%|▌         | 246/4129 [00:07<01:57, 32.98it/s][A
+Streaming Steps:   6%|▌         | 250/4129 [00:08<02:04, 31.28it/s][A
+Streaming Steps:   6%|▌         | 254/4129 [00:08<02:03, 31.33it/s][A
+Streaming Steps:   6%|▌         | 258/4129 [00:08<01:55, 33.43it/s][A
+Streaming Steps:   6%|▋         | 262/4129 [00:08<01:54, 33.64it/s][A
+Streaming Steps:   6%|▋         | 266/4129 [00:08<01:56, 33.21it/s][A
+Streaming Steps:   7%|▋         | 270/4129 [00:08<02:00, 32.06it/s][A
+Streaming Steps:   7%|▋         | 274/4129 [00:08<02:04, 31.08it/s][A
+Streaming Steps:   7%|▋         | 278/4129 [00:08<02:06, 30.44it/s][A
+Streaming Steps:   7%|▋         | 283/4129 [00:09<01:55, 33.36it/s][A
+Streaming Steps:   7%|▋         | 287/4129 [00:09<01:53, 33.97it/s][A
+Streaming Steps:   7%|▋         | 291/4129 [00:09<01:53, 33.81it/s][A
+Streaming Steps:   7%|▋         | 295/4129 [00:09<01:56, 32.80it/s][A
+Streaming Steps:   7%|▋         | 299/4129 [00:09<02:01, 31.58it/s][A
+Streaming Steps:   7%|▋         | 303/4129 [00:09<02:00, 31.88it/s][A
+Streaming Steps:   7%|▋         | 308/4129 [00:09<01:50, 34.44it/s][A
+Streaming Steps:   8%|▊         | 312/4129 [00:09<01:49, 34.80it/s][A
+Streaming Steps:   8%|▊         | 316/4129 [00:10<01:52, 34.00it/s][A
+Streaming Steps:   8%|▊         | 320/4129 [00:10<01:57, 32.55it/s][A
+Streaming Steps:   8%|▊         | 324/4129 [00:10<02:02, 30.94it/s][A
+Streaming Steps:   8%|▊         | 328/4129 [00:10<02:01, 31.19it/s][A
+Streaming Steps:   8%|▊         | 332/4129 [00:10<01:54, 33.26it/s][A
+Streaming Steps:   8%|▊         | 336/4129 [00:10<01:51, 34.01it/s][A
+Streaming Steps:   8%|▊         | 340/4129 [00:10<01:51, 34.11it/s][A
+Streaming Steps:   8%|▊         | 344/4129 [00:10<01:53, 33.40it/s][A
+Streaming Steps:   8%|▊         | 348/4129 [00:11<01:57, 32.29it/s][A
+Streaming Steps:   9%|▊         | 352/4129 [00:11<01:59, 31.56it/s][A
+Streaming Steps:   9%|▊         | 357/4129 [00:11<01:49, 34.41it/s][A
+Streaming Steps:   9%|▊         | 361/4129 [00:11<01:48, 34.77it/s][A
+Streaming Steps:   9%|▉         | 365/4129 [00:11<01:48, 34.70it/s][A
+Streaming Steps:   9%|▉         | 369/4129 [00:11<01:52, 33.53it/s][A
+Streaming Steps:   9%|▉         | 373/4129 [00:11<01:58, 31.66it/s][A
+Streaming Steps:   9%|▉         | 377/4129 [00:11<01:57, 32.03it/s][A
+Streaming Steps:   9%|▉         | 382/4129 [00:12<01:47, 34.75it/s][A
+Streaming Steps:   9%|▉         | 386/4129 [00:12<01:47, 34.81it/s][A
+Streaming Steps:   9%|▉         | 390/4129 [00:12<01:49, 34.28it/s][A
+Streaming Steps:  10%|▉         | 394/4129 [00:12<01:52, 33.19it/s][A
+Streaming Steps:  10%|▉         | 398/4129 [00:12<01:57, 31.77it/s][A
+Streaming Steps:  10%|▉         | 402/4129 [00:12<01:56, 32.04it/s][A
+Streaming Steps:  10%|▉         | 406/4129 [00:12<01:49, 33.93it/s][A
+Streaming Steps:  10%|▉         | 410/4129 [00:12<01:48, 34.28it/s][A
+Streaming Steps:  10%|█         | 414/4129 [00:12<01:49, 33.78it/s][A
+Streaming Steps:  10%|█         | 418/4129 [00:13<01:53, 32.78it/s][A
+Streaming Steps:  10%|█         | 422/4129 [00:13<01:56, 31.73it/s][A
+Streaming Steps:  10%|█         | 426/4129 [00:13<01:59, 30.87it/s][A
+Streaming Steps:  10%|█         | 431/4129 [00:13<01:50, 33.56it/s][A
+Streaming Steps:  11%|█         | 435/4129 [00:13<01:48, 34.06it/s][A
+Streaming Steps:  11%|█         | 439/4129 [00:13<01:48, 33.90it/s][A
+Streaming Steps:  11%|█         | 443/4129 [00:13<01:52, 32.87it/s][A
+Streaming Steps:  11%|█         | 447/4129 [00:14<01:56, 31.62it/s][A
+Streaming Steps:  11%|█         | 451/4129 [00:14<01:55, 31.95it/s][A
+Streaming Steps:  11%|█         | 456/4129 [00:14<01:46, 34.64it/s][A
+Streaming Steps:  11%|█         | 460/4129 [00:14<01:44, 35.00it/s][A
+Streaming Steps:  11%|█         | 464/4129 [00:14<01:45, 34.66it/s][A
+Streaming Steps:  11%|█▏        | 468/4129 [00:14<01:48, 33.78it/s][A
+Streaming Steps:  11%|█▏        | 472/4129 [00:14<01:52, 32.45it/s][A
+Streaming Steps:  12%|█▏        | 476/4129 [00:14<01:51, 32.81it/s][A
+Streaming Steps:  12%|█▏        | 481/4129 [00:14<01:43, 35.31it/s][A
+Streaming Steps:  12%|█▏        | 485/4129 [00:15<01:43, 35.29it/s][A
+Streaming Steps:  12%|█▏        | 489/4129 [00:15<01:45, 34.40it/s][A
+Streaming Steps:  12%|█▏        | 493/4129 [00:15<01:49, 33.17it/s][A
+Streaming Steps:  12%|█▏        | 497/4129 [00:15<01:55, 31.47it/s][A
+Streaming Steps:  12%|█▏        | 501/4129 [00:15<01:54, 31.76it/s][A
+Streaming Steps:  12%|█▏        | 506/4129 [00:15<01:46, 34.08it/s][A
+Streaming Steps:  12%|█▏        | 510/4129 [00:15<01:45, 34.29it/s][A
+Streaming Steps:  12%|█▏        | 514/4129 [00:15<01:47, 33.61it/s][A
+Streaming Steps:  13%|█▎        | 518/4129 [00:16<01:50, 32.65it/s][A
+Streaming Steps:  13%|█▎        | 522/4129 [00:16<01:55, 31.15it/s][A
+Streaming Steps:  13%|█▎        | 526/4129 [00:16<01:50, 32.65it/s][A
+Streaming Steps:  13%|█▎        | 530/4129 [00:16<01:44, 34.47it/s][A
+Streaming Steps:  13%|█▎        | 534/4129 [00:16<01:45, 34.19it/s][A
+Streaming Steps:  13%|█▎        | 538/4129 [00:16<01:46, 33.77it/s][A
+Streaming Steps:  13%|█▎        | 542/4129 [00:16<01:49, 32.77it/s][A
+Streaming Steps:  13%|█▎        | 546/4129 [00:16<01:53, 31.56it/s][A
+Streaming Steps:  13%|█▎        | 550/4129 [00:17<01:52, 31.89it/s][A
+Streaming Steps:  13%|█▎        | 555/4129 [00:17<01:44, 34.35it/s][A
+Streaming Steps:  14%|█▎        | 559/4129 [00:17<01:43, 34.44it/s][A
+Streaming Steps:  14%|█▎        | 563/4129 [00:17<01:45, 33.89it/s][A
+Streaming Steps:  14%|█▎        | 567/4129 [00:17<01:47, 33.18it/s][A
+Streaming Steps:  14%|█▍        | 571/4129 [00:17<01:52, 31.63it/s][A
+Streaming Steps:  14%|█▍        | 575/4129 [00:17<01:51, 32.00it/s][A
+Streaming Steps:  14%|█▍        | 580/4129 [00:17<01:43, 34.45it/s][A
+Streaming Steps:  14%|█▍        | 584/4129 [00:18<01:42, 34.65it/s][A
+Streaming Steps:  14%|█▍        | 588/4129 [00:18<01:43, 34.20it/s][A
+Streaming Steps:  14%|█▍        | 592/4129 [00:18<01:46, 33.07it/s][A
+Streaming Steps:  14%|█▍        | 596/4129 [00:18<01:51, 31.62it/s][A
+Streaming Steps:  15%|█▍        | 600/4129 [00:18<01:46, 33.19it/s][A
+Streaming Steps:  15%|█▍        | 605/4129 [00:18<01:39, 35.28it/s][A
+Streaming Steps:  15%|█▍        | 609/4129 [00:18<01:39, 35.42it/s][A
+Streaming Steps:  15%|█▍        | 613/4129 [00:18<01:40, 34.87it/s][A
+Streaming Steps:  15%|█▍        | 617/4129 [00:19<01:43, 33.92it/s][A
+Streaming Steps:  15%|█▌        | 621/4129 [00:19<01:48, 32.35it/s][A
+Streaming Steps:  15%|█▌        | 625/4129 [00:19<01:43, 33.89it/s][A
+Streaming Steps:  15%|█▌        | 630/4129 [00:19<01:37, 35.81it/s][A
+Streaming Steps:  15%|█▌        | 634/4129 [00:19<01:37, 35.79it/s][A
+Streaming Steps:  15%|█▌        | 638/4129 [00:19<01:40, 34.90it/s][A
+Streaming Steps:  16%|█▌        | 642/4129 [00:19<01:42, 33.95it/s][A
+Streaming Steps:  16%|█▌        | 646/4129 [00:19<01:48, 32.14it/s][A
+Streaming Steps:  16%|█▌        | 650/4129 [00:20<01:43, 33.73it/s][A
+Streaming Steps:  16%|█▌        | 655/4129 [00:20<01:37, 35.62it/s][A
+Streaming Steps:  16%|█▌        | 659/4129 [00:20<01:37, 35.67it/s][A
+Streaming Steps:  16%|█▌        | 663/4129 [00:20<01:39, 34.88it/s][A
+Streaming Steps:  16%|█▌        | 667/4129 [00:20<01:42, 33.91it/s][A
+Streaming Steps:  16%|█▋        | 671/4129 [00:20<01:48, 31.82it/s][A
+Streaming Steps:  16%|█▋        | 676/4129 [00:20<01:38, 35.12it/s][A
+Streaming Steps:  16%|█▋        | 680/4129 [00:20<01:35, 36.07it/s][A
+Streaming Steps:  17%|█▋        | 684/4129 [00:20<01:35, 35.92it/s][A
+Streaming Steps:  17%|█▋        | 688/4129 [00:21<01:38, 34.98it/s][A
+Streaming Steps:  17%|█▋        | 692/4129 [00:21<01:41, 33.96it/s][A
+Streaming Steps:  17%|█▋        | 696/4129 [00:21<01:47, 31.98it/s][A
+Streaming Steps:  17%|█▋        | 701/4129 [00:21<01:37, 35.24it/s][A
+Streaming Steps:  17%|█▋        | 705/4129 [00:21<01:34, 36.05it/s][A
+Streaming Steps:  17%|█▋        | 709/4129 [00:21<01:35, 35.79it/s][A
+Streaming Steps:  17%|█▋        | 713/4129 [00:21<01:38, 34.78it/s][A
+Streaming Steps:  17%|█▋        | 717/4129 [00:21<01:41, 33.67it/s][A
+Streaming Steps:  17%|█▋        | 721/4129 [00:22<01:47, 31.67it/s][A
+Streaming Steps:  18%|█▊        | 726/4129 [00:22<01:37, 34.85it/s][A
+Streaming Steps:  18%|█▊        | 730/4129 [00:22<01:35, 35.73it/s][A
+Streaming Steps:  18%|█▊        | 734/4129 [00:22<01:35, 35.59it/s][A
+Streaming Steps:  18%|█▊        | 738/4129 [00:22<01:37, 34.61it/s][A
+Streaming Steps:  18%|█▊        | 742/4129 [00:22<01:41, 33.45it/s][A
+Streaming Steps:  18%|█▊        | 746/4129 [00:22<01:43, 32.54it/s][A
+Streaming Steps:  18%|█▊        | 751/4129 [00:22<01:35, 35.50it/s][A
+Streaming Steps:  18%|█▊        | 755/4129 [00:23<01:33, 36.05it/s][A
+Streaming Steps:  18%|█▊        | 759/4129 [00:23<01:34, 35.74it/s][A
+Streaming Steps:  18%|█▊        | 763/4129 [00:23<01:37, 34.67it/s][A
+Streaming Steps:  19%|█▊        | 767/4129 [00:23<01:40, 33.56it/s][A
+Streaming Steps:  19%|█▊        | 771/4129 [00:23<01:43, 32.57it/s][A
+Streaming Steps:  19%|█▉        | 776/4129 [00:23<01:34, 35.49it/s][A
+Streaming Steps:  19%|█▉        | 780/4129 [00:23<01:33, 35.83it/s][A
+Streaming Steps:  19%|█▉        | 784/4129 [00:23<01:34, 35.44it/s][A
+Streaming Steps:  19%|█▉        | 788/4129 [00:24<01:36, 34.46it/s][A
+Streaming Steps:  19%|█▉        | 792/4129 [00:24<01:40, 33.16it/s][A
+Streaming Steps:  19%|█▉        | 796/4129 [00:24<01:43, 32.30it/s][A
+Streaming Steps:  19%|█▉        | 801/4129 [00:24<01:34, 35.18it/s][A
+Streaming Steps:  19%|█▉        | 805/4129 [00:24<01:33, 35.66it/s][A
+Streaming Steps:  20%|█▉        | 809/4129 [00:24<01:33, 35.33it/s][A
+Streaming Steps:  20%|█▉        | 813/4129 [00:24<01:36, 34.25it/s][A
+Streaming Steps:  20%|█▉        | 817/4129 [00:24<01:40, 32.93it/s][A
+Streaming Steps:  20%|█▉        | 821/4129 [00:25<01:39, 33.27it/s][A
+Streaming Steps:  20%|██        | 826/4129 [00:25<01:32, 35.86it/s][A
+Streaming Steps:  20%|██        | 830/4129 [00:25<01:31, 35.99it/s][A
+Streaming Steps:  20%|██        | 834/4129 [00:25<01:32, 35.47it/s][A
+Streaming Steps:  20%|██        | 838/4129 [00:25<01:35, 34.40it/s][A
+Streaming Steps:  20%|██        | 842/4129 [00:25<01:39, 33.01it/s][A
+Streaming Steps:  20%|██        | 846/4129 [00:25<01:38, 33.19it/s][A
+Streaming Steps:  21%|██        | 851/4129 [00:25<01:31, 35.70it/s][A
+Streaming Steps:  21%|██        | 855/4129 [00:25<01:31, 35.85it/s][A
+Streaming Steps:  21%|██        | 859/4129 [00:26<01:32, 35.23it/s][A
+Streaming Steps:  21%|██        | 863/4129 [00:26<01:35, 34.25it/s][A
+Streaming Steps:  21%|██        | 867/4129 [00:26<01:39, 32.67it/s][A
+Streaming Steps:  21%|██        | 871/4129 [00:26<01:38, 33.02it/s][A
+Streaming Steps:  21%|██        | 876/4129 [00:26<01:31, 35.47it/s][A
+Streaming Steps:  21%|██▏       | 880/4129 [00:26<01:31, 35.66it/s][A
+Streaming Steps:  21%|██▏       | 884/4129 [00:26<01:32, 35.00it/s][A
+Streaming Steps:  22%|██▏       | 888/4129 [00:26<01:35, 34.02it/s][A
+Streaming Steps:  22%|██▏       | 892/4129 [00:27<01:40, 32.27it/s][A
+Streaming Steps:  22%|██▏       | 896/4129 [00:27<01:36, 33.62it/s][A
+Streaming Steps:  22%|██▏       | 901/4129 [00:27<01:30, 35.66it/s][A
+Streaming Steps:  22%|██▏       | 905/4129 [00:27<01:30, 35.68it/s][A
+Streaming Steps:  22%|██▏       | 909/4129 [00:27<01:31, 35.04it/s][A
+Streaming Steps:  22%|██▏       | 913/4129 [00:27<01:34, 34.01it/s][A
+Streaming Steps:  22%|██▏       | 917/4129 [00:27<01:39, 32.31it/s][A
+Streaming Steps:  22%|██▏       | 921/4129 [00:27<01:34, 33.86it/s][A
+Streaming Steps:  22%|██▏       | 926/4129 [00:28<01:29, 35.80it/s][A
+Streaming Steps:  23%|██▎       | 930/4129 [00:28<01:29, 35.78it/s][A
+Streaming Steps:  23%|██▎       | 934/4129 [00:28<01:31, 34.97it/s][A
+Streaming Steps:  23%|██▎       | 938/4129 [00:28<01:33, 33.99it/s][A
+Streaming Steps:  23%|██▎       | 942/4129 [00:28<01:39, 32.13it/s][A
+Streaming Steps:  23%|██▎       | 946/4129 [00:28<01:34, 33.54it/s][A
+Streaming Steps:  23%|██▎       | 950/4129 [00:28<01:30, 35.08it/s][A
+Streaming Steps:  23%|██▎       | 954/4129 [00:28<01:29, 35.33it/s][A
+Streaming Steps:  23%|██▎       | 958/4129 [00:28<01:31, 34.73it/s][A
+Streaming Steps:  23%|██▎       | 962/4129 [00:29<01:34, 33.68it/s][A
+Streaming Steps:  23%|██▎       | 966/4129 [00:29<01:38, 32.02it/s][A
+Streaming Steps:  23%|██▎       | 970/4129 [00:29<01:34, 33.52it/s][A
+Streaming Steps:  24%|██▎       | 975/4129 [00:29<01:28, 35.48it/s][A
+Streaming Steps:  24%|██▎       | 979/4129 [00:29<01:29, 35.13it/s][A
+Streaming Steps:  24%|██▍       | 983/4129 [00:29<01:32, 34.05it/s][A
+Streaming Steps:  24%|██▍       | 987/4129 [00:29<01:35, 32.84it/s][A
+Streaming Steps:  24%|██▍       | 991/4129 [00:29<01:40, 31.10it/s][A
+Streaming Steps:  24%|██▍       | 995/4129 [00:30<01:35, 32.74it/s][A
+Streaming Steps:  24%|██▍       | 999/4129 [00:30<01:30, 34.45it/s][A
+Streaming Steps:  24%|██▍       | 1003/4129 [00:30<01:31, 34.33it/s][A
+Streaming Steps:  24%|██▍       | 1007/4129 [00:30<01:32, 33.79it/s][A
+Streaming Steps:  24%|██▍       | 1011/4129 [00:30<01:33, 33.24it/s][A
+Streaming Steps:  25%|██▍       | 1015/4129 [00:30<01:37, 32.01it/s][A
+Streaming Steps:  25%|██▍       | 1019/4129 [00:30<01:35, 32.45it/s][A
+Streaming Steps:  25%|██▍       | 1024/4129 [00:30<01:28, 35.02it/s][A
+Streaming Steps:  25%|██▍       | 1028/4129 [00:31<01:27, 35.30it/s][A
+Streaming Steps:  25%|██▍       | 1032/4129 [00:31<01:29, 34.52it/s][A
+Streaming Steps:  25%|██▌       | 1036/4129 [00:31<01:31, 33.67it/s][A
+Streaming Steps:  25%|██▌       | 1040/4129 [00:31<01:35, 32.18it/s][A
+Streaming Steps:  25%|██▌       | 1044/4129 [00:31<01:31, 33.81it/s][A
+Streaming Steps:  25%|██▌       | 1049/4129 [00:31<01:26, 35.66it/s][A
+Streaming Steps:  26%|██▌       | 1053/4129 [00:31<01:27, 35.27it/s][A
+Streaming Steps:  26%|██▌       | 1057/4129 [00:31<01:29, 34.47it/s][A
+Streaming Steps:  26%|██▌       | 1061/4129 [00:32<01:31, 33.60it/s][A
+Streaming Steps:  26%|██▌       | 1065/4129 [00:32<01:35, 32.02it/s][A
+Streaming Steps:  26%|██▌       | 1069/4129 [00:32<01:31, 33.58it/s][A
+Streaming Steps:  26%|██▌       | 1074/4129 [00:32<01:25, 35.55it/s][A
+Streaming Steps:  26%|██▌       | 1078/4129 [00:32<01:26, 35.33it/s][A
+Streaming Steps:  26%|██▌       | 1082/4129 [00:32<01:28, 34.49it/s][A
+Streaming Steps:  26%|██▋       | 1086/4129 [00:32<01:30, 33.49it/s][A
+Streaming Steps:  26%|██▋       | 1090/4129 [00:32<01:35, 31.76it/s][A
+Streaming Steps:  26%|██▋       | 1094/4129 [00:33<01:31, 33.33it/s][A
+Streaming Steps:  27%|██▋       | 1099/4129 [00:33<01:25, 35.28it/s][A
+Streaming Steps:  27%|██▋       | 1103/4129 [00:33<01:25, 35.20it/s][A
+Streaming Steps:  27%|██▋       | 1107/4129 [00:33<01:28, 34.17it/s][A
+Streaming Steps:  27%|██▋       | 1111/4129 [00:33<01:31, 33.09it/s][A
+Streaming Steps:  27%|██▋       | 1115/4129 [00:33<01:36, 31.13it/s][A
+Streaming Steps:  27%|██▋       | 1120/4129 [00:33<01:27, 34.33it/s][A
+Streaming Steps:  27%|██▋       | 1124/4129 [00:33<01:25, 35.34it/s][A
+Streaming Steps:  27%|██▋       | 1128/4129 [00:33<01:25, 35.24it/s][A
+Streaming Steps:  27%|██▋       | 1132/4129 [00:34<01:28, 33.94it/s][A
+Streaming Steps:  28%|██▊       | 1136/4129 [00:34<01:31, 32.74it/s][A
+Streaming Steps:  28%|██▊       | 1140/4129 [00:34<01:36, 31.08it/s][A
+Streaming Steps:  28%|██▊       | 1145/4129 [00:34<01:26, 34.42it/s][A
+Streaming Steps:  28%|██▊       | 1149/4129 [00:34<01:24, 35.39it/s][A
+Streaming Steps:  28%|██▊       | 1153/4129 [00:34<01:24, 35.32it/s][A
+Streaming Steps:  28%|██▊       | 1157/4129 [00:34<01:26, 34.36it/s][A
+Streaming Steps:  28%|██▊       | 1161/4129 [00:34<01:28, 33.36it/s][A
+Streaming Steps:  28%|██▊       | 1165/4129 [00:35<01:34, 31.38it/s][A
+Streaming Steps:  28%|██▊       | 1170/4129 [00:35<01:25, 34.49it/s][A
+Streaming Steps:  28%|██▊       | 1174/4129 [00:35<01:23, 35.36it/s][A
+Streaming Steps:  29%|██▊       | 1178/4129 [00:35<01:23, 35.34it/s][A
+Streaming Steps:  29%|██▊       | 1182/4129 [00:35<01:27, 33.73it/s][A
+Streaming Steps:  29%|██▊       | 1186/4129 [00:35<01:31, 32.31it/s][A
+Streaming Steps:  29%|██▉       | 1190/4129 [00:35<01:34, 31.17it/s][A
+Streaming Steps:  29%|██▉       | 1195/4129 [00:35<01:26, 33.84it/s][A
+Streaming Steps:  29%|██▉       | 1199/4129 [00:36<01:24, 34.47it/s][A
+Streaming Steps:  29%|██▉       | 1203/4129 [00:36<01:25, 34.23it/s][A
+Streaming Steps:  29%|██▉       | 1207/4129 [00:36<01:28, 33.09it/s][A
+Streaming Steps:  29%|██▉       | 1211/4129 [00:36<01:31, 31.88it/s][A
+Streaming Steps:  29%|██▉       | 1215/4129 [00:36<01:34, 30.92it/s][A
+Streaming Steps:  30%|██▉       | 1220/4129 [00:36<01:26, 33.80it/s][A
+Streaming Steps:  30%|██▉       | 1224/4129 [00:36<01:23, 34.67it/s][A
+Streaming Steps:  30%|██▉       | 1228/4129 [00:36<01:23, 34.66it/s][A
+Streaming Steps:  30%|██▉       | 1232/4129 [00:37<01:25, 33.92it/s][A
+Streaming Steps:  30%|██▉       | 1236/4129 [00:37<01:29, 32.28it/s][A
+Streaming Steps:  30%|███       | 1240/4129 [00:37<01:32, 31.18it/s][A
+Streaming Steps:  30%|███       | 1245/4129 [00:37<01:25, 33.93it/s][A
+Streaming Steps:  30%|███       | 1249/4129 [00:37<01:23, 34.63it/s][A
+Streaming Steps:  30%|███       | 1253/4129 [00:37<01:23, 34.63it/s][A
+Streaming Steps:  30%|███       | 1257/4129 [00:37<01:25, 33.67it/s][A
+Streaming Steps:  31%|███       | 1261/4129 [00:37<01:29, 32.09it/s][A
+Streaming Steps:  31%|███       | 1265/4129 [00:38<01:29, 32.12it/s][A
+Streaming Steps:  31%|███       | 1270/4129 [00:38<01:22, 34.57it/s][A
+Streaming Steps:  31%|███       | 1274/4129 [00:38<01:22, 34.56it/s][A
+Streaming Steps:  31%|███       | 1278/4129 [00:38<01:24, 33.92it/s][A
+Streaming Steps:  31%|███       | 1282/4129 [00:38<01:26, 32.74it/s][A
+Streaming Steps:  31%|███       | 1286/4129 [00:38<01:30, 31.58it/s][A
+Streaming Steps:  31%|███       | 1290/4129 [00:38<01:28, 32.25it/s][A
+Streaming Steps:  31%|███▏      | 1295/4129 [00:38<01:21, 34.97it/s][A
+Streaming Steps:  31%|███▏      | 1299/4129 [00:39<01:20, 35.32it/s][A
+Streaming Steps:  32%|███▏      | 1303/4129 [00:39<01:20, 34.89it/s][A
+Streaming Steps:  32%|███▏      | 1307/4129 [00:39<01:23, 33.90it/s][A
+Streaming Steps:  32%|███▏      | 1311/4129 [00:39<01:26, 32.44it/s][A
+Streaming Steps:  32%|███▏      | 1315/4129 [00:39<01:25, 32.83it/s][A
+Streaming Steps:  32%|███▏      | 1320/4129 [00:39<01:19, 35.33it/s][A
+Streaming Steps:  32%|███▏      | 1324/4129 [00:39<01:19, 35.49it/s][A
+Streaming Steps:  32%|███▏      | 1328/4129 [00:39<01:20, 34.94it/s][A
+Streaming Steps:  32%|███▏      | 1332/4129 [00:40<01:22, 33.90it/s][A
+Streaming Steps:  32%|███▏      | 1336/4129 [00:40<01:26, 32.24it/s][A
+Streaming Steps:  32%|███▏      | 1340/4129 [00:40<01:22, 33.81it/s][A
+Streaming Steps:  33%|███▎      | 1345/4129 [00:40<01:17, 35.71it/s][A
+Streaming Steps:  33%|███▎      | 1349/4129 [00:40<01:17, 35.68it/s][A
+Streaming Steps:  33%|███▎      | 1353/4129 [00:40<01:19, 34.77it/s][A
+Streaming Steps:  33%|███▎      | 1357/4129 [00:40<01:22, 33.57it/s][A
+Streaming Steps:  33%|███▎      | 1361/4129 [00:40<01:26, 32.10it/s][A
+Streaming Steps:  33%|███▎      | 1365/4129 [00:41<01:22, 33.37it/s][A
+Streaming Steps:  33%|███▎      | 1370/4129 [00:41<01:18, 35.28it/s][A
+Streaming Steps:  33%|███▎      | 1374/4129 [00:41<01:19, 34.74it/s][A
+Streaming Steps:  33%|███▎      | 1378/4129 [00:41<01:21, 33.85it/s][A
+Streaming Steps:  33%|███▎      | 1382/4129 [00:41<01:23, 33.05it/s][A
+Streaming Steps:  34%|███▎      | 1386/4129 [00:41<01:27, 31.49it/s][A
+Streaming Steps:  34%|███▎      | 1390/4129 [00:41<01:22, 33.10it/s][A
+Streaming Steps:  34%|███▍      | 1395/4129 [00:41<01:18, 35.00it/s][A
+Streaming Steps:  34%|███▍      | 1399/4129 [00:42<01:18, 34.93it/s][A
+Streaming Steps:  34%|███▍      | 1403/4129 [00:42<01:19, 34.18it/s][A
+Streaming Steps:  34%|███▍      | 1407/4129 [00:42<01:21, 33.35it/s][A
+Streaming Steps:  34%|███▍      | 1411/4129 [00:42<01:26, 31.54it/s][A
+Streaming Steps:  34%|███▍      | 1416/4129 [00:42<01:17, 34.79it/s][A
+Streaming Steps:  34%|███▍      | 1420/4129 [00:42<01:15, 35.66it/s][A
+Streaming Steps:  34%|███▍      | 1424/4129 [00:42<01:16, 35.35it/s][A
+Streaming Steps:  35%|███▍      | 1428/4129 [00:42<01:18, 34.41it/s][A
+Streaming Steps:  35%|███▍      | 1432/4129 [00:43<01:20, 33.34it/s][A
+Streaming Steps:  35%|███▍      | 1436/4129 [00:43<01:25, 31.35it/s][A
+Streaming Steps:  35%|███▍      | 1441/4129 [00:43<01:17, 34.54it/s][A
+Streaming Steps:  35%|███▍      | 1445/4129 [00:43<01:16, 35.23it/s][A
+Streaming Steps:  35%|███▌      | 1449/4129 [00:43<01:16, 35.22it/s][A
+Streaming Steps:  35%|███▌      | 1453/4129 [00:43<01:18, 34.31it/s][A
+Streaming Steps:  35%|███▌      | 1457/4129 [00:43<01:20, 33.17it/s][A
+Streaming Steps:  35%|███▌      | 1461/4129 [00:43<01:25, 31.36it/s][A
+Streaming Steps:  36%|███▌      | 1466/4129 [00:44<01:16, 34.60it/s][A
+Streaming Steps:  36%|███▌      | 1470/4129 [00:44<01:14, 35.54it/s][A
+Streaming Steps:  36%|███▌      | 1474/4129 [00:44<01:15, 34.98it/s][A
+Streaming Steps:  36%|███▌      | 1478/4129 [00:44<01:17, 34.18it/s][A
+Streaming Steps:  36%|███▌      | 1482/4129 [00:44<01:19, 33.19it/s][A
+Streaming Steps:  36%|███▌      | 1486/4129 [00:44<01:21, 32.32it/s][A
+Streaming Steps:  36%|███▌      | 1491/4129 [00:44<01:14, 35.33it/s][A
+Streaming Steps:  36%|███▌      | 1495/4129 [00:44<01:13, 35.79it/s][A
+Streaming Steps:  36%|███▋      | 1499/4129 [00:44<01:14, 35.45it/s][A
+Streaming Steps:  36%|███▋      | 1503/4129 [00:45<01:17, 34.08it/s][A
+Streaming Steps:  36%|███▋      | 1507/4129 [00:45<01:19, 32.96it/s][A
+Streaming Steps:  37%|███▋      | 1511/4129 [00:45<01:21, 32.13it/s][A
+Streaming Steps:  37%|███▋      | 1516/4129 [00:45<01:15, 34.78it/s][A
+Streaming Steps:  37%|███▋      | 1520/4129 [00:45<01:14, 34.96it/s][A
+Streaming Steps:  37%|███▋      | 1524/4129 [00:45<01:15, 34.34it/s][A
+Streaming Steps:  37%|███▋      | 1528/4129 [00:45<01:18, 33.05it/s][A
+Streaming Steps:  37%|███▋      | 1532/4129 [00:45<01:21, 31.93it/s][A
+Streaming Steps:  37%|███▋      | 1536/4129 [00:46<01:23, 31.19it/s][A
+Streaming Steps:  37%|███▋      | 1541/4129 [00:46<01:16, 33.97it/s][A
+Streaming Steps:  37%|███▋      | 1545/4129 [00:46<01:14, 34.59it/s][A
+Streaming Steps:  38%|███▊      | 1549/4129 [00:46<01:15, 34.20it/s][A
+Streaming Steps:  38%|███▊      | 1553/4129 [00:46<01:17, 33.13it/s][A
+Streaming Steps:  38%|███▊      | 1557/4129 [00:46<01:21, 31.72it/s][A
+Streaming Steps:  38%|███▊      | 1561/4129 [00:46<01:20, 31.88it/s][A
+Streaming Steps:  38%|███▊      | 1566/4129 [00:46<01:14, 34.23it/s][A
+Streaming Steps:  38%|███▊      | 1570/4129 [00:47<01:14, 34.24it/s][A
+Streaming Steps:  38%|███▊      | 1574/4129 [00:47<01:16, 33.43it/s][A
+Streaming Steps:  38%|███▊      | 1578/4129 [00:47<01:18, 32.41it/s][A
+Streaming Steps:  38%|███▊      | 1582/4129 [00:47<01:21, 31.13it/s][A
+Streaming Steps:  38%|███▊      | 1586/4129 [00:47<01:20, 31.56it/s][A
+Streaming Steps:  39%|███▊      | 1591/4129 [00:47<01:14, 34.08it/s][A
+Streaming Steps:  39%|███▊      | 1595/4129 [00:47<01:13, 34.33it/s][A
+Streaming Steps:  39%|███▊      | 1599/4129 [00:47<01:14, 33.76it/s][A
+Streaming Steps:  39%|███▉      | 1603/4129 [00:48<01:16, 32.88it/s][A
+Streaming Steps:  39%|███▉      | 1607/4129 [00:48<01:20, 31.41it/s][A
+Streaming Steps:  39%|███▉      | 1611/4129 [00:48<01:19, 31.71it/s][A
+Streaming Steps:  39%|███▉      | 1616/4129 [00:48<01:13, 34.18it/s][A
+Streaming Steps:  39%|███▉      | 1620/4129 [00:48<01:12, 34.48it/s][A
+Streaming Steps:  39%|███▉      | 1624/4129 [00:48<01:13, 34.14it/s][A
+Streaming Steps:  39%|███▉      | 1628/4129 [00:48<01:15, 33.32it/s][A
+Streaming Steps:  40%|███▉      | 1632/4129 [00:49<01:18, 31.72it/s][A
+Streaming Steps:  40%|███▉      | 1636/4129 [00:49<01:14, 33.33it/s][A
+Streaming Steps:  40%|███▉      | 1641/4129 [00:49<01:10, 35.18it/s][A
+Streaming Steps:  40%|███▉      | 1645/4129 [00:49<01:10, 35.04it/s][A
+Streaming Steps:  40%|███▉      | 1649/4129 [00:49<01:12, 34.42it/s][A
+Streaming Steps:  40%|████      | 1653/4129 [00:49<01:13, 33.52it/s][A
+Streaming Steps:  40%|████      | 1657/4129 [00:49<01:17, 32.01it/s][A
+Streaming Steps:  40%|████      | 1661/4129 [00:49<01:13, 33.60it/s][A
+Streaming Steps:  40%|████      | 1666/4129 [00:49<01:09, 35.44it/s][A
+Streaming Steps:  40%|████      | 1670/4129 [00:50<01:09, 35.47it/s][A
+Streaming Steps:  41%|████      | 1674/4129 [00:50<01:10, 34.61it/s][A
+Streaming Steps:  41%|████      | 1678/4129 [00:50<01:13, 33.45it/s][A
+Streaming Steps:  41%|████      | 1682/4129 [00:50<01:17, 31.75it/s][A
+Streaming Steps:  41%|████      | 1686/4129 [00:50<01:13, 33.18it/s][A
+Streaming Steps:  41%|████      | 1690/4129 [00:50<01:10, 34.84it/s][A
+Streaming Steps:  41%|████      | 1694/4129 [00:50<01:09, 34.90it/s][A
+Streaming Steps:  41%|████      | 1698/4129 [00:50<01:10, 34.32it/s][A
+Streaming Steps:  41%|████      | 1702/4129 [00:51<01:12, 33.36it/s][A
+Streaming Steps:  41%|████▏     | 1706/4129 [00:51<01:15, 31.97it/s][A
+Streaming Steps:  41%|████▏     | 1710/4129 [00:51<01:12, 33.41it/s][A
+Streaming Steps:  42%|████▏     | 1715/4129 [00:51<01:07, 35.60it/s][A
+Streaming Steps:  42%|████▏     | 1719/4129 [00:51<01:07, 35.51it/s][A
+Streaming Steps:  42%|████▏     | 1723/4129 [00:51<01:10, 34.31it/s][A
+Streaming Steps:  42%|████▏     | 1727/4129 [00:51<01:13, 32.88it/s][A
+Streaming Steps:  42%|████▏     | 1731/4129 [00:51<01:16, 31.53it/s][A
+Streaming Steps:  42%|████▏     | 1735/4129 [00:52<01:12, 32.92it/s][A
+Streaming Steps:  42%|████▏     | 1739/4129 [00:52<01:09, 34.45it/s][A
+Streaming Steps:  42%|████▏     | 1743/4129 [00:52<01:09, 34.36it/s][A
+Streaming Steps:  42%|████▏     | 1747/4129 [00:52<01:10, 33.75it/s][A
+Streaming Steps:  42%|████▏     | 1751/4129 [00:52<01:12, 32.91it/s][A
+Streaming Steps:  43%|████▎     | 1755/4129 [00:52<01:16, 31.14it/s][A
+Streaming Steps:  43%|████▎     | 1759/4129 [00:52<01:16, 30.96it/s][A
+Streaming Steps:  43%|████▎     | 1763/4129 [00:52<01:11, 32.91it/s][A
+Streaming Steps:  43%|████▎     | 1767/4129 [00:53<01:11, 32.89it/s][A
+Streaming Steps:  43%|████▎     | 1771/4129 [00:53<01:12, 32.45it/s][A
+Streaming Steps:  43%|████▎     | 1775/4129 [00:53<01:15, 31.22it/s][A
+Streaming Steps:  43%|████▎     | 1779/4129 [00:53<01:17, 30.13it/s][A
+Streaming Steps:  43%|████▎     | 1783/4129 [00:53<01:17, 30.40it/s][A
+Streaming Steps:  43%|████▎     | 1787/4129 [00:53<01:11, 32.68it/s][A
+Streaming Steps:  43%|████▎     | 1791/4129 [00:53<01:09, 33.84it/s][A
+Streaming Steps:  43%|████▎     | 1795/4129 [00:53<01:09, 33.34it/s][A
+Streaming Steps:  44%|████▎     | 1799/4129 [00:54<01:11, 32.43it/s][A
+Streaming Steps:  44%|████▎     | 1803/4129 [00:54<01:14, 31.22it/s][A
+Streaming Steps:  44%|████▍     | 1807/4129 [00:54<01:17, 30.04it/s][A
+Streaming Steps:  44%|████▍     | 1811/4129 [00:54<01:11, 32.43it/s][A
+Streaming Steps:  44%|████▍     | 1815/4129 [00:54<01:09, 33.25it/s][A
+Streaming Steps:  44%|████▍     | 1819/4129 [00:54<01:09, 33.12it/s][A
+Streaming Steps:  44%|████▍     | 1823/4129 [00:54<01:11, 32.27it/s][A
+Streaming Steps:  44%|████▍     | 1827/4129 [00:54<01:13, 31.22it/s][A
+Streaming Steps:  44%|████▍     | 1831/4129 [00:55<01:18, 29.40it/s][A
+Streaming Steps:  44%|████▍     | 1836/4129 [00:55<01:10, 32.51it/s][A
+Streaming Steps:  45%|████▍     | 1840/4129 [00:55<01:08, 33.35it/s][A
+Streaming Steps:  45%|████▍     | 1844/4129 [00:55<01:08, 33.26it/s][A
+Streaming Steps:  45%|████▍     | 1848/4129 [00:55<01:10, 32.25it/s][A
+Streaming Steps:  45%|████▍     | 1852/4129 [00:55<01:13, 31.06it/s][A
+Streaming Steps:  45%|████▍     | 1856/4129 [00:55<01:15, 30.10it/s][A
+Streaming Steps:  45%|████▌     | 1860/4129 [00:55<01:10, 32.29it/s][A
+Streaming Steps:  45%|████▌     | 1864/4129 [00:56<01:08, 33.25it/s][A
+Streaming Steps:  45%|████▌     | 1868/4129 [00:56<01:08, 33.12it/s][A
+Streaming Steps:  45%|████▌     | 1872/4129 [00:56<01:10, 32.20it/s][A
+Streaming Steps:  45%|████▌     | 1876/4129 [00:56<01:11, 31.34it/s][A
+Streaming Steps:  46%|████▌     | 1880/4129 [00:56<01:15, 29.82it/s][A
+Streaming Steps:  46%|████▌     | 1885/4129 [00:56<01:07, 33.33it/s][A
+Streaming Steps:  46%|████▌     | 1889/4129 [00:56<01:04, 34.48it/s][A
+Streaming Steps:  46%|████▌     | 1893/4129 [00:56<01:04, 34.68it/s][A
+Streaming Steps:  46%|████▌     | 1897/4129 [00:57<01:05, 33.95it/s][A
+Streaming Steps:  46%|████▌     | 1901/4129 [00:57<01:07, 33.03it/s][A
+Streaming Steps:  46%|████▌     | 1905/4129 [00:57<01:11, 31.23it/s][A
+Streaming Steps:  46%|████▋     | 1910/4129 [00:57<01:04, 34.49it/s][A
+Streaming Steps:  46%|████▋     | 1914/4129 [00:57<01:02, 35.45it/s][A
+Streaming Steps:  46%|████▋     | 1918/4129 [00:57<01:02, 35.39it/s][A
+Streaming Steps:  47%|████▋     | 1922/4129 [00:57<01:04, 34.37it/s][A
+Streaming Steps:  47%|████▋     | 1926/4129 [00:57<01:06, 33.31it/s][A
+Streaming Steps:  47%|████▋     | 1930/4129 [00:58<01:08, 32.32it/s][A
+Streaming Steps:  47%|████▋     | 1935/4129 [00:58<01:02, 35.19it/s][A
+Streaming Steps:  47%|████▋     | 1939/4129 [00:58<01:01, 35.84it/s][A
+Streaming Steps:  47%|████▋     | 1943/4129 [00:58<01:01, 35.50it/s][A
+Streaming Steps:  47%|████▋     | 1947/4129 [00:58<01:03, 34.47it/s][A
+Streaming Steps:  47%|████▋     | 1951/4129 [00:58<01:05, 33.40it/s][A
+Streaming Steps:  47%|████▋     | 1955/4129 [00:58<01:07, 32.45it/s][A
+Streaming Steps:  47%|████▋     | 1960/4129 [00:58<01:01, 35.38it/s][A
+Streaming Steps:  48%|████▊     | 1964/4129 [00:58<01:00, 35.81it/s][A
+Streaming Steps:  48%|████▊     | 1968/4129 [00:59<01:01, 35.41it/s][A
+Streaming Steps:  48%|████▊     | 1972/4129 [00:59<01:02, 34.40it/s][A
+Streaming Steps:  48%|████▊     | 1976/4129 [00:59<01:05, 33.12it/s][A
+Streaming Steps:  48%|████▊     | 1980/4129 [00:59<01:06, 32.26it/s][A
+Streaming Steps:  48%|████▊     | 1985/4129 [00:59<01:01, 35.04it/s][A
+Streaming Steps:  48%|████▊     | 1989/4129 [00:59<01:00, 35.20it/s][A
+Streaming Steps:  48%|████▊     | 1993/4129 [00:59<01:01, 34.66it/s][A
+Streaming Steps:  48%|████▊     | 1997/4129 [00:59<01:03, 33.83it/s][A
+Streaming Steps:  48%|████▊     | 2001/4129 [01:00<01:05, 32.60it/s][A
+Streaming Steps:  49%|████▊     | 2005/4129 [01:00<01:04, 32.87it/s][A
+Streaming Steps:  49%|████▊     | 2009/4129 [01:00<01:01, 34.67it/s][A
+Streaming Steps:  49%|████▉     | 2013/4129 [01:00<01:01, 34.52it/s][A
+Streaming Steps:  49%|████▉     | 2017/4129 [01:00<01:02, 33.53it/s][A
+Streaming Steps:  49%|████▉     | 2021/4129 [01:00<01:04, 32.66it/s][A
+Streaming Steps:  49%|████▉     | 2025/4129 [01:00<01:06, 31.51it/s][A
+Streaming Steps:  49%|████▉     | 2029/4129 [01:00<01:08, 30.62it/s][A
+Streaming Steps:  49%|████▉     | 2034/4129 [01:01<01:02, 33.26it/s][A
+Streaming Steps:  49%|████▉     | 2038/4129 [01:01<01:02, 33.72it/s][A
+Streaming Steps:  49%|████▉     | 2042/4129 [01:01<01:02, 33.55it/s][A
+Streaming Steps:  50%|████▉     | 2046/4129 [01:01<01:03, 32.59it/s][A
+Streaming Steps:  50%|████▉     | 2050/4129 [01:01<01:06, 31.48it/s][A
+Streaming Steps:  50%|████▉     | 2054/4129 [01:01<01:07, 30.60it/s][A
+Streaming Steps:  50%|████▉     | 2058/4129 [01:01<01:02, 32.88it/s][A
+Streaming Steps:  50%|████▉     | 2062/4129 [01:01<01:00, 34.08it/s][A
+Streaming Steps:  50%|█████     | 2066/4129 [01:02<01:00, 34.30it/s][A
+Streaming Steps:  50%|█████     | 2070/4129 [01:02<01:01, 33.61it/s][A
+Streaming Steps:  50%|█████     | 2074/4129 [01:02<01:03, 32.16it/s][A
+Streaming Steps:  50%|█████     | 2078/4129 [01:02<01:06, 30.87it/s][A
+Streaming Steps:  50%|█████     | 2082/4129 [01:02<01:01, 33.08it/s][A
+Streaming Steps:  51%|█████     | 2086/4129 [01:02<01:00, 33.87it/s][A
+Streaming Steps:  51%|█████     | 2090/4129 [01:02<01:00, 33.60it/s][A
+Streaming Steps:  51%|█████     | 2094/4129 [01:02<01:02, 32.55it/s][A
+Streaming Steps:  51%|█████     | 2098/4129 [01:03<01:04, 31.61it/s][A
+Streaming Steps:  51%|█████     | 2102/4129 [01:03<01:07, 29.96it/s][A
+Streaming Steps:  51%|█████     | 2107/4129 [01:03<01:01, 32.89it/s][A
+Streaming Steps:  51%|█████     | 2111/4129 [01:03<00:59, 33.71it/s][A
+Streaming Steps:  51%|█████     | 2115/4129 [01:03<01:00, 33.48it/s][A
+Streaming Steps:  51%|█████▏    | 2119/4129 [01:03<01:01, 32.44it/s][A
+Streaming Steps:  51%|█████▏    | 2123/4129 [01:03<01:03, 31.57it/s][A
+Streaming Steps:  52%|█████▏    | 2127/4129 [01:03<01:06, 30.18it/s][A
+Streaming Steps:  52%|█████▏    | 2132/4129 [01:04<00:59, 33.32it/s][A
+Streaming Steps:  52%|█████▏    | 2136/4129 [01:04<00:57, 34.36it/s][A
+Streaming Steps:  52%|█████▏    | 2140/4129 [01:04<00:58, 33.86it/s][A
+Streaming Steps:  52%|█████▏    | 2144/4129 [01:04<01:00, 32.72it/s][A
+Streaming Steps:  52%|█████▏    | 2148/4129 [01:04<01:02, 31.57it/s][A
+Streaming Steps:  52%|█████▏    | 2152/4129 [01:04<01:04, 30.73it/s][A
+Streaming Steps:  52%|█████▏    | 2157/4129 [01:04<00:58, 33.49it/s][A
+Streaming Steps:  52%|█████▏    | 2161/4129 [01:04<00:58, 33.84it/s][A
+Streaming Steps:  52%|█████▏    | 2165/4129 [01:05<00:58, 33.61it/s][A
+Streaming Steps:  53%|█████▎    | 2169/4129 [01:05<00:59, 32.68it/s][A
+Streaming Steps:  53%|█████▎    | 2173/4129 [01:05<01:01, 31.80it/s][A
+Streaming Steps:  53%|█████▎    | 2177/4129 [01:05<01:03, 30.82it/s][A
+Streaming Steps:  53%|█████▎    | 2182/4129 [01:05<00:58, 33.51it/s][A
+Streaming Steps:  53%|█████▎    | 2186/4129 [01:05<00:57, 34.06it/s][A
+Streaming Steps:  53%|█████▎    | 2190/4129 [01:05<00:56, 34.06it/s][A
+Streaming Steps:  53%|█████▎    | 2194/4129 [01:05<00:57, 33.48it/s][A
+Streaming Steps:  53%|█████▎    | 2198/4129 [01:06<00:59, 32.33it/s][A
+Streaming Steps:  53%|█████▎    | 2202/4129 [01:06<01:01, 31.31it/s][A
+Streaming Steps:  53%|█████▎    | 2207/4129 [01:06<00:56, 33.78it/s][A
+Streaming Steps:  54%|█████▎    | 2211/4129 [01:06<00:56, 34.16it/s][A
+Streaming Steps:  54%|█████▎    | 2215/4129 [01:06<00:56, 33.84it/s][A
+Streaming Steps:  54%|█████▎    | 2219/4129 [01:06<00:58, 32.77it/s][A
+Streaming Steps:  54%|█████▍    | 2223/4129 [01:06<01:01, 31.23it/s][A
+Streaming Steps:  54%|█████▍    | 2227/4129 [01:07<01:00, 31.49it/s][A
+Streaming Steps:  54%|█████▍    | 2232/4129 [01:07<00:55, 33.94it/s][A
+Streaming Steps:  54%|█████▍    | 2236/4129 [01:07<00:56, 33.71it/s][A
+Streaming Steps:  54%|█████▍    | 2240/4129 [01:07<00:57, 33.03it/s][A
+Streaming Steps:  54%|█████▍    | 2244/4129 [01:07<00:58, 32.27it/s][A
+Streaming Steps:  54%|█████▍    | 2248/4129 [01:07<01:00, 31.14it/s][A
+Streaming Steps:  55%|█████▍    | 2252/4129 [01:07<00:59, 31.79it/s][A
+Streaming Steps:  55%|█████▍    | 2257/4129 [01:07<00:54, 34.47it/s][A
+Streaming Steps:  55%|█████▍    | 2261/4129 [01:08<00:53, 34.94it/s][A
+Streaming Steps:  55%|█████▍    | 2265/4129 [01:08<00:54, 33.98it/s][A
+Streaming Steps:  55%|█████▍    | 2269/4129 [01:08<00:56, 32.90it/s][A
+Streaming Steps:  55%|█████▌    | 2273/4129 [01:08<00:59, 31.31it/s][A
+Streaming Steps:  55%|█████▌    | 2277/4129 [01:08<00:58, 31.51it/s][A
+Streaming Steps:  55%|█████▌    | 2281/4129 [01:08<00:55, 33.53it/s][A
+Streaming Steps:  55%|█████▌    | 2285/4129 [01:08<00:54, 33.99it/s][A
+Streaming Steps:  55%|█████▌    | 2289/4129 [01:08<00:54, 33.58it/s][A
+Streaming Steps:  56%|█████▌    | 2293/4129 [01:09<00:56, 32.64it/s][A
+Streaming Steps:  56%|█████▌    | 2297/4129 [01:09<00:58, 31.18it/s][A
+Streaming Steps:  56%|█████▌    | 2301/4129 [01:09<00:58, 31.39it/s][A
+Streaming Steps:  56%|█████▌    | 2305/4129 [01:09<00:54, 33.44it/s][A
+Streaming Steps:  56%|█████▌    | 2309/4129 [01:09<00:53, 33.97it/s][A
+Streaming Steps:  56%|█████▌    | 2313/4129 [01:09<00:53, 33.71it/s][A
+Streaming Steps:  56%|█████▌    | 2317/4129 [01:09<00:54, 32.99it/s][A
+Streaming Steps:  56%|█████▌    | 2321/4129 [01:09<00:56, 32.07it/s][A
+Streaming Steps:  56%|█████▋    | 2325/4129 [01:10<00:58, 31.01it/s][A
+Streaming Steps:  56%|█████▋    | 2329/4129 [01:10<00:54, 33.18it/s][A
+Streaming Steps:  57%|█████▋    | 2333/4129 [01:10<00:53, 33.89it/s][A
+Streaming Steps:  57%|█████▋    | 2337/4129 [01:10<00:53, 33.46it/s][A
+Streaming Steps:  57%|█████▋    | 2341/4129 [01:10<00:55, 32.50it/s][A
+Streaming Steps:  57%|█████▋    | 2345/4129 [01:10<00:56, 31.38it/s][A
+Streaming Steps:  57%|█████▋    | 2349/4129 [01:10<01:00, 29.62it/s][A
+Streaming Steps:  57%|█████▋    | 2353/4129 [01:10<00:55, 32.09it/s][A
+Streaming Steps:  57%|█████▋    | 2357/4129 [01:10<00:53, 33.31it/s][A
+Streaming Steps:  57%|█████▋    | 2361/4129 [01:11<00:53, 33.28it/s][A
+Streaming Steps:  57%|█████▋    | 2365/4129 [01:11<00:54, 32.63it/s][A
+Streaming Steps:  57%|█████▋    | 2369/4129 [01:11<00:55, 31.81it/s][A
+Streaming Steps:  57%|█████▋    | 2373/4129 [01:11<00:58, 30.06it/s][A
+Streaming Steps:  58%|█████▊    | 2378/4129 [01:11<00:52, 33.48it/s][A
+Streaming Steps:  58%|█████▊    | 2382/4129 [01:11<00:50, 34.65it/s][A
+Streaming Steps:  58%|█████▊    | 2386/4129 [01:11<00:50, 34.67it/s][A
+Streaming Steps:  58%|█████▊    | 2390/4129 [01:11<00:51, 33.50it/s][A
+Streaming Steps:  58%|█████▊    | 2394/4129 [01:12<00:53, 32.25it/s][A
+Streaming Steps:  58%|█████▊    | 2398/4129 [01:12<00:57, 30.30it/s][A
+Streaming Steps:  58%|█████▊    | 2403/4129 [01:12<00:52, 32.94it/s][A
+Streaming Steps:  58%|█████▊    | 2407/4129 [01:12<00:51, 33.61it/s][A
+Streaming Steps:  58%|█████▊    | 2411/4129 [01:12<00:51, 33.19it/s][A
+Streaming Steps:  58%|█████▊    | 2415/4129 [01:12<00:53, 32.29it/s][A
+Streaming Steps:  59%|█████▊    | 2419/4129 [01:12<00:54, 31.33it/s][A
+Streaming Steps:  59%|█████▊    | 2423/4129 [01:13<00:57, 29.51it/s][A
+Streaming Steps:  59%|█████▉    | 2428/4129 [01:13<00:52, 32.43it/s][A
+Streaming Steps:  59%|█████▉    | 2432/4129 [01:13<00:51, 33.16it/s][A
+Streaming Steps:  59%|█████▉    | 2436/4129 [01:13<00:52, 32.52it/s][A
+Streaming Steps:  59%|█████▉    | 2440/4129 [01:13<00:54, 31.22it/s][A
+Streaming Steps:  59%|█████▉    | 2444/4129 [01:13<00:55, 30.46it/s][A
+Streaming Steps:  59%|█████▉    | 2448/4129 [01:13<00:56, 29.87it/s][A
+Streaming Steps:  59%|█████▉    | 2452/4129 [01:13<00:52, 32.12it/s][A
+Streaming Steps:  59%|█████▉    | 2456/4129 [01:14<00:51, 32.64it/s][A
+Streaming Steps:  60%|█████▉    | 2460/4129 [01:14<00:51, 32.33it/s][A
+Streaming Steps:  60%|█████▉    | 2464/4129 [01:14<00:53, 31.29it/s][A
+Streaming Steps:  60%|█████▉    | 2468/4129 [01:14<00:54, 30.26it/s][A
+Streaming Steps:  60%|█████▉    | 2472/4129 [01:14<00:58, 28.18it/s][A
+Streaming Steps:  60%|█████▉    | 2476/4129 [01:14<00:54, 30.54it/s][A
+Streaming Steps:  60%|██████    | 2480/4129 [01:14<00:52, 31.64it/s][A
+Streaming Steps:  60%|██████    | 2484/4129 [01:14<00:51, 31.86it/s][A
+Streaming Steps:  60%|██████    | 2488/4129 [01:15<00:52, 31.23it/s][A
+Streaming Steps:  60%|██████    | 2492/4129 [01:15<00:53, 30.66it/s][A
+Streaming Steps:  60%|██████    | 2496/4129 [01:15<00:56, 28.93it/s][A
+Streaming Steps:  61%|██████    | 2500/4129 [01:15<00:53, 30.48it/s][A
+Streaming Steps:  61%|██████    | 2504/4129 [01:15<00:50, 32.48it/s][A
+Streaming Steps:  61%|██████    | 2508/4129 [01:15<00:48, 33.16it/s][A
+Streaming Steps:  61%|██████    | 2512/4129 [01:15<00:49, 32.76it/s][A
+Streaming Steps:  61%|██████    | 2516/4129 [01:15<00:50, 31.65it/s][A
+Streaming Steps:  61%|██████    | 2520/4129 [01:16<00:53, 30.09it/s][A
+Streaming Steps:  61%|██████    | 2524/4129 [01:16<00:51, 31.42it/s][A
+Streaming Steps:  61%|██████    | 2528/4129 [01:16<00:48, 32.89it/s][A
+Streaming Steps:  61%|██████▏   | 2532/4129 [01:16<00:48, 32.92it/s][A
+Streaming Steps:  61%|██████▏   | 2536/4129 [01:16<00:49, 32.31it/s][A
+Streaming Steps:  62%|██████▏   | 2540/4129 [01:16<00:50, 31.38it/s][A
+Streaming Steps:  62%|██████▏   | 2544/4129 [01:16<00:52, 30.08it/s][A
+Streaming Steps:  62%|██████▏   | 2548/4129 [01:17<00:52, 30.04it/s][A
+Streaming Steps:  62%|██████▏   | 2552/4129 [01:17<00:49, 31.85it/s][A
+Streaming Steps:  62%|██████▏   | 2556/4129 [01:17<00:48, 32.28it/s][A
+Streaming Steps:  62%|██████▏   | 2560/4129 [01:17<00:49, 31.79it/s][A
+Streaming Steps:  62%|██████▏   | 2564/4129 [01:17<00:50, 31.08it/s][A
+Streaming Steps:  62%|██████▏   | 2568/4129 [01:17<00:51, 30.18it/s][A
+Streaming Steps:  62%|██████▏   | 2572/4129 [01:17<00:52, 29.39it/s][A
+Streaming Steps:  62%|██████▏   | 2576/4129 [01:17<00:49, 31.58it/s][A
+Streaming Steps:  62%|██████▏   | 2580/4129 [01:18<00:47, 32.41it/s][A
+Streaming Steps:  63%|██████▎   | 2584/4129 [01:18<00:48, 31.91it/s][A
+Streaming Steps:  63%|██████▎   | 2588/4129 [01:18<00:49, 30.93it/s][A
+Streaming Steps:  63%|██████▎   | 2592/4129 [01:18<00:51, 29.83it/s][A
+Streaming Steps:  63%|██████▎   | 2596/4129 [01:18<00:52, 29.07it/s][A
+Streaming Steps:  63%|██████▎   | 2600/4129 [01:18<00:49, 31.15it/s][A
+Streaming Steps:  63%|██████▎   | 2604/4129 [01:18<00:47, 31.91it/s][A
+Streaming Steps:  63%|██████▎   | 2608/4129 [01:18<00:47, 31.86it/s][A
+Streaming Steps:  63%|██████▎   | 2612/4129 [01:19<00:48, 31.45it/s][A
+Streaming Steps:  63%|██████▎   | 2616/4129 [01:19<00:49, 30.57it/s][A
+Streaming Steps:  63%|██████▎   | 2620/4129 [01:19<00:52, 28.75it/s][A
+Streaming Steps:  64%|██████▎   | 2625/4129 [01:19<00:47, 31.95it/s][A
+Streaming Steps:  64%|██████▎   | 2629/4129 [01:19<00:45, 32.92it/s][A
+Streaming Steps:  64%|██████▍   | 2633/4129 [01:19<00:45, 32.81it/s][A
+Streaming Steps:  64%|██████▍   | 2637/4129 [01:19<00:47, 31.63it/s][A
+Streaming Steps:  64%|██████▍   | 2641/4129 [01:20<00:48, 30.56it/s][A
+Streaming Steps:  64%|██████▍   | 2645/4129 [01:20<00:51, 28.89it/s][A
+Streaming Steps:  64%|██████▍   | 2649/4129 [01:20<00:47, 31.37it/s][A
+Streaming Steps:  64%|██████▍   | 2653/4129 [01:20<00:45, 32.52it/s][A
+Streaming Steps:  64%|██████▍   | 2657/4129 [01:20<00:45, 32.64it/s][A
+Streaming Steps:  64%|██████▍   | 2661/4129 [01:20<00:45, 31.97it/s][A
+Streaming Steps:  65%|██████▍   | 2665/4129 [01:20<00:46, 31.17it/s][A
+Streaming Steps:  65%|██████▍   | 2669/4129 [01:20<00:49, 29.45it/s][A
+Streaming Steps:  65%|██████▍   | 2673/4129 [01:21<00:45, 31.94it/s][A
+Streaming Steps:  65%|██████▍   | 2677/4129 [01:21<00:44, 32.84it/s][A
+Streaming Steps:  65%|██████▍   | 2681/4129 [01:21<00:44, 32.66it/s][A
+Streaming Steps:  65%|██████▌   | 2685/4129 [01:21<00:44, 32.28it/s][A
+Streaming Steps:  65%|██████▌   | 2689/4129 [01:21<00:45, 31.54it/s][A
+Streaming Steps:  65%|██████▌   | 2693/4129 [01:21<00:47, 30.27it/s][A
+Streaming Steps:  65%|██████▌   | 2697/4129 [01:21<00:45, 31.73it/s][A
+Streaming Steps:  65%|██████▌   | 2701/4129 [01:21<00:42, 33.67it/s][A
+Streaming Steps:  66%|██████▌   | 2705/4129 [01:21<00:41, 33.95it/s][A
+Streaming Steps:  66%|██████▌   | 2709/4129 [01:22<00:43, 32.88it/s][A
+Streaming Steps:  66%|██████▌   | 2713/4129 [01:22<00:44, 31.47it/s][A
+Streaming Steps:  66%|██████▌   | 2717/4129 [01:22<00:47, 29.63it/s][A
+Streaming Steps:  66%|██████▌   | 2721/4129 [01:22<00:47, 29.67it/s][A
+Streaming Steps:  66%|██████▌   | 2725/4129 [01:22<00:44, 31.38it/s][A
+Streaming Steps:  66%|██████▌   | 2729/4129 [01:22<00:43, 31.83it/s][A
+Streaming Steps:  66%|██████▌   | 2733/4129 [01:22<00:44, 31.25it/s][A
+Streaming Steps:  66%|██████▋   | 2737/4129 [01:23<00:45, 30.49it/s][A
+Streaming Steps:  66%|██████▋   | 2741/4129 [01:23<00:47, 29.29it/s][A
+Streaming Steps:  66%|██████▋   | 2744/4129 [01:23<00:47, 28.92it/s][A
+Streaming Steps:  67%|██████▋   | 2748/4129 [01:23<00:44, 30.94it/s][A
+Streaming Steps:  67%|██████▋   | 2752/4129 [01:23<00:43, 31.49it/s][A
+Streaming Steps:  67%|██████▋   | 2756/4129 [01:23<00:44, 30.97it/s][A
+Streaming Steps:  67%|██████▋   | 2760/4129 [01:23<00:45, 30.19it/s][A
+Streaming Steps:  67%|██████▋   | 2764/4129 [01:23<00:45, 29.69it/s][A
+Streaming Steps:  67%|██████▋   | 2767/4129 [01:24<00:47, 28.77it/s][A
+Streaming Steps:  67%|██████▋   | 2771/4129 [01:24<00:44, 30.44it/s][A
+Streaming Steps:  67%|██████▋   | 2775/4129 [01:24<00:42, 31.90it/s][A
+Streaming Steps:  67%|██████▋   | 2779/4129 [01:24<00:42, 31.60it/s][A
+Streaming Steps:  67%|██████▋   | 2783/4129 [01:24<00:43, 30.96it/s][A
+Streaming Steps:  67%|██████▋   | 2787/4129 [01:24<00:44, 30.06it/s][A
+Streaming Steps:  68%|██████▊   | 2791/4129 [01:24<00:45, 29.15it/s][A
+Streaming Steps:  68%|██████▊   | 2794/4129 [01:24<00:46, 28.97it/s][A
+Streaming Steps:  68%|██████▊   | 2798/4129 [01:25<00:42, 31.12it/s][A
+Streaming Steps:  68%|██████▊   | 2802/4129 [01:25<00:41, 32.04it/s][A
+Streaming Steps:  68%|██████▊   | 2806/4129 [01:25<00:41, 31.82it/s][A
+Streaming Steps:  68%|██████▊   | 2810/4129 [01:25<00:42, 31.04it/s][A
+Streaming Steps:  68%|██████▊   | 2814/4129 [01:25<00:43, 29.89it/s][A
+Streaming Steps:  68%|██████▊   | 2818/4129 [01:25<00:45, 28.57it/s][A
+Streaming Steps:  68%|██████▊   | 2822/4129 [01:25<00:42, 30.77it/s][A
+Streaming Steps:  68%|██████▊   | 2826/4129 [01:25<00:40, 31.91it/s][A
+Streaming Steps:  69%|██████▊   | 2830/4129 [01:26<00:40, 31.88it/s][A
+Streaming Steps:  69%|██████▊   | 2834/4129 [01:26<00:41, 31.17it/s][A
+Streaming Steps:  69%|██████▊   | 2838/4129 [01:26<00:43, 29.85it/s][A
+Streaming Steps:  69%|██████▉   | 2842/4129 [01:26<00:45, 28.00it/s][A
+Streaming Steps:  69%|██████▉   | 2846/4129 [01:26<00:42, 30.38it/s][A
+Streaming Steps:  69%|██████▉   | 2850/4129 [01:26<00:40, 31.47it/s][A
+Streaming Steps:  69%|██████▉   | 2854/4129 [01:26<00:40, 31.47it/s][A
+Streaming Steps:  69%|██████▉   | 2858/4129 [01:27<00:41, 30.66it/s][A
+Streaming Steps:  69%|██████▉   | 2862/4129 [01:27<00:42, 30.10it/s][A
+Streaming Steps:  69%|██████▉   | 2866/4129 [01:27<00:43, 28.76it/s][A
+Streaming Steps:  70%|██████▉   | 2870/4129 [01:27<00:41, 30.31it/s][A
+Streaming Steps:  70%|██████▉   | 2874/4129 [01:27<00:39, 31.66it/s][A
+Streaming Steps:  70%|██████▉   | 2878/4129 [01:27<00:39, 31.90it/s][A
+Streaming Steps:  70%|██████▉   | 2882/4129 [01:27<00:39, 31.70it/s][A
+Streaming Steps:  70%|██████▉   | 2886/4129 [01:27<00:39, 31.09it/s][A
+Streaming Steps:  70%|██████▉   | 2890/4129 [01:28<00:41, 30.06it/s][A
+Streaming Steps:  70%|███████   | 2894/4129 [01:28<00:39, 31.28it/s][A
+Streaming Steps:  70%|███████   | 2898/4129 [01:28<00:37, 32.88it/s][A
+Streaming Steps:  70%|███████   | 2902/4129 [01:28<00:37, 32.95it/s][A
+Streaming Steps:  70%|███████   | 2906/4129 [01:28<00:37, 32.35it/s][A
+Streaming Steps:  70%|███████   | 2910/4129 [01:28<00:38, 31.30it/s][A
+Streaming Steps:  71%|███████   | 2914/4129 [01:28<00:40, 30.02it/s][A
+Streaming Steps:  71%|███████   | 2918/4129 [01:28<00:40, 30.24it/s][A
+Streaming Steps:  71%|███████   | 2922/4129 [01:29<00:37, 32.07it/s][A
+Streaming Steps:  71%|███████   | 2926/4129 [01:29<00:37, 32.14it/s][A
+Streaming Steps:  71%|███████   | 2930/4129 [01:29<00:37, 31.60it/s][A
+Streaming Steps:  71%|███████   | 2934/4129 [01:29<00:39, 30.62it/s][A
+Streaming Steps:  71%|███████   | 2938/4129 [01:29<00:40, 29.56it/s][A
+Streaming Steps:  71%|███████   | 2941/4129 [01:29<00:42, 28.15it/s][A
+Streaming Steps:  71%|███████▏  | 2945/4129 [01:29<00:38, 30.66it/s][A
+Streaming Steps:  71%|███████▏  | 2949/4129 [01:29<00:36, 32.32it/s][A
+Streaming Steps:  72%|███████▏  | 2953/4129 [01:30<00:36, 32.42it/s][A
+Streaming Steps:  72%|███████▏  | 2957/4129 [01:30<00:36, 31.87it/s][A
+Streaming Steps:  72%|███████▏  | 2961/4129 [01:30<00:37, 30.83it/s][A
+Streaming Steps:  72%|███████▏  | 2965/4129 [01:30<00:39, 29.15it/s][A
+Streaming Steps:  72%|███████▏  | 2969/4129 [01:30<00:37, 31.31it/s][A
+Streaming Steps:  72%|███████▏  | 2973/4129 [01:30<00:35, 32.66it/s][A
+Streaming Steps:  72%|███████▏  | 2977/4129 [01:30<00:35, 32.46it/s][A
+Streaming Steps:  72%|███████▏  | 2981/4129 [01:30<00:36, 31.88it/s][A
+Streaming Steps:  72%|███████▏  | 2985/4129 [01:31<00:36, 31.05it/s][A
+Streaming Steps:  72%|███████▏  | 2989/4129 [01:31<00:38, 29.59it/s][A
+Streaming Steps:  72%|███████▏  | 2993/4129 [01:31<00:36, 30.80it/s][A
+Streaming Steps:  73%|███████▎  | 2997/4129 [01:31<00:35, 32.20it/s][A
+Streaming Steps:  73%|███████▎  | 3001/4129 [01:31<00:34, 32.61it/s][A
+Streaming Steps:  73%|███████▎  | 3005/4129 [01:31<00:36, 30.90it/s][A
+Streaming Steps:  73%|███████▎  | 3009/4129 [01:31<00:36, 30.37it/s][A
+Streaming Steps:  73%|███████▎  | 3013/4129 [01:32<00:37, 29.50it/s][A
+Streaming Steps:  73%|███████▎  | 3016/4129 [01:32<00:37, 29.36it/s][A
+Streaming Steps:  73%|███████▎  | 3020/4129 [01:32<00:35, 31.44it/s][A
+Streaming Steps:  73%|███████▎  | 3024/4129 [01:32<00:34, 31.74it/s][A
+Streaming Steps:  73%|███████▎  | 3028/4129 [01:32<00:34, 31.53it/s][A
+Streaming Steps:  73%|███████▎  | 3032/4129 [01:32<00:36, 30.47it/s][A
+Streaming Steps:  74%|███████▎  | 3036/4129 [01:32<00:36, 29.71it/s][A
+Streaming Steps:  74%|███████▎  | 3039/4129 [01:32<00:38, 28.20it/s][A
+Streaming Steps:  74%|███████▎  | 3043/4129 [01:33<00:35, 30.84it/s][A
+Streaming Steps:  74%|███████▍  | 3047/4129 [01:33<00:33, 32.19it/s][A
+Streaming Steps:  74%|███████▍  | 3051/4129 [01:33<00:33, 32.30it/s][A
+Streaming Steps:  74%|███████▍  | 3055/4129 [01:33<00:33, 31.81it/s][A
+Streaming Steps:  74%|███████▍  | 3059/4129 [01:33<00:34, 30.62it/s][A
+Streaming Steps:  74%|███████▍  | 3063/4129 [01:33<00:36, 29.34it/s][A
+Streaming Steps:  74%|███████▍  | 3067/4129 [01:33<00:34, 30.59it/s][A
+Streaming Steps:  74%|███████▍  | 3071/4129 [01:33<00:32, 32.63it/s][A
+Streaming Steps:  74%|███████▍  | 3075/4129 [01:33<00:31, 33.38it/s][A
+Streaming Steps:  75%|███████▍  | 3079/4129 [01:34<00:31, 33.08it/s][A
+Streaming Steps:  75%|███████▍  | 3083/4129 [01:34<00:32, 32.14it/s][A
+Streaming Steps:  75%|███████▍  | 3087/4129 [01:34<00:34, 30.53it/s][A
+Streaming Steps:  75%|███████▍  | 3091/4129 [01:34<00:33, 30.73it/s][A
+Streaming Steps:  75%|███████▍  | 3095/4129 [01:34<00:31, 32.73it/s][A
+Streaming Steps:  75%|███████▌  | 3099/4129 [01:34<00:31, 33.07it/s][A
+Streaming Steps:  75%|███████▌  | 3103/4129 [01:34<00:31, 32.71it/s][A
+Streaming Steps:  75%|███████▌  | 3107/4129 [01:35<00:32, 31.78it/s][A
+Streaming Steps:  75%|███████▌  | 3111/4129 [01:35<00:33, 30.48it/s][A
+Streaming Steps:  75%|███████▌  | 3115/4129 [01:35<00:33, 30.36it/s][A
+Streaming Steps:  76%|███████▌  | 3119/4129 [01:35<00:31, 32.29it/s][A
+Streaming Steps:  76%|███████▌  | 3123/4129 [01:35<00:30, 32.63it/s][A
+Streaming Steps:  76%|███████▌  | 3127/4129 [01:35<00:30, 32.41it/s][A
+Streaming Steps:  76%|███████▌  | 3131/4129 [01:35<00:31, 31.82it/s][A
+Streaming Steps:  76%|███████▌  | 3135/4129 [01:35<00:32, 30.97it/s][A
+Streaming Steps:  76%|███████▌  | 3139/4129 [01:36<00:32, 30.04it/s][A
+Streaming Steps:  76%|███████▌  | 3143/4129 [01:36<00:30, 32.34it/s][A
+Streaming Steps:  76%|███████▌  | 3147/4129 [01:36<00:29, 33.14it/s][A
+Streaming Steps:  76%|███████▋  | 3151/4129 [01:36<00:29, 32.84it/s][A
+Streaming Steps:  76%|███████▋  | 3155/4129 [01:36<00:30, 31.78it/s][A
+Streaming Steps:  77%|███████▋  | 3159/4129 [01:36<00:31, 30.78it/s][A
+Streaming Steps:  77%|███████▋  | 3163/4129 [01:36<00:33, 29.10it/s][A
+Streaming Steps:  77%|███████▋  | 3167/4129 [01:36<00:30, 31.58it/s][A
+Streaming Steps:  77%|███████▋  | 3171/4129 [01:37<00:29, 32.87it/s][A
+Streaming Steps:  77%|███████▋  | 3175/4129 [01:37<00:29, 32.74it/s][A
+Streaming Steps:  77%|███████▋  | 3179/4129 [01:37<00:29, 31.96it/s][A
+Streaming Steps:  77%|███████▋  | 3183/4129 [01:37<00:30, 31.13it/s][A
+Streaming Steps:  77%|███████▋  | 3187/4129 [01:37<00:31, 29.82it/s][A
+Streaming Steps:  77%|███████▋  | 3192/4129 [01:37<00:28, 33.24it/s][A
+Streaming Steps:  77%|███████▋  | 3196/4129 [01:37<00:27, 34.18it/s][A
+Streaming Steps:  78%|███████▊  | 3200/4129 [01:37<00:27, 33.52it/s][A
+Streaming Steps:  78%|███████▊  | 3204/4129 [01:38<00:28, 32.50it/s][A
+Streaming Steps:  78%|███████▊  | 3208/4129 [01:38<00:29, 31.38it/s][A
+Streaming Steps:  78%|███████▊  | 3212/4129 [01:38<00:30, 29.60it/s][A
+Streaming Steps:  78%|███████▊  | 3216/4129 [01:38<00:28, 31.92it/s][A
+Streaming Steps:  78%|███████▊  | 3220/4129 [01:38<00:27, 33.12it/s][A
+Streaming Steps:  78%|███████▊  | 3224/4129 [01:38<00:27, 33.04it/s][A
+Streaming Steps:  78%|███████▊  | 3228/4129 [01:38<00:27, 32.36it/s][A
+Streaming Steps:  78%|███████▊  | 3232/4129 [01:38<00:28, 31.55it/s][A
+Streaming Steps:  78%|███████▊  | 3236/4129 [01:39<00:29, 29.94it/s][A
+Streaming Steps:  78%|███████▊  | 3240/4129 [01:39<00:28, 31.24it/s][A
+Streaming Steps:  79%|███████▊  | 3244/4129 [01:39<00:26, 33.31it/s][A
+Streaming Steps:  79%|███████▊  | 3248/4129 [01:39<00:26, 33.80it/s][A
+Streaming Steps:  79%|███████▉  | 3252/4129 [01:39<00:26, 33.47it/s][A
+Streaming Steps:  79%|███████▉  | 3256/4129 [01:39<00:27, 32.15it/s][A
+Streaming Steps:  79%|███████▉  | 3260/4129 [01:39<00:28, 30.41it/s][A
+Streaming Steps:  79%|███████▉  | 3264/4129 [01:39<00:27, 31.58it/s][A
+Streaming Steps:  79%|███████▉  | 3268/4129 [01:40<00:25, 33.26it/s][A
+Streaming Steps:  79%|███████▉  | 3272/4129 [01:40<00:25, 33.35it/s][A
+Streaming Steps:  79%|███████▉  | 3276/4129 [01:40<00:26, 32.36it/s][A
+Streaming Steps:  79%|███████▉  | 3280/4129 [01:40<00:27, 31.35it/s][A
+Streaming Steps:  80%|███████▉  | 3284/4129 [01:40<00:28, 30.12it/s][A
+Streaming Steps:  80%|███████▉  | 3288/4129 [01:40<00:27, 30.11it/s][A
+Streaming Steps:  80%|███████▉  | 3292/4129 [01:40<00:26, 32.19it/s][A
+Streaming Steps:  80%|███████▉  | 3296/4129 [01:40<00:25, 32.52it/s][A
+Streaming Steps:  80%|███████▉  | 3300/4129 [01:41<00:26, 31.88it/s][A
+Streaming Steps:  80%|████████  | 3304/4129 [01:41<00:26, 30.94it/s][A
+Streaming Steps:  80%|████████  | 3308/4129 [01:41<00:26, 30.43it/s][A
+Streaming Steps:  80%|████████  | 3312/4129 [01:41<00:27, 29.89it/s][A
+Streaming Steps:  80%|████████  | 3316/4129 [01:41<00:25, 31.97it/s][A
+Streaming Steps:  80%|████████  | 3320/4129 [01:41<00:24, 32.77it/s][A
+Streaming Steps:  81%|████████  | 3324/4129 [01:41<00:24, 32.54it/s][A
+Streaming Steps:  81%|████████  | 3328/4129 [01:41<00:25, 31.68it/s][A
+Streaming Steps:  81%|████████  | 3332/4129 [01:42<00:25, 30.81it/s][A
+Streaming Steps:  81%|████████  | 3336/4129 [01:42<00:26, 29.91it/s][A
+Streaming Steps:  81%|████████  | 3340/4129 [01:42<00:24, 32.23it/s][A
+Streaming Steps:  81%|████████  | 3344/4129 [01:42<00:23, 32.85it/s][A
+Streaming Steps:  81%|████████  | 3348/4129 [01:42<00:23, 32.60it/s][A
+Streaming Steps:  81%|████████  | 3352/4129 [01:42<00:24, 31.66it/s][A
+Streaming Steps:  81%|████████▏ | 3356/4129 [01:42<00:25, 30.34it/s][A
+Streaming Steps:  81%|████████▏ | 3360/4129 [01:43<00:26, 28.81it/s][A
+Streaming Steps:  81%|████████▏ | 3365/4129 [01:43<00:23, 32.23it/s][A
+Streaming Steps:  82%|████████▏ | 3369/4129 [01:43<00:22, 33.43it/s][A
+Streaming Steps:  82%|████████▏ | 3373/4129 [01:43<00:22, 33.43it/s][A
+Streaming Steps:  82%|████████▏ | 3377/4129 [01:43<00:23, 32.21it/s][A
+Streaming Steps:  82%|████████▏ | 3381/4129 [01:43<00:24, 31.16it/s][A
+Streaming Steps:  82%|████████▏ | 3385/4129 [01:43<00:25, 29.26it/s][A
+Streaming Steps:  82%|████████▏ | 3389/4129 [01:43<00:23, 31.59it/s][A
+Streaming Steps:  82%|████████▏ | 3393/4129 [01:44<00:22, 32.55it/s][A
+Streaming Steps:  82%|████████▏ | 3397/4129 [01:44<00:22, 32.15it/s][A
+Streaming Steps:  82%|████████▏ | 3401/4129 [01:44<00:23, 31.33it/s][A
+Streaming Steps:  82%|████████▏ | 3405/4129 [01:44<00:23, 30.39it/s][A
+Streaming Steps:  83%|████████▎ | 3409/4129 [01:44<00:24, 28.94it/s][A
+Streaming Steps:  83%|████████▎ | 3413/4129 [01:44<00:22, 31.36it/s][A
+Streaming Steps:  83%|████████▎ | 3417/4129 [01:44<00:21, 32.58it/s][A
+Streaming Steps:  83%|████████▎ | 3421/4129 [01:44<00:21, 32.61it/s][A
+Streaming Steps:  83%|████████▎ | 3425/4129 [01:45<00:22, 32.00it/s][A
+Streaming Steps:  83%|████████▎ | 3429/4129 [01:45<00:22, 31.19it/s][A
+Streaming Steps:  83%|████████▎ | 3433/4129 [01:45<00:23, 29.58it/s][A
+Streaming Steps:  83%|████████▎ | 3437/4129 [01:45<00:22, 30.67it/s][A
+Streaming Steps:  83%|████████▎ | 3441/4129 [01:45<00:21, 32.10it/s][A
+Streaming Steps:  83%|████████▎ | 3445/4129 [01:45<00:21, 32.12it/s][A
+Streaming Steps:  84%|████████▎ | 3449/4129 [01:45<00:21, 31.44it/s][A
+Streaming Steps:  84%|████████▎ | 3453/4129 [01:45<00:22, 30.38it/s][A
+Streaming Steps:  84%|████████▎ | 3457/4129 [01:46<00:23, 29.13it/s][A
+Streaming Steps:  84%|████████▍ | 3460/4129 [01:46<00:23, 28.80it/s][A
+Streaming Steps:  84%|████████▍ | 3464/4129 [01:46<00:21, 31.06it/s][A
+Streaming Steps:  84%|████████▍ | 3468/4129 [01:46<00:20, 32.08it/s][A
+Streaming Steps:  84%|████████▍ | 3472/4129 [01:46<00:20, 31.99it/s][A
+Streaming Steps:  84%|████████▍ | 3476/4129 [01:46<00:20, 31.14it/s][A
+Streaming Steps:  84%|████████▍ | 3480/4129 [01:46<00:21, 30.56it/s][A
+Streaming Steps:  84%|████████▍ | 3484/4129 [01:46<00:21, 30.15it/s][A
+Streaming Steps:  84%|████████▍ | 3489/4129 [01:47<00:19, 33.38it/s][A
+Streaming Steps:  85%|████████▍ | 3493/4129 [01:47<00:18, 33.79it/s][A
+Streaming Steps:  85%|████████▍ | 3497/4129 [01:47<00:19, 33.12it/s][A
+Streaming Steps:  85%|████████▍ | 3501/4129 [01:47<00:19, 31.97it/s][A
+Streaming Steps:  85%|████████▍ | 3505/4129 [01:47<00:20, 30.89it/s][A
+Streaming Steps:  85%|████████▍ | 3509/4129 [01:47<00:20, 29.95it/s][A
+Streaming Steps:  85%|████████▌ | 3513/4129 [01:47<00:19, 32.18it/s][A
+Streaming Steps:  85%|████████▌ | 3517/4129 [01:47<00:18, 33.14it/s][A
+Streaming Steps:  85%|████████▌ | 3521/4129 [01:48<00:18, 32.85it/s][A
+Streaming Steps:  85%|████████▌ | 3525/4129 [01:48<00:18, 31.82it/s][A
+Streaming Steps:  85%|████████▌ | 3529/4129 [01:48<00:19, 30.58it/s][A
+Streaming Steps:  86%|████████▌ | 3533/4129 [01:48<00:20, 28.93it/s][A
+Streaming Steps:  86%|████████▌ | 3537/4129 [01:48<00:18, 31.36it/s][A
+Streaming Steps:  86%|████████▌ | 3541/4129 [01:48<00:17, 32.93it/s][A
+Streaming Steps:  86%|████████▌ | 3545/4129 [01:48<00:17, 32.78it/s][A
+Streaming Steps:  86%|████████▌ | 3549/4129 [01:48<00:17, 32.26it/s][A
+Streaming Steps:  86%|████████▌ | 3553/4129 [01:49<00:18, 31.42it/s][A
+Streaming Steps:  86%|████████▌ | 3557/4129 [01:49<00:19, 29.37it/s][A
+Streaming Steps:  86%|████████▌ | 3561/4129 [01:49<00:17, 31.80it/s][A
+Streaming Steps:  86%|████████▋ | 3565/4129 [01:49<00:17, 32.95it/s][A
+Streaming Steps:  86%|████████▋ | 3569/4129 [01:49<00:17, 32.82it/s][A
+Streaming Steps:  87%|████████▋ | 3573/4129 [01:49<00:17, 32.19it/s][A
+Streaming Steps:  87%|████████▋ | 3577/4129 [01:49<00:17, 31.11it/s][A
+Streaming Steps:  87%|████████▋ | 3581/4129 [01:50<00:18, 29.75it/s][A
+Streaming Steps:  87%|████████▋ | 3585/4129 [01:50<00:17, 31.14it/s][A
+Streaming Steps:  87%|████████▋ | 3589/4129 [01:50<00:16, 32.77it/s][A
+Streaming Steps:  87%|████████▋ | 3593/4129 [01:50<00:16, 32.83it/s][A
+Streaming Steps:  87%|████████▋ | 3597/4129 [01:50<00:16, 32.03it/s][A
+Streaming Steps:  87%|████████▋ | 3601/4129 [01:50<00:17, 30.81it/s][A
+Streaming Steps:  87%|████████▋ | 3605/4129 [01:50<00:17, 29.68it/s][A
+Streaming Steps:  87%|████████▋ | 3608/4129 [01:50<00:17, 29.53it/s][A
+Streaming Steps:  87%|████████▋ | 3612/4129 [01:51<00:16, 32.19it/s][A
+Streaming Steps:  88%|████████▊ | 3616/4129 [01:51<00:15, 32.79it/s][A
+Streaming Steps:  88%|████████▊ | 3620/4129 [01:51<00:15, 32.70it/s][A
+Streaming Steps:  88%|████████▊ | 3624/4129 [01:51<00:15, 31.82it/s][A
+Streaming Steps:  88%|████████▊ | 3628/4129 [01:51<00:16, 30.48it/s][A
+Streaming Steps:  88%|████████▊ | 3632/4129 [01:51<00:16, 29.39it/s][A
+Streaming Steps:  88%|████████▊ | 3636/4129 [01:51<00:15, 31.52it/s][A
+Streaming Steps:  88%|████████▊ | 3640/4129 [01:51<00:15, 32.25it/s][A
+Streaming Steps:  88%|████████▊ | 3644/4129 [01:52<00:15, 32.16it/s][A
+Streaming Steps:  88%|████████▊ | 3648/4129 [01:52<00:15, 31.58it/s][A
+Streaming Steps:  88%|████████▊ | 3652/4129 [01:52<00:15, 30.90it/s][A
+Streaming Steps:  89%|████████▊ | 3656/4129 [01:52<00:16, 28.90it/s][A
+Streaming Steps:  89%|████████▊ | 3660/4129 [01:52<00:14, 31.40it/s][A
+Streaming Steps:  89%|████████▊ | 3664/4129 [01:52<00:14, 32.58it/s][A
+Streaming Steps:  89%|████████▉ | 3668/4129 [01:52<00:13, 33.12it/s][A
+Streaming Steps:  89%|████████▉ | 3672/4129 [01:52<00:14, 32.50it/s][A
+Streaming Steps:  89%|████████▉ | 3676/4129 [01:53<00:14, 31.37it/s][A
+Streaming Steps:  89%|████████▉ | 3680/4129 [01:53<00:15, 29.36it/s][A
+Streaming Steps:  89%|████████▉ | 3684/4129 [01:53<00:14, 30.40it/s][A
+Streaming Steps:  89%|████████▉ | 3688/4129 [01:53<00:13, 31.79it/s][A
+Streaming Steps:  89%|████████▉ | 3692/4129 [01:53<00:13, 31.87it/s][A
+Streaming Steps:  90%|████████▉ | 3696/4129 [01:53<00:13, 31.22it/s][A
+Streaming Steps:  90%|████████▉ | 3700/4129 [01:53<00:14, 30.34it/s][A
+Streaming Steps:  90%|████████▉ | 3704/4129 [01:53<00:14, 29.16it/s][A
+Streaming Steps:  90%|████████▉ | 3708/4129 [01:54<00:13, 30.45it/s][A
+Streaming Steps:  90%|████████▉ | 3712/4129 [01:54<00:12, 32.35it/s][A
+Streaming Steps:  90%|████████▉ | 3716/4129 [01:54<00:12, 32.74it/s][A
+Streaming Steps:  90%|█████████ | 3720/4129 [01:54<00:12, 32.14it/s][A
+Streaming Steps:  90%|█████████ | 3724/4129 [01:54<00:12, 31.21it/s][A
+Streaming Steps:  90%|█████████ | 3728/4129 [01:54<00:13, 30.22it/s][A
+Streaming Steps:  90%|█████████ | 3732/4129 [01:54<00:12, 30.64it/s][A
+Streaming Steps:  90%|█████████ | 3736/4129 [01:54<00:12, 32.28it/s][A
+Streaming Steps:  91%|█████████ | 3740/4129 [01:55<00:11, 32.63it/s][A
+Streaming Steps:  91%|█████████ | 3744/4129 [01:55<00:11, 32.41it/s][A
+Streaming Steps:  91%|█████████ | 3748/4129 [01:55<00:12, 31.50it/s][A
+Streaming Steps:  91%|█████████ | 3752/4129 [01:55<00:12, 30.20it/s][A
+Streaming Steps:  91%|█████████ | 3756/4129 [01:55<00:12, 29.30it/s][A
+Streaming Steps:  91%|█████████ | 3760/4129 [01:55<00:11, 31.47it/s][A
+Streaming Steps:  91%|█████████ | 3764/4129 [01:55<00:11, 32.48it/s][A
+Streaming Steps:  91%|█████████▏| 3768/4129 [01:55<00:11, 32.50it/s][A
+Streaming Steps:  91%|█████████▏| 3772/4129 [01:56<00:11, 31.58it/s][A
+Streaming Steps:  91%|█████████▏| 3776/4129 [01:56<00:11, 30.34it/s][A
+Streaming Steps:  92%|█████████▏| 3780/4129 [01:56<00:11, 29.43it/s][A
+Streaming Steps:  92%|█████████▏| 3785/4129 [01:56<00:10, 32.62it/s][A
+Streaming Steps:  92%|█████████▏| 3789/4129 [01:56<00:10, 33.10it/s][A
+Streaming Steps:  92%|█████████▏| 3793/4129 [01:56<00:10, 33.04it/s][A
+Streaming Steps:  92%|█████████▏| 3797/4129 [01:56<00:10, 32.31it/s][A
+Streaming Steps:  92%|█████████▏| 3801/4129 [01:57<00:10, 31.23it/s][A
+Streaming Steps:  92%|█████████▏| 3805/4129 [01:57<00:10, 29.73it/s][A
+Streaming Steps:  92%|█████████▏| 3809/4129 [01:57<00:10, 31.69it/s][A
+Streaming Steps:  92%|█████████▏| 3813/4129 [01:57<00:09, 32.72it/s][A
+Streaming Steps:  92%|█████████▏| 3817/4129 [01:57<00:09, 32.53it/s][A
+Streaming Steps:  93%|█████████▎| 3821/4129 [01:57<00:09, 31.37it/s][A
+Streaming Steps:  93%|█████████▎| 3825/4129 [01:57<00:10, 30.30it/s][A
+Streaming Steps:  93%|█████████▎| 3829/4129 [01:57<00:10, 28.48it/s][A
+Streaming Steps:  93%|█████████▎| 3833/4129 [01:58<00:09, 30.82it/s][A
+Streaming Steps:  93%|█████████▎| 3837/4129 [01:58<00:09, 31.94it/s][A
+Streaming Steps:  93%|█████████▎| 3841/4129 [01:58<00:09, 31.87it/s][A
+Streaming Steps:  93%|█████████▎| 3845/4129 [01:58<00:09, 31.10it/s][A
+Streaming Steps:  93%|█████████▎| 3849/4129 [01:58<00:09, 30.54it/s][A
+Streaming Steps:  93%|█████████▎| 3853/4129 [01:58<00:09, 29.12it/s][A
+Streaming Steps:  93%|█████████▎| 3858/4129 [01:58<00:08, 32.33it/s][A
+Streaming Steps:  94%|█████████▎| 3862/4129 [01:58<00:08, 32.97it/s][A
+Streaming Steps:  94%|█████████▎| 3866/4129 [01:59<00:08, 32.63it/s][A
+Streaming Steps:  94%|█████████▎| 3870/4129 [01:59<00:08, 31.49it/s][A
+Streaming Steps:  94%|█████████▍| 3874/4129 [01:59<00:08, 30.43it/s][A
+Streaming Steps:  94%|█████████▍| 3878/4129 [01:59<00:08, 28.58it/s][A
+Streaming Steps:  94%|█████████▍| 3882/4129 [01:59<00:07, 31.01it/s][A
+Streaming Steps:  94%|█████████▍| 3886/4129 [01:59<00:07, 32.03it/s][A
+Streaming Steps:  94%|█████████▍| 3890/4129 [01:59<00:07, 31.95it/s][A
+Streaming Steps:  94%|█████████▍| 3894/4129 [02:00<00:07, 31.07it/s][A
+Streaming Steps:  94%|█████████▍| 3898/4129 [02:00<00:07, 30.27it/s][A
+Streaming Steps:  95%|█████████▍| 3902/4129 [02:00<00:07, 28.79it/s][A
+Streaming Steps:  95%|█████████▍| 3906/4129 [02:00<00:07, 30.23it/s][A
+Streaming Steps:  95%|█████████▍| 3910/4129 [02:00<00:06, 32.31it/s][A
+Streaming Steps:  95%|█████████▍| 3914/4129 [02:00<00:06, 33.09it/s][A
+Streaming Steps:  95%|█████████▍| 3918/4129 [02:00<00:06, 32.62it/s][A
+Streaming Steps:  95%|█████████▍| 3922/4129 [02:00<00:06, 31.42it/s][A
+Streaming Steps:  95%|█████████▌| 3926/4129 [02:01<00:06, 29.90it/s][A
+Streaming Steps:  95%|█████████▌| 3930/4129 [02:01<00:06, 31.21it/s][A
+Streaming Steps:  95%|█████████▌| 3934/4129 [02:01<00:05, 32.88it/s][A
+Streaming Steps:  95%|█████████▌| 3938/4129 [02:01<00:05, 32.71it/s][A
+Streaming Steps:  95%|█████████▌| 3942/4129 [02:01<00:05, 31.84it/s][A
+Streaming Steps:  96%|█████████▌| 3946/4129 [02:01<00:05, 30.84it/s][A
+Streaming Steps:  96%|█████████▌| 3950/4129 [02:01<00:06, 29.51it/s][A
+Streaming Steps:  96%|█████████▌| 3953/4129 [02:01<00:06, 29.11it/s][A
+Streaming Steps:  96%|█████████▌| 3957/4129 [02:02<00:05, 31.42it/s][A
+Streaming Steps:  96%|█████████▌| 3961/4129 [02:02<00:05, 32.17it/s][A
+Streaming Steps:  96%|█████████▌| 3965/4129 [02:02<00:05, 31.88it/s][A
+Streaming Steps:  96%|█████████▌| 3969/4129 [02:02<00:05, 31.22it/s][A
+Streaming Steps:  96%|█████████▌| 3973/4129 [02:02<00:05, 30.64it/s][A
+Streaming Steps:  96%|█████████▋| 3977/4129 [02:02<00:05, 29.21it/s][A
+Streaming Steps:  96%|█████████▋| 3981/4129 [02:02<00:04, 31.45it/s][A
+Streaming Steps:  97%|█████████▋| 3985/4129 [02:02<00:04, 32.14it/s][A
+Streaming Steps:  97%|█████████▋| 3989/4129 [02:03<00:04, 32.00it/s][A
+Streaming Steps:  97%|█████████▋| 3993/4129 [02:03<00:04, 31.44it/s][A
+Streaming Steps:  97%|█████████▋| 3997/4129 [02:03<00:04, 30.67it/s][A
+Streaming Steps:  97%|█████████▋| 4001/4129 [02:03<00:04, 28.69it/s][A
+Streaming Steps:  97%|█████████▋| 4005/4129 [02:03<00:03, 31.07it/s][A
+Streaming Steps:  97%|█████████▋| 4009/4129 [02:03<00:03, 32.15it/s][A
+Streaming Steps:  97%|█████████▋| 4013/4129 [02:03<00:03, 31.79it/s][A
+Streaming Steps:  97%|█████████▋| 4017/4129 [02:03<00:03, 31.21it/s][A
+Streaming Steps:  97%|█████████▋| 4021/4129 [02:04<00:03, 30.31it/s][A
+Streaming Steps:  97%|█████████▋| 4025/4129 [02:04<00:03, 29.05it/s][A
+Streaming Steps:  98%|█████████▊| 4029/4129 [02:04<00:03, 31.05it/s][A
+Streaming Steps:  98%|█████████▊| 4033/4129 [02:04<00:02, 32.98it/s][A
+Streaming Steps:  98%|█████████▊| 4037/4129 [02:04<00:02, 33.39it/s][A
+Streaming Steps:  98%|█████████▊| 4041/4129 [02:04<00:02, 32.43it/s][A
+Streaming Steps:  98%|█████████▊| 4045/4129 [02:04<00:02, 31.17it/s][A
+Streaming Steps:  98%|█████████▊| 4049/4129 [02:05<00:02, 29.59it/s][A
+Streaming Steps:  98%|█████████▊| 4053/4129 [02:05<00:02, 29.75it/s][A
+Streaming Steps:  98%|█████████▊| 4057/4129 [02:05<00:02, 31.59it/s][A
+Streaming Steps:  98%|█████████▊| 4061/4129 [02:05<00:02, 31.94it/s][A
+Streaming Steps:  98%|█████████▊| 4065/4129 [02:05<00:02, 31.65it/s][A
+Streaming Steps:  99%|█████████▊| 4069/4129 [02:05<00:01, 30.97it/s][A
+Streaming Steps:  99%|█████████▊| 4073/4129 [02:05<00:01, 29.94it/s][A
+Streaming Steps:  99%|█████████▊| 4077/4129 [02:05<00:01, 30.33it/s][A
+Streaming Steps:  99%|█████████▉| 4081/4129 [02:06<00:01, 32.20it/s][A
+Streaming Steps:  99%|█████████▉| 4085/4129 [02:06<00:01, 32.82it/s][A
+Streaming Steps:  99%|█████████▉| 4089/4129 [02:06<00:01, 32.70it/s][A
+Streaming Steps:  99%|█████████▉| 4093/4129 [02:06<00:01, 32.15it/s][A
+Streaming Steps:  99%|█████████▉| 4097/4129 [02:06<00:01, 31.34it/s][A
+Streaming Steps:  99%|█████████▉| 4101/4129 [02:06<00:00, 30.08it/s][A
+Streaming Steps:  99%|█████████▉| 4105/4129 [02:06<00:00, 32.30it/s][A
+Streaming Steps: 100%|█████████▉| 4109/4129 [02:06<00:00, 33.11it/s][A
+Streaming Steps: 100%|█████████▉| 4113/4129 [02:07<00:00, 32.89it/s][A
+Streaming Steps: 100%|█████████▉| 4117/4129 [02:07<00:00, 31.80it/s][A
+Streaming Steps: 100%|█████████▉| 4121/4129 [02:07<00:00, 30.79it/s][A
+Streaming Steps: 100%|█████████▉| 4125/4129 [02:07<00:00, 29.01it/s][A
+Streaming Steps: 100%|██████████| 4129/4129 [02:07<00:00, 31.57it/s][AStreaming Steps: 100%|██████████| 4129/4129 [02:07<00:00, 32.37it/s]
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:1575] Prediction and target frame counts differ (297225 vs 297226). Truncating both to 297225 frames.
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:1996] batch 0: f1_acc=0.9240044951438904, precision=0.937229573726654, recall=0.9111483693122864
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:2001] batch 0: f1_acc_ats=0.3532235026359558, precision_ats=0.35827943682670593, recall_ats=0.3483092188835144
+1it [02:10, 130.83s/it]1it [02:10, 130.83s/it]
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:2042] Batch F1Acc. MEAN: 0.9240044951438904
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:2043] Batch Precision MEAN: 0.937229573726654
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:2044] Batch Recall MEAN: 0.9111483693122864
+[NeMo I 2026-12-12 13:05:57 sortformer_diar_models:2045] Batch ATS F1Acc. MEAN: 0.3532235026359558
+Inference profile: audio=32624.30s, model_forward=127.879s (RTF=0.003920, 255.12x realtime), preprocessor=0.332s (0.26%, RTF=0.000010), main_inference=127.547s (99.74%, RTF=0.003910), calls=1
+Streaming step profile: total=127.417s, calls=4129, per_call=30.859ms
+  pre_encode: total=0.305s, step=0.24%, calls=4129, per_call=0.074ms
+  state_concat: total=0.164s, step=0.13%, calls=4129, per_call=0.040ms
+  frontend_encoder: total=122.988s, step=96.52%, calls=4129, per_call=29.786ms
+  forward_infer: total=2.247s, step=1.76%, calls=4129, per_call=0.544ms
+  prediction_mask: total=0.389s, step=0.31%, calls=4129, per_call=0.094ms
+  state_update: total=0.404s, step=0.32%, calls=4129, per_call=0.098ms
+  downsample_preds: total=0.017s, step=0.01%, calls=4129, per_call=0.004ms
+  other: total=0.903s, step=0.71%
+  cache_compress (inside state_update): total=0.149s, state_update=36.80%, calls=166, per_call=0.897ms
+Running offline diarization evaluation...
+Binarization:   0%|          | 0/16 [00:00<?, ?it/s]Binarization:  44%|████▍     | 7/16 [00:00<00:00, 65.44it/s]Binarization:  88%|████████▊ | 14/16 [00:00<00:00, 58.75it/s]Binarization: 100%|██████████| 16/16 [00:00<00:00, 61.45it/s]
+Evaluating the model on the 16 audio segments...
+[NeMo I 2026-12-12 13:05:57 der:601] Wrong Spk. Count with uniq_id: EN2002c, Ref: 3, Hyp: 4
+[NeMo I 2026-12-12 13:05:58 der:601] Wrong Spk. Count with uniq_id: ES2004b, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 13:05:58 der:652] 
+    file          total false alarm       %      missed       %   confusion       %       DER %
+    -------------------------------------------------------------------------------------------
+    EN2002a     1907.90       92.44   4.85%      191.07  10.01%       40.46   2.12%      16.98%
+    EN2002b     1434.72       91.16   6.35%      119.09   8.30%       25.43   1.77%      16.43%
+    EN2002c     2450.92      108.93   4.44%      181.11   7.39%       41.73   1.70%      13.54%
+    EN2002d     1955.01       89.23   4.56%      204.34  10.45%       47.97   2.45%      17.47%
+    ES2004a      708.49       35.72   5.04%       79.04  11.16%       52.70   7.44%      23.64%
+    ES2004b     1804.10       59.76   3.31%      146.31   8.11%      115.24   6.39%      17.81%
+    ES2004c     1831.09       57.31   3.13%       70.03   3.82%       15.08   0.82%       7.78%
+    ES2004d     1628.09       66.43   4.08%       77.59   4.77%       31.79   1.95%      10.80%
+    IS1009a      612.90       29.46   4.81%       39.43   6.43%       13.50   2.20%      13.44%
+    IS1009b     1770.93       56.63   3.20%       60.08   3.39%       30.35   1.71%       8.30%
+    IS1009c     1400.90       52.23   3.73%       43.14   3.08%       19.38   1.38%       8.19%
+    IS1009d     1509.89       56.75   3.76%      100.68   6.67%       30.23   2.00%      12.43%
+    TS3003a      704.45       20.94   2.97%       64.22   9.12%       30.44   4.32%      16.41%
+    TS3003b     1376.24       41.62   3.02%       51.95   3.77%        9.10   0.66%       7.46%
+    TS3003c     1349.56       41.78   3.10%       60.69   4.50%        7.16   0.53%       8.12%
+    TS3003d     1485.34       42.86   2.89%      108.05   7.27%       16.20   1.09%      11.25%
+    -------------------------------------------------------------------------------------------
+    TOTAL      23930.54      943.25   3.94%     1596.81   6.67%      526.77   2.20%      12.82%
+[NeMo I 2026-12-12 13:05:58 der:653] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
+    | FA: 0.0394 | MISS: 0.0667 | CER: 0.0220 | DER: 0.1282 | Spk. Count Acc. 0.8750 | Spk. Count MAE: 0.1250
+    
+PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}

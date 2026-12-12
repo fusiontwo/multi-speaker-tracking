@@ -1,0 +1,19 @@
+{
+  "n": 13,
+  "qwen_only": 0,
+  "astra_only": 2,
+  "both": 3,
+  "at_least_one": 5,
+  "neither": 8,
+  "expected_uniform_correct": 3.233333333333333,
+  "qwen_uniform_tail": 0.6648400878906251,
+  "astra_uniform_tail": 0.2016848754882813,
+  "assumption": "independent uniform guesses across utterances; descriptive null, not a causal or meeting-cluster test"
+}
+       a        b   n  errors_a  errors_b  both_correct  only_a  only_b  intersection  union   jaccard       low      high   expected  observed_expected       phi  stratified_expected  permutation_p   holm_p
+   Qwen    Astra 902       595       360           229     313      78           282    673 41.901932 35.309779 48.506574 237.472284           1.187507  0.212745           243.623026       0.000100 0.000600
+   Qwen  Spatial 902       595       107           269     526      38            69    633 10.900474  5.271301 17.791466  70.582040           0.977586 -0.011448            72.941982       0.307369 0.468253
+   Qwen Acoustic 902       595        45           296     561      11            34    606  5.610561  3.292113  8.561138  29.684035           1.145397  0.046383            30.076909       0.212479 0.468253
+  Astra  Spatial 902       360       107           486     309      56            51    416 12.259615  4.827586 21.184748  42.705100           1.194237  0.058075            46.488744       0.156084 0.468253
+  Astra Acoustic 902       360        45           525     332      17            28    377  7.427056  4.415489 11.004785  17.960089           1.559012  0.104397            19.710097       0.005899 0.023598
+Spatial Acoustic 902       107        45           763      94      32            13    139  9.352518  5.102041 14.876033   5.338137           2.435306  0.120662             7.459617       0.003800 0.018998

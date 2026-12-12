@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/spatex-full-pair-training/service.py", line 173, in <module>
+    queue(job)
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/spatex-full-pair-training/service.py", line 128, in queue
+    status(job,'queued',stage=name,waiting_for=lock,gpu_seconds_used=charged(job))
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/spatex-full-pair-training/service.py", line 38, in status
+    event(job/'events.jsonl',obj)
+  File "/home/yereum/proj/multi-speaker/own/baseline/audit/spatex-full-pair-training/service.py", line 31, in event
+    print(json.dumps(dict(utc=utc(),**row)),file=f,flush=True)
+                     ^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'utc'

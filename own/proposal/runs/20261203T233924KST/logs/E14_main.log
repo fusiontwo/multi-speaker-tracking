@@ -1,0 +1,15 @@
+2026-12-04T00:01:02+09:00 START /home/yereum/proj/multi-speaker/own/proposal/experiments/E14_accuracy_compute/src/main.py
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/proposal/experiments/E14_accuracy_compute/src/main.py", line 23, in <module>
+    masks[k,alg]=mask;engines[k,alg]=engine(mask)
+                                     ^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/proposal/experiments/E14_accuracy_compute/src/main.py", line 15, in engine
+    e=cap.SeatSRP(dict(cfg,coordinates_m=[cfg['coordinates_m'][i] for i in raw]))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/proposal/experiments/E13_channel_selection/src/capture.py", line 29, in __init__
+    self.phase=np.exp(2j*np.pi*(self.dist[:,self.i]-self.dist[:,self.j])[:,:,None]/343*self.freq[self.band]).astype('complex64')
+                                ~~~~~~~~~^^^^^^^^^^
+IndexError: index 2 is out of bounds for axis 1 with size 2
+2026-12-04T00:01:03+09:00 END 1
+2026-12-04T00:01:09+09:00 START /home/yereum/proj/multi-speaker/own/proposal/experiments/E14_accuracy_compute/src/main.py
+2026-12-04T00:06:19+09:00 END 0

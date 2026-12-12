@@ -1,0 +1,10 @@
+--- a/src/training/dataset.py
++++ b/src/training/dataset.py
+@@ -170,5 +170,7 @@
+         direction = _azimuth_unit_vector(azimuth_deg)
+         rel = mic_xyz.float() - mic_xyz.float().mean(dim=0, keepdim=True)
+         delays = rel.matmul(direction) / c
++    # A microphone toward the source receives the direct wave earlier.
++    delays = -delays
+     phase_shifts = torch.exp(-2j * math.pi * delays.unsqueeze(1).to(torch.complex64) * freqs.unsqueeze(0).to(torch.complex64))
+     return torch.fft.irfft(mono_fft.unsqueeze(0).to(torch.complex64) * phase_shifts, n=n_fft)[:, :T].float()

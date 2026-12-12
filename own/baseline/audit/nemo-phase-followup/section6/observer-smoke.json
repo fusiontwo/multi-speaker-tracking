@@ -1,0 +1,243 @@
+{
+  "device": "CPU FP32",
+  "case": "separate two-row observer smoke",
+  "offset_s": 24,
+  "durations_s": [
+    4.8,
+    4.56
+  ],
+  "observer_sha256": "ab0942f265cabd40baa28672f3e5d380aa3456d717268982d1ee1feedff0c7f5",
+  "launcher_sha256": "c29c98b9843cb24d6784116df5b73faa6e07e36a25e2844a338f5e25b6708cb7",
+  "arms": {
+    "official": {
+      "trace": {
+        "mode": "official",
+        "uid": "TS3003c",
+        "torch": "2.12.0+cu132",
+        "steps": 20,
+        "end": 480,
+        "cpu_smoke": true,
+        "test_batch_impl": "nemo.collections.asr.models.sortformer_diar_models",
+        "process_impl": "nemo.collections.asr.models.sortformer_diar_models",
+        "batch_start": 0,
+        "row_index": 1,
+        "sample_lengths": [
+          76800,
+          72960
+        ],
+        "pcm": [
+          [
+            72960
+          ],
+          "torch.float32",
+          "39029f259490ae76d2f23af83f30f4192c9351b892d0b8d3bd1f7c886bed8cb6"
+        ],
+        "rows_seen": 2,
+        "features": [
+          [
+            128,
+            496
+          ],
+          "torch.float32",
+          "5e17ab72f2028d5ca6a3e9a5f2d69a25ead9fd8989e75a232a122788e2885a49"
+        ],
+        "feature_lengths": [
+          480,
+          456
+        ],
+        "expected_steps": 20
+      },
+      "trace_sha256": "3a08c7da49da64ce770160acbe3e6a0d5d402a0b30e85e6a17ce368cd030ded5",
+      "score": {
+        "recordings": 2,
+        "DER_percent": 45.370548604427356,
+        "confusion_percent": 5.96727622714153,
+        "false_alarm_percent": 8.68142444658327,
+        "miss_percent": 30.721847930702552,
+        "SCA_percent": 100.0,
+        "speaker_count_MAE": 0.0
+      },
+      "cache_sha256": "bd2d4a29f6db775c5f3ac4dca08a79ac3016b71d490321cdd1c3dc8db50dfb23"
+    },
+    "patch": {
+      "trace": {
+        "mode": "patch",
+        "uid": "TS3003c",
+        "torch": "2.12.0+cu132",
+        "steps": 20,
+        "end": 480,
+        "cpu_smoke": true,
+        "test_batch_impl": "nemotron_lean_frontend",
+        "process_impl": "nemotron_lean_frontend",
+        "batch_start": 0,
+        "row_index": 1,
+        "sample_lengths": [
+          76800,
+          72960
+        ],
+        "pcm": [
+          [
+            72960
+          ],
+          "torch.float32",
+          "39029f259490ae76d2f23af83f30f4192c9351b892d0b8d3bd1f7c886bed8cb6"
+        ],
+        "rows_seen": 2,
+        "features": [
+          [
+            128,
+            496
+          ],
+          "torch.float32",
+          "5e17ab72f2028d5ca6a3e9a5f2d69a25ead9fd8989e75a232a122788e2885a49"
+        ],
+        "feature_lengths": [
+          480,
+          456
+        ],
+        "expected_steps": 20,
+        "lean_calls": {
+          "test_batch": 1,
+          "lean_stft": 1,
+          "featurizer_forward_official": 0,
+          "featurizer_forward_lean": 1
+        }
+      },
+      "trace_sha256": "5d311b96c96881001bf0d9a65a0c310b5a17f1b3c49581e2e3a5862f1a6d3ea1",
+      "score": {
+        "recordings": 2,
+        "DER_percent": 45.370548604427356,
+        "confusion_percent": 5.96727622714153,
+        "false_alarm_percent": 8.68142444658327,
+        "miss_percent": 30.721847930702552,
+        "SCA_percent": 100.0,
+        "speaker_count_MAE": 0.0
+      },
+      "cache_sha256": "a5fcff65db3c6cc6b1adab3dc528ed5be7f1a784deaca5fe6e644450e0948acf"
+    }
+  },
+  "positive": {
+    "uid": "TS3003c",
+    "steps": 20,
+    "features_equal": true,
+    "stages": {
+      "chunk": {
+        "unequal_steps": 0,
+        "first": null
+      },
+      "encoder": {
+        "unequal_steps": 0,
+        "first": null
+      },
+      "cache": {
+        "unequal_steps": 0,
+        "first": null
+      },
+      "posterior": {
+        "unequal_steps": 0,
+        "first": null
+      }
+    },
+    "all_outputs_identical": true,
+    "posteriors_and_RTTMs": {
+      "recordings": [
+        2,
+        2
+      ],
+      "same_ids_same_order": true,
+      "same_id_set": true,
+      "duplicates": [],
+      "missing_in_b": [],
+      "missing_in_a": [],
+      "counts_consistent": true,
+      "settings_equal": true,
+      "settings_differing": [],
+      "model_equal": true,
+      "manifest_equal": true,
+      "per_recording": {
+        "EN2002b": {
+          "a": {
+            "shape": [
+              1,
+              480,
+              8
+            ],
+            "dtype": "torch.float32",
+            "sha256": "2c35327eb77e405f5c17c7a9cd3727613412d9fbce7b2c32605b1b8d7565dbc8",
+            "min": 4.662782543429257e-14,
+            "max": 0.8704457879066467,
+            "finite": true
+          },
+          "b": {
+            "shape": [
+              1,
+              480,
+              8
+            ],
+            "dtype": "torch.float32",
+            "sha256": "2c35327eb77e405f5c17c7a9cd3727613412d9fbce7b2c32605b1b8d7565dbc8",
+            "min": 4.662782543429257e-14,
+            "max": 0.8704457879066467,
+            "finite": true
+          },
+          "bitwise": true,
+          "hashes_equal": true,
+          "max_abs": 0.0,
+          "decisions_changed": 0
+        },
+        "TS3003c": {
+          "a": {
+            "shape": [
+              1,
+              480,
+              8
+            ],
+            "dtype": "torch.float32",
+            "sha256": "a0e439c1a46619f2f6b18a8f2ce9205f791e0e587fcf520372f07475e952c3be",
+            "min": 0.0,
+            "max": 0.9840098023414612,
+            "finite": true
+          },
+          "b": {
+            "shape": [
+              1,
+              480,
+              8
+            ],
+            "dtype": "torch.float32",
+            "sha256": "a0e439c1a46619f2f6b18a8f2ce9205f791e0e587fcf520372f07475e952c3be",
+            "min": 0.0,
+            "max": 0.9840098023414612,
+            "finite": true
+          },
+          "bitwise": true,
+          "hashes_equal": true,
+          "max_abs": 0.0,
+          "decisions_changed": 0
+        }
+      },
+      "bitwise_recordings": 2,
+      "differing_recordings": [],
+      "bitwise_agrees_with_hashes": true,
+      "rttm_same_names": true,
+      "rttm_differing": [],
+      "rttm_files": [
+        2,
+        2
+      ],
+      "identical": true
+    }
+  },
+  "negative": {
+    "changed": "one recorded FIFO digest in a temporary copy",
+    "first_step": 7,
+    "unequal_steps": {
+      "chunk": 0,
+      "encoder": 0,
+      "cache": 1,
+      "posterior": 0
+    },
+    "endpoints_identical": true,
+    "all_outputs_identical": false
+  }
+}

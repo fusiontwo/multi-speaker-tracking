@@ -1,0 +1,386 @@
+{
+ "model": "LS-EEND",
+ "created": "2026-12-02",
+ "stream": "LSE (10-hour directive), CPU only",
+ "registration": "PROTOCOL.md \"## Registered 2026-12-02 10:15 KST: LS-EEND residual-gap analysis (LSE stream) ...\"",
+ "question": "Does any officially grounded difference explain the paper-faithful residual (S=5, metrics.py 10 ms): eval 20.993 vs 20.76 (+0.233), dev 21.451 vs 20.97 (+0.481)?",
+ "paper": {
+  "test": {
+   "raw": 20.76,
+   "oracle": 16.66
+  },
+  "dev": {
+   "raw": 20.97,
+   "oracle": 16.74
+  }
+ },
+ "diagnostics_measured": {
+  "test": {
+   "PF": {
+    "DER": 20.99259357658492,
+    "miss": 11.484123790286347,
+    "false_alarm": 3.8140410784961065,
+    "confusion": 5.694428707802466,
+    "oracle_sad_DER": 17.30641000095071,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.517703897592167
+    ],
+    "rtf_end_to_end": 0.02306992082935481,
+    "peak_rss_GiB": 5.443046569824219
+   },
+   "D1": {
+    "DER": 21.064515456855336,
+    "miss": 11.503105436369484,
+    "false_alarm": 3.8548369662185307,
+    "confusion": 5.706573054267322,
+    "oracle_sad_DER": 17.351373385583326,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.589001315258297
+    ],
+    "rtf_end_to_end": 0.021568259426766434,
+    "peak_rss_GiB": 5.311290740966797
+   },
+   "D2": {
+    "DER": 20.992007522331924,
+    "miss": 11.48464472740012,
+    "false_alarm": 3.8132596728254455,
+    "confusion": 5.694103122106357,
+    "oracle_sad_DER": 17.305433243862385,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.51737833860739
+    ],
+    "rtf_end_to_end": 0.01756260292359743,
+    "peak_rss_GiB": 5.369327545166016
+   }
+  },
+  "dev": {
+   "PF": {
+    "DER": 21.451234447607867,
+    "miss": 9.699496017732065,
+    "false_alarm": 4.981455163639763,
+    "confusion": 6.7702832662360395,
+    "oracle_sad_DER": 17.836694535412636,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.941665399624952
+    ],
+    "rtf_end_to_end": 0.024113102744329443,
+    "peak_rss_GiB": 5.29107666015625
+   },
+   "D1": {
+    "DER": 21.42867327975056,
+    "miss": 9.698735528927886,
+    "false_alarm": 4.972456046123646,
+    "confusion": 6.757481704699028,
+    "oracle_sad_DER": 17.812549015879956,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.920125690537734
+    ],
+    "rtf_end_to_end": 0.021528755571106787,
+    "peak_rss_GiB": 5.288688659667969
+   },
+   "D2": {
+    "DER": 21.452121684546075,
+    "miss": 9.699464330698557,
+    "false_alarm": 4.982057217276404,
+    "confusion": 6.770600136571114,
+    "oracle_sad_DER": 17.83640935211107,
+    "lightning_preliminary_DER_100ms_percent_reported_only": [
+     20.94324920176372
+    ],
+    "rtf_end_to_end": 0.01738299606307293,
+    "peak_rss_GiB": 5.2635345458984375
+   }
+  }
+ },
+ "diagnostic_effects": {
+  "test": {
+   "sox_version_D1_minus_D2": 0.07250793452341142,
+   "reader_D2_minus_PF": -0.0005860542529951829,
+   "D1_minus_PF": 0.07192188027041624,
+   "D1_minus_paper": 0.3045154568553343,
+   "D2_minus_paper": 0.2320075223319229,
+   "oracle_sox_version_D1_minus_D2": 0.04594014172094063,
+   "oracle_reader_D2_minus_PF": -0.0009767570883241206
+  },
+  "dev": {
+   "sox_version_D1_minus_D2": -0.023448404795516353,
+   "reader_D2_minus_PF": 0.0008872369382082468,
+   "D1_minus_PF": -0.022561167857308106,
+   "D1_minus_paper": 0.4586732797505597,
+   "D2_minus_paper": 0.48212168454607607,
+   "oracle_sox_version_D1_minus_D2": -0.023860336231113166,
+   "oracle_reader_D2_minus_PF": -0.0002851833015675709
+  }
+ },
+ "hypotheses": [
+  {
+   "id": "G1",
+   "topic": "SoX version / build (version-specific rate filter)",
+   "hypothesis": "The authors converted AMI with a SoX whose rate effect differs numerically from our 14.4.2.",
+   "evidence": [
+    "Our binary is Ubuntu noble sox 14.4.2+git20190427-4build4; its upstream tarball sox_14.4.2+git20190427.orig.tar.bz2 is byte-identical to the sox-14.4.2 release tarball (sha256 81a6956d4330e75b5827316e44ae381e6f1e8928003c6aa45896da9041ea149c); the 30 Debian patches (debian 14.4.2+git20190427-5) touch DSP code only in effects_i_dsp.c (malloc->calloc, NULL check) and fft4g.c (size guards), i.e. no numeric change.",
+    "SoX 14.4.2 built here from the release tarball (gcc 13, -O2) gives PCM identical to our files: 34/34 meetings.",
+    "The lineage pins no SoX version: Hitachi EEND tools/Makefile and tools/environment.yml install none (Kaldi uses the system package); FS-EEND/LS-EEND name no tool. The only other code family a lineage-era system provides is 14.4.1 (e.g. Ubuntu 16.04, CentOS 7); 14.4.2 rewrote rate.c (ChangeLog: \"Rate now much faster\").",
+    "SoX 14.4.1 (release tarball sha256 9a8c2c6fe51e608da346a157e111508a957af9e3ecf3de26781d36e9a67fa89b) with the same Hitachi command differs in 148819547 of 539405532 samples (max 732 LSB; mean per-meeting RMS 2.73 LSB, 0.19-8.72 LSB; one clock-seeded dither draw differs by 0.707 LSB RMS in every meeting)."
+   ],
+   "test": "Registered diagnostic D1 (SoX 14.4.1 through a wav.scp pipe) against control D2 (our PCM through the same pipe reader), S=5, both splits; decisions compared frame by frame.",
+   "effect_on_DER": {
+    "eval": 0.07250793452341142,
+    "dev": -0.023448404795516353,
+    "oracle_sad_eval": 0.04594014172094063,
+    "oracle_sad_dev": -0.023860336231113166,
+    "changed_decisions": {
+     "eval": 949,
+     "dev": 708
+    }
+   },
+   "officially_grounded": false,
+   "verdict": "NOT AN OFFICIAL ERROR. Every 14.4.2-family build (release, Debian/Ubuntu git20190427, ours) gives the same PCM; no official source names 14.4.1, so it is an unknowable alternative, reported as an uncertainty, not a fix. Measured: 14.4.1 moves eval by +0.073 (away from the paper) and dev by -0.023; it closes neither gap."
+  },
+  {
+   "id": "G2",
+   "topic": "SoX rate settings (quality, phase, bandwidth, -c/-b, remix stage)",
+   "hypothesis": "The lineage used non-default rate settings or a different chain.",
+   "evidence": [
+    "make_mixture.py:39, make_mixture_nooverlap.py:40 and Kaldi utils/data/resample_data_dir.sh all call `rate <fs>` with no quality/phase/bandwidth option (SoX default: -h, linear phase, 95 %% band).",
+    "Full-meeting check (previously a 2 s excerpt): the Kaldi s5c chain `sox f -t wav - remix 1 | sox -R -t wav - -c 1 -b 16 -t wav - rate 8000` = our PCM on 34/34 meetings; our command repeated = 34/34.",
+    "sox -V3 effects chain (noble, 14.4.2 and 14.4.1 builds): input -> rate -> dither -> output."
+   ],
+   "test": "recipes/lseend_gap_20261202.py pcm (in-memory PCM comparison, no file written)",
+   "effect_on_DER": {
+    "eval": 0.0,
+    "dev": 0.0
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE: identical PCM, so identical DER."
+  },
+  {
+   "id": "G3",
+   "topic": "Dither draw (-R vs clock-seeded)",
+   "hypothesis": "The authors ran the conversion without -R (Kaldi resample_data_dir.sh) and got a different dither draw.",
+   "evidence": [
+    "Registered diagnostic of 01:59 (not re-run): three clock-seeded draws, S=5.",
+    "Eval draws incl. -R: ['20.993', '21.067', '21.147', '21.069'] (sd 0.063); the paper lies 4.9 sd below their mean.",
+    "Dev draws incl. -R: ['21.451', '21.672', '22.306', '21.549'] (sd 0.385); paper 2.0 sd below; ES2011d alone moves 0.90 pooled points (own DER ['29.1', '34.3', '46.6', '30.4'])."
+   ],
+   "test": "existing outputs dither/draw{1,2,3}; recipes/lseend_gap_20261202.py decomp",
+   "effect_on_DER": {
+    "eval_range": [
+     0.0,
+     0.15465320565164475
+    ],
+    "dev_range": [
+     0.0,
+     0.8543774844614695
+    ]
+   },
+   "officially_grounded": false,
+   "verdict": "UNKNOWABLE (the authors' draw is not recoverable). Every draw is above the paper; the -R draw is the lowest. It can account for dev variation of the gap size but not for the eval gap (paper ~5 sd below the draws)."
+  },
+  {
+   "id": "G4",
+   "topic": "Input PCM format, channel, microphone",
+   "hypothesis": "Different AMI audio (array/lapel/IHM sum), bit depth or channel selection.",
+   "evidence": [
+    "All 34 sources are Edinburgh Mix-Headset files, sha-locked, [(16000, 1, 'PCM_16')].",
+    "Paper v2 tex:437/459 \"AMI headset mix\"; release ami_infer.yaml val_data_dir .../ami/mhs/data/test; s5c remix 1 is the identity on the mono file (G2).",
+    "Scale: official plain-file reader gives float64 int16/32768 (kaldi_data.py:90); constant gain cancels in logmel23_cummn except at the 1e-10 floor (01:59 scale diagnostic)."
+   ],
+   "test": "soundfile.info on the 34 sources (pcm_variants.json); earlier sha locks",
+   "effect_on_DER": {
+    "eval": 0.0,
+    "dev": 0.0
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE found: the paper and release point to exactly this mono 16-bit 16 kHz mix."
+  },
+  {
+   "id": "G5",
+   "topic": "Reader path (plain file float64 vs Kaldi pipe float32)",
+   "hypothesis": "The authors' wav.scp used pipes (Kaldi style), so the official reader returned float32 and features were computed in single precision.",
+   "evidence": [
+    "kaldi_data.load_wav: pipe branch sf.read(..., dtype=\"float32\") (kaldi_data.py:75-80), file branch float64 (kaldi_data.py:90). Both are official code paths; which one the authors used is not stated (the referenced recipe materialises WAVs with wav-copy, run_prepare_shared.sh:215-228)."
+   ],
+   "test": "Registered diagnostic D2 (`cat <paper-faithful WAV> |` in wav.scp), S=5, both splits, vs the paper-faithful run.",
+   "effect_on_DER": {
+    "eval": -0.0005860542529951829,
+    "dev": 0.0008872369382082468,
+    "oracle_sad_eval": -0.0009767570883241206,
+    "oracle_sad_dev": -0.0002851833015675709,
+    "changed_decisions": {
+     "eval": 18,
+     "dev": 20
+    },
+    "max_abs_logit_difference": {
+     "eval": 0.012885838747024536,
+     "dev": 0.029424011707305908
+    }
+   },
+   "officially_grounded": false,
+   "verdict": "NOT AN OFFICIAL ERROR: both are official branches; the recipe evidence favours plain files (our setting). The size of the effect measures numerical (single vs double precision) sensitivity."
+  },
+  {
+   "id": "G6",
+   "topic": "WAV boundaries, segmentation, UEM, reco2dur",
+   "hypothesis": "The authors scored a different extent (segments instead of whole meetings, UEM, different reco2dur).",
+   "evidence": [
+    "Whole meetings, one chunk each (val_chunk_size 100000); extent = floor(floor(reco2dur*100)/10)*10 frames (diarization_dataset.py:68-69, diarization_dataset_on_the_fly.py:74-75).",
+    "reco2dur equals the 8 kHz WAV length on all meetings: eval True, dev True.",
+    "A Kaldi wav-to-duration reco2dur (6 significant digits) changes the extent of ['EN2002d'] by one 100 ms frame; the 16 kHz length changes none. Reference speech outside the evaluated extent: eval 0.05 s, dev 0.00 s.",
+    "No UEM in metrics.py (extent = reference + hypothesis); BUT whole-file UEM gives the same DER (audit/lseend-divergence stage 3)."
+   ],
+   "test": "recipes/lseend_gap_20261202.py extent",
+   "effect_on_DER": {
+    "bound_points": 0.0004,
+    "note": "at most one 100 ms frame (<= 5 heads) in one meeting"
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE beyond a negligible bound."
+  },
+  {
+   "id": "G7",
+   "topic": "Frame alignment (hop, centring, subsampling, label offset, RTTM time rounding, librosa version)",
+   "hypothesis": "Labels or hypotheses are shifted relative to the authors' (frame grid, rounding, STFT version).",
+   "evidence": [
+    "All alignment steps are official code: STFT win 200 / hop 80 / FFT 256, librosa center=True (feature.py:166-191), subsample [::10] (feature.py:133), labels np.rint(t*100) (feature.py:305-308), hypothesis Segment(s*10, e*10) (metrics.py:65-69), label_delay 0 (YAML).",
+    "BUT RTTM times have <= 2 decimals except 2 of 16,157 eval+dev lines (3 decimals): the 10 ms grid is exact.",
+    "librosa: requirements.txt is unpinned; 0.9.2 (ours) and 0.10.2.post1 (latest 0.10 before arXiv v1) give bit-identical official features on 34/34 meetings; the author example output needs constant padding (librosa >= 0.9), evidence/inputs/lseend-release-example-stft-padding.json.",
+    "The centred-hypothesis variant (audit D2, -0.30) has no code basis and is not adopted."
+   ],
+   "test": "recipes/lseend_gap_20261202.py features (two librosa versions); RTTM precision count",
+   "effect_on_DER": {
+    "eval": 0.0,
+    "dev": 0.0
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE."
+  },
+  {
+   "id": "G8",
+   "topic": "Reference (annotation version, RTTM source)",
+   "hypothesis": "The authors used another version of the reference RTTMs.",
+   "evidence": [
+    "Full BUTSpeechFIT/AMI-diarization-setup history (cloned 2026-12-02): per-meeting only_words RTTMs were added in 126863e (2020-12-23) and never changed; 5a7aeca (2023-10-17) only added concatenated files; HEAD 2509d89 = our copy (diff -r empty).",
+    "Table II overlap 13.4/14.1/14.6 = only_words 13.39/14.13/14.58 (word_and_vocalsounds 15.70/16.49/16.16 does not fit)."
+   ],
+   "test": "git log/diff on the full clone (.artifacts/outputs/lseend-gap-20261202/downloads/but-ami-setup-full)",
+   "effect_on_DER": {
+    "eval": 0.0,
+    "dev": 0.0
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE: any clone the authors could have made gives our reference."
+  },
+  {
+   "id": "G9",
+   "topic": "Scorer settings and package versions",
+   "hypothesis": "Collar, median, threshold, overlap handling, aggregation or pyannote version differ.",
+   "evidence": [
+    "Paper tex:517: threshold 0.5, no collar for AMI; README:35 median 1 for AMI; overlap is scored; metrics.py:80 \"mean der\" = pooled error / pooled speech (not a per-meeting mean).",
+    "requirements.txt leaves pyannote unpinned; ours pyannote.core 5.0.0 / pyannote.metrics 3.2.1 are the latest releases from 2022-12-15 / 2022-06-20 until 6.0.0rc1 / 4.0.0rc1 (2025-02), so an unpinned install before arXiv v1 (2024-10-09) gives these versions (PyPI release dates).",
+    "Literal metrics.py __main__ (collar 50, median 11) contradicts README and paper; the 100 ms preliminary_DER (S=5: 20.518 / 20.942) is the authors' intermediate metric and is reported only."
+   ],
+   "test": "code reading; PyPI JSON",
+   "effect_on_DER": {
+    "eval": 0.0,
+    "dev": 0.0
+   },
+   "officially_grounded": true,
+   "verdict": "NO DIFFERENCE."
+  },
+  {
+   "id": "G10",
+   "topic": "Checkpoint and configuration",
+   "hypothesis": "The released ami.ckpt or the release YAML differs from the paper's model configuration.",
+   "evidence": [
+    "ami.ckpt tensors match paper Sec. IV-B (tex:474): encoder 4 layers, FF 1024; decoder 2 layers, FF 2048; 4 heads, 256 units; conformer depthwise kernel 16; look-ahead conv kernel 19 (model.cnn 256x256x19 = +-9 frames); retention decay buffers 0 (gamma = 1); input 345 = 23 x 15.",
+    "YAML: context 7, subsampling 10, 23 mel, hop 80, win 200, recurrent_chunk_size 500 (= 50 s, tex:506), label_delay 0. n_fft 1024 is not read by the dataset (FFT 256 from the window).",
+    "The checkpoint is a bare state dict (229 tensors) without hyper-parameters or epoch (deep-search F8), so whether it is the Table VII model cannot be checked; the commented AMI table rows (tex:1076-1091) show that the authors produced several AMI models."
+   ],
+   "test": "torch.load of the released ami.ckpt (CPU), tensor shapes and decay buffers",
+   "effect_on_DER": {
+    "eval": null,
+    "dev": null,
+    "note": "identity unknowable; no configuration field differs"
+   },
+   "officially_grounded": true,
+   "verdict": "NO CONFIGURATION DIFFERENCE; checkpoint identity remains an undisclosed unknown."
+  },
+  {
+   "id": "G11",
+   "topic": "max_speakers (not re-run)",
+   "hypothesis": "S differs (4 release YAML, 5 paper rule, 8 \"arbitrarily\").",
+   "evidence": [
+    "Measured 03:31: S4 21.130 / 21.287, S5 20.993 / 21.451, S8 20.562 / 21.984 (eval / dev)."
+   ],
+   "test": "existing runs",
+   "effect_on_DER": {
+    "eval_S4_minus_S5": 0.13752739803632608,
+    "dev_S4_minus_S5": -0.16461413907122235
+   },
+   "officially_grounded": true,
+   "verdict": "KNOWN CONFLICT, already reported; no new evidence; no reading closes both gaps."
+  },
+  {
+   "id": "G12",
+   "topic": "Numerical environment (authors used GPU)",
+   "hypothesis": "GPU vs CPU arithmetic changes decisions enough to explain the gap.",
+   "evidence": [
+    "Earlier control (evidence/inputs/lseend-ami-backend-control.json): CUDA vs CPU on IS1008a, max |logit diff| 0.008, 0 changed decisions.",
+    "D2 (single-precision features) is a CPU proxy for small numerical perturbations (G5)."
+   ],
+   "test": "existing control + D2",
+   "effect_on_DER": {
+    "proxy_eval": -0.0005860542529951829,
+    "proxy_dev": 0.0008872369382082468
+   },
+   "officially_grounded": false,
+   "verdict": "NOT TESTED ON GPU (no GPU by rule); the CPU proxy bounds it."
+  },
+  {
+   "id": "G13",
+   "topic": "Where the gap lives (per-meeting miss / false alarm / confusion)",
+   "hypothesis": "The residual is concentrated in a component or meeting that points to a specific cause.",
+   "evidence": [
+    "Gap in scored error time: eval 71 s of 30714 s speech, dev 152 s of 31559 s.",
+    "Raw minus oracle-SAD DER: paper 4.10 / 4.23, ours 3.69 / 3.61; oracle-SAD gap +0.65 / +1.10 (> raw gap). Our SAD-attributable error is smaller than the paper's and the excess is in speaker assignment (confusion and overlap), not in speech detection, so input level, extent or UEM effects (which act on miss / false alarm) do not fit; caveat: the oracle-SAD rows use the local line-61 patch.",
+    "IB4002 (dev) DER 70.3 % (miss 30.7, confusion 35.7) = 16.2 % of the dev error, identical in all inputs and S: one head is active 1,118 s and the other heads ~24 s (speaker-count collapse); audio energy vs reference activity peaks at lag 0, so it is not an alignment error.",
+    "Most input-sensitive meetings: eval [['EN2002c', 0.766, 0.083], ['EN2002d', 0.863, 0.075], ['IS1009c', 0.767, 0.04]]; dev [['ES2011d', 17.478, 0.901], ['ES2011b', 0.872, 0.04], ['TS3004a', 1.178, 0.038]] (uid, own DER spread, pooled points over the four SoX draws)."
+   ],
+   "test": "recipes/lseend_gap_20261202.py decomp (stored score.json files)",
+   "effect_on_DER": {
+    "eval": null,
+    "dev": null
+   },
+   "officially_grounded": false,
+   "verdict": "LOCATED in speaker assignment of a few chaotic meetings; no official cause identified."
+  }
+ ],
+ "conclusion": "No officially grounded difference was found. Every knowable input, alignment, reference, scorer, package and configuration item either equals the official lineage bit for bit or has a negligible bound. The remaining candidates are undisclosed or unknowable (the authors' 8 kHz files: SoX version family and dither draw; checkpoint identity; max_speakers conflict; GPU arithmetic). Input-level perturbations of the size of one dither LSB or a SoX version change move the pooled DER by amounts comparable to the gap, concentrated in a few meetings whose speaker assignment flips. No fix was registered and no paper-faithful result was re-run.",
+ "status": {
+  "A_strict": "MISMATCH (unchanged)",
+  "B_paper_faithful": "yes, residual eval +0.233 / dev +0.481 (unchanged)",
+  "C_implementation": "COMPLETE (unchanged)",
+  "reason": "no new officially grounded error; diagnostics never replace results"
+ },
+ "resources": {
+  "cpu": "nice -n 10 taskset -c 12-15",
+  "gpu": "none",
+  "note": "D1/D2 first started 4 processes at 10:14-10:16; after the coordinator RAM limit (10:18, <= 2 processes) the two D2 processes were stopped at 10:19 (partial dirs kept as aborted-1019-run-*-S5) and D2 re-ran sequentially after D1 (recipes/lseend_gap_20261202_d2.sh)."
+ },
+ "commands": {
+  "sox_builds": "cd <scratch>/sox-<v> && ./configure --disable-shared --enable-static --without-<optional formats> && make -j4 && make install (copied to .artifacts/outputs/lseend-gap-20261202/tools/inst-<v>)",
+  "pcm": "nice -n 10 taskset -c 12-15 .artifacts/env/lseend/bin/python -I -B recipes/lseend_gap_20261202.py pcm",
+  "stage": ".artifacts/env/lseend/bin/python -I -B recipes/lseend_gap_20261202.py stage",
+  "diagnostics": "setsid nohup bash recipes/lseend_gap_20261202.sh > .artifacts/outputs/lseend-gap-20261202/logs/driver.log 2>&1 < /dev/null & ; setsid nohup bash recipes/lseend_gap_20261202_d2.sh > .artifacts/outputs/lseend-gap-20261202/logs/driver-d2.log 2>&1 < /dev/null &",
+  "inner": ".artifacts/env/lseend/bin/python -I -B recipes/lseend_paperfaithful_20261202.py infer --data <diag>/data-<split> --bound 5 --run <diag>/run-<split>-S5 --tree .artifacts/src/lseend/LS-EEND --overlay .artifacts/env/lseend-lightning-overlay",
+  "analysis": "... recipes/lseend_gap_20261202.py {extent,decomp,dither,compare}; features [--librosa-site .artifacts/outputs/lseend-gap-20261202/downloads/librosa-0.10.2/site] --dump IS1008a",
+  "record": ".artifacts/env/lseend/bin/python -I recipes/lseend_gap_20261202_record.py"
+ },
+ "files": {
+  "script_sha256": "77f572abc44f7dbc50f67d065d9460ba6ef7984ff13a308e2661eb40f3e11b04",
+  "driver_sha256": "20054266a0ae698d94e71b872e829c98f54b37a2cbf3aeaa2439778106057666",
+  "driver_d2_sha256": "793db6076a46724de916ee6abeecba7d475687ad1b3b7f66fa2430d80d49b14f",
+  "outputs": ".artifacts/outputs/lseend-gap-20261202 (pcm/, extent/, decomp/, features/, D1-sox1441/, D2-pipe-control/, tools/, downloads/, logs/)"
+ }
+}

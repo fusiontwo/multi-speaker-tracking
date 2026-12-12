@@ -1,0 +1,471 @@
+{
+ "title": "SPATEX dITD gap (+0.27..0.46 us vs paper): factor separation on the released scenes",
+ "created_by": "recipes/spatex_ditd_20261202_evidence.py",
+ "inputs": {
+  "summary": "/home/yereum/speech-official-XyMSS1/outputs/spatex-ditd-20261202/ditd_summary.json",
+  "diag_tool": "tools/spatex_ditd/ditd_diag.py",
+  "gpu_leg": "recipes/spatex_ditd_gpu_20261202.sh (S lease, <= 10 min)",
+  "cpu_outputs": ".artifacts/outputs/spatex-official-20261202/independent-cpu (pact.infer, torch 2.4.1 CPU fp32, every 20th scene, 25 per subset; float WAV)"
+ },
+ "official_metric": {
+  "code": "src/helpers/utils.py compute_itd_gccphat: n = len1 + len2 padded to the next power of two (32768), torch.fft.fft, R = S1 conj(S2) / (|.| + eps(float32)), irfft, lags -8..8 (max_delay_ms 1.0 at fs 8000), torch.argmax, tau = lag / fs * 1e6; delta_ITD_gccphat = |ITD(pred) - ITD(target)| per pair; network_TACDeFTAN2.metrics: mean over valid pairs (i < j), fs = 8000 hard-coded; scene mean -> subset mean",
+  "paper": "main.tex: \"dITD (us) is estimated using GCC-PHAT with a 125-us lag grid\"; \"averaged over valid microphone pairs within each mixture and then across mixtures\"",
+  "code_same_as_authors_archive_commit": {
+   "git_diff_stat_9f9f2b5_9d0cd2d": "no difference"
+  }
+ },
+ "factors": {
+  "fft_implementation_and_precision": {
+   "finding": "no effect on fixed waveforms",
+   "evidence": "CPU fp32 outputs + released targets, all valid pairs of 7 x 25 scenes: lag changes of numpy f64/f32, scipy f64 and a recomputed torch path vs the official torch CPU f32 lag = 0 of 4856 pairs x 2 sides; GPU legs: cuFFT (official function on CUDA) vs CPU = 0 of 6,000 (1_4ch_fixed, all 500 scenes) and 0 of 7,798 (3_var_match partial)",
+   "per_subset": {
+    "1_4ch_fixed": {
+     "scenes": 25,
+     "pairs": 150,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 0,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "3_var_match": {
+     "scenes": 25,
+     "pairs": 328,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 1,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "4_var_unmatch": {
+     "scenes": 25,
+     "pairs": 328,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 0,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "9ch_match": {
+     "scenes": 25,
+     "pairs": 900,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 4,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 3,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "9ch_unmatch": {
+     "scenes": 25,
+     "pairs": 900,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 0,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "10ch_match": {
+     "scenes": 25,
+     "pairs": 1125,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 0,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    },
+    "10ch_unmatch": {
+     "scenes": 25,
+     "pairs": 1125,
+     "lag_changes_vs_official_cpu32": {
+      "pred/abs64": 0,
+      "pred/dev32": 0,
+      "pred/dev32_recomputed": 0,
+      "pred/np32": 0,
+      "pred/np64": 0,
+      "pred/sp64": 0,
+      "tgt/abs64": 0,
+      "tgt/dev32": 0,
+      "tgt/dev32_recomputed": 0,
+      "tgt/np32": 0,
+      "tgt/np64": 0,
+      "tgt/sp64": 0
+     },
+     "exact_ties_at_max": 0
+    }
+   },
+   "cuda_vs_cpu_fft_on_same_tensors": {
+    "gpu-fp32-b1-1_4ch_fixed": {
+     "pred/dev32_vs_cpu32": 0,
+     "pred/exact_ties": 0,
+     "tgt/dev32_vs_cpu32": 0,
+     "tgt/exact_ties": 0
+    }
+   }
+  },
+  "argmax_tie_breaking": {
+   "finding": "irrelevant: no exact tie at the maximum in any scored pair",
+   "evidence": "exact ties at the GCC-PHAT maximum: 0 (CPU legs) + GPU legs {'gpu-fp32-b1-1_4ch_fixed': {'pred': 0, 'tgt': 0}}; documented rule identical in all stacks: torch.argmax 2.4.1 and 2.8.0 docstring \"If there are multiple maximal values then the indices of the first maximal value are returned\"; numpy.argmax \"the indices corresponding to the first occurrence are returned\""
+  },
+  "interpolation": {
+   "finding": "not used by the paper or the official code (integer 125-us grid); nothing to separate",
+   "evidence": "main.tex metric definition; compute_itd_gccphat has no interpolation; a parabolic sub-sample variant is recorded per pair only as a diagnostic (parabolic_us_np64)"
+  },
+  "correlation_peak_selection": {
+   "finding": "official = argmax of the real GCC-PHAT (no abs); an |cc| peak would be a different metric and is not used",
+   "evidence": "argmax |cc| differs from the official lag on 8 of 4856 pairs x 2 sides (diagnostic only)"
+  },
+  "sampling_rate_and_lag_range": {
+   "finding": "identical",
+   "evidence": "released WAVs 8 kHz PCM16 (wav_format_summary.json); metric fs 8000 and +-1 ms (+-8 lags) hard-coded; the paper states 125-us grid"
+  },
+  "aggregation_and_rounding": {
+   "finding": "identical; the authors' printed values are their per-scene means rounded to 2 decimals",
+   "evidence": "authors' table3_pact.csv dITD 5.0000004425 = mean of their 500 per-scene values; table1 6.0000005; paper prints 5.00 / 6.00; our table value 5.291667 = mean of our 500 per-scene exports"
+  },
+  "model_output_numerics_execution": {
+   "finding": "the whole gap: whole-lag flips of near-tied pairs under different execution numerics",
+   "full_set_ours_vs_authors": {
+    "1_4ch_fixed": {
+     "scenes": 500,
+     "equal": 487,
+     "differing": 13,
+     "ours_higher": 9,
+     "ours_lower": 4,
+     "ours_higher_where_authors_zero": 9,
+     "sum_diff_over_scenes_us": 145.83334732055664,
+     "mean_shift_us": 0.2916666946411133,
+     "all_differences_whole_lag_quanta": true
+    },
+    "3_var_match": {
+     "scenes": 500,
+     "equal": 486,
+     "differing": 14,
+     "ours_higher": 8,
+     "ours_lower": 6,
+     "ours_higher_where_authors_zero": 3,
+     "sum_diff_over_scenes_us": 134.22621202468872,
+     "mean_shift_us": 0.2684524240493774,
+     "all_differences_whole_lag_quanta": true
+    },
+    "4_var_unmatch": {
+     "scenes": 500,
+     "equal": 493,
+     "differing": 7,
+     "ours_higher": 2,
+     "ours_lower": 5,
+     "ours_higher_where_authors_zero": 1,
+     "sum_diff_over_scenes_us": 57.14286470413208,
+     "mean_shift_us": 0.11428572940826416,
+     "all_differences_whole_lag_quanta": true
+    }
+   },
+   "direction": {
+    "ours_higher_scenes": 19,
+    "ours_lower_scenes": 15,
+    "note": "flips go both ways; every differing scene differs by whole lag quanta (125/P us)"
+   },
+   "cpu_fp32_vs_gpu_amp_b8_vs_authors_25_scene_samples": {
+    "1_4ch_fixed": {
+     "cpu==gpu": 25,
+     "cpu==authors": 25,
+     "gpu==authors": 25
+    },
+    "3_var_match": {
+     "cpu==gpu": 22,
+     "cpu==authors": 22,
+     "gpu==authors": 25
+    },
+    "4_var_unmatch": {
+     "cpu==gpu": 20,
+     "cpu==authors": 21,
+     "gpu==authors": 24
+    },
+    "9ch_match": {
+     "cpu==gpu": 17
+    },
+    "9ch_unmatch": {
+     "cpu==gpu": 21
+    },
+    "10ch_match": {
+     "cpu==gpu": 17
+    },
+    "10ch_unmatch": {
+     "cpu==gpu": 18
+    }
+   },
+   "gpu_batch1_legs": {
+    "gpu-fp32-b1-1_4ch_fixed": {
+     "scenes": 500,
+     "counts": {
+      "equal_b8_export": 487,
+      "equal_authors": 500
+     },
+     "mean_dITD_b1": 5.0000004425048825,
+     "mean_dITD_b8_export_same_scenes": 5.291667137145996,
+     "mean_dITD_authors_same_scenes": 5.0000004425048825,
+     "mean_abs_ref_SI_SNRi_diff_vs_b8_export": 0.013903039813041687,
+     "mean_abs_ref_SI_SNRi_diff_vs_authors": 0.032835335493087765,
+     "lag_changes_cuda_vs_cpu_numpy_scipy": {
+      "pred/dev32_vs_cpu32": 0,
+      "pred/exact_ties": 0,
+      "tgt/dev32_vs_cpu32": 0,
+      "tgt/exact_ties": 0
+     },
+     "pairs_min_margin_below_1pct": 42,
+     "flip_bound_us_1pct": 1.7499999999999998
+    }
+   },
+   "batch_composition_prior_record": {
+    "source": "evidence/inputs/spatex-golden-comparison.json (2026-11-28, CUDA, torch 2.8, CE1 scenes = released scenes up to 1 LSB) and audit/reaudit-spatex/VERDICT.json SPX-m3",
+    "runs": {
+     "spatex-recovered-seed/table-cuda/1_4ch_fixed/500": {
+      "ours_mean": 5.0000004425048825,
+      "golden_mean": 5.0000004425048825,
+      "mean_difference": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 0.0,
+      "worst_scene": "000000",
+      "within_0_01": 500,
+      "within_0_1": 500,
+      "exact": 500,
+      "eval_batch_size": 2,
+      "device": "cuda"
+     },
+     "spatex-recovered-seed/table-cuda/3_var_match/500": {
+      "ours_mean": 6.388691041946411,
+      "golden_mean": 6.000000513076782,
+      "mean_difference": 0.3886905288696289,
+      "median_abs": 0.0,
+      "p95_abs": 8.928573608398438,
+      "max_abs": 83.33333587646484,
+      "worst_scene": "000216",
+      "within_0_01": 441,
+      "within_0_1": 441,
+      "exact": 440,
+      "eval_batch_size": 2,
+      "device": "cuda"
+     },
+     "spatex-recovered-seed/table-default-batch-cpu/1_4ch_fixed/500": {
+      "ours_mean": 5.000000076293945,
+      "golden_mean": 5.0000004425048825,
+      "mean_difference": -3.662109375e-07,
+      "median_abs": 0.0,
+      "p95_abs": 1.9073486328125e-06,
+      "max_abs": 7.62939453125e-06,
+      "worst_scene": "000125",
+      "within_0_01": 500,
+      "within_0_1": 500,
+      "exact": 427,
+      "eval_batch_size": 8,
+      "device": "cpu"
+     },
+     "spatex-recovered-seed/table-default-batch-cpu/3_var_match/500": {
+      "ours_mean": 6.3708335371017455,
+      "golden_mean": 6.000000513076782,
+      "mean_difference": 0.3708330240249634,
+      "median_abs": 0.0,
+      "p95_abs": 8.928573608398438,
+      "max_abs": 83.33333587646484,
+      "worst_scene": "000216",
+      "within_0_01": 440,
+      "within_0_1": 440,
+      "exact": 384,
+      "eval_batch_size": 8,
+      "device": "cpu"
+     },
+     "spatex-recovered-seed/table-default-batch-cuda/3_var_match/500": {
+      "ours_mean": 6.263691032409668,
+      "golden_mean": 6.000000513076782,
+      "mean_difference": 0.26369051933288573,
+      "median_abs": 0.0,
+      "p95_abs": 0.0,
+      "max_abs": 83.33333587646484,
+      "worst_scene": "000216",
+      "within_0_01": 486,
+      "within_0_1": 486,
+      "exact": 486,
+      "eval_batch_size": 8,
+      "device": "cuda"
+     }
+    },
+    "reading": "official CUDA evaluator at eval batch 2 equals the authors' 1_4ch_fixed per-scene dITD on 500/500 (mean 5.0000004) while the release default batch 8 gives 5.2917 (487/500); on 3_var_match batch 8 is closer (486/500) than batch 2 (440/500). The same model, data and metric give different dITD means depending only on batch composition."
+   }
+  },
+  "near_tie_population": {
+   "1_4ch_fixed": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 150,
+    "pairs_min_margin_below": {
+     "0.001": 1,
+     "0.01": 4
+    },
+    "mean_scene_fraction_below_1pct": 0.026666666666666665,
+    "flip_bound_us_1pct": 3.333333333333333
+   },
+   "3_var_match": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 328,
+    "pairs_min_margin_below": {
+     "0.01": 12
+    },
+    "mean_scene_fraction_below_1pct": 0.02276190476190476,
+    "flip_bound_us_1pct": 2.845238095238095
+   },
+   "4_var_unmatch": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 328,
+    "pairs_min_margin_below": {
+     "0.01": 8
+    },
+    "mean_scene_fraction_below_1pct": 0.02161904761904762,
+    "flip_bound_us_1pct": 2.7023809523809526
+   },
+   "9ch_match": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 900,
+    "pairs_min_margin_below": {
+     "0.001": 2,
+     "0.01": 29
+    },
+    "mean_scene_fraction_below_1pct": 0.03222222222222222,
+    "flip_bound_us_1pct": 4.027777777777778
+   },
+   "9ch_unmatch": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 900,
+    "pairs_min_margin_below": {
+     "0.01": 16
+    },
+    "mean_scene_fraction_below_1pct": 0.017777777777777778,
+    "flip_bound_us_1pct": 2.2222222222222223
+   },
+   "10ch_match": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 1125,
+    "pairs_min_margin_below": {
+     "0.0001": 1,
+     "0.001": 7,
+     "0.01": 26
+    },
+    "mean_scene_fraction_below_1pct": 0.023111111111111114,
+    "flip_bound_us_1pct": 2.8888888888888893
+   },
+   "10ch_unmatch": {
+    "source": "CPU fp32 outputs (pact.infer, every 20th scene) and released targets",
+    "scenes": 25,
+    "pairs": 1125,
+    "pairs_min_margin_below": {
+     "0.001": 3,
+     "0.01": 22
+    },
+    "mean_scene_fraction_below_1pct": 0.01955555555555556,
+    "flip_bound_us_1pct": 2.4444444444444446
+   }
+  }
+ },
+ "gpu_fp32_b1_3_var_match_partial": {
+  "scenes": 290,
+  "note": "first scenes in index order; cut at the 10-min S-lease limit; diagnostic only",
+  "fp32_b1_equal_authors": 249,
+  "amp_b8_equal_authors": 278,
+  "amp_b8_vs_fp32_b1_scenes_differing": 37,
+  "sd_D_us": 6.9023195177758,
+  "cuda_vs_cpu_lag_changes": 0,
+  "pairs_x2": 7798
+ },
+ "prior_full_set_executions_CE1_scenes": {
+  "1_4ch_fixed cuda_amp_b2 vs cpu_fp32_b8": {
+   "scenes_differing": 0,
+   "mean_a": 5.0000004425048825,
+   "mean_b": 5.000000076293945,
+   "sd_D_us": 9.94164850182451e-07
+  },
+  "3_var_match cuda_amp_b8 vs cuda_amp_b2": {
+   "scenes_differing": 54,
+   "mean_a": 6.263691032409668,
+   "mean_b": 6.388691041946411,
+   "sd_D_us": 5.872577760006915
+  },
+  "3_var_match cuda_amp_b8 vs cpu_fp32_b8": {
+   "scenes_differing": 55,
+   "mean_a": 6.263691032409668,
+   "mean_b": 6.3708335371017455,
+   "sd_D_us": 5.8661267606413565
+  },
+  "3_var_match cuda_amp_b2 vs cpu_fp32_b8": {
+   "scenes_differing": 2,
+   "mean_a": 6.388691041946411,
+   "mean_b": 6.3708335371017455,
+   "sd_D_us": 0.6317249232479565
+  }
+ },
+ "gpu_time": "S lease 10:58:33-11:08:33 (10 min; 1_4ch_fixed complete, 3_var_match 290/500, 9/10ch not run)",
+ "conclusion": "The dITD gap is not a data, code, metric-implementation, tie-breaking, interpolation, sampling-rate or aggregation difference. The official integer-lag GCC-PHAT argmax is invariant to the FFT implementation and precision on fixed waveforms and has no exact ties; the gap comes entirely from whole-lag flips of pairs whose two highest GCC-PHAT values are within ~1 % of each other, triggered by tiny model-output differences between executions (batch composition, AMP vs fp32, device kernels). The authors' archived per-scene values are one such execution (their 1_4ch_fixed export equals our CUDA batch-2 execution scene for scene). No official code or environment difference was found that could be fixed; nothing was changed, and no setting was chosen to match the paper (batch 2 is NOT adopted for 1_4ch_fixed: the release default batch 8 stays the result)."
+}

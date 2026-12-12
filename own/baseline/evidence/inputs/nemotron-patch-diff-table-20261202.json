@@ -1,0 +1,188 @@
+{
+ "title": "Nemotron 16 GB compatibility patch vs official NeMo 9b3fd80: final diff table (NEM 9.1)",
+ "registration": "PROTOCOL.md \"Registered 2026-12-02 10:10 KST: Nemotron patch equivalence vs unmodified default path (NEM)\" and Outcome 10:56",
+ "sources": {
+  "diff": ".artifacts/outputs/nemotron-equivalence-20261202/code-diff/patch-vs-official.diff",
+  "equivalence": "evidence/inputs/nemotron-equivalence-20261202.json",
+  "checks": ".artifacts/outputs/nemotron-paperfaithful-20261202/check-<stack>-<channel>/evidence.json"
+ },
+ "table": [
+  {
+   "aspect": "math ops",
+   "changed": "form only (2 ops); values unchanged where compared",
+   "detail": "torch.stft is re-composed from the same ATen primitives (centre pad, window zero-padded to n_fft, as_strided frames, window product, _fft_r2c norm none onesided, transpose); view_as_real(X).pow(2).sum(-1) is computed one batch row at a time (one IEEE add per element). All other ops are the official body.",
+   "official": [
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):452-464 (stft)",
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):659-666 (stft call, |X|^2, sqrt)"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):72-102 (_lean_stft)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):105-124 (_lean_power_sum)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):158-170"
+   ],
+   "evidence": "features bitwise equal in every compared batch (02:xx checks 10/10; NEM 12/12 pairs)"
+  },
+  {
+   "aspect": "tensor allocation / lifetime / device",
+   "changed": "yes (memory only)",
+   "detail": "waveform kept on host until the featurizer moves each sub-batch (H2D copy is exact); timemask and STFT intermediates freed early; torch.cuda.empty_cache() between steps.",
+   "official": [
+    "nemo/collections/asr/models/sortformer_diar_models.py (NeMo 9b3fd80, sha256 d50bb944...):2044 (test_batch .to(device))",
+    "nemo/collections/asr/models/sortformer_diar_models.py (NeMo 9b3fd80, sha256 d50bb944...):877 (process_signal .to(device))",
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):647 (timemask kept)"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):340 (host batch)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):308 (.cpu())",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):132 (H2D inside featurizer)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):152 (del timemask)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):97,123,298 (empty_cache)"
+   ],
+   "evidence": "peak allocated: unmodified 9.061 GiB vs patch 6.089 GiB on NOTSOFAR-1 SC; card AMI composition 13.84-13.89 GiB patched vs ~21.4 GiB needed unmodified"
+  },
+  {
+   "aspect": "STFT input / output",
+   "changed": "no (values); call path yes",
+   "detail": "same pre-emphasised float32 input, centre padding constant n_fft//2, 512-point R2C FFT, complex64 [B,257,T]; autocast off in both.",
+   "official": [
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):455-464",
+    "torch/functional.py stft (centre padding) -> at::stft"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):72-102"
+   ],
+   "evidence": "FFT input/output shapes recorded by the spy (e.g. [3,183219,512] -> [3,183219,257]); features bitwise equal"
+  },
+  {
+   "aspect": "padding",
+   "changed": "no",
+   "detail": "loader padding, local_max_length trimming of each sub-batch, STFT centre padding, feature masking with pad_value and pad_to are the official statements.",
+   "official": [
+    "nemo/collections/asr/models/sortformer_diar_models.py (NeMo 9b3fd80, sha256 d50bb944...):835 (sub-batch trim)",
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):708-718 (mask, pad_to)"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):279",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):81-83 (centre pad)",
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):211-220"
+   ],
+   "evidence": "whole padded feature rows (not only valid frames) bitwise equal in all 12 NEM pairs"
+  },
+  {
+   "aspect": "batch composition",
+   "changed": "no",
+   "detail": "same presorted manifest, batch_size 32, same split formula (max_batch_dur, greedy fill) copied verbatim.",
+   "official": [
+    "nemo/collections/asr/models/sortformer_diar_models.py (NeMo 9b3fd80, sha256 d50bb944...):816-835",
+    "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py:359-367 (presort)"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):260-279"
+   ],
+   "evidence": "spy sub-batches equal to the formula: [0,12],[12,16] AMI and [0,17],[17,20] AliMeeting (card value), 15 sub-batches AMI at 3000, unsplit NOTSOFAR-1 batches of 32"
+  },
+  {
+   "aspect": "precision",
+   "changed": "no",
+   "detail": "features in float32 with autocast disabled for STFT and mel matmul, cast to bf16 by the preprocessor; model bf16 under the script autocast.",
+   "official": [
+    "nemo/collections/asr/parts/preprocessing/features.py (NeMo 9b3fd80, sha256 e6d88e90...):659,683",
+    "nemo/collections/asr/modules/audio_preprocessing.py:92-93",
+    "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py:355,432"
+   ],
+   "patch": [
+    "tools/nemotron_lean_frontend.py (v3, sha256 9483387f...):158,186"
+   ],
+   "evidence": "feature dtype bfloat16 in both modes (observer); predictions bitwise equal"
+  },
+  {
+   "aspect": "posterior",
+   "changed": "no (official forward_streaming, same process)",
+   "detail": "encoder, streaming cache/FIFO and output head are untouched.",
+   "official": [
+    "nemo/collections/asr/models/sortformer_diar_models.py (NeMo 9b3fd80, sha256 d50bb944...):921"
+   ],
+   "patch": [
+    "not patched"
+   ],
+   "evidence": "predictions.pt bitwise equal in all 12 NEM pairs; 31/31 patched card runs equal to the stored 3000 runs"
+  },
+  {
+   "aspect": "RTTM",
+   "changed": "no",
+   "detail": "bypass binarisation onset=offset=0.5, no min duration; official writer.",
+   "official": [
+    "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py:101,459-467",
+    "nemo/collections/asr/parts/utils/vad_utils.py:2139-2146"
+   ],
+   "patch": [
+    "not patched"
+   ],
+   "evidence": "RTTM SHA-256 equal in all compared runs"
+  },
+  {
+   "aspect": "DER and SCA",
+   "changed": "no",
+   "detail": "NeMo score_labels, collar 0, overlap included; speaker count = speakers with a segment overlapping the manifest region.",
+   "official": [
+    "nemo/collections/asr/metrics/der.py:527-656",
+    "nemo/collections/asr/metrics/der.py:221-241",
+    "recipes/nemo_score.py"
+   ],
+   "patch": [
+    "not patched"
+   ],
+   "evidence": "DER/SCA/MAE bitwise equal in all 12 NEM pairs"
+  }
+ ],
+ "coverage": {
+  "a_compared_directly_with_unmodified_default": [
+   {
+    "batches": "NOTSOFAR-1 SC, all 5 batches of 32 (160 recordings), cu13 and cu12",
+    "compared": "features (02:xx check and NEM) + posteriors, RTTMs, DER/SCA/MAE at 30.4 and 1.04 s (NEM)",
+    "result": "bitwise equal"
+   },
+   {
+    "batches": "AMI SDM last card sub-batch [12,16): EN2002b, TS3003a, ES2004a, IS1009a; cu13 and cu12",
+    "compared": "features + posteriors, RTTMs, DER/SCA/MAE at 30.4 and 0.32 s (run as their own batch; same feature tensor as in the full card run, valid frames equal to the full-condition lean_card hashes 4/4)",
+    "result": "bitwise equal"
+   },
+   {
+    "batches": "AliMeeting Far last card sub-batch [17,20): R8006_M8012, R8008_M8017, R8005_M8009; cu13 and cu12",
+    "compared": "features + posteriors, RTTMs, DER/SCA/MAE at 30.4 s (valid frames equal to full-condition lean_card 3/3)",
+    "result": "bitwise equal"
+   },
+   {
+    "batches": "AMI SDM whole set at max_batch_dur=3000 (15 sub-batches; exercises the patched split loop), cu13 and cu12",
+    "compared": "features + posteriors, RTTMs, DER/SCA/MAE at 30.4 s",
+    "result": "bitwise equal (not the card value)"
+   },
+   {
+    "batches": "cu12 only: AMI SDM/MHM [0,12)+[12,16), AliMeeting Far/Near [0,17)+[17,20) whole conditions",
+    "compared": "features only, against the 2026-11-28 unmodified default-path features computed with the unified-memory allocator",
+    "result": "bitwise equal; posteriors/RTTM/DER of the unmodified card composition never computed"
+   }
+  ],
+  "b_not_runnable_unmodified_on_16GB": [
+   {
+    "batches": "AMI SDM and AMI MHM first card sub-batch [0,12) (12 meetings, ~21.4 GiB unmodified)",
+    "cu13": "NO unmodified-default reference at any level",
+    "cu12": "features only (unified memory, 2026-11-28)",
+    "indirect": "lean_card == official_3000 features per recording; patched card runs == stored 3000 runs end to end (31/31)"
+   },
+   {
+    "batches": "AliMeeting Far and Near first card sub-batch [0,17) (17 recordings, ~21.1 GiB unmodified)",
+    "cu13": "NO unmodified-default reference at any level",
+    "cu12": "features only (unified memory, 2026-11-28)",
+    "indirect": "same as above"
+   },
+   {
+    "batches": "AMI MHM and AliMeeting Near last sub-batches",
+    "cu13": "not compared with the default path (only SDM/Far subsets were run)",
+    "cu12": "features only (unified memory)",
+    "indirect": "same as above"
+   }
+  ],
+  "unproven": "Bitwise equality of the patch with the UNMODIFIED card path is not demonstrated, at any level in cu13 and end to end in cu12, for the first card sub-batches (AMI [0,12): 12 of 16 meetings; AliMeeting [0,17): 17 of 20 recordings), i.e. for most of the audio of the 16 AMI/AliMeeting conditions per stack. It rests on transitivity through the 3000 route (per-recording features independent of sub-batch size in every tested case). Closing it needs a GPU with >= 22 GiB (not available): OPEN."
+ }
+}

@@ -1,0 +1,10 @@
+--- a/src/training/network_TACDeFTAN2.py
++++ b/src/training/network_TACDeFTAN2.py
+@@ -324,6 +324,7 @@
+         energy = (stft_gt[..., 0] ** 2 + stft_gt[..., 1] ** 2).sum(dim=1)
+         log_energy = 10 * torch.log10(energy.clamp(min=1e-10))
+         activity = (log_energy > (log_energy.max(dim=1, keepdim=True)[0] - 30)).float()
++        activity = activity * (energy.amax(dim=1, keepdim=True) > 0)
+         if activity.shape[1] > T_target:
+             activity = activity[:, :T_target]
+         elif activity.shape[1] < T_target:

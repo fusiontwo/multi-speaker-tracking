@@ -1,0 +1,51 @@
+{
+ "mode": "optstep",
+ "device": "cuda:0",
+ "amp": true,
+ "samples": 2000,
+ "accumulation": 2,
+ "optimizer_steps": 8,
+ "micro_batches": 16,
+ "train_loss": {
+  "official_1": 0.4868320506066084,
+  "official_2": 0.4868320506066084,
+  "overlay": 0.4868320506066084
+ },
+ "scaler_scale": {
+  "official_1": 1024.0,
+  "official_2": 1024.0,
+  "overlay": 1024.0
+ },
+ "params_overlay_vs_official_1": {
+  "tensors": 749,
+  "bitwise_equal": 749,
+  "max_abs_diff": 0.0,
+  "max_rel_l2": 0.0
+ },
+ "params_official_2_vs_1": {
+  "tensors": 749,
+  "bitwise_equal": 749,
+  "max_abs_diff": 0.0,
+  "max_rel_l2": 0.0
+ },
+ "adam_state_overlay_vs_official_1": {
+  "tensors": 2211,
+  "bitwise_equal": 2211,
+  "max_abs_diff": 0.0,
+  "max_rel_l2": 0.0
+ },
+ "adam_state_official_2_vs_1": {
+  "tensors": 2211,
+  "bitwise_equal": 2211,
+  "max_abs_diff": 0.0,
+  "max_rel_l2": 0.0
+ },
+ "max_param_change_from_init": 16.0,
+ "peak_allocated_MiB": {
+  "official_1": 2779.95751953125,
+  "official_2": 2832.59423828125,
+  "overlay": 899.7919921875
+ },
+ "torch": "2.8.0+cu128",
+ "official_tree": "/home/yereum/speech-official-XyMSS1/src/spatex @ 9d0cd2d5 (unchanged)"
+}

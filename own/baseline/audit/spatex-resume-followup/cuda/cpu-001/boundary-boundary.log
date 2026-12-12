@@ -1,0 +1,27 @@
+Random protocol: train_seed=230 validation_seed=42 deterministic=True rank=0
+Imported the model from 'src.training.network_TACDeFTAN2'.
+Scanning LibriSpeech subsets ['train-clean-100'] from /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech for dset=train
+Found 251 speakers, 28539 utterances
+Loaded train dataset at /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech containing 9 samples
+Scanning LibriSpeech subsets ['dev-clean'] from /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech for dset=val
+Found 40 speakers, 2703 utterances
+Loaded val dataset at /home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech containing 3 samples
+Using device: CPU
+Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4
+Initializing optimizer with {'lr': 0.0005, 'weight_decay': 0}
+Learning rates initialized to: {group 0: params=4.35606M lr=5.0E-04}
+Initialized reduce_on_plateau LR scheduler with params: fix_lr_epochs=0 interval=1 {'mode': 'max', 'factor': 0.1, 'patience': 0, 'min_lr': 5e-06, 'threshold': 100000.0, 'threshold_mode': 'abs'}
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/train.py:707: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  growth_factor=amp_growth_factor,
+AMP configuration: enabled=False dtype=torch.float16 init_scale=1024 growth_factor=2 backoff_factor=0.5 growth_interval=2000
+Epoch 0:
+Train:   0%|                                                                                                | 0/5 [00:00<?, ?it/s]/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torchaudio/_backend/utils.py:213: UserWarning: In 2.9, this function's implementation will be changed to use torchaudio.load_with_torchcodec` under the hood. Some parameters like ``normalize``, ``format``, ``buffer_size``, and ``backend`` will be ignored. We recommend that you port your code to rely directly on TorchCodec's decoder instead: https://docs.pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html#torchcodec.decoders.AudioDecoder.
+  warnings.warn(
+/home/yereum/speech-official-XyMSS1/src/spatex/src/training/train.py:295: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=use_amp and device.type == 'cuda',
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/functional.py:730: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.
+Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:875.)
+  return _VF.stft(  # type: ignore[attr-defined]
+/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/spatex-train-gpu/lib/python3.12/site-packages/torch/functional.py:730: UserWarning: A window was not provided. A rectangular window will be applied,which is known to cause spectral leakage. Other windows such as torch.hann_window or torch.hamming_window are recommended to reduce spectral leakage.To suppress this warning and use a rectangular window, explicitly set `window=torch.ones(n_fft, device=<device>)`. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:836.)
+  return _VF.stft(  # type: ignore[attr-defined]
+Train:   0%|                                                                       | 0/5 [00:11<?, ?it/s, accum=1/2, loss=0.29301]Train:  20%|████████████▌                                                  | 1/5 [00:11<00:47, 11.88s/it, accum=1/2, loss=0.29301]Saved mid-epoch checkpoint epoch=0 next_batch=2/5

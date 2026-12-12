@@ -1,0 +1,84 @@
+{
+ "batch": 512,
+ "micro": 16,
+ "warmup_updates_excluded": 1,
+ "scope": "32 microbatches per update with synchronized component boundaries; cached calibrated RIR; fresh decoder/slot assembly. Independent timing weights discarded.",
+ "rows": {
+  "clean": {
+   "cached_rir_block": 62,
+   "verified_rir_load_seconds": 0.03127663300074346,
+   "component_seconds": [
+    {
+     "loader": 0.07425310699727561,
+     "convolution": 0.021612840006127954,
+     "features": 0.0028503780013124924,
+     "gradient_accumulation": 0.07115187300405523,
+     "adam": 0.001447770000595483,
+     "total": 0.1714702089993807
+    },
+    {
+     "loader": 0.04959387798953685,
+     "convolution": 0.022232912995605147,
+     "features": 0.0029951860051369295,
+     "gradient_accumulation": 0.062125775000822614,
+     "adam": 0.0016694660007487983,
+     "total": 0.13870054400103982
+    },
+    {
+     "loader": 0.04916446999231994,
+     "convolution": 0.025840606995188864,
+     "features": 0.003048004999072873,
+     "gradient_accumulation": 0.06986030699772527,
+     "adam": 0.0014385819995368365,
+     "total": 0.1494522369994229
+    }
+   ],
+   "checkpoint_seconds": 0.021737240998845664,
+   "checkpoint_bytes": 18473844,
+   "device": [
+    34,
+    3273,
+    12534
+   ],
+   "peak_device_bytes": 253541632
+  },
+  "noisy": {
+   "cached_rir_block": 62,
+   "verified_rir_load_seconds": 0.021348891001252923,
+   "component_seconds": [
+    {
+     "loader": 0.09494785499555292,
+     "convolution": 0.0514297570061899,
+     "features": 0.003861804994812701,
+     "gradient_accumulation": 0.08243013198989502,
+     "adam": 0.0015280299994628876,
+     "total": 0.23439451599915628
+    },
+    {
+     "loader": 0.056143863999750465,
+     "convolution": 0.036148347999187536,
+     "features": 0.006422042999474797,
+     "gradient_accumulation": 0.06305954098934308,
+     "adam": 0.0012686329991993262,
+     "total": 0.16314959199917212
+    },
+    {
+     "loader": 0.05131004500253766,
+     "convolution": 0.0347976790053508,
+     "features": 0.0033180999980686465,
+     "gradient_accumulation": 0.06991119399935997,
+     "adam": 0.001332182000624016,
+     "total": 0.1607693410005595
+    }
+   ],
+   "checkpoint_seconds": 0.029662175998964813,
+   "checkpoint_bytes": 18473844,
+   "device": [
+    10,
+    3289,
+    12518
+   ],
+   "peak_device_bytes": 253541632
+  }
+ }
+}

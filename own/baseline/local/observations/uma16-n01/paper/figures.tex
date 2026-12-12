@@ -1,0 +1,29 @@
+% Requires graphicx and cleveref. Paths are relative to this file's directory.
+% Example text:
+% Inter-microphone delays track playback geometry in \Cref{fig:uma16-seats}~(a).
+% The two retrieval criteria diverge during overlap in \Cref{fig:uma16-seats}~(b);
+% pair recovery also varies with separation in \Cref{fig:uma16-seats}~(c).
+% Playback levels in \Cref{fig:uma16-example}~(a) provide context for the seat scores in \Cref{fig:uma16-example}~(b).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{uma16-seat-localization.pdf}
+  \caption{Seat localization during replay of one nine-talker meeting. (a) A1 delay estimates from 64 single-talker windows per seat. Dots and whiskers give the median and 10th--90th percentiles. Crosses indicate the nominal geometry. (b) Two-talker retrieval across eight replays (14,285 overlapping analysis windows). Open circles require the highest-scoring seat to be active. Filled circles require both active seats in the top two. (c) Pair retrieval by nominal seat separation. The $180^\circ$ group contains only 67 windows.}
+  \label{fig:uma16-seats}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{uma16-overlap-example.pdf}
+  \caption{Longest A1 run of consecutive windows fully covered by the same two nonadjacent talkers' lexical annotations (S02 and S05). (a) Synchronized RMS levels of the digital playback tracks. (b) Scores from the 16-channel recording. Dashed borders enclose annotated seats. Circles and crosses mark the two highest scores. Pale coral denotes a window below the energy threshold.}
+  \label{fig:uma16-example}
+\end{figure}
+
+% Example text: Pair retrieval falls with source-level imbalance for nonadjacent seats
+% in \Cref{fig:uma16-levels}~(a). Masking neighbors trades adjacent-pair recovery
+% for nonadjacent-pair recovery in \Cref{fig:uma16-levels}~(b).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{uma16-overlap-levels.pdf}
+  \caption{Playback level difference and seat retrieval with the full 16-channel array. (a) Percentage of windows with both annotated seats among the two highest SRP-PHAT scores, grouped by absolute difference in source-track RMS level. Bins are left-inclusive. (b) Reusing the same scores, we compare ordinary ranking with exclusion of the two seats flanking the first candidate before selecting the second. This diagnostic precludes adjacent-pair recovery. In a single-talker control, the runner-up was adjacent in 99.94\% of windows with the correct first seat. Both panels pool 14,285 two-talker windows from eight replays of one meeting; windows below the energy threshold count as misses.}
+  \label{fig:uma16-levels}
+\end{figure*}

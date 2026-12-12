@@ -1,0 +1,46 @@
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/proposal/common/evaluation/language_batch.py", line 138, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/proposal/common/evaluation/language_batch.py", line 133, in main
+    val=gguf.post(url,'/completion',dict(prompt=tok,**cfg['sampling']));assert not val.get('truncated') and val.get('stop')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/proposal/experiments/E03_llm_context/src/infer.py", line 14, in post
+    with urllib.request.urlopen(req,timeout=360) as f:return json.load(f)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 1457, in getresponse
+    response.begin()
+  File "/usr/lib/python3.12/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/proposal/experiments/E02_enrollment_ablation/src/high_dose_panel.py", line 31, in <module>
+    subprocess.run([sys.executable,str(root/'common/evaluation/language_batch.py'),'2','--model',model,'--threads','2','--keys-file',str(plan)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/yereum/proj/multi-speaker/own/proposal/common/evaluation/language_batch.py', '2', '--model', '4b-control', '--threads', '2', '--keys-file', '/home/yereum/proj/multi-speaker/own/proposal/experiments/E02_enrollment_ablation/results/20261203T233924KST/external/high_dose_panel_keys.json']' returned non-zero exit status 1.

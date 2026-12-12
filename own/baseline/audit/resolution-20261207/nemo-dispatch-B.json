@@ -1,0 +1,191 @@
+{
+  "side": "B",
+  "torch": "2.11.0+cu129",
+  "cuda": "12.9",
+  "cudnn": 91701,
+  "runtime": {
+    "cuda": "12.9",
+    "cudnn": 91701,
+    "device": "NVIDIA GeForce RTX 5080",
+    "matmul_tf32": false,
+    "cudnn_tf32": true,
+    "autocast": true,
+    "deterministic": false,
+    "matmul_precision": "highest"
+  },
+  "driver": "580.196.07, NVIDIA GeForce RTX 5080, 16303 MiB",
+  "libraries": [
+    "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/lib/python3.13/site-packages/nvidia/cublas/lib/libcublas.so.12",
+    "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/lib/python3.13/site-packages/nvidia/cublas/lib/libcublasLt.so.12",
+    "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/lib/python3.13/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12",
+    "/home/yereum/speech-official-XyMSS1/env/nemotron-official-cu12/lib/python3.13/site-packages/nvidia/cudnn/lib/libcudnn.so.9"
+  ],
+  "results": {
+    "gelu": {
+      "shape": [
+        16,
+        4,
+        2048
+      ],
+      "stride": [
+        8192,
+        2048,
+        1
+      ],
+      "measurements": {
+        "native": {
+          "sha256": "06441b883f7c5cfa86ba8d66f025a3310b734775351afd6b0f7de7662bc3eac4",
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "fp32_then_bf16": {
+          "sha256": "06441b883f7c5cfa86ba8d66f025a3310b734775351afd6b0f7de7662bc3eac4",
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "tanh": {
+          "sha256": "53cfff67e49e0553344328ecea15dc72fc0bb4aeeddb04eb085db1b6125f67e4",
+          "different": 39177,
+          "max_abs": 0.00390625
+        }
+      },
+      "events": [
+        [
+          "DeviceType.CPU",
+          "Activity Buffer Request"
+        ],
+        [
+          "DeviceType.CPU",
+          "Lazy Function Loading"
+        ],
+        [
+          "DeviceType.CPU",
+          "Runtime Triggered Module Loading"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::gelu"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaDeviceSynchronize"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaLaunchKernel"
+        ],
+        [
+          "DeviceType.CUDA",
+          "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lambda(c10::BFloat16)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lambda(c10::BFloat16)#1}, std::array<char*, 2ul>)"
+        ]
+      ]
+    },
+    "linear": {
+      "shape": [
+        16,
+        4,
+        2048
+      ],
+      "stride": [
+        8192,
+        2048,
+        1
+      ],
+      "measurements": {
+        "native": {
+          "sha256": "1546d52c120bfb2ad121ccb08f281037afe74ae10c798b3f985d908822e919a8",
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "full_accumulator": {
+          "sha256": "c24c4274b49447e5ab591534dd5105b4757d2257097409b229329f35ff821717",
+          "different": 9600,
+          "max_abs": 0.125
+        },
+        "separate_bias": {
+          "sha256": "1546d52c120bfb2ad121ccb08f281037afe74ae10c798b3f985d908822e919a8",
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "events": [
+        [
+          "DeviceType.CPU",
+          "Activity Buffer Request"
+        ],
+        [
+          "DeviceType.CPU",
+          "Lazy Function Loading"
+        ],
+        [
+          "DeviceType.CPU",
+          "Runtime Triggered Module Loading"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::addmm"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::as_strided"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::linear"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::t"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::transpose"
+        ],
+        [
+          "DeviceType.CPU",
+          "aten::view"
+        ],
+        [
+          "DeviceType.CPU",
+          "cuLaunchKernel"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaDeviceGetAttribute"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaDeviceSynchronize"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaFree"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaGetDriverEntryPoint"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaGetSymbolAddress"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaLaunchKernel"
+        ],
+        [
+          "DeviceType.CPU",
+          "cudaMalloc"
+        ],
+        [
+          "DeviceType.CUDA",
+          "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, true, true, false, false>(cublasLt::cublasSplitKParams<float>, __nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, float const*, float const*, __nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, void*, long, float*, int*, float*, float*, float const*, float const*, float const*, float const*, float const*)"
+        ],
+        [
+          "DeviceType.CUDA",
+          "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)"
+        ]
+      ]
+    }
+  }
+}

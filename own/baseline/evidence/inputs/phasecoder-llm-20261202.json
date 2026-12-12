@@ -1,0 +1,2747 @@
+{
+ "title": "PhaseCoder spatial-audio LLM - SUBSTITUTE LLM system (not PhaseCoder's Gemma system), reduced-scale retrain",
+ "track": "SUBSTITUTE LLM, reduced-scale retrain",
+ "official_gemma_system": {
+  "component": "PhaseCoder full spatial-audio LLM with the OFFICIAL Gemma 3n backbone",
+  "official_system_status": "BLOCKED (google/gemma-3n-E4B-it / E2B-it / E4B / gemma-3-4b-it HTTP 403 at 18:49; licence acceptance is a user action; no bypass)",
+  "architecture_status": "ARCHITECTURE IMPLEMENTED (random tiny Gemma3n, no official weights)",
+  "code": "scripts/pllm_gemma3n.py (verify, count, train, eval); scripts/gemma_when_licensed.sh (check, download, smoke, train, eval)",
+  "paper_spec_with_citations": "gemma/paper-gemma-integration-citations.json",
+  "release_recheck": "gemma/release-recheck-20261202.json (no projector / LoRA / QA data released)",
+  "verification_tiny": {
+   "ok": true,
+   "shapes": {
+    "input_ids": [
+     2,
+     948
+    ],
+    "input_features": [
+     2,
+     2997,
+     128
+    ],
+    "input_features_mask": [
+     2,
+     2997
+    ],
+    "spatial_in": [
+     2,
+     188,
+     256
+    ],
+    "n_spatial_per_example": [
+     188,
+     188
+    ],
+    "n_audio_per_example": [
+     188,
+     188
+    ],
+    "bsa_before_spatial": [
+     true,
+     true
+    ],
+    "esa_then_boa": [
+     true,
+     true
+    ],
+    "audio_tower_tokens": [
+     2,
+     188,
+     64
+    ]
+   },
+   "forward_backward": {
+    "layout": "single unpadded example",
+    "loss": 12.482074737548828,
+    "logits": [
+     1,
+     948,
+     262400
+    ],
+    "hook_calls": 1,
+    "trainable_tensors": 88,
+    "tensors_with_finite_nonzero_grad": 42,
+    "tensors_with_nan_grad": 0,
+    "grad_only_on_trainable": true,
+    "frozen_tensors_with_grad": [],
+    "projector_grad": true,
+    "lora_modules": 42,
+    "lora_B_with_grad": 38,
+    "lora_A_zero_grad_expected_at_init": 42,
+    "lora_B_without_grad": [
+     "layers.4.self_attn.k_proj.lora_B.default.weight",
+     "layers.4.self_attn.v_proj.lora_B.default.weight",
+     "layers.5.self_attn.k_proj.lora_B.default.weight",
+     "layers.5.self_attn.v_proj.lora_B.default.weight"
+    ],
+    "kv_shared_layers": [
+     4,
+     5
+    ],
+    "trainable_params": 69760,
+    "frozen_params": 42476312,
+    "audio_tower_frozen": true,
+    "embed_audio_frozen": true,
+    "note": "LoRA B is zero-initialised, so LoRA A receives zero gradient at step 0 by construction (standard LoRA)"
+   },
+   "padded_batch_backward": {
+    "right": {
+     "loss": 12.480108261108398,
+     "finite_logits": true,
+     "tensors_with_finite_nonzero_grad": 42,
+     "tensors_with_nan_grad": 0
+    },
+    "left": {
+     "loss": 12.480108261108398,
+     "finite_logits": true,
+     "tensors_with_finite_nonzero_grad": 0,
+     "tensors_with_nan_grad": 80
+    },
+    "conclusion": "train with batch 1 (paper) or RIGHT padding; LEFT-padded batches give NaN gradients in transformers 4.55 Gemma3n (generation-only left padding is fine)"
+   },
+   "label_mask": {
+    "hf_loss": 12.480108261108398,
+    "manual_answer_ce": 12.480109214782715,
+    "equal": true,
+    "answer_tokens": 182,
+    "loss_unchanged_when_prompt_labels_masked": true,
+    "loss_changes_with_answer_label": true
+   },
+   "spatial_path": {
+    "max_answer_logit_change_other_scene": 0.6862832307815552,
+    "max_answer_logit_change_no_scatter": 0.6950666904449463,
+    "spatial_tokens_influence_answer": true
+   },
+   "masks": {
+    "causal_spatial_hidden_change_when_audio_changes": 0.0,
+    "audio_hidden_change_when_audio_changes": 2.7869889736175537,
+    "causal_ok": true,
+    "left_padding_max_logit_diff": 0.00016795843839645386,
+    "left_padding_max_logit_diff_with_position_ids": 1.3418495655059814e-05,
+    "left_padding_ok": true,
+    "attention": "Gemma3n causal (full) + sliding-window causal masks from the library"
+   }
+  },
+  "dry_runs": {
+   "train": "gemma/tiny-dryrun/train.jsonl (5 optimizer steps, one per curriculum stage, real PhaseCoder tokens + real mono, byte stand-in tokenizer, CPU)",
+   "eval": "gemma/tiny-dryrun/eval-{baseline,sft}-test-limit2.jsonl (cached greedy generate, spatial scatter on the prompt pass only)"
+  },
+  "library_notes": [
+   "transformers 4.55.0 Gemma3nModel.get_placeholder_mask lacks default arguments, so every audio input raises TypeError; fixed in-process (defaults None, no numerical change)",
+   "left-padded batches give NaN gradients (fully masked pad query rows); train with batch 1 (paper) or right padding",
+   "timm is not installed: the vision tower is stubbed (images are not used by the paper)",
+   "KV-shared Gemma 3n layers do not use their own k/v projections: LoRA on those (30 modules in E4B) never trains"
+  ],
+  "resource_estimate": {
+   "E4B": {
+    "param_counts": {
+     "text_total": 6866696688,
+     "per_layer_embeddings": 2348810240,
+     "token_embeddings": 537395200,
+     "text_core": 3980491248,
+     "audio_tower": 681348640,
+     "embed_audio": 3345408,
+     "embed_vision": 4460544,
+     "lm_head_tied": true,
+     "lora_r8_params": 19210240,
+     "projector_params": 4722688,
+     "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+    },
+    "vram_GiB_estimate": {
+     "weights_bf16_all_on_gpu": 14.06,
+     "train_total_bf16_all_on_gpu": 15.81,
+     "weights_bf16_ple_on_cpu": 9.68,
+     "train_total_bf16_ple_on_cpu": 11.44,
+     "weights_4bit_ple_on_cpu": 4.12,
+     "train_total_4bit_ple_on_cpu": 5.88
+    },
+    "fit": {
+     "bf16_all_on_gpu": "does NOT fit 16 GB",
+     "bf16_ple_on_cpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+     "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+    },
+    "ms_per_token_estimate": 0.945,
+    "train_gpu_hours_estimate": {
+     "our_reduced_plan": 5.1,
+     "paper_full": 27.7
+    },
+    "eval_gpu_hours_estimate_4x2048": 2.8,
+    "download_GB": 15.74
+   },
+   "E2B": {
+    "param_counts": {
+     "text_total": 4456156768,
+     "per_layer_embeddings": 2013265920,
+     "token_embeddings": 537395200,
+     "text_core": 1905495648,
+     "audio_tower": 681348640,
+     "embed_audio": 3345408,
+     "embed_vision": 4460544,
+     "lm_head_tied": true,
+     "lora_r8_params": 10567680,
+     "projector_params": 4722688,
+     "vision_tower": "stubbed (timm missing); MobileNet-V5 ~0.3B per Google (not counted)"
+    },
+    "vram_GiB_estimate": {
+     "weights_bf16_all_on_gpu": 9.57,
+     "train_total_bf16_all_on_gpu": 11.19,
+     "weights_bf16_ple_on_cpu": 5.82,
+     "train_total_bf16_ple_on_cpu": 7.44,
+     "weights_4bit_ple_on_cpu": 3.16,
+     "train_total_4bit_ple_on_cpu": 4.78
+    },
+    "fit": {
+     "bf16_all_on_gpu": "fits only EXCLUSIVE (<=15.47 GiB)",
+     "bf16_ple_on_cpu": "fits L (<=11 GiB)",
+     "4bit_ple_on_cpu": "fits L (<=11 GiB)"
+    },
+    "ms_per_token_estimate": 0.453,
+    "train_gpu_hours_estimate": {
+     "our_reduced_plan": 2.5,
+     "paper_full": 13.3
+    },
+    "eval_gpu_hours_estimate_4x2048": 1.4,
+    "download_GB": 10.9
+   },
+   "disk_today": "free 18-19 GB and falling ~3.6 GB/h (RECOVER-16 probe): neither checkpoint can be downloaded today without the user freeing space",
+   "honest_summary": "paper-faithful E4B in bf16 does NOT fit the 11 GiB L lease (~12-13 GiB even with per-layer embeddings on CPU); it needs the EXCLUSIVE lease or 4-bit quantisation (a deviation, bitsandbytes not installed); E2B with PLE on CPU fits the L lease but is not the paper's model; download needs >= 16 GB (E4B) / 11 GB (E2B) of free disk"
+  },
+  "what_is_needed": [
+   "user accepts the Gemma licence on Hugging Face (google/gemma-3n-E4B-it)",
+   ">= 40 GB free disk for the 15.7 GB download plus the 20 GB floor",
+   "EXCLUSIVE GPU lease (bf16 E4B ~11.4 GiB with PLE on CPU) or an approved 4-bit deviation; ~5 GPU-h at our reduced plan, ~28 GPU-h at the paper scale"
+  ],
+  "citations_file": "gemma/paper-gemma-integration-citations.json"
+ },
+ "outputs": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/outputs/phasecoder-llm-20261202",
+ "csv": "research_baseline/paper_faithful/phasecoder_llm_20261202.csv",
+ "csv_sha256": "57e0e7680fde86bb5c45f95925e2689ff52446c425e30256d2b0380aef615da6",
+ "csv_rows": 132,
+ "scores_A": {
+  "test": {
+   "baseline": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 111.49028661064389,
+      "mae_el_deg": 30.861261747623427,
+      "mae_dist_m": 2.077649911900674,
+      "n_az": 4,
+      "n_el": 4,
+      "n_dist": 3,
+      "coverage": 0.004056795131845842,
+      "count_accuracy": 0.025390625,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 982,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 85.42564503177896,
+      "mae_el_deg": 36.38965448719582,
+      "mae_dist_m": 2.6715235045068755,
+      "n_az": 3,
+      "n_el": 3,
+      "n_dist": 2,
+      "coverage": 0.0030425963488843813,
+      "count_accuracy": 0.025390625,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 982,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.3333333333333333
+     }
+    },
+    "T2": {
+     "accuracy_pct": 1.7578125,
+     "n": 512,
+     "not_yes_no": 499,
+     "by_category": {
+      "Multi speaker azimuth outside": 0.0,
+      "Multi speaker azimuth within": 0.0,
+      "Multi speaker distance closer": 2.1739130434782608,
+      "Multi speaker distance further": 0.0,
+      "Single speaker azimuth back": 0.0,
+      "Single speaker azimuth front": 6.349206349206349,
+      "Single speaker azimuth left": 1.6666666666666667,
+      "Single speaker azimuth right": 0.0,
+      "Single speaker distance closer": 3.7735849056603774,
+      "Single speaker distance further": 1.8518518518518516
+     },
+     "recall_yes_pct": 0.390625,
+     "recall_no_pct": 3.125
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 14.961837326417388,
+      "wer_median_pct": 2.941176470588235,
+      "n": 502,
+      "filtered_over_3": 25
+     },
+     "formatted_outputs": 13,
+     "primary": {
+      "mae_az_deg": 92.65940332764215,
+      "mae_el_deg": 85.59950843892727,
+      "mae_dist_m": 2.190839682207647,
+      "n_az": 14,
+      "n_el": 14,
+      "n_dist": 14,
+      "coverage": 0.014098690835850957,
+      "count_accuracy": 0.02734375,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 979,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 80.32860372876146,
+      "mae_el_deg": 86.26464602575881,
+      "mae_dist_m": 2.0896851361397037,
+      "n_az": 14,
+      "n_el": 14,
+      "n_dist": 14,
+      "coverage": 0.014098690835850957,
+      "count_accuracy": 0.02734375,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 979,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.0
+     }
+    },
+    "T4": {
+     "accuracy_pct": 47.65625,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 102.49874052957158,
+      "wer_median_pct": 100.0,
+      "n": 393,
+      "filtered_over_3": 55
+     },
+     "none_target_accuracy_pct": 20.168067226890756,
+     "none_targets": 119,
+     "by_category": {
+      "Area back": 42.0,
+      "Area front": 29.72972972972973,
+      "Area left": 22.22222222222222,
+      "Area right": 34.78260869565217,
+      "Azimuth comparison left": 53.73134328358209,
+      "Azimuth comparison right": 47.540983606557376,
+      "Distance comparison closer": 60.65573770491803,
+      "Distance comparison further": 65.51724137931035,
+      "Specific distance": 44.680851063829785,
+      "Specific location": 55.10204081632652
+     }
+    }
+   },
+   "sft": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 19.544530924682,
+      "mae_el_deg": 8.60830461999698,
+      "mae_dist_m": 1.0746357759087877,
+      "n_az": 967,
+      "n_el": 967,
+      "n_dist": 967,
+      "coverage": 0.9807302231237323,
+      "count_accuracy": 0.955078125,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 19,
+      "slot_false_alarms": 4,
+      "acc10_az": 0.6049638055842813
+     },
+     "best_assignment": {
+      "mae_az_deg": 16.568036208937077,
+      "mae_el_deg": 9.605339477060792,
+      "mae_dist_m": 1.0762851532817308,
+      "n_az": 959,
+      "n_el": 959,
+      "n_dist": 959,
+      "coverage": 0.9726166328600405,
+      "count_accuracy": 0.955078125,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 19,
+      "slot_false_alarms": 4,
+      "acc10_az": 0.6475495307612096
+     }
+    },
+    "T2": {
+     "accuracy_pct": 55.2734375,
+     "n": 512,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 67.3076923076923,
+      "Multi speaker azimuth within": 57.99999999999999,
+      "Multi speaker distance closer": 41.30434782608695,
+      "Multi speaker distance further": 60.0,
+      "Single speaker azimuth back": 71.42857142857143,
+      "Single speaker azimuth front": 47.61904761904761,
+      "Single speaker azimuth left": 60.0,
+      "Single speaker azimuth right": 50.877192982456144,
+      "Single speaker distance closer": 52.83018867924528,
+      "Single speaker distance further": 48.148148148148145
+     },
+     "recall_yes_pct": 58.59375,
+     "recall_no_pct": 51.953125
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 14.273937323659899,
+      "wer_median_pct": 3.571428571428571,
+      "n": 502,
+      "filtered_over_3": 1
+     },
+     "formatted_outputs": 502,
+     "primary": {
+      "mae_az_deg": 13.82235853067938,
+      "mae_el_deg": 7.150414492233324,
+      "mae_dist_m": 1.0691411663902766,
+      "n_az": 955,
+      "n_el": 955,
+      "n_dist": 955,
+      "coverage": 0.9617321248741189,
+      "count_accuracy": 0.927734375,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 38,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.7214659685863875
+     },
+     "best_assignment": {
+      "mae_az_deg": 12.482619583538133,
+      "mae_el_deg": 8.202070880981278,
+      "mae_dist_m": 1.083487617170209,
+      "n_az": 946,
+      "n_el": 946,
+      "n_dist": 946,
+      "coverage": 0.9526686807653575,
+      "count_accuracy": 0.927734375,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 38,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.7325581395348837
+     }
+    },
+    "T4": {
+     "accuracy_pct": 50.390625,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 73.651499901857,
+      "wer_median_pct": 97.10084033613445,
+      "n": 393,
+      "filtered_over_3": 7
+     },
+     "none_target_accuracy_pct": 95.7983193277311,
+     "none_targets": 119,
+     "by_category": {
+      "Area back": 57.99999999999999,
+      "Area front": 45.94594594594595,
+      "Area left": 63.888888888888886,
+      "Area right": 58.69565217391305,
+      "Azimuth comparison left": 47.76119402985074,
+      "Azimuth comparison right": 45.90163934426229,
+      "Distance comparison closer": 45.90163934426229,
+      "Distance comparison further": 58.620689655172406,
+      "Specific distance": 55.319148936170215,
+      "Specific location": 28.57142857142857
+     }
+    }
+   }
+  },
+  "rsl": {
+   "baseline": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 93.92857142857143,
+      "mae_el_deg": 57.714285714285715,
+      "mae_dist_m": 0.5071428571428572,
+      "n_az": 14,
+      "n_el": 14,
+      "n_dist": 14,
+      "coverage": 0.014155712841253791,
+      "count_accuracy": 0.01953125,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 975,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 79.64285714285714,
+      "mae_el_deg": 57.714285714285715,
+      "mae_dist_m": 0.43571428571428583,
+      "n_az": 14,
+      "n_el": 14,
+      "n_dist": 14,
+      "coverage": 0.014155712841253791,
+      "count_accuracy": 0.01953125,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 975,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.07142857142857142
+     }
+    },
+    "T2": {
+     "accuracy_pct": 1.3671875,
+     "n": 512,
+     "not_yes_no": 501,
+     "by_category": {
+      "Multi speaker azimuth outside": 3.571428571428571,
+      "Multi speaker azimuth within": 3.278688524590164,
+      "Multi speaker distance closer": 2.3255813953488373,
+      "Multi speaker distance further": 0.0,
+      "Single speaker azimuth back": 1.8867924528301887,
+      "Single speaker azimuth front": 0.0,
+      "Single speaker azimuth left": 0.0,
+      "Single speaker azimuth right": 0.0,
+      "Single speaker distance closer": 0.0,
+      "Single speaker distance further": 2.0408163265306123
+     },
+     "recall_yes_pct": 0.0,
+     "recall_no_pct": 2.7559055118110236
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 56.59291793434167,
+      "wer_median_pct": 53.333333333333336,
+      "n": 502,
+      "filtered_over_3": 50,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "formatted_outputs": 24,
+     "primary": {
+      "mae_az_deg": 100.55555555555556,
+      "mae_el_deg": 82.44444444444444,
+      "mae_dist_m": 1.3333333333333333,
+      "n_az": 36,
+      "n_el": 36,
+      "n_dist": 36,
+      "coverage": 0.03640040444893832,
+      "count_accuracy": 0.04296875,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 953,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.05555555555555555
+     },
+     "best_assignment": {
+      "mae_az_deg": 56.142857142857146,
+      "mae_el_deg": 82.22857142857143,
+      "mae_dist_m": 1.3800000000000001,
+      "n_az": 35,
+      "n_el": 35,
+      "n_dist": 35,
+      "coverage": 0.03538928210313448,
+      "count_accuracy": 0.04296875,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 953,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.17142857142857143
+     }
+    },
+    "T4": {
+     "accuracy_pct": 40.625,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 149.7835687205766,
+      "wer_median_pct": 142.85714285714286,
+      "n": 404,
+      "filtered_over_3": 23,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "none_target_accuracy_pct": 11.11111111111111,
+     "none_targets": 108,
+     "by_category": {
+      "Area back": 36.507936507936506,
+      "Area front": 18.421052631578945,
+      "Area left": 26.31578947368421,
+      "Area right": 38.88888888888889,
+      "Azimuth comparison left": 37.03703703703704,
+      "Azimuth comparison right": 44.73684210526316,
+      "Distance comparison closer": 51.35135135135135,
+      "Distance comparison further": 55.55555555555556,
+      "Specific distance": 44.73684210526316,
+      "Specific location": 54.23728813559322
+     }
+    }
+   },
+   "sft": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 52.8907435508346,
+      "mae_el_deg": 8.224582701062216,
+      "mae_dist_m": 1.1091047040971167,
+      "n_az": 659,
+      "n_el": 659,
+      "n_dist": 659,
+      "coverage": 0.6663296258847321,
+      "count_accuracy": 0.40625,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 330,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.2534142640364188
+     },
+     "best_assignment": {
+      "mae_az_deg": 26.10518292682927,
+      "mae_el_deg": 8.216463414634147,
+      "mae_dist_m": 1.0987804878048781,
+      "n_az": 656,
+      "n_el": 656,
+      "n_dist": 656,
+      "coverage": 0.6632962588473206,
+      "count_accuracy": 0.40625,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 330,
+      "slot_false_alarms": 0,
+      "acc10_az": 0.5213414634146342
+     }
+    },
+    "T2": {
+     "accuracy_pct": 48.046875,
+     "n": 512,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 66.07142857142857,
+      "Multi speaker azimuth within": 45.90163934426229,
+      "Multi speaker distance closer": 51.162790697674424,
+      "Multi speaker distance further": 44.44444444444444,
+      "Single speaker azimuth back": 35.84905660377358,
+      "Single speaker azimuth front": 45.614035087719294,
+      "Single speaker azimuth left": 46.34146341463415,
+      "Single speaker azimuth right": 41.30434782608695,
+      "Single speaker distance closer": 26.229508196721312,
+      "Single speaker distance further": 81.63265306122449
+     },
+     "recall_yes_pct": 20.155038759689923,
+     "recall_no_pct": 76.37795275590551
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 56.948624515228296,
+      "wer_median_pct": 54.54545454545454,
+      "n": 502,
+      "filtered_over_3": 3,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "formatted_outputs": 502,
+     "primary": {
+      "mae_az_deg": 45.91880341880342,
+      "mae_el_deg": 6.923076923076923,
+      "mae_dist_m": 1.1562678062678062,
+      "n_az": 702,
+      "n_el": 702,
+      "n_dist": 702,
+      "coverage": 0.7098078867542973,
+      "count_accuracy": 0.453125,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 287,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.3162393162393162
+     },
+     "best_assignment": {
+      "mae_az_deg": 26.60431654676259,
+      "mae_el_deg": 6.920863309352518,
+      "mae_dist_m": 1.1358273381294963,
+      "n_az": 695,
+      "n_el": 695,
+      "n_dist": 695,
+      "coverage": 0.7027300303336703,
+      "count_accuracy": 0.453125,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 287,
+      "slot_false_alarms": 1,
+      "acc10_az": 0.4719424460431655
+     }
+    },
+    "T4": {
+     "accuracy_pct": 35.3515625,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 97.9479586196004,
+      "wer_median_pct": 100.0,
+      "n": 404,
+      "filtered_over_3": 2,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "none_target_accuracy_pct": 97.22222222222221,
+     "none_targets": 108,
+     "by_category": {
+      "Area back": 34.92063492063492,
+      "Area front": 50.0,
+      "Area left": 45.614035087719294,
+      "Area right": 31.48148148148148,
+      "Azimuth comparison left": 22.22222222222222,
+      "Azimuth comparison right": 28.947368421052634,
+      "Distance comparison closer": 48.64864864864865,
+      "Distance comparison further": 58.333333333333336,
+      "Specific distance": 34.21052631578947,
+      "Specific location": 18.64406779661017
+     }
+    }
+   }
+  }
+ },
+ "scores_B": {
+  "test": {
+   "baseline": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 111.4902866106439,
+      "mae_el_deg": 30.861261747623423,
+      "mae_dist_m": 2.077649911900674,
+      "coverage": 0.004056795131845842,
+      "count_accuracy": 0.025390625
+     },
+     "best_assignment": {
+      "mae_az_deg": 85.42564503177896,
+      "mae_el_deg": 36.38965448719582,
+      "mae_dist_m": 2.6715235045068755,
+      "coverage": 0.0030425963488843813,
+      "count_accuracy": 0.025390625
+     }
+    },
+    "T2": {
+     "accuracy_pct": 1.7578125
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 14.961837326417388,
+      "wer_median_pct": 2.941176470588235,
+      "n": 502,
+      "filtered_over_3": 25
+     },
+     "primary": {
+      "mae_az_deg": 92.65940332764214,
+      "mae_el_deg": 85.59950843892729,
+      "mae_dist_m": 2.190839682207647,
+      "coverage": 0.014098690835850957,
+      "count_accuracy": 0.02734375
+     }
+    },
+    "T4": {
+     "accuracy_pct": 47.65625,
+     "wer": {
+      "wer_mean_pct": 102.49874052957159,
+      "wer_median_pct": 100.0,
+      "n": 393,
+      "filtered_over_3": 55
+     }
+    }
+   },
+   "sft": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 19.544530924682,
+      "mae_el_deg": 8.60830461999698,
+      "mae_dist_m": 1.0746357759087877,
+      "coverage": 0.9807302231237323,
+      "count_accuracy": 0.955078125
+     },
+     "best_assignment": {
+      "mae_az_deg": 16.568036208937077,
+      "mae_el_deg": 9.605339477060793,
+      "mae_dist_m": 1.0762851532817308,
+      "coverage": 0.9726166328600405,
+      "count_accuracy": 0.955078125
+     }
+    },
+    "T2": {
+     "accuracy_pct": 55.2734375
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 14.273937323659899,
+      "wer_median_pct": 3.571428571428571,
+      "n": 502,
+      "filtered_over_3": 1
+     },
+     "primary": {
+      "mae_az_deg": 13.82235853067938,
+      "mae_el_deg": 7.150414492233324,
+      "mae_dist_m": 1.0691411663902766,
+      "coverage": 0.9617321248741189,
+      "count_accuracy": 0.927734375
+     }
+    },
+    "T4": {
+     "accuracy_pct": 50.390625,
+     "wer": {
+      "wer_mean_pct": 73.65149990185697,
+      "wer_median_pct": 97.10084033613445,
+      "n": 393,
+      "filtered_over_3": 7
+     }
+    }
+   }
+  },
+  "rsl": {
+   "baseline": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 93.92857142857143,
+      "mae_el_deg": 57.714285714285715,
+      "mae_dist_m": 0.5071428571428571,
+      "coverage": 0.014155712841253791,
+      "count_accuracy": 0.01953125
+     },
+     "best_assignment": {
+      "mae_az_deg": 79.64285714285714,
+      "mae_el_deg": 57.714285714285715,
+      "mae_dist_m": 0.43571428571428567,
+      "coverage": 0.014155712841253791,
+      "count_accuracy": 0.01953125
+     }
+    },
+    "T2": {
+     "accuracy_pct": 1.3671875
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 56.59291793434167,
+      "wer_median_pct": 53.333333333333336,
+      "n": 502,
+      "filtered_over_3": 50,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "primary": {
+      "mae_az_deg": 100.55555555555556,
+      "mae_el_deg": 82.44444444444444,
+      "mae_dist_m": 1.3333333333333333,
+      "coverage": 0.03640040444893832,
+      "count_accuracy": 0.04296875
+     }
+    },
+    "T4": {
+     "accuracy_pct": 40.625,
+     "wer": {
+      "wer_mean_pct": 149.78356872057657,
+      "wer_median_pct": 142.85714285714286,
+      "n": 404,
+      "filtered_over_3": 23,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     }
+    }
+   },
+   "sft": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 52.8907435508346,
+      "mae_el_deg": 8.224582701062216,
+      "mae_dist_m": 1.109104704097117,
+      "coverage": 0.6663296258847321,
+      "count_accuracy": 0.40625
+     },
+     "best_assignment": {
+      "mae_az_deg": 26.10518292682927,
+      "mae_el_deg": 8.216463414634147,
+      "mae_dist_m": 1.0987804878048781,
+      "coverage": 0.6632962588473206,
+      "count_accuracy": 0.40625
+     }
+    },
+    "T2": {
+     "accuracy_pct": 48.046875
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 56.94862451522831,
+      "wer_median_pct": 54.54545454545454,
+      "n": 502,
+      "filtered_over_3": 3,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     },
+     "primary": {
+      "mae_az_deg": 45.91880341880342,
+      "mae_el_deg": 6.923076923076923,
+      "mae_dist_m": 1.1562678062678062,
+      "coverage": 0.7098078867542973,
+      "count_accuracy": 0.453125
+     }
+    },
+    "T4": {
+     "accuracy_pct": 35.3515625,
+     "wer": {
+      "wer_mean_pct": 97.94795861960041,
+      "wer_median_pct": 100.0,
+      "n": 404,
+      "filtered_over_3": 2,
+      "label": "pseudo-reference WER (reference metric, not comparable to the paper)"
+     }
+    }
+   }
+  }
+ },
+ "independent_check": {
+  "test": {
+   "baseline": {
+    "compared": 25,
+    "max_abs_diff": 1.4210854715202004e-14,
+    "over_1e9": []
+   },
+   "sft": {
+    "compared": 25,
+    "max_abs_diff": 2.842170943040401e-14,
+    "over_1e9": []
+   }
+  },
+  "rsl": {
+   "baseline": {
+    "compared": 25,
+    "max_abs_diff": 2.842170943040401e-14,
+    "over_1e9": []
+   },
+   "sft": {
+    "compared": 25,
+    "max_abs_diff": 1.4210854715202004e-14,
+    "over_1e9": []
+   }
+  }
+ },
+ "eval_runs": {
+  "baseline-rsl-run": {
+   "condition": "baseline",
+   "split": "rsl",
+   "label": "SUBSTITUTE LLM (granite-speech-3.3-2b), not PhaseCoder Gemma",
+   "examples": 2048,
+   "batch": 16,
+   "max_new_tokens": 1024,
+   "decoding": "greedy",
+   "checkpoint": null,
+   "speech_adapter": {
+    "merged_modules": 80,
+    "scale": 0.5,
+    "r": 64,
+    "targets": [
+     "v_proj",
+     "q_proj"
+    ]
+   },
+   "batched_wall_sec": 2330.283107995987,
+   "audio_sec": 7981.593812500008,
+   "rtf_batched": 0.2919571156761348,
+   "peak_vram_gib": 8.581297874450684,
+   "peak_vram_reserved_gib": 10.32421875,
+   "note": "RTF covers the LLM stage (mono feature extraction, LLM audio encoder, projector, generation); the PhaseCoder spatial tokens are precomputed (render step) and timed separately.",
+   "single_stream_rtf": 0.2328825075100552,
+   "single_stream_mean_sec": 0.9693793505430222
+  },
+  "baseline-test-run": {
+   "condition": "baseline",
+   "split": "test",
+   "label": "SUBSTITUTE LLM (granite-speech-3.3-2b), not PhaseCoder Gemma",
+   "examples": 2048,
+   "batch": 16,
+   "max_new_tokens": 1024,
+   "decoding": "greedy",
+   "checkpoint": null,
+   "speech_adapter": {
+    "merged_modules": 80,
+    "scale": 0.5,
+    "r": 64,
+    "targets": [
+     "v_proj",
+     "q_proj"
+    ]
+   },
+   "batched_wall_sec": 2757.9082520008087,
+   "audio_sec": 25188.94568749994,
+   "rtf_batched": 0.1094888323717902,
+   "peak_vram_gib": 8.779507160186768,
+   "peak_vram_reserved_gib": 9.998046875,
+   "note": "RTF covers the LLM stage (mono feature extraction, LLM audio encoder, projector, generation); the PhaseCoder spatial tokens are precomputed (render step) and timed separately.",
+   "single_stream_rtf": 0.14132923481668072,
+   "single_stream_mean_sec": 1.5392741113901138
+  },
+  "sft-rsl-run": {
+   "condition": "sft",
+   "split": "rsl",
+   "label": "SUBSTITUTE LLM (granite-speech-3.3-2b), not PhaseCoder Gemma",
+   "examples": 2048,
+   "batch": 16,
+   "max_new_tokens": 1024,
+   "decoding": "greedy",
+   "checkpoint": {
+    "state": {
+     "stage": 5,
+     "step_in_stage": 0,
+     "global_step": 2036,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      },
+      {
+       "after_stage": 2,
+       "global_step": 648,
+       "T1": 0.19929163198685274,
+       "T2": 3.2009692788124084,
+       "T3": 0.16699876124039292,
+       "T4": 0.7948026517406106,
+       "all": 1.0905155809450662
+      },
+      {
+       "after_stage": 3,
+       "global_step": 926,
+       "T1": 0.19734120323846582,
+       "T2": 0.35379420255776495,
+       "T3": 0.16602967213839293,
+       "T4": 0.7760764609556645,
+       "all": 0.37331038472257205
+      },
+      {
+       "after_stage": 4,
+       "global_step": 1481,
+       "T1": 0.1792903101995762,
+       "T2": 0.34487996716052294,
+       "T3": 0.15441812248900533,
+       "T4": 0.28743353858590126,
+       "all": 0.24150548460875143
+      },
+      {
+       "after_stage": 5,
+       "global_step": 2036,
+       "T1": 0.1761082450102549,
+       "T2": 0.3640375176764792,
+       "T3": 0.15550237777642906,
+       "T4": 0.29263995290966704,
+       "all": 0.24707202334320755
+      }
+     ],
+     "done": true
+    }
+   },
+   "speech_adapter": {
+    "merged_modules": 80,
+    "scale": 0.5,
+    "r": 64,
+    "targets": [
+     "v_proj",
+     "q_proj"
+    ]
+   },
+   "batched_wall_sec": 682.9434087276459,
+   "audio_sec": 7981.593812500008,
+   "rtf_batched": 0.08556479128994077,
+   "peak_vram_gib": 9.757674217224121,
+   "peak_vram_reserved_gib": 10.056640625,
+   "note": "RTF covers the LLM stage (mono feature extraction, LLM audio encoder, projector, generation); the PhaseCoder spatial tokens are precomputed (render step) and timed separately.",
+   "single_stream_rtf": 0.18835314064162967,
+   "single_stream_mean_sec": 0.7840247303247452
+  },
+  "sft-test-run": {
+   "condition": "sft",
+   "split": "test",
+   "label": "SUBSTITUTE LLM (granite-speech-3.3-2b), not PhaseCoder Gemma",
+   "examples": 2048,
+   "batch": 16,
+   "max_new_tokens": 1024,
+   "decoding": "greedy",
+   "checkpoint": {
+    "state": {
+     "stage": 5,
+     "step_in_stage": 0,
+     "global_step": 2036,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      },
+      {
+       "after_stage": 2,
+       "global_step": 648,
+       "T1": 0.19929163198685274,
+       "T2": 3.2009692788124084,
+       "T3": 0.16699876124039292,
+       "T4": 0.7948026517406106,
+       "all": 1.0905155809450662
+      },
+      {
+       "after_stage": 3,
+       "global_step": 926,
+       "T1": 0.19734120323846582,
+       "T2": 0.35379420255776495,
+       "T3": 0.16602967213839293,
+       "T4": 0.7760764609556645,
+       "all": 0.37331038472257205
+      },
+      {
+       "after_stage": 4,
+       "global_step": 1481,
+       "T1": 0.1792903101995762,
+       "T2": 0.34487996716052294,
+       "T3": 0.15441812248900533,
+       "T4": 0.28743353858590126,
+       "all": 0.24150548460875143
+      },
+      {
+       "after_stage": 5,
+       "global_step": 2036,
+       "T1": 0.1761082450102549,
+       "T2": 0.3640375176764792,
+       "T3": 0.15550237777642906,
+       "T4": 0.29263995290966704,
+       "all": 0.24707202334320755
+      }
+     ],
+     "done": true
+    }
+   },
+   "speech_adapter": {
+    "merged_modules": 80,
+    "scale": 0.5,
+    "r": 64,
+    "targets": [
+     "v_proj",
+     "q_proj"
+    ]
+   },
+   "batched_wall_sec": 756.6024580001831,
+   "audio_sec": 25188.94568749994,
+   "rtf_batched": 0.030037083226379276,
+   "peak_vram_gib": 10.458404064178467,
+   "peak_vram_reserved_gib": 10.869140625,
+   "note": "RTF covers the LLM stage (mono feature extraction, LLM audio encoder, projector, generation); the PhaseCoder spatial tokens are precomputed (render step) and timed separately.",
+   "single_stream_rtf": 0.09081101025906366,
+   "single_stream_mean_sec": 0.98905960470438
+  }
+ },
+ "eval_outputs_sha256": {
+  "baseline-rsl.jsonl": "a2006824daec0203528d730487a7f83018ecfbe4a36ff6865efd72eec68d752b",
+  "baseline-test.jsonl": "db644b9ab071170b2ea3e3bd44595e878ba35f932c94363b1a45da65c1785322",
+  "sft-rsl.jsonl": "216aa5230e2e4c51bd46e35d9601abd3d88c50f66a15a12aa113370184bcfbdd",
+  "sft-test.jsonl": "b0a60f1c453ac56bb4c59c30ea4db32eb26c2ade5614ad492747e7550810b414"
+ },
+ "training": {
+  "plan": {
+   "scale": 0.185,
+   "accum": 8,
+   "lr": 4e-05,
+   "seed": 20261202,
+   "stages": [
+    {
+     "paper_steps": 2000,
+     "steps": 370,
+     "paper_samples": {
+      "T1": 2500,
+      "T2": 0,
+      "T3": 0,
+      "T4": 0
+     },
+     "share": {
+      "T1": 1.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.0
+     }
+    },
+    {
+     "paper_steps": 1500,
+     "steps": 278,
+     "paper_samples": {
+      "T1": 1000,
+      "T2": 0,
+      "T3": 2500,
+      "T4": 0
+     },
+     "share": {
+      "T1": 0.2857142857142857,
+      "T2": 0.0,
+      "T3": 0.7142857142857143,
+      "T4": 0.0
+     }
+    },
+    {
+     "paper_steps": 1500,
+     "steps": 278,
+     "paper_samples": {
+      "T1": 500,
+      "T2": 2500,
+      "T3": 500,
+      "T4": 0
+     },
+     "share": {
+      "T1": 0.14285714285714285,
+      "T2": 0.7142857142857143,
+      "T3": 0.14285714285714285,
+      "T4": 0.0
+     }
+    },
+    {
+     "paper_steps": 3000,
+     "steps": 555,
+     "paper_samples": {
+      "T1": 500,
+      "T2": 1000,
+      "T3": 500,
+      "T4": 2500
+     },
+     "share": {
+      "T1": 0.1111111111111111,
+      "T2": 0.2222222222222222,
+      "T3": 0.1111111111111111,
+      "T4": 0.5555555555555556
+     }
+    },
+    {
+     "paper_steps": 3000,
+     "steps": 555,
+     "paper_samples": {
+      "T1": 500,
+      "T2": 2500,
+      "T3": 500,
+      "T4": 5000
+     },
+     "share": {
+      "T1": 0.058823529411764705,
+      "T2": 0.29411764705882354,
+      "T3": 0.058823529411764705,
+      "T4": 0.5882352941176471
+     }
+    }
+   ],
+   "total_steps": 2036,
+   "sizing": {
+    "rule": "largest scale (0.005 grid) with expected GPU time <= 3.0 h",
+    "sec_per_token": 0.000570434630319617,
+    "smoke_peak_gib": 6.422601222991943,
+    "mean_tokens_per_example": {
+     "T1": 1368.5933333333332,
+     "T2": 656.8466666666667,
+     "T3": 1588.9633333333334,
+     "T4": 869.3666666666667
+    },
+    "expected_train_h": 2.7856770818665413,
+    "expected_val_h": 0.04547018102023447,
+    "segments": 4,
+    "expected_total_h": 2.964480596220109
+   }
+  },
+  "log_sha256": "c973cea02447c348d2d35453d7d0717420696117d985e1b8b3d7f01b3f21158a",
+  "events": [
+   {
+    "event": "segment_start",
+    "time": "2026-12-02 13:36:23",
+    "lora_params": 14090240,
+    "proj_params": 4722688,
+    "speech_adapter": {
+     "merged_modules": 80,
+     "scale": 0.5,
+     "r": 64,
+     "targets": [
+      "v_proj",
+      "q_proj"
+     ]
+    },
+    "device_total_gib": 15.46856689453125,
+    "state": {
+     "stage": 0,
+     "step_in_stage": 0,
+     "global_step": 0,
+     "val": [],
+     "done": false
+    }
+   },
+   {
+    "event": "val",
+    "global_step": 0,
+    "T1": 6.478144980967045,
+    "T2": 6.629833847284317,
+    "T3": 6.961901232600212,
+    "T4": 7.972199663519859,
+    "all": 7.010519931092858
+   },
+   {
+    "event": "val",
+    "stage": 1,
+    "global_step": 370,
+    "T1": 0.2149746540671913,
+    "T2": 2.4192725205793977,
+    "T3": 0.8151982221752405,
+    "T4": 2.038893054239452,
+    "all": 1.3720846127653203
+   },
+   {
+    "event": "segment_end",
+    "time": "14:31:20",
+    "state": {
+     "stage": 1,
+     "step_in_stage": 108,
+     "global_step": 478,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      }
+     ],
+     "done": false
+    }
+   },
+   {
+    "event": "segment_start",
+    "time": "2026-12-02 14:46:37",
+    "lora_params": 14090240,
+    "proj_params": 4722688,
+    "speech_adapter": {
+     "merged_modules": 80,
+     "scale": 0.5,
+     "r": 64,
+     "targets": [
+      "v_proj",
+      "q_proj"
+     ]
+    },
+    "device_total_gib": 15.46856689453125,
+    "state": {
+     "stage": 1,
+     "step_in_stage": 108,
+     "global_step": 478,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      }
+     ],
+     "done": false
+    }
+   },
+   {
+    "event": "val",
+    "stage": 2,
+    "global_step": 648,
+    "T1": 0.19929163198685274,
+    "T2": 3.2009692788124084,
+    "T3": 0.16699876124039292,
+    "T4": 0.7948026517406106,
+    "all": 1.0905155809450662
+   },
+   {
+    "event": "val",
+    "stage": 3,
+    "global_step": 926,
+    "T1": 0.19734120323846582,
+    "T2": 0.35379420255776495,
+    "T3": 0.16602967213839293,
+    "T4": 0.7760764609556645,
+    "all": 0.37331038472257205
+   },
+   {
+    "event": "segment_end",
+    "time": "15:41:36",
+    "state": {
+     "stage": 3,
+     "step_in_stage": 456,
+     "global_step": 1382,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      },
+      {
+       "after_stage": 2,
+       "global_step": 648,
+       "T1": 0.19929163198685274,
+       "T2": 3.2009692788124084,
+       "T3": 0.16699876124039292,
+       "T4": 0.7948026517406106,
+       "all": 1.0905155809450662
+      },
+      {
+       "after_stage": 3,
+       "global_step": 926,
+       "T1": 0.19734120323846582,
+       "T2": 0.35379420255776495,
+       "T3": 0.16602967213839293,
+       "T4": 0.7760764609556645,
+       "all": 0.37331038472257205
+      }
+     ],
+     "done": false
+    }
+   },
+   {
+    "event": "segment_start",
+    "time": "2026-12-02 16:00:34",
+    "lora_params": 14090240,
+    "proj_params": 4722688,
+    "speech_adapter": {
+     "merged_modules": 80,
+     "scale": 0.5,
+     "r": 64,
+     "targets": [
+      "v_proj",
+      "q_proj"
+     ]
+    },
+    "device_total_gib": 15.46856689453125,
+    "state": {
+     "stage": 3,
+     "step_in_stage": 456,
+     "global_step": 1382,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      },
+      {
+       "after_stage": 2,
+       "global_step": 648,
+       "T1": 0.19929163198685274,
+       "T2": 3.2009692788124084,
+       "T3": 0.16699876124039292,
+       "T4": 0.7948026517406106,
+       "all": 1.0905155809450662
+      },
+      {
+       "after_stage": 3,
+       "global_step": 926,
+       "T1": 0.19734120323846582,
+       "T2": 0.35379420255776495,
+       "T3": 0.16602967213839293,
+       "T4": 0.7760764609556645,
+       "all": 0.37331038472257205
+      }
+     ],
+     "done": false
+    }
+   },
+   {
+    "event": "val",
+    "stage": 4,
+    "global_step": 1481,
+    "T1": 0.1792903101995762,
+    "T2": 0.34487996716052294,
+    "T3": 0.15441812248900533,
+    "T4": 0.28743353858590126,
+    "all": 0.24150548460875143
+   },
+   {
+    "event": "val",
+    "stage": 5,
+    "global_step": 2036,
+    "T1": 0.1761082450102549,
+    "T2": 0.3640375176764792,
+    "T3": 0.15550237777642906,
+    "T4": 0.29263995290966704,
+    "all": 0.24707202334320755
+   },
+   {
+    "event": "training_complete",
+    "time": "2026-12-02 16:31:09",
+    "state": {
+     "stage": 5,
+     "step_in_stage": 0,
+     "global_step": 2036,
+     "val": [
+      {
+       "after_stage": 0,
+       "global_step": 0,
+       "T1": 6.478144980967045,
+       "T2": 6.629833847284317,
+       "T3": 6.961901232600212,
+       "T4": 7.972199663519859,
+       "all": 7.010519931092858
+      },
+      {
+       "after_stage": 1,
+       "global_step": 370,
+       "T1": 0.2149746540671913,
+       "T2": 2.4192725205793977,
+       "T3": 0.8151982221752405,
+       "T4": 2.038893054239452,
+       "all": 1.3720846127653203
+      },
+      {
+       "after_stage": 2,
+       "global_step": 648,
+       "T1": 0.19929163198685274,
+       "T2": 3.2009692788124084,
+       "T3": 0.16699876124039292,
+       "T4": 0.7948026517406106,
+       "all": 1.0905155809450662
+      },
+      {
+       "after_stage": 3,
+       "global_step": 926,
+       "T1": 0.19734120323846582,
+       "T2": 0.35379420255776495,
+       "T3": 0.16602967213839293,
+       "T4": 0.7760764609556645,
+       "all": 0.37331038472257205
+      },
+      {
+       "after_stage": 4,
+       "global_step": 1481,
+       "T1": 0.1792903101995762,
+       "T2": 0.34487996716052294,
+       "T3": 0.15441812248900533,
+       "T4": 0.28743353858590126,
+       "all": 0.24150548460875143
+      },
+      {
+       "after_stage": 5,
+       "global_step": 2036,
+       "T1": 0.1761082450102549,
+       "T2": 0.3640375176764792,
+       "T3": 0.15550237777642906,
+       "T4": 0.29263995290966704,
+       "all": 0.24707202334320755
+      }
+     ],
+     "done": true
+    }
+   }
+  ],
+  "checkpoint_sha256": "9d43a4216b3f65b9c2c20e44aa6c1459473089e40a2ef9353fa377d6a2a18095"
+ },
+ "data": {
+  "test": {
+   "split": "test",
+   "seed": 2026120203,
+   "scenes": 2048,
+   "qa": 2048,
+   "speakers": 39,
+   "pool_speakers": 39,
+   "pool_utts": 2201,
+   "mean_scene_s": 12.29928988647461,
+   "n_present": {
+    "2": 1628,
+    "1": 361,
+    "0": 59
+   },
+   "answers": {
+    "T2:yes": 256,
+    "T2:no": 256,
+    "T4:speaker": 393,
+    "T4:none": 119
+   },
+   "t2_categories": {
+    "Single speaker distance closer": 53,
+    "Single speaker azimuth left": 60,
+    "Single speaker azimuth front": 63,
+    "Single speaker distance further": 54,
+    "Single speaker azimuth right": 57,
+    "Multi speaker distance closer": 46,
+    "Multi speaker azimuth within": 50,
+    "Single speaker azimuth back": 42,
+    "Multi speaker azimuth outside": 52,
+    "Multi speaker distance further": 35
+   },
+   "t4_categories": {
+    "Specific location": 49,
+    "Area left": 36,
+    "Distance comparison closer": 61,
+    "Specific distance": 47,
+    "Distance comparison further": 58,
+    "Area right": 46,
+    "Azimuth comparison left": 67,
+    "Area front": 37,
+    "Area back": 50,
+    "Azimuth comparison right": 61
+   },
+   "sha256": "2eb26c4892c23bfbb2c39834b79147f218831e6d7e410765bfd05997b6eae812"
+  },
+  "val": {
+   "split": "val",
+   "seed": 2026120202,
+   "scenes": 128,
+   "qa": 128,
+   "speakers": 39,
+   "pool_speakers": 39,
+   "pool_utts": 2364,
+   "mean_scene_s": 11.80859375,
+   "n_present": {
+    "2": 103,
+    "0": 3,
+    "1": 22
+   },
+   "answers": {
+    "T2:yes": 16,
+    "T2:no": 16,
+    "T4:speaker": 26,
+    "T4:none": 6
+   },
+   "t2_categories": {
+    "Single speaker azimuth right": 4,
+    "Multi speaker azimuth outside": 5,
+    "Single speaker distance closer": 4,
+    "Single speaker distance further": 4,
+    "Single speaker azimuth back": 7,
+    "Multi speaker distance further": 1,
+    "Single speaker azimuth left": 2,
+    "Multi speaker distance closer": 3,
+    "Multi speaker azimuth within": 2
+   },
+   "t4_categories": {
+    "Area back": 4,
+    "Specific location": 3,
+    "Area left": 2,
+    "Area right": 3,
+    "Azimuth comparison left": 4,
+    "Distance comparison closer": 5,
+    "Distance comparison further": 5,
+    "Azimuth comparison right": 4,
+    "Specific distance": 2
+   },
+   "sha256": "50d88588c903a8f4ca273a41bd703f664bac8b130361ea251e3bb82e2e9dec73"
+  },
+  "train": {
+   "split": "train",
+   "seed": 2026120201,
+   "scenes": 5400,
+   "qa": 11400,
+   "speakers": 251,
+   "pool_speakers": 251,
+   "pool_utts": 18645,
+   "mean_scene_s": 20.099230775462964,
+   "n_present": {
+    "2": 3722,
+    "0": 191,
+    "1": 1487
+   },
+   "answers": {
+    "T4:none": 637,
+    "T4:speaker": 2363,
+    "T2:yes": 1200,
+    "T2:no": 1200
+   },
+   "t2_categories": {
+    "Multi speaker azimuth outside": 237,
+    "Multi speaker distance further": 230,
+    "Single speaker azimuth right": 256,
+    "Single speaker distance closer": 247,
+    "Single speaker distance further": 240,
+    "Single speaker azimuth front": 261,
+    "Multi speaker distance closer": 223,
+    "Single speaker azimuth left": 239,
+    "Multi speaker azimuth within": 234,
+    "Single speaker azimuth back": 233
+   },
+   "t4_categories": {
+    "Area back": 247,
+    "Distance comparison closer": 348,
+    "Specific distance": 285,
+    "Area right": 254,
+    "Azimuth comparison left": 377,
+    "Specific location": 332,
+    "Area left": 241,
+    "Azimuth comparison right": 323,
+    "Distance comparison further": 340,
+    "Area front": 253
+   },
+   "sha256": "787642e3829280854288abaafec2df07352e60a645a062012192f6399903af6c"
+  },
+  "disjoint_speakers_train_val_test": true
+ },
+ "rsl": {
+  "consensus": {
+   "1": "only lawyers love milanaires",
+   "2": "no return address whatsoever",
+   "3": "without fancy tablecloths",
+   "4": "she can remove all knickknacks within reach",
+   "5": "i know i did not meet her early enough",
+   "6": "artificial intelligence is for real",
+   "7": "allow each child to have an ice pop",
+   "8": "she awoke she was the sheep",
+   "9": "now we have two big theaters",
+   "10": "i die until an ace appears",
+   "11": "this coat looks like a red heap",
+   "12": "dress needs some work on it",
+   "13": "it was time to go up myself",
+   "14": "would not carry a briefcase",
+   "15": "it felt a good deal less shaky",
+   "16": "buy all purpose mugs or cups",
+   "17": "eating yogurt you may live longer",
+   "18": "how little love we give him",
+   "19": "we no longer feel uneasy",
+   "20": "she is thinner than i am",
+   "21": "drunkard is a social outcast",
+   "22": "the party has cupcake and ice cream",
+   "23": "a good attitude is unbeatable",
+   "24": "basketball can be an entertaining sport",
+   "25": "and so he walked aimless again",
+   "26": "huge power outage rarely occurs",
+   "27": "the gorillas were racing towards him",
+   "28": "rose corsage smells sweet",
+   "29": "there was typhoid and malaria",
+   "30": "the red could rain like rabbits"
+  },
+  "agreement": {
+   "1": 0.2222222222222222,
+   "2": 0.6666666666666666,
+   "3": 0.2,
+   "4": 0.35714285714285715,
+   "5": 0.6086956521739131,
+   "6": 0.8333333333333334,
+   "7": 0.5,
+   "8": 0.2,
+   "9": 0.7692307692307693,
+   "10": 0.16666666666666666,
+   "11": 0.23529411764705882,
+   "12": 0.1,
+   "13": 0.21428571428571427,
+   "14": 0.3125,
+   "15": 0.36363636363636365,
+   "16": 0.1,
+   "17": 0.4,
+   "18": 0.3,
+   "19": 0.5384615384615384,
+   "20": 0.18181818181818182,
+   "21": 0.18181818181818182,
+   "22": 0.2,
+   "23": 0.5454545454545454,
+   "24": 0.7333333333333333,
+   "25": 0.4666666666666667,
+   "26": 0.21428571428571427,
+   "27": 0.16666666666666666,
+   "28": 0.06666666666666667,
+   "29": 0.4444444444444444,
+   "30": 0.07692307692307693
+  },
+  "pool": 360,
+  "matched": 355,
+  "matched_other_index": 23,
+  "candidates": 1152,
+  "kept_scenes": 1024,
+  "per_task": {
+   "T1": 512,
+   "T3": 512,
+   "T4": 512,
+   "T2": 512
+  }
+ },
+ "checks": {
+  "encoder-bench-gpu.json": {
+   "backend": "gpu",
+   "windows": 188,
+   "scene_seconds": 30.08,
+   "sec_median": 0.14277708530426025,
+   "sec_all": [
+    0.13636040687561035,
+    0.2198045253753662,
+    0.14875340461730957,
+    0.20062565803527832,
+    0.149369478225708,
+    0.12673473358154297,
+    0.19289588928222656,
+    0.11022281646728516,
+    0.13680076599121094,
+    0.13261771202087402
+   ],
+   "rtf": 0.004746578633785248
+  },
+  "scorer-selftest-A-test.json": {
+   "selftest_perfect": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 2.4937865166037803,
+      "mae_el_deg": 2.561949766031723,
+      "mae_dist_m": 0.13466195914601292,
+      "n_az": 986,
+      "n_el": 986,
+      "n_dist": 986,
+      "coverage": 1.0,
+      "count_accuracy": 1.0,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 0,
+      "slot_false_alarms": 0,
+      "acc10_az": 1.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 2.501211960681199,
+      "mae_el_deg": 2.5586425282874448,
+      "mae_dist_m": 0.13439420004665462,
+      "n_az": 972,
+      "n_el": 972,
+      "n_dist": 972,
+      "coverage": 0.9858012170385395,
+      "count_accuracy": 1.0,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 12,
+      "slot_misses": 0,
+      "slot_false_alarms": 0,
+      "acc10_az": 1.0
+     }
+    },
+    "T2": {
+     "accuracy_pct": 100.0,
+     "n": 512,
+     "not_yes_no": 0,
+     "by_category": {
+      "Multi speaker azimuth outside": 100.0,
+      "Multi speaker azimuth within": 100.0,
+      "Multi speaker distance closer": 100.0,
+      "Multi speaker distance further": 100.0,
+      "Single speaker azimuth back": 100.0,
+      "Single speaker azimuth front": 100.0,
+      "Single speaker azimuth left": 100.0,
+      "Single speaker azimuth right": 100.0,
+      "Single speaker distance closer": 100.0,
+      "Single speaker distance further": 100.0
+     },
+     "recall_yes_pct": 100.0,
+     "recall_no_pct": 100.0
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 502,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 502,
+     "primary": {
+      "mae_az_deg": 2.478197323816239,
+      "mae_el_deg": 2.419028472214806,
+      "mae_dist_m": 0.13747166019023352,
+      "n_az": 993,
+      "n_el": 993,
+      "n_dist": 993,
+      "coverage": 1.0,
+      "count_accuracy": 1.0,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 0,
+      "slot_false_alarms": 0,
+      "acc10_az": 1.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 2.4801513072040025,
+      "mae_el_deg": 2.4192492759015325,
+      "mae_dist_m": 0.13741938394098688,
+      "n_az": 982,
+      "n_el": 982,
+      "n_dist": 982,
+      "coverage": 0.9889224572004028,
+      "count_accuracy": 1.0,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 10,
+      "slot_misses": 0,
+      "slot_false_alarms": 0,
+      "acc10_az": 1.0
+     }
+    },
+    "T4": {
+     "accuracy_pct": 100.0,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 393,
+      "filtered_over_3": 0
+     },
+     "none_target_accuracy_pct": 100.0,
+     "none_targets": 119,
+     "by_category": {
+      "Area back": 100.0,
+      "Area front": 100.0,
+      "Area left": 100.0,
+      "Area right": 100.0,
+      "Azimuth comparison left": 100.0,
+      "Azimuth comparison right": 100.0,
+      "Distance comparison closer": 100.0,
+      "Distance comparison further": 100.0,
+      "Specific distance": 100.0,
+      "Specific location": 100.0
+     }
+    }
+   },
+   "selftest_noisy": {
+    "n": {
+     "T1": 512,
+     "T2": 512,
+     "T3": 512,
+     "T4": 512
+    },
+    "T1": {
+     "primary": {
+      "mae_az_deg": 41.81091688842728,
+      "mae_el_deg": 5.735639336998335,
+      "mae_dist_m": 0.1316137397756918,
+      "n_az": 986,
+      "n_el": 868,
+      "n_dist": 500,
+      "coverage": 1.0,
+      "count_accuracy": 0.9765625,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 0,
+      "slot_false_alarms": 12,
+      "acc10_az": 0.49290060851926976
+     },
+     "best_assignment": {
+      "mae_az_deg": 40.89744743262248,
+      "mae_el_deg": 8.934006984576355,
+      "mae_dist_m": 0.3422444156038435,
+      "n_az": 972,
+      "n_el": 854,
+      "n_dist": 486,
+      "coverage": 0.9858012170385395,
+      "count_accuracy": 0.9765625,
+      "zero_speaker_scenes": 12,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 0,
+      "slot_false_alarms": 12,
+      "acc10_az": 0.43724279835390945
+     }
+    },
+    "T2": {
+     "accuracy_pct": 36.328125,
+     "n": 512,
+     "not_yes_no": 147,
+     "by_category": {
+      "Multi speaker azimuth outside": 46.15384615384615,
+      "Multi speaker azimuth within": 30.0,
+      "Multi speaker distance closer": 39.130434782608695,
+      "Multi speaker distance further": 54.285714285714285,
+      "Single speaker azimuth back": 42.857142857142854,
+      "Single speaker azimuth front": 36.507936507936506,
+      "Single speaker azimuth left": 26.666666666666668,
+      "Single speaker azimuth right": 40.35087719298245,
+      "Single speaker distance closer": 33.9622641509434,
+      "Single speaker distance further": 22.22222222222222
+     },
+     "recall_yes_pct": 36.328125,
+     "recall_no_pct": 36.328125
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 502,
+      "filtered_over_3": 0
+     },
+     "formatted_outputs": 502,
+     "primary": {
+      "mae_az_deg": 41.67495652898161,
+      "mae_el_deg": 5.738307050345465,
+      "mae_dist_m": 0.13878480481103098,
+      "n_az": 993,
+      "n_el": 900,
+      "n_dist": 502,
+      "coverage": 1.0,
+      "count_accuracy": 0.98046875,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 0,
+      "slot_false_alarms": 10,
+      "acc10_az": 0.4944612286002014
+     },
+     "best_assignment": {
+      "mae_az_deg": 40.82027469946342,
+      "mae_el_deg": 9.443204254213578,
+      "mae_dist_m": 0.3771649089201319,
+      "n_az": 982,
+      "n_el": 889,
+      "n_dist": 491,
+      "coverage": 0.9889224572004028,
+      "count_accuracy": 0.98046875,
+      "zero_speaker_scenes": 10,
+      "zero_speaker_all_none": 0,
+      "slot_misses": 0,
+      "slot_false_alarms": 10,
+      "acc10_az": 0.4419551934826884
+     }
+    },
+    "T4": {
+     "accuracy_pct": 66.40625,
+     "n": 512,
+     "wer": {
+      "wer_mean_pct": 50.15402734763242,
+      "wer_median_pct": 86.66666666666667,
+      "n": 393,
+      "filtered_over_3": 0
+     },
+     "none_target_accuracy_pct": 80.67226890756302,
+     "none_targets": 119,
+     "by_category": {
+      "Area back": 57.99999999999999,
+      "Area front": 72.97297297297297,
+      "Area left": 86.11111111111111,
+      "Area right": 78.26086956521739,
+      "Azimuth comparison left": 74.6268656716418,
+      "Azimuth comparison right": 55.73770491803278,
+      "Distance comparison closer": 52.459016393442624,
+      "Distance comparison further": 65.51724137931035,
+      "Specific distance": 72.3404255319149,
+      "Specific location": 59.183673469387756
+     }
+    }
+   }
+  },
+  "scorer-selftest-AB-test.json": {
+   "selftest_perfect": {
+    "compared": 25,
+    "max_abs_diff": 4.440892098500626e-16,
+    "over_1e9": []
+   },
+   "selftest_noisy": {
+    "compared": 25,
+    "max_abs_diff": 7.105427357601002e-15,
+    "over_1e9": []
+   }
+  },
+  "scorer-selftest-B-test.json": {
+   "selftest_perfect": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 2.4937865166037803,
+      "mae_el_deg": 2.5619497660317228,
+      "mae_dist_m": 0.13466195914601292,
+      "coverage": 1.0,
+      "count_accuracy": 1.0
+     },
+     "best_assignment": {
+      "mae_az_deg": 2.501211960681199,
+      "mae_el_deg": 2.5586425282874448,
+      "mae_dist_m": 0.1343942000466546,
+      "coverage": 0.9858012170385395,
+      "count_accuracy": 1.0
+     }
+    },
+    "T2": {
+     "accuracy_pct": 100.0
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 502,
+      "filtered_over_3": 0
+     },
+     "primary": {
+      "mae_az_deg": 2.4781973238162385,
+      "mae_el_deg": 2.419028472214806,
+      "mae_dist_m": 0.13747166019023352,
+      "coverage": 1.0,
+      "count_accuracy": 1.0
+     }
+    },
+    "T4": {
+     "accuracy_pct": 100.0,
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 393,
+      "filtered_over_3": 0
+     }
+    }
+   },
+   "selftest_noisy": {
+    "T1": {
+     "primary": {
+      "mae_az_deg": 41.81091688842728,
+      "mae_el_deg": 5.735639336998334,
+      "mae_dist_m": 0.1316137397756918,
+      "coverage": 1.0,
+      "count_accuracy": 0.9765625
+     },
+     "best_assignment": {
+      "mae_az_deg": 40.89744743262248,
+      "mae_el_deg": 8.934006984576355,
+      "mae_dist_m": 0.3422444156038435,
+      "coverage": 0.9858012170385395,
+      "count_accuracy": 0.9765625
+     }
+    },
+    "T2": {
+     "accuracy_pct": 36.328125
+    },
+    "T3": {
+     "wer": {
+      "wer_mean_pct": 0.0,
+      "wer_median_pct": 0.0,
+      "n": 502,
+      "filtered_over_3": 0
+     },
+     "primary": {
+      "mae_az_deg": 41.6749565289816,
+      "mae_el_deg": 5.738307050345466,
+      "mae_dist_m": 0.138784804811031,
+      "coverage": 1.0,
+      "count_accuracy": 0.98046875
+     }
+    },
+    "T4": {
+     "accuracy_pct": 66.40625,
+     "wer": {
+      "wer_mean_pct": 50.15402734763243,
+      "wer_median_pct": 86.66666666666667,
+      "n": 393,
+      "filtered_over_3": 0
+     }
+    }
+   }
+  },
+  "smoke.json": {
+   "speech_adapter_merge": {
+    "merged_modules": 80,
+    "scale": 0.5,
+    "r": 64,
+    "targets": [
+     "v_proj",
+     "q_proj"
+    ]
+   },
+   "shapes": {
+    "scene": "val-t3-0000",
+    "scene_seconds": 11.78,
+    "mono": [
+     188480
+    ],
+    "audio_tokens": [
+     120,
+     2048
+    ],
+    "spatial_in": [
+     188,
+     256
+    ],
+    "spatial_tokens": [
+     188,
+     2048
+    ],
+    "prompt_ids": 1322,
+    "answer_ids": 118,
+    "inputs_embeds": [
+     1440,
+     2048
+    ],
+    "bsa_pos": 992,
+    "esa_pos": 1181,
+    "first_audio_pos": 1182,
+    "n_spatial_ph": 188
+   },
+   "lora": {
+    "modules": 280,
+    "params": 14090240,
+    "trainable_outside_lora": [],
+    "proj_params": 4722688
+   },
+   "fwd_bwd": {
+    "loss": 8.584090232849121,
+    "sec": 0.9369826316833496,
+    "peak_gib": 6.278833389282227,
+    "grad_norm_projector": 511.4949951171875,
+    "grad_norm_lora": 72.22419738769531
+   },
+   "merge_check": {
+    "utt": "dev-clean/422/122949/422-122949-0030.flac",
+    "reference": "But you misunderstand him when you complain about it.",
+    "merged": "but you misunderstand him when you complain about it",
+    "peft": "but you misunderstand him when you complain about it",
+    "same_text": true,
+    "last_logit_max_abs_diff": 0.1328125,
+    "last_logit_argmax_equal": true
+   }
+  }
+ },
+ "cpu_vs_gpu_encoder": "windows 227 max abs diff 2.531 mean 0.037 emb absmax 19.7 argmax class agreement 0.7709251101321586\ngpuhighcheck vs cpu: max 2.531 mean 0.0371 argmax agree 0.784\ngpudefaultcheck vs cpu: max 2.531 mean 0.037 argmax agree 0.771\ngpu default rerun vs stored test: max 6.104e-05\nspeech 221 mean|d| 0.0378 az argmax agree 0.955 dist agree 0.819 elev agree 0.937 cpu no-source 0.09\nnon-speech/pad 6 mean|d| 0.0055 az argmax agree 1.000 dist agree 1.000 elev agree 0.833 cpu no-source 0.83\nval GPU vs CPU: windows 9637 mean|d| 0.0290 max 4.094 argmax agree az 0.932 dist 0.877 elev 0.939\n",
+ "rsl2019_wer_label": "pseudo-reference WER (reference metric, not comparable to the paper): RSL2019 references are DiCoW v3.3 per-phrase-index consensus transcripts, not the paper's Gemini + TIMIT-phrase references; applies to T3 and T4 WER (mean and median) of both conditions on the RSL2019 split",
+ "gemma_access": {
+  "checked": "2026-12-02T10:02:47+09:00",
+  "google/gemma-3n-E4B-it": "HTTP 403",
+  "google/gemma-3n-E2B-it": "HTTP 403",
+  "file": "access/hf-access-check.txt",
+  "status": "official Gemma system BLOCKED (licence not accepted on this account; no mirror, no other account used)"
+ },
+ "substitute": {
+  "model": "ibm-granite/granite-speech-3.3-2b",
+  "revision": "4ac2f02f413c6169ae8c0ccc217115a366e552d7",
+  "licence": "apache-2.0",
+  "gated": false,
+  "weights_bytes": 6018566784,
+  "llm_hidden_size": 2048,
+  "why": "ungated, permissive, audio-capable, LLM hidden size 2048 = the paper's D, bf16 weights fit LoRA training within the 11 GiB L lease and the 7 GB disk cap; transformers 4.55 support",
+  "not_chosen": {
+   "Qwen2-Audio-7B-Instruct / Voxtral-Mini-3B / Phi-4-multimodal": "bf16 weights 9-16 GB exceed the 11 GiB lease or the disk cap",
+   "Qwen2.5-Omni-3B": "research licence"
+  },
+  "label": "SUBSTITUTE LLM, not PhaseCoder's Gemma system"
+ },
+ "deviations_from_paper": [
+  "LLM: granite-speech-3.3-2b instead of gemma-3n-e4b-it (licence 403); its own conformer/Q-former audio encoder instead of USM; its shipped speech LoRA (r=64 q,v) merged into the frozen base",
+  "BSA/ESA = <|start_of_plugin|>/<|end_of_plugin|> (reserved, unused by Granite Speech); no begin/end-of-audio tokens exist in Granite, so the audio block is the run of audio tokens",
+  "audio tokens: Granite's ~10 tokens/s for the actual duration (Gemma: 188 tokens for audio padded to 30 s); spatial tokens kept at 188 per 30 s as in the paper",
+  "reduced scale: stage lengths = paper x plan.json scale (paper 11,000 steps)",
+  "training data: 3,000 scenes shared by T1/T3/T4 + 2,400 T2 scenes (paper: up to 5,000 unshared examples per task); disk cap",
+  "room/array/source distributions, level normalisation (reverberant image scaled to the dry RMS), Task 2 thresholds, Task 4 none-share: ours (paper silent)",
+  "label grids: targets snapped to the Appendix D value lists; elevation as polar angle 0-180 (090 horizontal); distance field distance_meters_k with decimeter values (as the system prompts)",
+  "evaluation mono for synthetic scenes: mean over channels rebuilt from the stored gain x mean-over-channels RIR (float16, truncated at -60 dB energy); exact up to that rounding",
+  "Task 4 accuracy definition is ours (the paper does not define it)",
+  "RSL2019 transcripts: DiCoW v3.3 (local, CPU) per recording + per-phrase-index consensus + difflib matching (paper: Gemini Flash 3.0 + 30 TIMIT phrases); RSL scenes shared by T1/T3/T4; elevation truth 90 (assumed level)",
+  "optimizer details not in the paper: AdamW betas (0.9, 0.999), eps 1e-8, weight decay 0.01, grad-norm clip 1.0; Adam moments stored in bf16 at segment checkpoints (disk cap)",
+  "compute: RTX 5080 16 GB shared, 11 GiB cap, gradient checkpointing, bf16 autocast (paper: 1x H100)",
+  "not run: Gemma (2-stage) zero-shot cascade, Gemini 3 Flash baseline"
+ ],
+ "gpu_lease_ledger": {
+  "rows": [
+   {
+    "lease": "S",
+    "what": "test-split spatial tokens (render)",
+    "start": "10:17:14",
+    "end": "10:27:37",
+    "hours": 0.173
+   },
+   {
+    "lease": "L",
+    "what": "smoke checks + train-split spatial tokens (+ val/RSL GPU re-embedding, encoder bench, precision check inside the same lease)",
+    "start": "12:05:20",
+    "end": "12:40:56",
+    "hours": 0.593
+   },
+   {
+    "lease": "L",
+    "what": "training segment 1",
+    "start": "13:36:17",
+    "end": "14:31:21",
+    "hours": 0.918
+   },
+   {
+    "lease": "L",
+    "what": "training segment 2",
+    "start": "14:46:33",
+    "end": "15:41:36",
+    "hours": 0.917
+   },
+   {
+    "lease": "L",
+    "what": "training segment 3",
+    "start": "16:00:29",
+    "end": "16:31:09",
+    "hours": 0.511
+   },
+   {
+    "lease": "L",
+    "what": "eval sft:test",
+    "start": "16:31:33",
+    "end": "16:45:44",
+    "hours": 0.236
+   },
+   {
+    "lease": "L",
+    "what": "eval baseline:test",
+    "start": "16:45:44",
+    "end": "17:33:32",
+    "hours": 0.797
+   },
+   {
+    "lease": "L",
+    "what": "eval sft:rsl",
+    "start": "17:33:32",
+    "end": "17:45:53",
+    "hours": 0.206
+   },
+   {
+    "lease": "L",
+    "what": "eval baseline:rsl",
+    "start": "17:45:53",
+    "end": "18:25:44",
+    "hours": 0.664
+   }
+  ],
+  "total_hours": 5.016,
+  "L_hours": 4.843,
+  "S_hours": 0.173,
+  "training_hours": 2.346,
+  "evaluation_hours": 1.903,
+  "training_step_compute_hours": 2.307,
+  "note": "lease wall time (2026-12-02 KST); all L steps capped at 11.0 GiB; val (128 scenes) and RSL first embedded on CPU without a lease"
+ },
+ "peak_vram": {
+  "training_max_allocated_gib": 6.62,
+  "eval_max_allocated_gib": {
+   "sft:test": 10.46,
+   "baseline:test": 8.78,
+   "sft:rsl": 9.76,
+   "baseline:rsl": 8.58
+  },
+  "eval_max_reserved_gib": {
+   "sft:test": 10.87,
+   "baseline:test": 10.0,
+   "sft:rsl": 10.06,
+   "baseline:rsl": 10.32
+  },
+  "smoke_fwd_bwd_gib": 6.28
+ },
+ "spatial_token_stage": {
+  "backend": "gpu",
+  "windows": 188,
+  "scene_seconds": 30.08,
+  "sec_median": 0.14277708530426025,
+  "sec_all": [
+   0.13636040687561035,
+   0.2198045253753662,
+   0.14875340461730957,
+   0.20062565803527832,
+   0.149369478225708,
+   0.12673473358154297,
+   0.19289588928222656,
+   0.11022281646728516,
+   0.13680076599121094,
+   0.13261771202087402
+  ],
+  "rtf": 0.004746578633785248
+ },
+ "evaluation_chain": {
+  "script": "scripts/chain_eval_after_train.sh (coordinator) -> scripts/run_eval.sh sft:test baseline:test sft:rsl baseline:rsl",
+  "all_steps_run": true,
+  "disk_free_at_end_bytes": 20606046208
+ },
+ "spatial_controls": {
+  "label": "SUBSTITUTE LLM (Granite SFT checkpoint) spatial-information controls; registered PROTOCOL.md 2026-12-02 (header 18:58, appended ~18:53)",
+  "subsets": "synthetic test first 128 scenes per task (512 examples; rotate90: T1-T3, 384); RSL first 128 T1 + 128 T2",
+  "conditions": "sft unmodified | zero = projected spatial tokens set to 0 | shuffle = next scene of the same task subset | rotate90 = microphone coordinates rotated +90 deg (scored vs rotated truth; secondary vs original truth)",
+  "encoder_rotation_check": {
+   "backend": "gpu",
+   "state_digest": "43c5b6ac598b91d5809ccc6fd8b7d48a73d0a9a8ff79dda358797c53d102ffd3",
+   "state_digest_trackb": "43c5b6ac598b91d5809ccc6fd8b7d48a73d0a9a8ff79dda358797c53d102ffd3",
+   "rotation_deg": 90.0,
+   "synthetic": {
+    "scenes": 384,
+    "windows": 28780,
+    "sec": 132.69541549682617,
+    "detected_windows_both": 25429,
+    "share_class_shift_9_pm1": 0.9581580085728892,
+    "share_class_shift_0": 0.0007078532384285658
+   },
+   "rsl": {
+    "scenes": 256,
+    "windows": 6159,
+    "sec": 136.0880081653595,
+    "detected_windows_both": 5005,
+    "share_class_shift_9_pm1": 0.9962037962037962,
+    "share_class_shift_0": 0.0
+   }
+  },
+  "results": {
+   "test": {
+    "sft": {
+     "headline": {
+      "T1_az": 19.66889972520191,
+      "T1_el": 8.159053471795747,
+      "T1_dist": 1.058120921772991,
+      "T1_cov": 0.9840637450199203,
+      "T1_count_acc": 0.9609375,
+      "T1_az_best": 16.66792005002267,
+      "T2_acc": 55.46875,
+      "T3_wer_mean": 12.902800159177442,
+      "T3_wer_median": 4.0,
+      "T3_az": 15.268964133169913,
+      "T3_el": 7.197853956460542,
+      "T3_dist": 1.1371551573742185,
+      "T4_acc": 51.5625,
+      "T4_wer_mean": 72.66039135835103,
+      "T4_wer_median": 96.55172413793103
+     },
+     "separation": {
+      "two_speaker_scenes": 124,
+      "outputs_with_two_sources": 121,
+      "share_two_sources": 0.9758064516129032,
+      "pearson_r_separation": 0.6521253484962328,
+      "mae_separation_deg": 25.57434857693363,
+      "share_pred_sep_lt10_when_true_gt30": 0.025,
+      "true_sep_gt30": 80
+     },
+     "ab_max_abs_diff": 1.4210854715202004e-14
+    },
+    "zero": {
+     "headline": {
+      "T1_az": 88.30184367210562,
+      "T1_el": 23.33448769377819,
+      "T1_dist": 1.3162812837826443,
+      "T1_cov": 0.9442231075697212,
+      "T1_count_acc": 0.921875,
+      "T1_az_best": 76.11133043952297,
+      "T2_acc": 50.78125,
+      "T3_wer_mean": 55.56256884303515,
+      "T3_wer_median": 51.42857142857142,
+      "T3_az": 94.79237524562805,
+      "T3_el": 22.079030802069582,
+      "T3_dist": 1.377568389308613,
+      "T4_acc": 39.84375,
+      "T4_wer_mean": 92.50169171972074,
+      "T4_wer_median": 100.0
+     },
+     "separation": {
+      "two_speaker_scenes": 124,
+      "outputs_with_two_sources": 117,
+      "share_two_sources": 0.9435483870967742,
+      "pearson_r_separation": -0.067200670861966,
+      "mae_separation_deg": 56.45720671234327,
+      "share_pred_sep_lt10_when_true_gt30": 0.01282051282051282,
+      "true_sep_gt30": 78
+     },
+     "ab_max_abs_diff": 7.105427357601002e-14
+    },
+    "shuffle": {
+     "headline": {
+      "T1_az": 84.94988611624755,
+      "T1_el": 32.98020551836397,
+      "T1_dist": 1.3579092875815415,
+      "T1_cov": 0.9561752988047809,
+      "T1_count_acc": 0.90625,
+      "T1_az_best": 77.6433310857345,
+      "T2_acc": 57.8125,
+      "T3_wer_mean": 17.042939430151886,
+      "T3_wer_median": 4.651162790697675,
+      "T3_az": 89.95246746141315,
+      "T3_el": 30.4945317912743,
+      "T3_dist": 1.3494182280729778,
+      "T4_acc": 50.0,
+      "T4_wer_mean": 75.86195403754897,
+      "T4_wer_median": 100.0
+     },
+     "separation": {
+      "two_speaker_scenes": 124,
+      "outputs_with_two_sources": 114,
+      "share_two_sources": 0.9193548387096774,
+      "pearson_r_separation": 0.025266543533683086,
+      "mae_separation_deg": 54.861090787457165,
+      "share_pred_sep_lt10_when_true_gt30": 0.09210526315789473,
+      "true_sep_gt30": 76
+     },
+     "ab_max_abs_diff": 5.684341886080802e-14
+    },
+    "rotate90": {
+     "headline": {
+      "T1_az": 21.027290503774136,
+      "T1_el": 8.08138822848796,
+      "T1_dist": 1.0400491370207032,
+      "T1_cov": 0.9800796812749004,
+      "T1_count_acc": 0.953125,
+      "T1_az_best": 14.549303268271077,
+      "T2_acc": 50.78125,
+      "T3_wer_mean": 11.769270367698063,
+      "T3_wer_median": 4.166666666666666,
+      "T3_az": 14.486307275716106,
+      "T3_el": 7.267634197973795,
+      "T3_dist": 1.0985333028981805
+     },
+     "separation": {
+      "two_speaker_scenes": 124,
+      "outputs_with_two_sources": 119,
+      "share_two_sources": 0.9596774193548387,
+      "pearson_r_separation": 0.6882939644230656,
+      "mae_separation_deg": 22.72434260187146,
+      "share_pred_sep_lt10_when_true_gt30": 0.02564102564102564,
+      "true_sep_gt30": 78
+     },
+     "ab_max_abs_diff": 1.5987211554602254e-14,
+     "vs_original_truth": {
+      "T1_az": 91.81982646041354,
+      "T1_el": 8.08138822848796,
+      "T1_dist": 1.0400491370207032,
+      "T1_cov": 0.9800796812749004,
+      "T1_count_acc": 0.953125,
+      "T1_az_best": 89.96612555066923,
+      "T2_acc": 53.90625,
+      "T3_wer_mean": 11.769270367698063,
+      "T3_wer_median": 4.166666666666666,
+      "T3_az": 89.98472083412177,
+      "T3_el": 7.267634197973795,
+      "T3_dist": 1.0985333028981805
+     }
+    },
+    "t2_rotation_changed_items": {
+     "n": 28,
+     "sft_vs_original": [
+      64.28571428571429,
+      28
+     ],
+     "rotate90_vs_rotated": [
+      42.857142857142854,
+      28
+     ],
+     "rotate90_vs_original": [
+      57.14285714285714,
+      28
+     ]
+    },
+    "mono_and_prompt_identical_to_sft": {
+     "zero": true,
+     "shuffle": true,
+     "rotate90": true
+    }
+   },
+   "rsl": {
+    "sft": {
+     "headline": {
+      "T1_az": 58.144654088050316,
+      "T1_el": 9.371069182389936,
+      "T1_dist": 1.1037735849056605,
+      "T1_cov": 0.6516393442622951,
+      "T1_count_acc": 0.390625,
+      "T1_az_best": 23.39622641509434,
+      "T2_acc": 52.34375
+     },
+     "separation": {
+      "two_speaker_scenes": 120,
+      "outputs_with_two_sources": 46,
+      "share_two_sources": 0.38333333333333336,
+      "pearson_r_separation": 0.31019964304797565,
+      "mae_separation_deg": 44.34782608695652,
+      "share_pred_sep_lt10_when_true_gt30": 0.027777777777777776,
+      "true_sep_gt30": 36
+     },
+     "ab_max_abs_diff": 8.881784197001252e-16
+    },
+    "zero": {
+     "headline": {
+      "T1_az": 96.12903225806451,
+      "T1_el": 4.23963133640553,
+      "T1_dist": 1.1262672811059906,
+      "T1_cov": 0.889344262295082,
+      "T1_count_acc": 0.8515625,
+      "T1_az_best": 80.13824884792626,
+      "T2_acc": 50.78125
+     },
+     "separation": {
+      "two_speaker_scenes": 120,
+      "outputs_with_two_sources": 106,
+      "share_two_sources": 0.8833333333333333,
+      "pearson_r_separation": 0.18520854404238246,
+      "mae_separation_deg": 61.367924528301884,
+      "share_pred_sep_lt10_when_true_gt30": 0.0,
+      "true_sep_gt30": 94
+     },
+     "ab_max_abs_diff": 8.881784197001252e-16
+    },
+    "shuffle": {
+     "headline": {
+      "T1_az": 99.1875,
+      "T1_el": 8.4375,
+      "T1_dist": 1.151875,
+      "T1_cov": 0.6557377049180327,
+      "T1_count_acc": 0.40625,
+      "T1_az_best": 78.5,
+      "T2_acc": 53.125
+     },
+     "separation": {
+      "two_speaker_scenes": 120,
+      "outputs_with_two_sources": 48,
+      "share_two_sources": 0.4,
+      "pearson_r_separation": 0.0820893821798329,
+      "mae_separation_deg": 61.25,
+      "share_pred_sep_lt10_when_true_gt30": 0.11904761904761904,
+      "true_sep_gt30": 42
+     },
+     "ab_max_abs_diff": 4.440892098500626e-16
+    },
+    "rotate90": {
+     "headline": {
+      "T1_az": 59.192546583850934,
+      "T1_el": 7.577639751552795,
+      "T1_dist": 1.2043478260869565,
+      "T1_cov": 0.6598360655737705,
+      "T1_count_acc": 0.4296875,
+      "T1_az_best": 28.229813664596275,
+      "T2_acc": 54.6875
+     },
+     "separation": {
+      "two_speaker_scenes": 120,
+      "outputs_with_two_sources": 51,
+      "share_two_sources": 0.425,
+      "pearson_r_separation": 0.10712338615149232,
+      "mae_separation_deg": 61.86274509803921,
+      "share_pred_sep_lt10_when_true_gt30": 0.021739130434782608,
+      "true_sep_gt30": 46
+     },
+     "ab_max_abs_diff": 4.440892098500626e-16,
+     "vs_original_truth": {
+      "T1_az": 88.38509316770187,
+      "T1_el": 7.577639751552795,
+      "T1_dist": 1.2043478260869565,
+      "T1_cov": 0.6598360655737705,
+      "T1_count_acc": 0.4296875,
+      "T1_az_best": 73.81987577639751,
+      "T2_acc": 53.90625
+     }
+    },
+    "t2_rotation_changed_items": {
+     "n": 25,
+     "sft_vs_original": [
+      44.0,
+      25
+     ],
+     "rotate90_vs_rotated": [
+      52.0,
+      25
+     ],
+     "rotate90_vs_original": [
+      48.0,
+      25
+     ]
+    },
+    "mono_and_prompt_identical_to_sft": {
+     "zero": true,
+     "shuffle": true,
+     "rotate90": true
+    }
+   }
+  },
+  "leak_checks": {
+   "test": {
+    "t1_t3_prompts_are_fixed_variations": true,
+    "t1_t3_prompts_without_digits": true,
+    "t2_prompts_with_numbers": 55,
+    "t4_prompts_with_numbers": 27,
+    "note": "T2 thresholds and T4 location/distance questions are question parameters by design (paper Appendix D), not answers"
+   },
+   "rsl": {
+    "t1_t3_prompts_are_fixed_variations": true,
+    "t1_t3_prompts_without_digits": true,
+    "t2_prompts_with_numbers": 54,
+    "t4_prompts_with_numbers": 0,
+    "note": "T2 thresholds and T4 location/distance questions are question parameters by design (paper Appendix D), not answers"
+   },
+   "system_prompts": "one fixed Appendix D system prompt per task (pllm_common.PROMPTS), identical for every example",
+   "mono_input": "evaluation mono = mean of all channels (+10 dB); no spatial token is derived from it; the zero control measures what mono audio + prompt alone yield"
+  },
+  "conclusion": "Localization (T1/T3 azimuth, elevation, distance; two-speaker separation) USES the spatial tokens: shuffle and zero raise T1 azimuth MAE from 19.7 to 85.0 / 88.3 deg (synthetic) and break the separation correlation (0.65 -> 0.03); rotating the geometry moves the answers with the tokens (21.0 deg vs rotated truth, 91.8 vs original). Spatial reasoning (T2) and targeted transcription (T4) do NOT use spatial information: shuffle leaves T2 at 57.8 % (sft 55.5 %) and T4 at 50.0 % (51.6 %); on rotation-changed T2 items the answers do not follow the rotated truth (42.9 % vs 57.1 % original). RSL: same pattern (best-assignment azimuth 23.4 -> 78.5 deg under shuffle; T2 50.8-54.7 % in every condition).",
+  "note_batch_stability": "bf16 batched generation depends on batch composition: 406 of 512 C0 subset outputs equal the full-run outputs; every control is compared with C0 run the same way",
+  "gpu_holds": [
+   {
+    "what": "rotate90 tokens",
+    "start": "19:11:54",
+    "end": "19:16:28"
+   },
+   {
+    "what": "controls synthetic",
+    "start": "19:41:00",
+    "end": "19:56:28"
+   },
+   {
+    "what": "controls RSL",
+    "start": "20:03:24",
+    "end": "20:07:22"
+   }
+  ],
+  "gpu_minutes": 24.1
+ }
+}

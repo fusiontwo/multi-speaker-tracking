@@ -1,0 +1,1 @@
+../../recipes/spatex_recovered_table.py

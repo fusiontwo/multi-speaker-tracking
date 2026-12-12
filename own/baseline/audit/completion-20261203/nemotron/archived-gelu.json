@@ -1,0 +1,156 @@
+{
+ "error": {
+  "max_abs": 1.52587890625e-05,
+  "mean_abs": 1.517618521144246e-08,
+  "relative_l2_cu12": 3.7385407729827657e-06,
+  "max_abs_bf16_code_distance": 128
+ },
+ "trace": "historical EN2002b 30.4 s single-record native CUDA chunk",
+ "prior_sha256": "efaf72e26f741e691f1cbd7752ce696af817295f914c5c02905c4ad6f2975b84",
+ "code_sha256": "afa7456c571237e5b3d398ef3f6c7a2c370343f2141ef68d792bd8aa954d411c",
+ "host_erf_code_sha256": "8db4ece5df510dff2697077d4d6e9220b636a9fb026c1d57c0969870e7b71aa6",
+ "registration_sha256": "c0fa89c5b620fc2c1eb7200116a4d35b65af60d941555a81eb28779cc85fbf35",
+ "stacks": {
+  "cu13": {
+   "torch": "2.12.0+cu132",
+   "git": "7661cd9c6b841b62b7f411aa52ec51f05457263b",
+   "kernel": "https://raw.githubusercontent.com/pytorch/pytorch/7661cd9c6b841b62b7f411aa52ec51f05457263b/aten/src/ATen/native/cuda/ActivationGeluKernel.cu",
+   "source_sha256": "1a9977ab66af25d999c7ab54feb1afb1a44973ca9fce01b07707b117330bb5f8",
+   "libdevice_sha256": "0c6b4d4e4c033e2faffcc6f671c68fec5e813020845a5a08f1dbdd35c19629d6",
+   "erff_ir_sha256": "ff387c62991d034565f882a96cd5cadcce314f7c38977e55d1474b7bbf1c8618"
+  },
+  "cu12": {
+   "torch": "2.11.0+cu129",
+   "git": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+   "kernel": "https://raw.githubusercontent.com/pytorch/pytorch/70d99e998b4955e0049d13a98d77ae1b14db1f45/aten/src/ATen/native/cuda/ActivationGeluKernel.cu",
+   "source_sha256": "1a9977ab66af25d999c7ab54feb1afb1a44973ca9fce01b07707b117330bb5f8",
+   "libdevice_sha256": "9e84b504f25d26ec775ef91f7122e68dac77fa1f776f1044128f5028356265d8",
+   "erff_ir_sha256": "35617cba48bd598331f08424ed127c858ad83672992b25e8373d1a1a6c769394"
+  }
+ },
+ "trace_bindings": {
+  "cu12": {
+   "metadata_sha256": "9567f5659f76478c3abfce23a09c7fe57ec51cdd8e81974d3652e5dd8693c86e",
+   "input_digest": "27d10f13fd8e2e2b1547e398411174f8bfb1df43d5b356f4f29f10cbbac63aef",
+   "output_digest": "08379bd2ea150efef0c7a2b4ae771d2a8e1c2377f162e42938c5af0557d73031"
+  },
+  "cu13": {
+   "metadata_sha256": "bd17068ab977099757eb59b203bf10c8f018b47dd318ed9bb01e7349bab67c88",
+   "input_digest": "27d10f13fd8e2e2b1547e398411174f8bfb1df43d5b356f4f29f10cbbac63aef",
+   "output_digest": "6d2d18d2f16f57e2b4db1352735e4408616ff4bce388808f7ac7311b49157d65"
+  }
+ },
+ "unique_input_codes": 3850,
+ "changed_codes": 7,
+ "n": 778240,
+ "differing_elements": 9799,
+ "changed_value_range": [
+  -5.34375,
+  -3.140625
+ ],
+ "reference_matches": {
+  "all": {
+   "cu13": {
+    "binary64_erfc": 648885,
+    "cu13": 778240,
+    "cu12": 768441
+   },
+   "cu12": {
+    "binary64_erfc": 645747,
+    "cu13": 768441,
+    "cu12": 778240
+   },
+   "n": 778240
+  },
+  "changed": {
+   "cu13": {
+    "binary64_erfc": 3138,
+    "cu13": 9799,
+    "cu12": 0
+   },
+   "cu12": {
+    "binary64_erfc": 0,
+    "cu13": 0,
+    "cu12": 9799
+   },
+   "n": 9799
+  }
+ },
+ "changed": [
+  {
+   "input": 49225,
+   "value": -3.140625,
+   "n": 653,
+   "cu13": 47917,
+   "cu12": 47918,
+   "reference": 47917,
+   "host_libdevice13": 47917,
+   "host_libdevice12": 47918
+  },
+  {
+   "input": 49281,
+   "value": -4.03125,
+   "n": 1133,
+   "cu13": 47339,
+   "cu12": 47338,
+   "reference": 47339,
+   "host_libdevice13": 47339,
+   "host_libdevice12": 47338
+  },
+  {
+   "input": 49289,
+   "value": -4.28125,
+   "n": 1352,
+   "cu13": 47143,
+   "cu12": 47142,
+   "reference": 47143,
+   "host_libdevice13": 47143,
+   "host_libdevice12": 47142
+  },
+  {
+   "input": 49298,
+   "value": -4.5625,
+   "n": 1348,
+   "cu13": 46914,
+   "cu12": 46912,
+   "reference": 46913,
+   "host_libdevice13": 46914,
+   "host_libdevice12": 46912
+  },
+  {
+   "input": 49312,
+   "value": -5.0,
+   "n": 1722,
+   "cu13": 46536,
+   "cu12": 46516,
+   "reference": 46528,
+   "host_libdevice13": 46536,
+   "host_libdevice12": 46516
+  },
+  {
+   "input": 49320,
+   "value": -5.25,
+   "n": 1809,
+   "cu13": 46332,
+   "cu12": 46248,
+   "reference": 46294,
+   "host_libdevice13": 46332,
+   "host_libdevice12": 46248
+  },
+  {
+   "input": 49323,
+   "value": -5.34375,
+   "n": 1782,
+   "cu13": 46251,
+   "cu12": 46123,
+   "reference": 46211,
+   "host_libdevice13": 46251,
+   "host_libdevice12": 46123
+  }
+ ],
+ "unexplained_host_polynomial_codes": {
+  "cu13": [],
+  "cu12": []
+ },
+ "limitations": "Host exp2f substitutes for device approximate exp2. Shipped bitcode is not a wheel link map. No 0.32 s first-op inference."
+}

@@ -1,0 +1,82 @@
+{
+ "sources": {
+  "v2_tex": ".artifacts/outputs/phasecoder-llm-20261202/data/phasecoder-v2-example_paper.tex (= example_paper.tex in .artifacts/docs/phasecoder-v2-source.tar.gz, sha256 1ab2a4078bff...)",
+  "v1_text": ".artifacts/outputs/phasecoder-llm-20261202/gemma/phasecoder-v1.pdftotext-layout.txt (pdftotext -layout of .artifacts/outputs/phasecoder-research-20261130/docs/phasecoder-v1.pdf, sha256 1b85f714...)",
+  "figure": "model_architecture_v2.pdf in the v2 source tar (rendered: .artifacts/outputs/phasecoder-llm-20261202/gemma/model_architecture_v2.png), Step 2 panel",
+  "talk": ".artifacts/docs/phasecoder-icml-poster/talk.en.vtt",
+  "authors_repo": ".artifacts/src/phasecoder @ 7db2e47c (google-deepmind/phasecoder): encoder only, no Gemma code (grep \"gemma\": 0 hits)"
+ },
+ "model_id": {
+  "value": "gemma-3n-e4b-it (instruction-tuned, 4B-effective Gemma 3n; HF repo google/gemma-3n-E4B-it)",
+  "cites": [
+   "v2_tex:300",
+   "v1_text:394-395"
+  ],
+  "revision": "NOT SPECIFIED anywhere (paper v1/v2, repo, talk); the bibliography cites only the Gemma 3 technical report (example_paper.bib:159-164, arXiv:2503.19786)"
+ },
+ "frozen_vs_trained": {
+  "statement": "Step 1 (encoder training) does not involve the LLM. Step 2 (LLM fine-tuning, all 5 curriculum stages): trainable = LoRA on the Gemma 3n LLM + the spatial projection (from scratch); frozen = Gemma 3n base weights, the USM audio encoder and its projection (audio embedder), the text embedding/projection, the tokenizer, PhaseCoder. The curriculum stages change only data mixture and LR; no stage-specific freezing is stated.",
+  "cites": [
+   "v2_tex:300 (USM audio encoder \"without modification\")",
+   "v2_tex:302 (\"trainable projection layer\")",
+   "v2_tex:309 (LoRA to fine-tune all layers; projector trained from scratch; r=8, alpha=16, dropout 0.1)",
+   "v2_tex:311 (5-stage curriculum, lr 4e-5 per stage, linear decay, no warm-up)",
+   "v2_tex:649-671 (curriculum table)",
+   "figure Step 2 legend: flame = LoRA, spatial Projection; snowflake = Gemma 3n 4B, audio Projection, text Projection, PhaseCoder, Audio Encoder, Text Tokenizer",
+   "v1_text:409-411",
+   "talk.en.vtt:142 (\"with frozen face[Phase]coder\")"
+  ],
+  "unspecified": "LoRA target module list (\"all layers\" only); whether LoRA also covers the AltUp/Laurel/per-layer projections of Gemma 3n"
+ },
+ "token_placement": {
+  "statement": "spatial soft tokens (188 at 160 ms) are PREPENDED to the audio token block, framed by BSA/ESA mapped from unused vocabulary tokens; sequence [BSA][Spatial T1..T188][ESA][Beginning of audio][Audio T1..T188][End of audio]; not interleaved (would confuse Gemma control tokens); temporal alignment learned implicitly",
+  "cites": [
+   "v2_tex:304",
+   "v2_tex:306",
+   "v1_text:400-408",
+   "figure Step 2 (spatial, audio, text soft-token pillars)"
+  ],
+  "unspecified": "the concrete unused-token ids for BSA/ESA; the position of the whole block inside the chat turn (Gemma 3n processor expands an audio placeholder as \"\\n\\n<boa><audio>x188<eoa>\\n\\n\"; our implementation puts BSA..ESA directly before <boa>)"
+ },
+ "attention_mask": {
+  "statement": "NOT SPECIFIED in the paper. Implementation: Gemma 3n library default (causal full + sliding-window causal, transformers 4.55 modeling_gemma3n.py create_causal_mask / create_sliding_window_causal_mask); training batch 1 (no padding)",
+  "cites": [
+   "v2_tex:311 (batch size 1, 8 accumulation)"
+  ]
+ },
+ "label_mask": {
+  "statement": "cross-entropy for next-token prediction on the QA-pair answers only (prompt, spatial, audio tokens masked)",
+  "cites": [
+   "v2_tex:311",
+   "v1_text:412-413"
+  ],
+  "unspecified": "whether the end-of-turn token is in the loss (ours: yes)"
+ },
+ "prompt_format": {
+  "statement": "per-task system instruction prompts + user prompt variations (Appendix D); answer formats in the task table; Gemma chat template / where the system prompt is placed is NOT stated (Gemma templates merge the system text into the first user turn)",
+  "cites": [
+   "v2_tex:673-716 (task table)",
+   "v2_tex:719-777 (T1)",
+   "v2_tex:779-907 (T2)",
+   "v2_tex:909-957 (T3)",
+   "v2_tex:959-1059 (T4)",
+   "v2_tex:1216-1262 (zero-shot 2-stage baseline prompt)"
+  ]
+ },
+ "inputs_and_eval": {
+  "statement": "training mono = original LibriSpeech; eval mono = mean of all channels + 10 dB; 30 s padding / 188 audio tokens; greedy decoding, max 1024 new tokens; WER > 3.0 filtered",
+  "cites": [
+   "v2_tex:290",
+   "v2_tex:304",
+   "v2_tex:507",
+   "v2_tex:515"
+  ]
+ },
+ "compute": {
+  "statement": "1x NVIDIA H100, batch 1 x 8 gradient accumulation",
+  "cites": [
+   "v2_tex:311"
+  ]
+ },
+ "released_assets": "none for the LLM (gemma/release-recheck-20261202.json)"
+}

@@ -1,0 +1,29 @@
+P15 stage gates - commands to resume once the disk is resolved (written 2026-12-02 21:3x KST). Run from
+/home/yereum/proj/multi-speaker/own/baseline, in this order. Each GPU step: one hold of both locks (<= 20 min), result JSON < 1 MB.
+Common prefix (GPU):
+  flock .artifacts/large-gpu.lock flock .artifacts/dicow-second-gpu.lock env XLA_PYTHON_CLIENT_MEM_FRACTION=0.16 \
+    XLA_FLAGS='--xla_gpu_enable_triton_gemm=false --xla_gpu_autotune_level=0' nice -n 10 taskset -c 4-7 \
+    .artifacts/env/phasecoder-gpu/bin/python -I -B recipes/phasecoder_1p5m_gates_20261202.py
+(check `nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader` first)
+
+1. Gate 3e - separate the two factors in which 3c (learns) and 3d (fails) differ (~12 min):
+   P15_GATE3_OUT=gate3e.json <prefix> gate3d '[{"name":"3e_circle_continuous_tile","layout":"tile","geom":"circle","steps":12000},
+     {"name":"3e_circle_continuous_repeat","layout":"repeat","geom":"circle","steps":12000},
+     {"name":"3e_K1_randomball_repeat","layout":"repeat","K":1,"steps":12000},
+     {"name":"3e_K2_randomball_repeat","layout":"repeat","K":2,"steps":12000}]'
+   Reading: circle+continuous learns -> grid positions were not the reason 3c learned; K1 learns and K2/K8 do not -> the
+   bottleneck is conditioning on geometry (go to 2); circle learns but K1 random ball does not -> array quality.
+2. If the bottleneck is geometry conditioning: geometry curriculum (diagnostic) - K = 1 for 6k steps, then K = 2, 4, 8, ...
+   (needs a small code addition: a K schedule in cmd_gate3d), and 60k-step runs of tile/repeat at K = inf (~15 min each)
+   to measure whether the plateau ends at all at gate scale.
+3. Gate 4 as registered 19:30 (PROTOCOL.md "## Registered 2026-12-02 19:30 KST: P15 stage gates ..."), arms one hold each:
+   bash .artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/run-gate4-arm.sh G4-tile '{"layout": "tile", "steps": 6000, "eval_every": 1000}'
+   bash .artifacts/outputs/phasecoder-1p5m-retrain-20261202/gates/run-gate4-arm.sh G4-repeat '{"layout": "repeat", "steps": 6000, "eval_every": 1000}'
+   Any further Gate-4 arm (e.g. a curriculum found in 2) needs a registration block appended BEFORE it runs.
+4. Only after a Gate-4 pass: Amendment in PROTOCOL.md (cause, evidence, fix) before any v2 training; then Gate 5 (scaled v2)
+   when the disk allows: needs the RIR ring (~0.9 GB, rotating, net growth 0) + checkpoints (~0.35 GB, or keep <= 2);
+   GPU-hours measured from v1: 103,433 steps x 512 in 3.77 h of segment time (~7.6 steps/s) -> ~3.8 GPU-h for the same plan.
+   Command (after the amendment adds the chosen setting to plan.json): a fresh TRAIN folder (e.g. train-v2) and
+   `bash recipes/phasecoder_1p5m_train_20261202.sh` with the generator `... retrain_20261202.py rirgen --workers 3`.
+5. Gate 6 plan: an independent synthetic test set, new seed (e.g. 20261204), new rooms and geometries, dev-clean speakers
+   not in the validation pool, C = 3..8, built in memory by build_val with the new seed; never RSL2019 / LOCATA for choices.

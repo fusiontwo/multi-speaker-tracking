@@ -1,0 +1,118 @@
+{
+ "description": "Post-hoc / judgment decisions of the 2026-12-02 PAPER-FAITHFUL track (directive 2026-12-02). Separate from research_baseline/post_hoc_decisions.json, which belongs to the frozen Strict machinery and is not changed. Each entry: what was decided, whether any result of that exact setting was known before, and the score-independent evidence.",
+ "decisions": [
+  {
+   "id": "spatex-released-9-10-loader-budget",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42",
+   "decision": "9ch_*/10ch_* evaluated with run_testsets via config copies whose only change is test_data.max_n_mics = subset meta value (9/10); the release has no 9-10 command and its run_testsets would slice to 8 channels.",
+   "result_known_before": "no (no 9-10 microphone result of any kind existed before)",
+   "score_independent_evidence": "dataset.py:581-583 loader docstring (default = subset meta.json max_n_mics); network channel-agnostic (network_TACDeFTAN2.py:360-440); independent all-channel pact.infer path agrees per scene within AMP noise."
+  },
+  {
+   "id": "spatex-soundfile-backend",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:45",
+   "decision": "TORIO_USE_FFMPEG_VERSION=5 so torchaudio 2.8 uses soundfile (ffmpeg cannot open 9-channel WAVs).",
+   "result_known_before": "no",
+   "score_independent_evidence": "bit-identical decode on all 9,500 files ffmpeg can open (records/backend-equality-A.json); requirements.txt pins soundfile."
+  },
+  {
+   "id": "spatex-cue-error-command",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42 (first proposed 2026-12-01 after CE1 values were known)",
+   "decision": "Figure 2 cue-error SI-SNRi and DOA drift from eval_doa_preservation --offsets +-m (mean of the signed pair).",
+   "result_known_before": "yes: CE1 values on scenes equal to the released ones up to 1 LSB (2026-12-01)",
+   "score_independent_evidence": "docs/DATA_AND_METRICS.md@9d0cd2d5 names this command for cue-error tests; eval_doa_mismatch stops before inference on the released checkpoint (KeyError, eval_doa_mismatch.py:53); no alternative could produce a number."
+  },
+  {
+   "id": "spatex-9-10-pooling",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 01:42",
+   "decision": "Paper '9-10' cells = 9ch_* and 10ch_* pooled over the 1,000 scenes.",
+   "result_known_before": "no",
+   "score_independent_evidence": "paper labels the condition '9-10 microphones'; the release has exactly these two 500-scene subsets per geometry split."
+  },
+  {
+   "id": "lseend-sox-R-resampling",
+   "model": "lseend",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "16 -> 8 kHz with `sox -R -t wav - -t wav - rate 8000` instead of ffmpeg soxr.",
+   "result_known_before": "yes: the same command was run at max_speakers 4 on 2026-11-29 (X variant: 21.130 / 21.287)",
+   "score_independent_evidence": "FS-EEND README:38 -> Hitachi EEND run_prepare_shared.sh -> make_mixture.py:39 (b851eec); Kaldi resample_data_dir.sh uses the same SoX rate effect; no lineage tool uses soxr."
+  },
+  {
+   "id": "lseend-max-speakers-5",
+   "model": "lseend",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Paper-faithful max_speakers = 5 (paper rule 'maximum in the training set' applied to the AMI adaptation set); 4 (release YAML) and 8 reported too.",
+   "result_known_before": "yes: 4 / 5 / 8 known on the soxr input (4 was closer to the paper than 5)",
+   "score_independent_evidence": "v1 tex:256 / v2 tex:330 rule; release infer YAMLs set the adaptation-set maximum for CALLHOME (7), DIHARD (10), simulated (8); AMI train 3-5 speakers."
+  },
+  {
+   "id": "phasecoder-speech-frame-rule",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Speech frames = GI-DOAEnet 2/3 activity threshold over each 250 ms block; LOCATA official VAD labels, RSL2019 WebRTC VAD mode 0; MAE/Acc@10 averaged per recording; multi-source frames scored against the nearest active source. Other thresholds, VAD modes and pooling are reported as diagnostics only.",
+   "result_known_before": "yes in part: every recording had been processed in earlier PhaseCoder runs (2026-11-26..11-30) under other framings and VAD modes; disclosed in the record (seen_before).",
+   "score_independent_evidence": "PhaseCoder v2 L340 adopts \"the same metrics\" as GI-DOAEnet; GI-DOAEnet text L603-604 (WebRTC VAD on RSL), eqs. 26-27 (per-utterance averaging), main.py:13,17-21 (0.6666 activity threshold)."
+  },
+  {
+   "id": "phasecoder-full-public-populations",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "LOCATA Task 2: all 15 public recordings (paper reports 14, omitted one unknown); RSL2019 dev: complete archive population (25,920 speech members) instead of the unpublished 26,199 roster; RSL2019 test: all 80.",
+   "result_known_before": "no for these exact populations at 4000-sample framing with the registered rule",
+   "score_independent_evidence": "No recording list is published (official re-search 2026-12-02, 20 channels); dropping data is forbidden by the directive."
+  },
+  {
+   "id": "phasecoder-grid-and-axes",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md 2026-12-02 01:59",
+   "decision": "Azimuth grid origin -180 deg (Appendix B endpoint-inclusive grid, signed atan2); RSL2019 0-degree reference = dataset authors' axes. The colab grid is a diagnostic only.",
+   "result_known_before": "yes: both grids and both RSL axes had been run 2026-11-26..11-28",
+   "score_independent_evidence": "PhaseCoder v2 Appendix B (L599-647); RSL2019 dataset documentation."
+  },
+  {
+   "id": "phasecoder-rsl-rerun-6ch",
+   "model": "phasecoder",
+   "registered": "PROTOCOL.md Outcome 2026-12-02 05:05 (implementation incident)",
+   "decision": "RSL run 1 left out 8 six-channel dev files contrary to registered items 3 and 6; the runner was fixed without changing any setting and RSL was re-run in A and B. Run 1 is kept (rsl-run1-6ch-dev-excluded); difference < 0.01.",
+   "result_known_before": "run 1 metrics were known; the fix restores the registered population, it does not choose between results",
+   "score_independent_evidence": "Registration items 3 and 6 (ReSpeaker 6-channel files -> channels 1-4)."
+  },
+  {
+   "id": "nemotron-lean-frontend-route",
+   "model": "nemotron",
+   "registered": "PROTOCOL.md 2026-12-02 02:07, amendment 02:44 (v2 after the v1 OOM)",
+   "decision": "Card batch composition (max_batch_dur 36000) on AMI/AliMeeting run through tools/nemotron_lean_frontend.py (same operations, host-resident waveform, early frees; v2 computes the magnitude per batch row). Used only as a proof of equality: reported values are the unmodified max_batch_dur=3000 runs, shown bitwise equal (features 10/10 stack x channel, end-to-end 31/31).",
+   "result_known_before": "yes: the 3000 runs and their DER existed (Track B, 2026-11-26..30); the route can only confirm or refute equality, it cannot change a score",
+   "score_independent_evidence": "max_batch_dur is documented as an OOM knob only; bitwise feature and RTTM equality."
+  },
+  {
+   "id": "nemotron-spy-file-fix",
+   "model": "nemotron",
+   "registered": "PROTOCOL.md note 2026-12-02 05:49",
+   "decision": "The lean-e2e \"NOT PASSED\" flags came from a torch._inductor compile worker overwriting lean-spy.json with zero counts; v3 changes only which process writes the record. AMI SDM and AliMeeting Far 30.4 re-run in both stacks: PASSED (patched path used, official featurizer called 0 times).",
+   "result_known_before": "yes (all 32 runs had finished and were bitwise equal); the fix concerns the bookkeeping only",
+   "score_independent_evidence": "diagnostic GPU run on three AMI excerpts (05:49)."
+  },
+  {
+   "id": "nemotron-input-definitions",
+   "model": "nemotron",
+   "registered": "earlier Track B registrations (2026-11-26..30), restated 02:07",
+   "decision": "AliMeeting Far = array channel 0; AliMeeting Near and NOTSOFAR-1 MHM = own sums of the headset recordings (NVIDIA mix unpublished; marked official_dataset=no).",
+   "result_known_before": "yes: AliMeeting Track B runs and a 2026-11-26 NOTSOFAR-1 MHM run existed; today's NOTSOFAR-1 MHM card-default runs are new in both stacks",
+   "score_independent_evidence": "the card names no channel and publishes no mix."
+  },
+  {
+   "id": "spatex-pf-tolerance-protocol-20261202-1028",
+   "model": "spatex",
+   "registered": "PROTOCOL.md 2026-12-02 10:28 KST (10-hour directive; outcome 11:12)",
+   "decision": "Separate PAPER-FAITHFUL tolerance track for the 31 variable-array cells: (a) the 19 cells with a registered Strict tolerance keep it; (b) PESQ, dIPD, dILD and Pres@5 get T = 10 display units of the printed paper value (PESQ 0.10, dIPD 0.010 rad, dILD 0.010 dB, Pres@5 1.0 pp; the same 10x ratio the registered SI-SNRi/SNRi and STOI tolerances have to their printed precision); (c) dITD gets T = max(0.10, 3 sd(D)/sqrt(N)), D = per-scene difference between the official AMP batch-8 export and a GPU fp32 batch-1 execution (1_4ch_fixed all 500 scenes: T 0.544; 2-8 matched T 1.146 and 9-10 unmatched T 0.166 estimated from 25-scene CPU samples because the GPU leg did not finish in its window). Result: 30/31 cells inside, 7/8 conditions PAPER-FAITHFUL PASS, 9-10 unmatched NOT PASS (dITD |d| 0.464). Strict criteria, verdict code and master_evaluation.csv unchanged; no Strict PASS.",
+   "result_known_before": "yes: all 31 A/B values (and the dITD differences) were known when the protocol was written; disclosed as post hoc",
+   "score_independent_evidence": "display precision of the paper tables; dITD dispersion measured from executions that differ only in numerics (no setting chosen by agreement with the paper); the two dITD PASSes (4ch fixed, 2-8 matched) are flagged JUDGMENT-DEPENDENT (record evidence/inputs/spatex-paperfaithful-tolerance-20261202.json).",
+   "adopted_for": "PAPER-FAITHFUL track only (not Strict)"
+  }
+ ]
+}

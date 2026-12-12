@@ -1,0 +1,2675 @@
+{
+ "title": "Nemotron mismatching conditions: CPU analysis of existing outputs and one registered GPU control (NEM 9.2)",
+ "directive": "user directive 2026-12-02 18:49 (priority 7): 24 condition results kept, not re-run",
+ "speaker_count_definition": {
+  "card_scorer": [
+   "src/nemotron (NeMo 9b3fd80) nemo/collections/asr/metrics/der.py:221-241 (_count_speakers_in_manifest_region: speakers with a segment overlapping [offset, offset+duration], no minimum duration)",
+   "src/nemotron (NeMo 9b3fd80) der.py:588-601 (correct when ref == hyp; MAE = sum |ref-hyp| / N)",
+   "src/nemotron (NeMo 9b3fd80) der.py:640,656 (Spk. Count Acc. printed by the script)"
+  ],
+  "hypothesis_side": [
+   "src/nemotron (NeMo 9b3fd80) examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py:101 (bypass_postprocessing=True)",
+   "src/nemotron (NeMo 9b3fd80) nemo/collections/asr/parts/utils/vad_utils.py:2139-2146 (onset = offset = 0.5, no pad, no min duration)"
+  ],
+  "ours": "recipes/nemo_score.py calls the same function on the same annotations",
+  "matches": "yes: in all 12 mismatching conditions our SCA equals the script's own logged Spk. Count Acc. for A and B, and the count rebuilt from the stored posteriors (a speaker is present when any 10 ms frame has p > 0.5) equals the RTTM count on every recording"
+ },
+ "streaming_settings": {
+  "card": [
+   "models/nemotron/README.md:153-156 (spkcache 264; fifo 40/264/264/264; chunk 340/9/6/3; right context 40/4/2/1; update 300/222/222/222)",
+   "models/nemotron/README.md:192-205 (evaluation command)"
+  ],
+  "ours": "recipes/nemotron.py:57 and every stored command.json / predictions metadata: identical values; async_streaming False (e2e_diarize_speech.py:118 default, card does not set it); chunk_left_context=0 explicit (default None, registered 2026-11-28 as equal)",
+  "matches": true
+ },
+ "input_channel": {
+  "ami_sdm": "Array1-01 (src/nemotron (NeMo 9b3fd80) scripts/dataset_processing/speaker_tasks/get_ami_data.py:30); PCM equal to the Edinburgh release (evidence/inputs/nemo-ami-sdm-headset-events.json)",
+  "alimeeting_far": "8-channel array file; the official lhotse loader keeps channel 0 only (src/nemotron (NeMo 9b3fd80) nemo/collections/asr/data/audio_to_diar_label_lhotse.py:63,75; e2e_diarize_speech.py:106 use_lhotse=True); the card does not name a channel",
+  "notsofar_sc": "the 160 official sc_*/ch0.wav single-channel devices (models/nemotron/README.md:486)"
+ },
+ "headset_mix_definition": {
+  "card": "models/nemotron/README.md:481 (AliMeeting Test Near), :485 (NOTSOFAR1 Eval MHM): \"Meetings, mix of headset microphones\"; no recipe, gain or channel rule",
+  "ami_mhm": "documented: AMI's own released Mix-Headset WAV (src/nemotron (NeMo 9b3fd80) scripts/dataset_processing/speaker_tasks/get_ami_data.py:30)",
+  "notsofar": "no mix in the official CHiME-8 data prep: src/chime-utils/chime_utils/dgen/notsofar1.py:181-199 links each close-talk (lapel) WAV as a separate per-speaker device",
+  "alimeeting": "no mixing script in NeMo (grep of scripts/examples/nemo: only a README mention); the pinned lhotse AliMeeting recipe keeps each headset WAV as its own per-speaker recording, no mix (src/lhotse-butf/lhotse/recipes/ali_meeting.py:136-139,151-173)",
+  "consequence": "AliMeeting Near and NOTSOFAR-1 MHM inputs are local constructions (equal-weight mean; NOTSOFAR-1 pairs of sessions map to one waveform), so their speaker-count gaps cannot be attributed to the model or the stack"
+ },
+ "scorer_and_reference": {
+  "scorer": "recipes/nemo_score.py: NeMo score_labels, collar 0, ignore_overlap false (card command collar=0 ignore_overlap=false), whole recording as UEM",
+  "reference": "forced-alignment RTTMs linked by the card (nttcslab-sp/diar-forced-alignment; models/nemotron/README.md:481-486), local copies src/forced/...",
+  "matches": "scores equal the official script's logged values (above); reference files are the card-linked forced alignments"
+ },
+ "floating_point_sensitivity": {
+  "definition": "Nemotron NEM 9.2 (CPU only, existing outputs): floating-point sensitivity of the mismatching conditions measured as the margin of the\nstored posteriors to the official decision threshold, plus the card-scorer consistency of our counts.\n    CUDA_VISIBLE_DEVICES= nice -n 10 taskset -c 14-15 <cu13 python> -I tools/nemotron_mismatch_margins_20261202.py OUT.json\nOfficial decision (card command): bypass_postprocessing=True (e2e_diarize_speech.py:101) -> onset = offset = 0.5, no padding, no\nminimum duration (vad_utils.py:2139-2146); a frame (10 ms: output_subsampling_factor 1 in the stored metadata) is speech when p > 0.5; a speaker is counted when one of its segments overlaps the recording\n(der.py:221-241). So a track's presence is decided by max_t p(t) > 0.5 and each frame by p(t) > 0.5. Margins are expressed in units of\nthe bf16 spacing at 0.5 (2^-8 = 0.00390625 above, 2^-9 below), the model's output precision.",
+  "bf16_step": 0.00390625,
+  "per_condition": {
+   "sdm-1.04": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "16/16",
+     "B": "16/16",
+     "torch280": "16/16"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0315,
+     "B": 0.0313,
+     "torch280": 0.031
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.9522,
+    "recordings_whose_count_differs_A_vs_B": 0,
+    "count_margin_steps_of_those_recordings_A_B": {},
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "EN2002c": [
+      3,
+      4,
+      124.0
+     ],
+     "ES2004b": [
+      4,
+      5,
+      107.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 12.8,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "A": {
+     "DER_percent": 12.815482810532888,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "B": {
+     "DER_percent": 12.697407727012052,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    }
+   },
+   "sdm-0.64": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "16/16",
+     "B": "16/16",
+     "torch280": "16/16"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0307,
+     "B": 0.0328,
+     "torch280": 0.0321
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.6001,
+    "recordings_whose_count_differs_A_vs_B": 0,
+    "count_margin_steps_of_those_recordings_A_B": {},
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "EN2002c": [
+      3,
+      4,
+      125.0
+     ],
+     "ES2004b": [
+      4,
+      5,
+      107.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 13.06,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "A": {
+     "DER_percent": 13.175955309462658,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "B": {
+     "DER_percent": 13.080132130661074,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    }
+   },
+   "sdm-0.32": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "16/16",
+     "B": "16/16",
+     "torch280": "16/16"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0343,
+     "B": 0.0322,
+     "torch280": 0.0332
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.4698,
+    "recordings_whose_count_differs_A_vs_B": 0,
+    "count_margin_steps_of_those_recordings_A_B": {},
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "EN2002c": [
+      3,
+      4,
+      124.0
+     ],
+     "ES2004b": [
+      4,
+      5,
+      106.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 12.95,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "A": {
+     "DER_percent": 13.39177998081325,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "B": {
+     "DER_percent": 13.088690234109915,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    }
+   },
+   "ali-far-0.64": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "20/20",
+     "B": "20/20",
+     "torch280": "20/20"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0326,
+     "B": 0.0323,
+     "torch280": 0.0333
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.125,
+    "recordings_whose_count_differs_A_vs_B": 1,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "R8008_M8014": [
+      7.0,
+      19.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "R8009_M8022": [
+      2,
+      3,
+      32.0
+     ],
+     "R8008_M8014": [
+      3,
+      4,
+      7.0
+     ],
+     "R8008_M8016": [
+      3,
+      4,
+      14.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 11.03,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "A": {
+     "DER_percent": 11.019717246483735,
+     "SCA_percent": 85.0,
+     "speaker_count_MAE": 0.15
+    },
+    "B": {
+     "DER_percent": 11.038644301457468,
+     "SCA_percent": 90.0,
+     "speaker_count_MAE": 0.1
+    }
+   },
+   "ali-near-30.4": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "20/20",
+     "B": "20/20",
+     "torch280": "20/20"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0207,
+     "B": 0.0212,
+     "torch280": 0.0213
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.0423,
+    "recordings_whose_count_differs_A_vs_B": 0,
+    "count_margin_steps_of_those_recordings_A_B": {},
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "R8009_M8028": [
+      2,
+      3,
+      97.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 6.4,
+     "SCA_percent": 90.0,
+     "speaker_count_MAE": 0.1
+    },
+    "A": {
+     "DER_percent": 6.4100668990575205,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    },
+    "B": {
+     "DER_percent": 6.419843270428248,
+     "SCA_percent": 95.0,
+     "speaker_count_MAE": 0.05
+    }
+   },
+   "nsf-sc-30.4": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": false
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0402,
+     "B": 0.04,
+     "torch280": 0.0396
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.3102,
+    "recordings_whose_count_differs_A_vs_B": 8,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32102221": [
+      28.0,
+      100.25
+     ],
+     "S32108211": [
+      101.0,
+      11.0
+     ],
+     "S32027211": [
+      27.0,
+      49.0
+     ],
+     "S32025401": [
+      16.0,
+      61.0
+     ],
+     "S32030101": [
+      1.0,
+      3.0
+     ],
+     "S32312211": [
+      14.0,
+      4.0
+     ],
+     "S32040221": [
+      15.0,
+      3.0
+     ],
+     "S32345501": [
+      38.5,
+      10.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32102221": [
+      7,
+      6,
+      28.0
+     ],
+     "S32106101": [
+      7,
+      8,
+      82.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      68.0
+     ],
+     "S32004101": [
+      4,
+      5,
+      47.0
+     ],
+     "S32004301": [
+      4,
+      5,
+      29.0
+     ],
+     "S32003101": [
+      4,
+      5,
+      45.0
+     ],
+     "S32183501": [
+      6,
+      5,
+      60.0
+     ],
+     "S32029401": [
+      5,
+      6,
+      114.75
+     ],
+     "S32055221": [
+      5,
+      6,
+      15.0
+     ],
+     "S32027211": [
+      5,
+      6,
+      27.0
+     ],
+     "S32023401": [
+      5,
+      6,
+      99.0
+     ],
+     "S32052211": [
+      5,
+      6,
+      33.0
+     ],
+     "S32070211": [
+      3,
+      4,
+      27.0
+     ],
+     "S32022101": [
+      5,
+      6,
+      71.0
+     ],
+     "S32191201": [
+      6,
+      7,
+      74.0
+     ],
+     "S32185501": [
+      6,
+      5,
+      122.562
+     ],
+     "S32179201": [
+      6,
+      7,
+      99.125
+     ],
+     "S32046221": [
+      5,
+      6,
+      91.0
+     ],
+     "S32312211": [
+      4,
+      5,
+      14.0
+     ],
+     "S32024401": [
+      5,
+      6,
+      107.125
+     ],
+     "S32346501": [
+      4,
+      5,
+      14.0
+     ],
+     "S32346101": [
+      4,
+      5,
+      53.0
+     ],
+     "S32085401": [
+      5,
+      6,
+      110.75
+     ],
+     "S32092401": [
+      5,
+      6,
+      94.0
+     ],
+     "S32314401": [
+      4,
+      5,
+      2.0
+     ],
+     "S32089301": [
+      5,
+      6,
+      88.0
+     ],
+     "S32042101": [
+      5,
+      6,
+      17.0
+     ],
+     "S32068301": [
+      3,
+      4,
+      14.0
+     ],
+     "S32073101": [
+      3,
+      4,
+      38.0
+     ],
+     "S32049401": [
+      5,
+      6,
+      35.0
+     ],
+     "S32009101": [
+      4,
+      5,
+      14.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 11.0,
+     "SCA_percent": 78.12,
+     "speaker_count_MAE": 0.2188,
+     "DER_3_4_spk_percent": 7.94,
+     "DER_5_7_spk_percent": 13.21
+    },
+    "A": {
+     "DER_percent": 10.994349605722029,
+     "SCA_percent": 80.625,
+     "speaker_count_MAE": 0.19375,
+     "DER_3_4_spk_percent": 7.867729769119249,
+     "DER_5_7_spk_percent": 13.2628864661932
+    },
+    "B": {
+     "DER_percent": 10.95626515009874,
+     "SCA_percent": 79.375,
+     "speaker_count_MAE": 0.20625,
+     "DER_3_4_spk_percent": 7.907184440559334,
+     "DER_5_7_spk_percent": 13.168543054552053
+    }
+   },
+   "nsf-sc-1.04": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0484,
+     "B": 0.0497,
+     "torch280": 0.0492
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.6328,
+    "recordings_whose_count_differs_A_vs_B": 11,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32005301": [
+      82.0,
+      4.5
+     ],
+     "S32003101": [
+      76.25,
+      25.0
+     ],
+     "S32023101": [
+      4.5,
+      13.0
+     ],
+     "S32021301": [
+      5.0,
+      25.0
+     ],
+     "S32191501": [
+      98.75,
+      32.0
+     ],
+     "S32030301": [
+      69.0,
+      56.0
+     ],
+     "S32082301": [
+      76.25,
+      36.0
+     ],
+     "S32020401": [
+      1.0,
+      22.5
+     ],
+     "S32048211": [
+      12.0,
+      58.5
+     ],
+     "S32049211": [
+      67.5,
+      5.0
+     ],
+     "S32009301": [
+      45.0,
+      12.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32105201": [
+      7,
+      6,
+      123.0
+     ],
+     "S32110401": [
+      7,
+      8,
+      67.0
+     ],
+     "S32108301": [
+      7,
+      8,
+      107.0
+     ],
+     "S32005301": [
+      4,
+      5,
+      82.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      82.25
+     ],
+     "S32004101": [
+      4,
+      5,
+      45.0
+     ],
+     "S32004301": [
+      4,
+      5,
+      83.75
+     ],
+     "S32047211": [
+      5,
+      6,
+      28.0
+     ],
+     "S32003101": [
+      4,
+      5,
+      76.25
+     ],
+     "S32007101": [
+      4,
+      5,
+      103.625
+     ],
+     "S32007301": [
+      4,
+      5,
+      102.0
+     ],
+     "S32063201": [
+      3,
+      4,
+      100.0
+     ],
+     "S32063301": [
+      3,
+      4,
+      92.0
+     ],
+     "S32183501": [
+      6,
+      5,
+      45.0
+     ],
+     "S32029401": [
+      5,
+      6,
+      102.875
+     ],
+     "S32026301": [
+      5,
+      6,
+      35.0
+     ],
+     "S32071101": [
+      3,
+      4,
+      56.0
+     ],
+     "S32071301": [
+      3,
+      4,
+      37.0
+     ],
+     "S32055221": [
+      5,
+      6,
+      91.0
+     ],
+     "S32027211": [
+      5,
+      6,
+      25.0
+     ],
+     "S32023401": [
+      5,
+      6,
+      46.0
+     ],
+     "S32052211": [
+      5,
+      6,
+      29.0
+     ],
+     "S32021211": [
+      5,
+      6,
+      100.0
+     ],
+     "S32070211": [
+      3,
+      4,
+      64.0
+     ],
+     "S32070401": [
+      3,
+      4,
+      25.0
+     ],
+     "S32022101": [
+      5,
+      7,
+      33.0
+     ],
+     "S32191201": [
+      6,
+      7,
+      59.0
+     ],
+     "S32179201": [
+      6,
+      7,
+      3.5
+     ],
+     "S32313221": [
+      4,
+      5,
+      97.0
+     ],
+     "S32030101": [
+      5,
+      6,
+      55.0
+     ],
+     "S32030301": [
+      5,
+      6,
+      69.0
+     ],
+     "S32312211": [
+      4,
+      5,
+      3.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      70.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      83.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      63.0
+     ],
+     "S32024211": [
+      5,
+      6,
+      81.0
+     ],
+     "S32024401": [
+      5,
+      6,
+      103.25
+     ],
+     "S32075301": [
+      3,
+      4,
+      12.0
+     ],
+     "S32257501": [
+      4,
+      5,
+      16.0
+     ],
+     "S32257221": [
+      4,
+      5,
+      9.0
+     ],
+     "S32346501": [
+      4,
+      5,
+      42.0
+     ],
+     "S32346101": [
+      4,
+      6,
+      42.0
+     ],
+     "S32085401": [
+      5,
+      6,
+      94.75
+     ],
+     "S32020401": [
+      5,
+      6,
+      1.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      53.0
+     ],
+     "S32092401": [
+      5,
+      6,
+      23.0
+     ],
+     "S32092221": [
+      5,
+      6,
+      103.25
+     ],
+     "S32048211": [
+      5,
+      6,
+      12.0
+     ],
+     "S32048301": [
+      5,
+      6,
+      85.0
+     ],
+     "S32265101": [
+      4,
+      5,
+      30.0
+     ],
+     "S32252201": [
+      4,
+      5,
+      41.0
+     ],
+     "S32042101": [
+      5,
+      6,
+      75.0
+     ],
+     "S32345501": [
+      4,
+      5,
+      50.0
+     ],
+     "S32068301": [
+      3,
+      4,
+      84.0
+     ],
+     "S32250201": [
+      4,
+      5,
+      100.25
+     ],
+     "S32250401": [
+      4,
+      5,
+      121.031
+     ],
+     "S32338221": [
+      4,
+      5,
+      108.0
+     ],
+     "S32073101": [
+      3,
+      4,
+      66.0
+     ],
+     "S32321211": [
+      4,
+      5,
+      60.0
+     ],
+     "S32049401": [
+      5,
+      6,
+      103.625
+     ],
+     "S32009101": [
+      4,
+      5,
+      40.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 12.77,
+     "SCA_percent": 60.62,
+     "speaker_count_MAE": 0.4062,
+     "DER_3_4_spk_percent": 8.96,
+     "DER_5_7_spk_percent": 15.44
+    },
+    "A": {
+     "DER_percent": 12.89479303586101,
+     "SCA_percent": 61.875,
+     "speaker_count_MAE": 0.39375,
+     "DER_3_4_spk_percent": 8.934571504095967,
+     "DER_5_7_spk_percent": 15.768154362130247
+    },
+    "B": {
+     "DER_percent": 12.74807134074625,
+     "SCA_percent": 60.625,
+     "speaker_count_MAE": 0.4125,
+     "DER_3_4_spk_percent": 8.96445081683403,
+     "DER_5_7_spk_percent": 15.493298798221957
+    }
+   },
+   "nsf-sc-0.64": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0514,
+     "B": 0.0508,
+     "torch280": 0.05
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.8245,
+    "recordings_whose_count_differs_A_vs_B": 17,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32105201": [
+      111.0,
+      123.0
+     ],
+     "S32102301": [
+      3.0,
+      84.75
+     ],
+     "S32006301": [
+      32.0,
+      26.0
+     ],
+     "S32074401": [
+      18.5,
+      11.0
+     ],
+     "S32022101": [
+      8.5,
+      8.0
+     ],
+     "S32185201": [
+      51.5,
+      43.0
+     ],
+     "S32025221": [
+      89.0,
+      70.25
+     ],
+     "S32082301": [
+      33.5,
+      13.0
+     ],
+     "S32257501": [
+      1.5,
+      16.0
+     ],
+     "S32020401": [
+      3.0,
+      11.5
+     ],
+     "S32265101": [
+      2.5,
+      13.0
+     ],
+     "S32252401": [
+      33.0,
+      50.0
+     ],
+     "S32087301": [
+      33.0,
+      8.0
+     ],
+     "S32320221": [
+      20.0,
+      56.0
+     ],
+     "S32049211": [
+      28.0,
+      64.0
+     ],
+     "S32049401": [
+      38.0,
+      91.25
+     ],
+     "S32009101": [
+      6.0,
+      18.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32110401": [
+      7,
+      8,
+      117.0
+     ],
+     "S32102301": [
+      7,
+      8,
+      3.0
+     ],
+     "S32108301": [
+      7,
+      8,
+      104.0
+     ],
+     "S32005301": [
+      4,
+      5,
+      82.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      87.5
+     ],
+     "S32008301": [
+      4,
+      5,
+      56.0
+     ],
+     "S32008221": [
+      4,
+      5,
+      25.0
+     ],
+     "S32004101": [
+      4,
+      5,
+      64.0
+     ],
+     "S32004301": [
+      4,
+      5,
+      75.0
+     ],
+     "S32047211": [
+      5,
+      6,
+      55.0
+     ],
+     "S32003101": [
+      4,
+      5,
+      70.25
+     ],
+     "S32007101": [
+      4,
+      5,
+      102.875
+     ],
+     "S32007301": [
+      4,
+      5,
+      103.0
+     ],
+     "S32063201": [
+      3,
+      4,
+      100.0
+     ],
+     "S32063301": [
+      3,
+      4,
+      98.375
+     ],
+     "S32183501": [
+      6,
+      5,
+      82.0
+     ],
+     "S32029401": [
+      5,
+      6,
+      108.25
+     ],
+     "S32026301": [
+      5,
+      6,
+      49.0
+     ],
+     "S32026221": [
+      5,
+      6,
+      80.0
+     ],
+     "S32071101": [
+      3,
+      4,
+      63.0
+     ],
+     "S32071301": [
+      3,
+      4,
+      50.0
+     ],
+     "S32055221": [
+      5,
+      6,
+      86.75
+     ],
+     "S32027211": [
+      5,
+      6,
+      18.0
+     ],
+     "S32023401": [
+      5,
+      6,
+      101.5
+     ],
+     "S32023101": [
+      5,
+      6,
+      34.0
+     ],
+     "S32052211": [
+      5,
+      6,
+      44.5
+     ],
+     "S32021211": [
+      5,
+      6,
+      101.75
+     ],
+     "S32091201": [
+      5,
+      6,
+      62.0
+     ],
+     "S32070211": [
+      3,
+      4,
+      47.0
+     ],
+     "S32070401": [
+      3,
+      4,
+      8.0
+     ],
+     "S32022101": [
+      5,
+      6,
+      8.5
+     ],
+     "S32022301": [
+      5,
+      6,
+      70.0
+     ],
+     "S32191201": [
+      6,
+      7,
+      71.0
+     ],
+     "S32025221": [
+      5,
+      6,
+      89.0
+     ],
+     "S32179201": [
+      6,
+      7,
+      65.0
+     ],
+     "S32313221": [
+      4,
+      5,
+      97.0
+     ],
+     "S32030101": [
+      5,
+      6,
+      39.0
+     ],
+     "S32312211": [
+      4,
+      5,
+      91.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      74.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      80.0
+     ],
+     "S32322301": [
+      4,
+      5,
+      51.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      91.0
+     ],
+     "S32024211": [
+      5,
+      6,
+      70.0
+     ],
+     "S32024401": [
+      5,
+      6,
+      101.75
+     ],
+     "S32075301": [
+      3,
+      4,
+      16.0
+     ],
+     "S32346501": [
+      4,
+      5,
+      52.0
+     ],
+     "S32346101": [
+      4,
+      6,
+      37.0
+     ],
+     "S32085401": [
+      5,
+      6,
+      102.5
+     ],
+     "S32020401": [
+      5,
+      6,
+      3.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      73.0
+     ],
+     "S32092401": [
+      5,
+      6,
+      31.0
+     ],
+     "S32092221": [
+      5,
+      6,
+      94.25
+     ],
+     "S32048301": [
+      5,
+      6,
+      92.0
+     ],
+     "S32252401": [
+      4,
+      5,
+      33.0
+     ],
+     "S32087301": [
+      5,
+      6,
+      33.0
+     ],
+     "S32042101": [
+      5,
+      6,
+      86.0
+     ],
+     "S32090221": [
+      5,
+      6,
+      79.25
+     ],
+     "S32345501": [
+      4,
+      5,
+      65.0
+     ],
+     "S32068101": [
+      3,
+      4,
+      74.0
+     ],
+     "S32345101": [
+      4,
+      5,
+      52.0
+     ],
+     "S32068301": [
+      3,
+      4,
+      88.0
+     ],
+     "S32250201": [
+      4,
+      5,
+      44.0
+     ],
+     "S32250401": [
+      4,
+      5,
+      119.25
+     ],
+     "S32338221": [
+      4,
+      5,
+      117.562
+     ],
+     "S32073101": [
+      3,
+      4,
+      65.0
+     ],
+     "S32321211": [
+      4,
+      5,
+      58.0
+     ],
+     "S32049211": [
+      5,
+      6,
+      28.0
+     ],
+     "S32049401": [
+      5,
+      7,
+      38.0
+     ],
+     "S32009101": [
+      4,
+      6,
+      6.0
+     ],
+     "S32009301": [
+      4,
+      5,
+      52.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 13.35,
+     "SCA_percent": 55.0,
+     "speaker_count_MAE": 0.4625,
+     "DER_3_4_spk_percent": 9.47,
+     "DER_5_7_spk_percent": 16.16
+    },
+    "A": {
+     "DER_percent": 13.3204402409075,
+     "SCA_percent": 56.25,
+     "speaker_count_MAE": 0.45625,
+     "DER_3_4_spk_percent": 9.426164828407495,
+     "DER_5_7_spk_percent": 16.145953984107482
+    },
+    "B": {
+     "DER_percent": 13.293623306146914,
+     "SCA_percent": 55.0,
+     "speaker_count_MAE": 0.4625,
+     "DER_3_4_spk_percent": 9.492318675206509,
+     "DER_5_7_spk_percent": 16.051681568368465
+    }
+   },
+   "nsf-sc-0.32": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0561,
+     "B": 0.0553,
+     "torch280": 0.0556
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.7167,
+    "recordings_whose_count_differs_A_vs_B": 21,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32105201": [
+      119.5,
+      105.0
+     ],
+     "S32110401": [
+      29.0,
+      111.0
+     ],
+     "S32110221": [
+      6.0,
+      5.0
+     ],
+     "S32106301": [
+      89.5,
+      60.0
+     ],
+     "S32003301": [
+      46.0,
+      17.5
+     ],
+     "S32026221": [
+      10.0,
+      4.5
+     ],
+     "S32023401": [
+      37.0,
+      103.625
+     ],
+     "S32023101": [
+      11.0,
+      10.0
+     ],
+     "S32050221": [
+      39.0,
+      15.5
+     ],
+     "S32070401": [
+      5.5,
+      29.0
+     ],
+     "S32022301": [
+      1.0,
+      1.0
+     ],
+     "S32255101": [
+      27.0,
+      3.5
+     ],
+     "S32179201": [
+      16.0,
+      110.0
+     ],
+     "S32030301": [
+      46.0,
+      18.5
+     ],
+     "S32082211": [
+      66.0,
+      94.75
+     ],
+     "S32082301": [
+      76.0,
+      54.5
+     ],
+     "S32024211": [
+      51.0,
+      84.5
+     ],
+     "S32020101": [
+      55.0,
+      7.0
+     ],
+     "S32178301": [
+      8.0,
+      35.0
+     ],
+     "S32089211": [
+      43.5,
+      2.0
+     ],
+     "S32087301": [
+      45.0,
+      79.25
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32105201": [
+      7,
+      6,
+      119.5
+     ],
+     "S32110221": [
+      7,
+      8,
+      6.0
+     ],
+     "S32108301": [
+      7,
+      8,
+      67.0
+     ],
+     "S32005301": [
+      4,
+      5,
+      85.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      78.0
+     ],
+     "S32008301": [
+      4,
+      5,
+      84.0
+     ],
+     "S32008221": [
+      4,
+      5,
+      13.0
+     ],
+     "S32004101": [
+      4,
+      5,
+      25.0
+     ],
+     "S32004301": [
+      4,
+      5,
+      74.75
+     ],
+     "S32047211": [
+      5,
+      6,
+      39.0
+     ],
+     "S32003101": [
+      4,
+      5,
+      72.0
+     ],
+     "S32003301": [
+      4,
+      5,
+      46.0
+     ],
+     "S32007101": [
+      4,
+      5,
+      99.875
+     ],
+     "S32007301": [
+      4,
+      5,
+      102.0
+     ],
+     "S32063201": [
+      3,
+      4,
+      98.0
+     ],
+     "S32063301": [
+      3,
+      4,
+      93.0
+     ],
+     "S32183501": [
+      6,
+      5,
+      55.5
+     ],
+     "S32029401": [
+      5,
+      6,
+      104.875
+     ],
+     "S32026301": [
+      5,
+      6,
+      68.0
+     ],
+     "S32026221": [
+      5,
+      6,
+      10.0
+     ],
+     "S32071101": [
+      3,
+      4,
+      53.0
+     ],
+     "S32071301": [
+      3,
+      4,
+      47.0
+     ],
+     "S32055221": [
+      5,
+      6,
+      89.0
+     ],
+     "S32027211": [
+      5,
+      6,
+      62.0
+     ],
+     "S32052211": [
+      5,
+      6,
+      83.0
+     ],
+     "S32050221": [
+      5,
+      6,
+      39.0
+     ],
+     "S32021211": [
+      5,
+      6,
+      91.25
+     ],
+     "S32021301": [
+      5,
+      6,
+      58.0
+     ],
+     "S32091201": [
+      5,
+      6,
+      68.0
+     ],
+     "S32070211": [
+      3,
+      4,
+      48.0
+     ],
+     "S32022301": [
+      5,
+      6,
+      1.0
+     ],
+     "S32255101": [
+      4,
+      5,
+      27.0
+     ],
+     "S32191201": [
+      6,
+      7,
+      31.0
+     ],
+     "S32025221": [
+      5,
+      6,
+      96.0
+     ],
+     "S32179201": [
+      6,
+      7,
+      16.0
+     ],
+     "S32313221": [
+      4,
+      5,
+      100.0
+     ],
+     "S32030101": [
+      5,
+      6,
+      71.0
+     ],
+     "S32030301": [
+      5,
+      6,
+      46.0
+     ],
+     "S32312211": [
+      4,
+      5,
+      87.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      69.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      94.25
+     ],
+     "S32322301": [
+      4,
+      5,
+      32.0
+     ],
+     "S32315501": [
+      4,
+      5,
+      38.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      79.0
+     ],
+     "S32082211": [
+      5,
+      6,
+      66.0
+     ],
+     "S32082301": [
+      5,
+      6,
+      76.0
+     ],
+     "S32024401": [
+      5,
+      6,
+      95.0
+     ],
+     "S32075301": [
+      3,
+      4,
+      10.0
+     ],
+     "S32257501": [
+      4,
+      5,
+      32.0
+     ],
+     "S32257221": [
+      4,
+      5,
+      30.0
+     ],
+     "S32346501": [
+      4,
+      5,
+      44.0
+     ],
+     "S32346101": [
+      4,
+      6,
+      69.0
+     ],
+     "S32085401": [
+      5,
+      6,
+      99.125
+     ],
+     "S32020401": [
+      5,
+      6,
+      21.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      56.0
+     ],
+     "S32092401": [
+      5,
+      6,
+      14.0
+     ],
+     "S32092221": [
+      5,
+      6,
+      48.0
+     ],
+     "S32048301": [
+      5,
+      6,
+      90.0
+     ],
+     "S32265101": [
+      4,
+      5,
+      6.0
+     ],
+     "S32252201": [
+      4,
+      5,
+      72.0
+     ],
+     "S32178301": [
+      6,
+      7,
+      8.0
+     ],
+     "S32087301": [
+      5,
+      6,
+      45.0
+     ],
+     "S32042101": [
+      5,
+      6,
+      30.0
+     ],
+     "S32345501": [
+      4,
+      5,
+      63.0
+     ],
+     "S32068101": [
+      3,
+      4,
+      65.0
+     ],
+     "S32345101": [
+      4,
+      5,
+      30.0
+     ],
+     "S32068301": [
+      3,
+      4,
+      104.625
+     ],
+     "S32250201": [
+      4,
+      5,
+      92.25
+     ],
+     "S32250401": [
+      4,
+      5,
+      120.719
+     ],
+     "S32338221": [
+      4,
+      5,
+      104.625
+     ],
+     "S32073101": [
+      3,
+      4,
+      63.0
+     ],
+     "S32321211": [
+      4,
+      5,
+      58.0
+     ],
+     "S32049401": [
+      5,
+      6,
+      87.5
+     ],
+     "S32009101": [
+      4,
+      5,
+      60.5
+     ],
+     "S32009301": [
+      4,
+      5,
+      68.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 14.53,
+     "SCA_percent": 55.0,
+     "speaker_count_MAE": 0.4625,
+     "DER_3_4_spk_percent": 10.28,
+     "DER_5_7_spk_percent": 17.61
+    },
+    "A": {
+     "DER_percent": 14.406268950021673,
+     "SCA_percent": 53.125,
+     "speaker_count_MAE": 0.475,
+     "DER_3_4_spk_percent": 10.27693894373871,
+     "DER_5_7_spk_percent": 17.402327894776786
+    },
+    "B": {
+     "DER_percent": 14.377219964636343,
+     "SCA_percent": 55.625,
+     "speaker_count_MAE": 0.45625,
+     "DER_3_4_spk_percent": 10.225078241863516,
+     "DER_5_7_spk_percent": 17.38983008043634
+    }
+   },
+   "nsf-mhm-1.04": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0311,
+     "B": 0.0303,
+     "torch280": 0.0312
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.212,
+    "recordings_whose_count_differs_A_vs_B": 2,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32025401": [
+      7.0,
+      29.0
+     ],
+     "S32025221": [
+      7.0,
+      29.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32005301": [
+      4,
+      5,
+      82.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      82.0
+     ],
+     "S32008301": [
+      4,
+      5,
+      99.0
+     ],
+     "S32008221": [
+      4,
+      5,
+      99.0
+     ],
+     "S32023401": [
+      5,
+      6,
+      49.0
+     ],
+     "S32023101": [
+      5,
+      6,
+      49.0
+     ],
+     "S32021211": [
+      5,
+      6,
+      101.125
+     ],
+     "S32021301": [
+      5,
+      6,
+      101.125
+     ],
+     "S32025401": [
+      5,
+      6,
+      7.0
+     ],
+     "S32025221": [
+      5,
+      6,
+      7.0
+     ],
+     "S32313501": [
+      4,
+      5,
+      94.0
+     ],
+     "S32313221": [
+      4,
+      5,
+      94.0
+     ],
+     "S32040401": [
+      5,
+      6,
+      87.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      87.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      99.5
+     ],
+     "S32322301": [
+      4,
+      5,
+      99.5
+     ],
+     "S32315501": [
+      4,
+      5,
+      70.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      70.0
+     ],
+     "S32346501": [
+      4,
+      5,
+      4.0
+     ],
+     "S32346101": [
+      4,
+      5,
+      4.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      19.0
+     ],
+     "S32069301": [
+      3,
+      4,
+      19.0
+     ],
+     "S32314401": [
+      4,
+      5,
+      14.0
+     ],
+     "S32314221": [
+      4,
+      5,
+      14.0
+     ],
+     "S32090401": [
+      5,
+      6,
+      104.0
+     ],
+     "S32090221": [
+      5,
+      6,
+      104.0
+     ],
+     "S32250201": [
+      4,
+      5,
+      66.0
+     ],
+     "S32250401": [
+      4,
+      5,
+      66.0
+     ],
+     "S32338501": [
+      4,
+      5,
+      115.0
+     ],
+     "S32338221": [
+      4,
+      5,
+      115.0
+     ],
+     "S32320501": [
+      4,
+      5,
+      100.25
+     ],
+     "S32320221": [
+      4,
+      5,
+      100.25
+     ],
+     "S32073401": [
+      3,
+      4,
+      32.0
+     ],
+     "S32073101": [
+      3,
+      4,
+      32.0
+     ],
+     "S32009101": [
+      4,
+      5,
+      101.0
+     ],
+     "S32009301": [
+      4,
+      5,
+      101.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 7.7,
+     "SCA_percent": 79.37,
+     "speaker_count_MAE": 0.2062,
+     "DER_3_4_spk_percent": 5.85,
+     "DER_5_7_spk_percent": 9.02
+    },
+    "A": {
+     "DER_percent": 7.789571612618534,
+     "SCA_percent": 77.5,
+     "speaker_count_MAE": 0.225,
+     "DER_3_4_spk_percent": 5.879130456783751,
+     "DER_5_7_spk_percent": 9.175703092703221
+    },
+    "B": {
+     "DER_percent": 7.757097406689279,
+     "SCA_percent": 78.75,
+     "speaker_count_MAE": 0.2125,
+     "DER_3_4_spk_percent": 5.860329205025764,
+     "DER_5_7_spk_percent": 9.133308396867923
+    }
+   },
+   "nsf-mhm-0.64": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0337,
+     "B": 0.0331,
+     "torch280": 0.0333
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.2554,
+    "recordings_whose_count_differs_A_vs_B": 4,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32346501": [
+      15.0,
+      10.0
+     ],
+     "S32346101": [
+      15.0,
+      10.0
+     ],
+     "S32073401": [
+      4.0,
+      7.0
+     ],
+     "S32073101": [
+      4.0,
+      7.0
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32005301": [
+      4,
+      5,
+      46.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      46.0
+     ],
+     "S32008301": [
+      4,
+      5,
+      111.75
+     ],
+     "S32008221": [
+      4,
+      5,
+      111.75
+     ],
+     "S32023401": [
+      5,
+      6,
+      48.0
+     ],
+     "S32023101": [
+      5,
+      6,
+      48.0
+     ],
+     "S32021211": [
+      5,
+      6,
+      81.0
+     ],
+     "S32021301": [
+      5,
+      6,
+      81.0
+     ],
+     "S32313501": [
+      4,
+      5,
+      84.0
+     ],
+     "S32313221": [
+      4,
+      5,
+      84.0
+     ],
+     "S32040401": [
+      5,
+      6,
+      87.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      87.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      103.625
+     ],
+     "S32322301": [
+      4,
+      5,
+      103.625
+     ],
+     "S32315501": [
+      4,
+      5,
+      56.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      56.0
+     ],
+     "S32346501": [
+      4,
+      5,
+      15.0
+     ],
+     "S32346101": [
+      4,
+      5,
+      15.0
+     ],
+     "S32020401": [
+      5,
+      6,
+      8.0
+     ],
+     "S32020101": [
+      5,
+      6,
+      8.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      14.0
+     ],
+     "S32069301": [
+      3,
+      4,
+      14.0
+     ],
+     "S32314401": [
+      4,
+      5,
+      25.0
+     ],
+     "S32314221": [
+      4,
+      5,
+      25.0
+     ],
+     "S32250201": [
+      4,
+      5,
+      104.0
+     ],
+     "S32250401": [
+      4,
+      5,
+      104.0
+     ],
+     "S32338501": [
+      4,
+      5,
+      114.0
+     ],
+     "S32338221": [
+      4,
+      5,
+      114.0
+     ],
+     "S32320501": [
+      4,
+      5,
+      78.5
+     ],
+     "S32320221": [
+      4,
+      5,
+      78.5
+     ],
+     "S32009101": [
+      4,
+      5,
+      105.0
+     ],
+     "S32009301": [
+      4,
+      5,
+      105.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 7.99,
+     "SCA_percent": 79.37,
+     "speaker_count_MAE": 0.2062,
+     "DER_3_4_spk_percent": 6.07,
+     "DER_5_7_spk_percent": 9.39
+    },
+    "A": {
+     "DER_percent": 8.026794952221204,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2,
+     "DER_3_4_spk_percent": 6.04687396689218,
+     "DER_5_7_spk_percent": 9.463337918992476
+    },
+    "B": {
+     "DER_percent": 7.98656220297491,
+     "SCA_percent": 80.0,
+     "speaker_count_MAE": 0.2,
+     "DER_3_4_spk_percent": 6.080632348301509,
+     "DER_5_7_spk_percent": 9.369420482764042
+    }
+   },
+   "nsf-mhm-0.32": {
+    "our_count_equals_card_scorer_log": {
+     "A": true,
+     "B": true,
+     "torch280": true
+    },
+    "count_from_posteriors_equals_rttm": {
+     "A": "160/160",
+     "B": "160/160",
+     "torch280": "160/160"
+    },
+    "percent_speaker_frames_within_1_bf16_step_of_0_5": {
+     "A": 0.0351,
+     "B": 0.0351,
+     "torch280": 0.0359
+    },
+    "percent_speaker_frame_decisions_differing_A_vs_B": 0.3525,
+    "recordings_whose_count_differs_A_vs_B": 6,
+    "count_margin_steps_of_those_recordings_A_B": {
+     "S32025401": [
+      16.0,
+      10.5
+     ],
+     "S32025221": [
+      16.0,
+      10.5
+     ],
+     "S32257501": [
+      21.5,
+      6.0
+     ],
+     "S32257221": [
+      21.5,
+      6.0
+     ],
+     "S32087101": [
+      8.0,
+      1.5
+     ],
+     "S32087301": [
+      8.0,
+      1.5
+     ]
+    },
+    "miscounted_in_A_ref_hyp_margin_steps": {
+     "S32005301": [
+      4,
+      5,
+      43.0
+     ],
+     "S32005221": [
+      4,
+      5,
+      43.0
+     ],
+     "S32008301": [
+      4,
+      5,
+      112.188
+     ],
+     "S32008221": [
+      4,
+      5,
+      112.188
+     ],
+     "S32006301": [
+      4,
+      5,
+      36.0
+     ],
+     "S32006221": [
+      4,
+      5,
+      36.0
+     ],
+     "S32074201": [
+      3,
+      4,
+      5.0
+     ],
+     "S32074401": [
+      3,
+      4,
+      5.0
+     ],
+     "S32023401": [
+      5,
+      6,
+      63.0
+     ],
+     "S32023101": [
+      5,
+      6,
+      63.0
+     ],
+     "S32025401": [
+      5,
+      6,
+      16.0
+     ],
+     "S32025221": [
+      5,
+      6,
+      16.0
+     ],
+     "S32040401": [
+      5,
+      6,
+      71.0
+     ],
+     "S32040221": [
+      5,
+      6,
+      71.0
+     ],
+     "S32322101": [
+      4,
+      5,
+      102.875
+     ],
+     "S32322301": [
+      4,
+      5,
+      102.875
+     ],
+     "S32315501": [
+      4,
+      5,
+      85.0
+     ],
+     "S32315101": [
+      4,
+      5,
+      85.0
+     ],
+     "S32346501": [
+      4,
+      6,
+      54.0
+     ],
+     "S32346101": [
+      4,
+      6,
+      54.0
+     ],
+     "S32020401": [
+      5,
+      6,
+      18.0
+     ],
+     "S32020101": [
+      5,
+      6,
+      18.0
+     ],
+     "S32069101": [
+      3,
+      4,
+      1.0
+     ],
+     "S32069301": [
+      3,
+      4,
+      1.0
+     ],
+     "S32314401": [
+      4,
+      5,
+      25.0
+     ],
+     "S32314221": [
+      4,
+      5,
+      25.0
+     ],
+     "S32087101": [
+      5,
+      6,
+      8.0
+     ],
+     "S32087301": [
+      5,
+      6,
+      8.0
+     ],
+     "S32250201": [
+      4,
+      5,
+      51.0
+     ],
+     "S32250401": [
+      4,
+      5,
+      51.0
+     ],
+     "S32338501": [
+      4,
+      5,
+      113.5
+     ],
+     "S32338221": [
+      4,
+      5,
+      113.5
+     ],
+     "S32320501": [
+      4,
+      5,
+      30.0
+     ],
+     "S32320221": [
+      4,
+      5,
+      30.0
+     ],
+     "S32073401": [
+      3,
+      4,
+      19.0
+     ],
+     "S32073101": [
+      3,
+      4,
+      19.0
+     ],
+     "S32009101": [
+      4,
+      5,
+      109.0
+     ],
+     "S32009301": [
+      4,
+      5,
+      109.0
+     ]
+    },
+    "paper": {
+     "DER_percent": 8.65,
+     "SCA_percent": 74.38,
+     "speaker_count_MAE": 0.2687,
+     "DER_3_4_spk_percent": 6.57,
+     "DER_5_7_spk_percent": 10.16
+    },
+    "A": {
+     "DER_percent": 8.574624520300153,
+     "SCA_percent": 76.25,
+     "speaker_count_MAE": 0.25,
+     "DER_3_4_spk_percent": 6.571981046660791,
+     "DER_5_7_spk_percent": 10.02765391810158
+    },
+    "B": {
+     "DER_percent": 8.68462538255645,
+     "SCA_percent": 77.5,
+     "speaker_count_MAE": 0.2375,
+     "DER_3_4_spk_percent": 6.609933015822827,
+     "DER_5_7_spk_percent": 10.189930265796512
+    }
+   }
+  },
+  "summary": "Only 0.02-0.06 % of speaker-frames lie within one bf16 step of the 0.5 threshold, but A and B disagree on 0.04-0.95 % of speaker-frame decisions: the stacks diverge through the streaming state (speaker cache / FIFO), not only by threshold rounding. AMI SDM low latency: no count changes between stacks (miscounted EN2002c, ES2004b have extra-track margins >= 106 steps), DER moves through 0.47-0.95 % frame decisions. AliMeeting Far 0.64 B: the one flipped recording (R8008_M8014) has a count margin of 7 (A) / 19 (B) steps. AliMeeting Near 30.4: the miscount (R8009_M8028, 2 -> 3) has a 97-step margin in every stack (not FP). NOTSOFAR-1 MHM flips occur in identical session pairs at 1.5-29 steps."
+ },
+ "dither_control": {
+  "registered": "PROTOCOL.md \"Registered 2026-12-02 18:54 KST: Nemotron AMI SDM 0.32 s one-LSB dither control (NEM 9.2)\"",
+  "tool_sha256": "3bdc804be1a77becb8895cb2e2260c8735cabb973cc3c8acdcb223f2b8dfd48f",
+  "seeds": [
+   {
+    "seed": 0,
+    "exit_code": 0,
+    "wall_s": 357.6,
+    "gpu_used_max_mib": 6870,
+    "score": {
+     "recordings": 16,
+     "DER_percent": 13.067583310027747,
+     "confusion_percent": 2.0431510868993823,
+     "false_alarm_percent": 3.9976539284062382,
+     "miss_percent": 7.026778294722128,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "changed_sample_fraction": 0.5000142570091304
+   },
+   {
+    "seed": 1,
+    "exit_code": 0,
+    "wall_s": 350.6,
+    "gpu_used_max_mib": 6870,
+    "score": {
+     "recordings": 16,
+     "DER_percent": 13.329570759112533,
+     "confusion_percent": 2.0522315355294527,
+     "false_alarm_percent": 4.021121852707396,
+     "miss_percent": 7.256217370875683,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "changed_sample_fraction": 0.49999347304083486
+   },
+   {
+    "seed": 2,
+    "exit_code": 0,
+    "wall_s": 348.7,
+    "gpu_used_max_mib": 6870,
+    "score": {
+     "recordings": 16,
+     "DER_percent": 15.100646866787738,
+     "confusion_percent": 3.8422040024798676,
+     "false_alarm_percent": 3.9782226876654545,
+     "miss_percent": 7.280220176642414,
+     "SCA_percent": 87.5,
+     "speaker_count_MAE": 0.125
+    },
+    "changed_sample_fraction": 0.49994509461412573
+   }
+  ],
+  "unperturbed_A": {
+   "DER_percent": 13.39177998081325,
+   "SCA_percent": 87.5,
+   "speaker_count_MAE": 0.125
+  },
+  "unperturbed_B": {
+   "DER_percent": 13.088690234109915,
+   "SCA_percent": 87.5,
+   "speaker_count_MAE": 0.125
+  },
+  "card": {
+   "DER_percent": 12.95,
+   "SCA_percent": 87.5,
+   "speaker_count_MAE": 0.125
+  },
+  "DER_min": 13.067583310027747,
+  "DER_max": 15.100646866787738,
+  "DER_mean": 13.832600311976005,
+  "DER_sd": 1.1059457060574518,
+  "card_inside_range": false,
+  "verdict": "INCONCLUSIVE under the registered rule"
+ },
+ "second_experiment": "none run (registration 18:54: the MHM / AliMeeting Near gaps depend on an undocumented mix; testing a chosen mix would be tuning)",
+ "open_items": [
+  "patch equivalence for the first card sub-batches AMI [0,12) and AliMeeting [0,17) (needs >= 22 GiB GPU; not available)",
+  "authors' headset mixes for AliMeeting Near and NOTSOFAR-1 MHM (unpublished)",
+  "GPU architecture effect (one GPU here)"
+ ],
+ "sources": {
+  "margins": "speech-official-XyMSS1/outputs/nemotron-equivalence-20261202/mismatch-margins.json",
+  "margins_sha256": "cc223f4d72035ad1ae80cd9486cb9de5b463320a5966ae6de3efe8eecd8b3d1e",
+  "margins_tool_sha256": "3da94ca599e87b798e3187f163f2a51d5e1be8016a3d33a69961c9b15267ab6d",
+  "record_tool_sha256": "5caa651ad9d6f51098b72babf8306d64e78c6aaf4efd438f731212e5c9630fac"
+ }
+}

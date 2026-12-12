@@ -1,0 +1,1119 @@
+{
+  "revision": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+  "sources": {
+    "spatex/src/training/train.py": "aa7c81296b65114265b6119adc02e2cdddb9f1d6e3e4801d2841f7077bbab104",
+    "spatex/configs/spatex_fixed4.json": "f782b2462b6c38e0f5891b539263e821a37e796327ff0e0a0e75dc9f398ab43c",
+    "tools/spatex_fixed4_compat/train_overlay.py": "d99ef0b0f3846a5a4dd271d8b94ccfb88f98bdce725c5f99a78157f256ad2c5a",
+    "tools/spatex_fixed4_compat/mid_epoch.py": "f3bf132356b22bef73207e31b80d931910055dce8d277c38a1811a2b309099d6",
+    "tools/spatex_fixed4_compat/overlay.py": "d601bc7de5e3b6446ea574247eb43cfb35c803b580d7717081359b496d33c51b"
+  },
+  "backend": "cpu",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "torch": "2.8.0+cu128",
+  "pyroomacoustics": "0.9.0",
+  "tensorboardX": "2.6.2.2",
+  "config": {
+    "model": "src.training.network_TACDeFTAN2",
+    "model_params": {
+      "max_n_mics": 8,
+      "n_srcs": 8,
+      "win": 256,
+      "n_layers": 6,
+      "att_dim": 64,
+      "hidden_dim": 256,
+      "n_head": 4,
+      "emb_dim": 64,
+      "emb_ks": 4,
+      "emb_hs": 1,
+      "dropout": 0.1,
+      "eps": 1e-05,
+      "angle_dim": 40,
+      "spk_emb_dim": 256,
+      "spk_encoder_type": "simple",
+      "spk_encoder_ckpt": null,
+      "freeze_spk_encoder": false,
+      "act_loss_weight": 0.1,
+      "si_snr_loss_weight": 0,
+      "waveform_loss_weight": 0,
+      "spatial_loss_weight": 0,
+      "ipd_loss_weight": 0.15,
+      "coherence_loss_weight": 0.03,
+      "spatial_energy_floor_db": -40,
+      "coherence_smoothing_frames": 5,
+      "spatial_loss_eps": 1e-06,
+      "cue_mode": "doa_only",
+      "use_masked_tac": true,
+      "tac_insert": "every_block",
+      "use_geometry_embedding": true,
+      "preserve_geometry_scale": true,
+      "geom_emb_dim": 16,
+      "tac_hidden_dim": 64,
+      "use_clue_gate": true,
+      "use_activity_head": true,
+      "channel_comm_type": "tac",
+      "deftan_attention_type": "coattention",
+      "geometry_embedding_type": "static",
+      "coattention_aggregation": "mean"
+    },
+    "train_data": {
+      "input_dir": "/home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech",
+      "dset": "train",
+      "sr": 8000,
+      "win": 256,
+      "subsets": [
+        "train-clean-100"
+      ],
+      "n_mics": 4,
+      "min_n_mics": 4,
+      "max_n_mics": 8,
+      "variable_n_mics": false,
+      "return_array_metadata": true,
+      "geometry_types": [
+        "linear"
+      ],
+      "seen_geometry_types": [
+        "linear"
+      ],
+      "unseen_geometry_types": [],
+      "geometry_split": "seen",
+      "linear_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "planar_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "random_aperture_range": [
+        0.04,
+        0.04
+      ],
+      "sensor_position_error_std": 0,
+      "n_interferers": 2,
+      "segment_len": 0.064,
+      "enrollment_len": 0.128,
+      "mic_spacing": 0.04,
+      "azim_type": "cycpos",
+      "d_model": 40,
+      "alpha": 80,
+      "num_samples": 9,
+      "min_angle_gap": 15,
+      "use_reverb": true,
+      "rt60_range": [
+        0.15,
+        0.7
+      ],
+      "room_dim_range": {
+        "length": [
+          5,
+          10
+        ],
+        "width": [
+          4,
+          8
+        ],
+        "height": [
+          2.5,
+          4
+        ]
+      },
+      "source_distance_range": [
+        1.5,
+        3
+      ],
+      "mic_height": 1.5,
+      "target_anechoic": false
+    },
+    "val_data": {
+      "input_dir": "/home/yereum/speech-official-XyMSS1/data/librispeech-spatex-train/LibriSpeech",
+      "dset": "val",
+      "sr": 8000,
+      "win": 256,
+      "subsets": [
+        "dev-clean"
+      ],
+      "n_mics": 4,
+      "min_n_mics": 4,
+      "max_n_mics": 8,
+      "variable_n_mics": false,
+      "return_array_metadata": true,
+      "geometry_types": [
+        "linear"
+      ],
+      "seen_geometry_types": [
+        "linear"
+      ],
+      "unseen_geometry_types": [],
+      "geometry_split": "seen",
+      "linear_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "planar_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "random_aperture_range": [
+        0.04,
+        0.04
+      ],
+      "sensor_position_error_std": 0,
+      "n_interferers": 2,
+      "segment_len": 0.064,
+      "enrollment_len": 0.128,
+      "mic_spacing": 0.04,
+      "azim_type": "cycpos",
+      "d_model": 40,
+      "alpha": 80,
+      "num_samples": 3,
+      "min_angle_gap": 15,
+      "use_reverb": true,
+      "rt60_range": [
+        0.15,
+        0.7
+      ],
+      "room_dim_range": {
+        "length": [
+          5,
+          10
+        ],
+        "width": [
+          4,
+          8
+        ],
+        "height": [
+          2.5,
+          4
+        ]
+      },
+      "source_distance_range": [
+        1.5,
+        3
+      ],
+      "mic_height": 1.5,
+      "target_anechoic": false
+    },
+    "test_data": {
+      "input_dir": "data/LibriSpeech",
+      "dset": "test",
+      "sr": 8000,
+      "win": 256,
+      "subsets": [
+        "test-clean"
+      ],
+      "n_mics": 4,
+      "min_n_mics": 4,
+      "max_n_mics": 8,
+      "variable_n_mics": false,
+      "return_array_metadata": true,
+      "geometry_types": [
+        "linear"
+      ],
+      "seen_geometry_types": [
+        "linear"
+      ],
+      "unseen_geometry_types": [],
+      "geometry_split": "seen",
+      "linear_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "planar_spacing_range": [
+        0.04,
+        0.04
+      ],
+      "random_aperture_range": [
+        0.04,
+        0.04
+      ],
+      "sensor_position_error_std": 0,
+      "n_interferers": 2,
+      "segment_len": 2,
+      "enrollment_len": 3,
+      "mic_spacing": 0.04,
+      "azim_type": "cycpos",
+      "d_model": 40,
+      "alpha": 80,
+      "num_samples": 500,
+      "min_angle_gap": 15,
+      "use_reverb": true,
+      "rt60_range": [
+        0.15,
+        0.7
+      ],
+      "room_dim_range": {
+        "length": [
+          5,
+          10
+        ],
+        "width": [
+          4,
+          8
+        ],
+        "height": [
+          2.5,
+          4
+        ]
+      },
+      "source_distance_range": [
+        1.5,
+        3
+      ],
+      "mic_height": 1.5,
+      "target_anechoic": false
+    },
+    "optim": {
+      "lr": 0.0005,
+      "weight_decay": 0
+    },
+    "lr_sched": {
+      "mode": "max",
+      "factor": 0.1,
+      "patience": 0,
+      "min_lr": 5e-06,
+      "threshold": 100000.0,
+      "threshold_mode": "abs"
+    },
+    "base_metric": "scale_invariant_signal_noise_ratio_i",
+    "fix_lr_epochs": 0,
+    "epochs": 2,
+    "batch_size": 4,
+    "eval_batch_size": 2,
+    "n_workers": 64,
+    "random_seed": 230,
+    "validation_seed": 42,
+    "deterministic": false,
+    "use_amp": true,
+    "amp_dtype": "float16",
+    "amp_init_scale": 1024,
+    "amp_growth_factor": 2,
+    "amp_backoff_factor": 0.5,
+    "amp_growth_interval": 2000,
+    "fail_on_nonfinite": true,
+    "skip_nonfinite_gradients": true,
+    "max_nonfinite_gradient_skips_per_epoch": 4,
+    "grad_clip_norm": 0.5,
+    "gradient_accumulation_steps": 2
+  },
+  "processes": [
+    {
+      "arm": "reference",
+      "start_epoch": 0,
+      "fault": "",
+      "num_workers": 0,
+      "exit_code": 0,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "LR after scheduling step: [0.0005]",
+        "LR after scheduling step: [5e-05]",
+        "LR after scheduling step: [5e-06]"
+      ]
+    },
+    {
+      "arm": "restart",
+      "start_epoch": 0,
+      "fault": "",
+      "num_workers": 0,
+      "exit_code": 0,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "LR after scheduling step: [0.0005]"
+      ]
+    },
+    {
+      "arm": "restart",
+      "start_epoch": 1,
+      "fault": "mid",
+      "num_workers": 0,
+      "exit_code": -9,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4"
+      ]
+    },
+    {
+      "arm": "restart",
+      "start_epoch": 1,
+      "fault": "",
+      "num_workers": 0,
+      "exit_code": 1,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "ValueError: SPATEX mid-epoch checkpoint epoch or training configuration mismatch",
+        "ValueError: SPATEX mid-epoch checkpoint epoch or training configuration mismatch"
+      ]
+    },
+    {
+      "arm": "restart",
+      "start_epoch": 1,
+      "fault": "before_epoch_publish",
+      "num_workers": 0,
+      "exit_code": -9,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "Resuming epoch 1 after 2/5 microbatches",
+        "LR after scheduling step: [5e-05]"
+      ]
+    },
+    {
+      "arm": "restart",
+      "start_epoch": 1,
+      "fault": "",
+      "num_workers": 0,
+      "exit_code": 0,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "Resuming epoch 1 after 5/5 microbatches",
+        "LR after scheduling step: [5e-05]",
+        "LR after scheduling step: [5e-06]"
+      ]
+    },
+    {
+      "arm": "prefetch",
+      "start_epoch": 0,
+      "fault": "mid",
+      "num_workers": 1,
+      "exit_code": -9,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4"
+      ]
+    },
+    {
+      "arm": "prefetch",
+      "start_epoch": 0,
+      "fault": "",
+      "num_workers": 1,
+      "exit_code": 0,
+      "observations": [
+        "Using device: CPU",
+        "Gradient accumulation: steps=2 micro_batch=2 effective_global_batch=4",
+        "Resuming epoch 0 after 2/5 microbatches",
+        "LR after scheduling step: [0.0005]"
+      ]
+    }
+  ],
+  "mid_boundary": {
+    "epoch": 1,
+    "next_batch": 2,
+    "total": 5,
+    "order": [
+      8,
+      3,
+      7,
+      5,
+      6,
+      4,
+      1,
+      0,
+      2
+    ],
+    "microbatch": 2,
+    "workers": 0,
+    "global_step": 4,
+    "pending": 0,
+    "count": 2.0,
+    "loss_sum": 0.8661178052425385,
+    "skipped": 0,
+    "lr": 0.0005,
+    "scheduler_epoch": 1,
+    "scaler": {}
+  },
+  "end_boundary": {
+    "epoch": 1,
+    "next_batch": 5,
+    "total": 5,
+    "order": [
+      8,
+      3,
+      7,
+      5,
+      6,
+      4,
+      1,
+      0,
+      2
+    ],
+    "microbatch": 2,
+    "workers": 0,
+    "global_step": 6,
+    "pending": 0,
+    "count": 5.0,
+    "loss_sum": 2.0363785326480865,
+    "skipped": 0,
+    "lr": 0.0005,
+    "scheduler_epoch": 1,
+    "scaler": {}
+  },
+  "verified_epochs": [
+    {
+      "epoch": 0,
+      "sample_order": [
+        6,
+        0,
+        3,
+        2,
+        1,
+        8,
+        7,
+        5,
+        4
+      ],
+      "adam_steps": [
+        3
+      ],
+      "lr": 0.0005,
+      "scheduler_epoch": 1,
+      "train_loss": 0.43449848890304565,
+      "val_monitor": -18.446711540222168,
+      "section_comparisons": {
+        "epoch": {
+          "tensor_count": 0,
+          "reference_digest": "d8544d1ff6a4661b9101580a68588a33277a6dca23b222d1934368bbbd58a124",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "model_state_dict": {
+          "tensor_count": 749,
+          "reference_digest": "49ccd37f454e238fc1ada44c0d01c34d59e13022fcd84d9dbd02b134d55d098d",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "optim_state_dict": {
+          "tensor_count": 2211,
+          "reference_digest": "c48006aaf0caf3aebf17cd48ecd30feb5172e4718579f31296df1f2b4d0180b2",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "lr_sched_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "f006a27a557e9b8e24337a41d437ca2b22e9504d755e5bb9cd5c9831c1adc8b2",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "scaler_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "5209b061379e56bac38c61abce65a42f75684bff721702183dde647d6b628e9f",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "train_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "c3ece70f3789ce3aa87cd73b01dfd2f68e01d6a9fd7a6b5aba87ae2181b9200d",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "val_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "68d07dbf6c1e414e5c38b8564e41572bff0c7e610a72833ed832693e470ac415",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        }
+      }
+    },
+    {
+      "epoch": 1,
+      "sample_order": [
+        8,
+        3,
+        7,
+        5,
+        6,
+        4,
+        1,
+        0,
+        2
+      ],
+      "adam_steps": [
+        6
+      ],
+      "lr": 5e-05,
+      "scheduler_epoch": 2,
+      "train_loss": 0.4072757065296173,
+      "val_monitor": -20.790277163187664,
+      "section_comparisons": {
+        "epoch": {
+          "tensor_count": 0,
+          "reference_digest": "d15ef28e095bb15e0923a2c50de2caf7ca8f6aa4ab78879186cf8863149e93b7",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "model_state_dict": {
+          "tensor_count": 749,
+          "reference_digest": "ded8d73edfbdec9217f512600d406427f0512852d931b34147a6de67038fd160",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "optim_state_dict": {
+          "tensor_count": 2211,
+          "reference_digest": "50c37787e08a09be5456f03268508b1e60cc8b9cb3eae43411c57e63114d3cea",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "lr_sched_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "a01854e9234946667a8e6664d431de26a3911fcf6702d5fd98d16f0e9f41471b",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "scaler_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "5209b061379e56bac38c61abce65a42f75684bff721702183dde647d6b628e9f",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "train_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "145f69c8feb8f8f84266dd5bf09cf7ad131bb9147d1083d547d1dd5026fb1891",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "val_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "59a760c53f9330c5c6f176233baf628ffe1befabfb27a447c5115692f3d30f91",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "sample_order": [
+        5,
+        4,
+        0,
+        1,
+        8,
+        3,
+        6,
+        2,
+        7
+      ],
+      "adam_steps": [
+        9
+      ],
+      "lr": 5e-06,
+      "scheduler_epoch": 3,
+      "train_loss": 0.6942921578884125,
+      "val_monitor": -21.378740310668945,
+      "section_comparisons": {
+        "epoch": {
+          "tensor_count": 0,
+          "reference_digest": "3a16ab335defc51a857957bb978aec179fb1c50d1b741ed6619837c01057cc3b",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "model_state_dict": {
+          "tensor_count": 749,
+          "reference_digest": "8da3209be9c7fbc062f89847ddd2542fea1dd9ea62c3d49e162866bc5768575b",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "optim_state_dict": {
+          "tensor_count": 2211,
+          "reference_digest": "81cd947d3613b1073d25aa20ce97bc6dd503d19d9faaa2b72f7138338fdec8ae",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "lr_sched_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "60cc9ab895715dd2b96c75e6c83dfe5f6663c5069cd195341798c9497d0e030d",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "scaler_state_dict": {
+          "tensor_count": 0,
+          "reference_digest": "5209b061379e56bac38c61abce65a42f75684bff721702183dde647d6b628e9f",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "train_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "f6d77aed4a4abbfdff0667dbc36e5610c4a3ed12bdc910894855afbc6c1c0481",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        },
+        "val_metrics": {
+          "tensor_count": 0,
+          "reference_digest": "b901a47ed9f952d4a17c7c105216cdeddf00ad7281a779879a3f1d171f22ddf0",
+          "different_leaves": 0,
+          "max_abs_difference": 0.0,
+          "first_difference": []
+        }
+      }
+    }
+  ],
+  "mid_sampler_matches_reference": true,
+  "trace_comparisons": {
+    "uninterrupted_epoch0": {
+      "batches": 7,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    },
+    "before_mid_kill": {
+      "batches": 4,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    },
+    "resumed_to_epoch_publication": {
+      "batches": 5,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    },
+    "replayed_validation_and_next_epoch": {
+      "batches": 9,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    },
+    "prefetch_before_mid_kill": {
+      "batches": 4,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    },
+    "prefetch_resumed": {
+      "batches": 5,
+      "mismatches": {
+        "train": 0,
+        "seeds": 0,
+        "input_sha256": 0,
+        "torch_rng_sha256": 0,
+        "output_sha256": 0,
+        "loss": 0
+      },
+      "first_difference": null
+    }
+  },
+  "csv_equal": true,
+  "reference_trace": [
+    {
+      "train": true,
+      "seeds": [
+        6458549661843986506,
+        6458549661707813644
+      ],
+      "input_sha256": "d570c6cfd10de5109e5749aa89654f052f6394bcbeaf8993d04fe9f93e63bbf8",
+      "torch_rng_sha256": "648cac3f6bd9f4e9ab4df8267d48c666ba70278e484508dc3b417652d42d4467",
+      "output_sha256": "3153e41ee504e735ef98c958d74c186affd65b9d2edf5a24ce14f317b103b75b",
+      "loss": 0.29300928115844727
+    },
+    {
+      "train": true,
+      "seeds": [
+        6458549661775900075,
+        6458549661753204598
+      ],
+      "input_sha256": "c2fb4b29e05a498a072d5e00ee35e3cfeedc0afeb5194d9902d66265ee2563fe",
+      "torch_rng_sha256": "c71b6122dd2e0e3dc0b0fc86b33ff2658300a42a66fd77eb0a921dc8361eab48",
+      "output_sha256": "9d155bfae4d7e0bfd2b4ccaabc05042950dbf94f833c113889d077237451b922",
+      "loss": 0.40865659713745117
+    },
+    {
+      "train": true,
+      "seeds": [
+        6458549661730509121,
+        6458549661889377460
+      ],
+      "input_sha256": "3fb3b27bfd80f53968d6796a40251b0f8c4197f3215c2e11b71f6f5fee25fd4e",
+      "torch_rng_sha256": "4f27bdefdab814d54fe2fd0c0f7d87a5d0322de3852755e82fcf11c0ad27b5b2",
+      "output_sha256": "de15705e5f1ddb11150de38e698abde724b8af1e2e15a3915acab2007c0a70e5",
+      "loss": 0.26386234164237976
+    },
+    {
+      "train": true,
+      "seeds": [
+        6458549661866681983,
+        6458549661821291029
+      ],
+      "input_sha256": "b4ee41a1fbfa28cd16c72ce7d7012ffcbb8587e4d8b966da4cf3362f11ec2b8f",
+      "torch_rng_sha256": "a17e7452f53b842e6b41d474246cfb0f1e8da9cc055cbc10eb179b0026dbc38a",
+      "output_sha256": "0c5b4ab0c7217a7f34a250eaecbbe6d0eab3460cda53b174582866ea91d0a509",
+      "loss": 0.3881373107433319
+    },
+    {
+      "train": true,
+      "seeds": [
+        6458549661798595552
+      ],
+      "input_sha256": "91295992784ef299079e5dee95ac5d792fc9b70dd2ae3fa3072a4c62cf6507e2",
+      "torch_rng_sha256": "e6b8b60ad3fb9e9c0f135bc2b9976b73f7b4feb3bc4b87b90f91e86ad335e339",
+      "output_sha256": "5ca8991f214f337e90525eeb6c64f04f19b12b137b963ed7c147128dc0593747",
+      "loss": 0.8188269138336182
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369631583614,
+        9039304369654279091
+      ],
+      "input_sha256": "156e65ad5021cf1efef61100d7965a9af90e03f6d561dee2e2c9e6fe7e5a11b5",
+      "torch_rng_sha256": "6da64a957fd84ab6aa758a697819231fba5fba18e00e82439c449f0d4d9b0f11",
+      "output_sha256": "be18208080e2601620fd7bcef28a3acb2e23ca84924b3d6f244fe5ee9dcc3311",
+      "loss": 0.2665923833847046
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369676974568
+      ],
+      "input_sha256": "c332d8cdd48d1c19b4b601a9c1ffb23f3df46879706ec04e3c82d3bb207db923",
+      "torch_rng_sha256": "6da64a957fd84ab6aa758a697819231fba5fba18e00e82439c449f0d4d9b0f11",
+      "output_sha256": "6fd35330dd4978855436bb9b09d304d7d834bdd2e08fd41fbeac6e36d6357b8f",
+      "loss": 0.2567670941352844
+    },
+    {
+      "train": true,
+      "seeds": [
+        7901244702778340867,
+        7901244702664863482
+      ],
+      "input_sha256": "6da31aaa785635ee1648320d6e8d9373a4e482580c7d325d1f8481a42cf208c1",
+      "torch_rng_sha256": "2a33dc1d8247eebcd6e930f2281d162839f131eac47f60e62d846456b4573b3c",
+      "output_sha256": "e0190cd4444432c649521a0a9e379901199c0ea49b51acceac86ec4fe8e01982",
+      "loss": 0.44667497277259827
+    },
+    {
+      "train": true,
+      "seeds": [
+        7901244702755645390,
+        7901244702710254436
+      ],
+      "input_sha256": "532dc52aae4fc250c6eb54e354641e5b7c77ada85adf44e67edfdcb586031b34",
+      "torch_rng_sha256": "a4acaa121e841a2864166f4b7d0567ec899f7d41f0f755db5dcf69dcfd17efe8",
+      "output_sha256": "0e5e67d562b086737d65c36f94971f16802a748a812cef51e28dce571e210d4a",
+      "loss": 0.4194428324699402
+    },
+    {
+      "train": true,
+      "seeds": [
+        7901244702732949913,
+        7901244702687558959
+      ],
+      "input_sha256": "06e6e9cc4f5b094bea96e0955d77de1235630e6e90ea87b741bca1eddc87542f",
+      "torch_rng_sha256": "3a3d1fc00e9ac49faf327c7adcb57dfcedeb6b1d8eb994eca978ffabb1f88fcc",
+      "output_sha256": "a547e35d6761cff3a891d3bec5b111bf96754a024f643eeedbca293b5668f060",
+      "loss": 0.29225587844848633
+    },
+    {
+      "train": true,
+      "seeds": [
+        7901244702619472528,
+        7901244702596777051
+      ],
+      "input_sha256": "b323f947c8148d7e874e7f537d1bdce3aa9582c3cd92567f01bebc3ad51d9696",
+      "torch_rng_sha256": "077fd2e58b6ce434a2ad86e8c6c2b22b6da468a42ec98b17e321d06bdf2424c0",
+      "output_sha256": "5576ede4dd96e1b7b8deb2a0d8e0b87502f2ca26d8f33dfd885b1e44fd7cf342",
+      "loss": 0.4194799065589905
+    },
+    {
+      "train": true,
+      "seeds": [
+        7901244702642168005
+      ],
+      "input_sha256": "4be72ceb4c223c1b025ad1cad578b6e9b6c5d941185e556f32807d13be75bf8b",
+      "torch_rng_sha256": "921eee357f4af49c5d068dd0076e4384286c087920d6e90d5b076b73067018df",
+      "output_sha256": "8e49d9bf24f5830efae4a5a198367817bdc270c6faeb479fdb60568385aff1a6",
+      "loss": 0.4585249423980713
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369631583614,
+        9039304369654279091
+      ],
+      "input_sha256": "156e65ad5021cf1efef61100d7965a9af90e03f6d561dee2e2c9e6fe7e5a11b5",
+      "torch_rng_sha256": "2a02925f0b4884eebad0e8bf296f9ee53d0a6e8b09167630bf6e75cfdd4f035e",
+      "output_sha256": "634d07b0a0a5f9d36c37b444675bbe24f45d46709aa5cabd8818fe3129fa4a84",
+      "loss": 0.2519390881061554
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369676974568
+      ],
+      "input_sha256": "c332d8cdd48d1c19b4b601a9c1ffb23f3df46879706ec04e3c82d3bb207db923",
+      "torch_rng_sha256": "2a02925f0b4884eebad0e8bf296f9ee53d0a6e8b09167630bf6e75cfdd4f035e",
+      "output_sha256": "5b32351e05d9b419d49a5ddbc1332637e7bec8b3a075ab3db1c568631c3ee25f",
+      "loss": 0.2526997923851013
+    },
+    {
+      "train": true,
+      "seeds": [
+        120567706744442036,
+        120567706721746559
+      ],
+      "input_sha256": "eae912214c3168d328ab1749b8013282b927552c7950baac7680b52808b96f37",
+      "torch_rng_sha256": "5c5348e527b03a03817e037c3b0779b12fceab2356293f81ae183801533eee5c",
+      "output_sha256": "6044ab02eba4950794a105cba853e1a72ca3c9b173e480b000bc3337de7e1bbc",
+      "loss": 0.38534116744995117
+    },
+    {
+      "train": true,
+      "seeds": [
+        120567706630964651,
+        120567706653660128
+      ],
+      "input_sha256": "02048ea3aeddcbf54c83d49c67ba331eee1871fdb3a53d960a77833f8e481f48",
+      "torch_rng_sha256": "15bd4c2ecb3431f96f7a9a572b08737c523e30b3476ee44f85fe4fde97c59673",
+      "output_sha256": "84f3dc63e774bf90ebc805819d8452ec6de46c946485f43763dd3b3117c752e9",
+      "loss": 0.4703328311443329
+    },
+    {
+      "train": true,
+      "seeds": [
+        120567706812528467,
+        120567706699051082
+      ],
+      "input_sha256": "1ec0e397b3ea79345fb2224883f86407fb6c8bb4e922900c9bf4d80bacf2d9fc",
+      "torch_rng_sha256": "84ff5ae7970a9c365c4ce32da3c884bb1f24433ee8301c7eb69996530af7390e",
+      "output_sha256": "0dff628071792e7681012af95cbbd8b266207b5b7613c7d6030690a43c9dd022",
+      "loss": 0.5794199109077454
+    },
+    {
+      "train": true,
+      "seeds": [
+        120567706767137513,
+        120567706676355605
+      ],
+      "input_sha256": "e05c736adfb31c6687d56f79297e87311ed2ba4a3f60c747a9291b70e602e264",
+      "torch_rng_sha256": "815a043e10cb587978f5c1ae45942c258114e797ccbaa8f778dd8af9ee5734ed",
+      "output_sha256": "df26f96a81c3bff19177df8bc24e98ac5f4f2101b14c71fa07ce846ba4cd5d5c",
+      "loss": 1.2874493598937988
+    },
+    {
+      "train": true,
+      "seeds": [
+        120567706789832990
+      ],
+      "input_sha256": "d3a0f03fd61fdc66c6c8f21831fab37e0895207a579fe046c4e183bce7ec8a0d",
+      "torch_rng_sha256": "894722adb927b6747e2a9fd9222ba08451af96945f66e02e2c4b820a25d5ca4b",
+      "output_sha256": "0e70c2fc7fe5130e3db7f9eb666be136d7c6a25dedc49cfdae2460863696f381",
+      "loss": 0.7489175200462341
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369631583614,
+        9039304369654279091
+      ],
+      "input_sha256": "156e65ad5021cf1efef61100d7965a9af90e03f6d561dee2e2c9e6fe7e5a11b5",
+      "torch_rng_sha256": "369e635b8714c82a4d2228896229ab1bb779d6ae1b753e346d8b55299386d84e",
+      "output_sha256": "d41856cfe150e1b4cf4b75729f896a28c1c41b9df78f8c4642ab40d52a7ea964",
+      "loss": 0.25054293870925903
+    },
+    {
+      "train": false,
+      "seeds": [
+        9039304369676974568
+      ],
+      "input_sha256": "c332d8cdd48d1c19b4b601a9c1ffb23f3df46879706ec04e3c82d3bb207db923",
+      "torch_rng_sha256": "369e635b8714c82a4d2228896229ab1bb779d6ae1b753e346d8b55299386d84e",
+      "output_sha256": "6c8e768364ceda2be6b8c39b12aea0cb332d08d2c83e8a2be5d7ca0c6938d9b4",
+      "loss": 0.25121796131134033
+    }
+  ],
+  "split_forward_calls": 25,
+  "csv_final_sha256": "5d2b9e8394b45564da2539c006fc64f97f475ce74a54c0ba6803cac430bf1c09",
+  "csv_before_epoch_publish_sha256": "a3b1cc77251161ec23097ac16784fcf093360294ab1635fcbf09e5528cc86869",
+  "train_loss_event_stream": {
+    "reference": [
+      [
+        0,
+        0.43449848890304565
+      ],
+      [
+        1,
+        0.4072757065296173
+      ],
+      [
+        2,
+        0.6942921876907349
+      ]
+    ],
+    "before_publish": [
+      [
+        0,
+        0.43449848890304565
+      ],
+      [
+        1,
+        0.4072757065296173
+      ]
+    ],
+    "resumed": [
+      [
+        0,
+        0.43449848890304565
+      ],
+      [
+        1,
+        0.4072757065296173
+      ],
+      [
+        1,
+        0.4072757065296173
+      ],
+      [
+        2,
+        0.6942921876907349
+      ]
+    ],
+    "identical": false
+  },
+  "prefetch_lock": {
+    "held_after_trainer_exit": true,
+    "workers_at_fork": [
+      {
+        "pid": 3184909,
+        "parent": 3184900,
+        "experiment_dir_fds": [
+          "7"
+        ],
+        "still_has_experiment_dir_fd": true,
+        "ppid_after_kill": "PPid:\t2401"
+      }
+    ],
+    "immediate_restart_rc": 0
+  },
+  "prefetch_sampler_matches_reference": true,
+  "prefetch_sections": {
+    "epoch": {
+      "tensor_count": 0,
+      "reference_digest": "d8544d1ff6a4661b9101580a68588a33277a6dca23b222d1934368bbbd58a124",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "model_state_dict": {
+      "tensor_count": 749,
+      "reference_digest": "49ccd37f454e238fc1ada44c0d01c34d59e13022fcd84d9dbd02b134d55d098d",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "optim_state_dict": {
+      "tensor_count": 2211,
+      "reference_digest": "c48006aaf0caf3aebf17cd48ecd30feb5172e4718579f31296df1f2b4d0180b2",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "lr_sched_state_dict": {
+      "tensor_count": 0,
+      "reference_digest": "f006a27a557e9b8e24337a41d437ca2b22e9504d755e5bb9cd5c9831c1adc8b2",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "scaler_state_dict": {
+      "tensor_count": 0,
+      "reference_digest": "5209b061379e56bac38c61abce65a42f75684bff721702183dde647d6b628e9f",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "train_metrics": {
+      "tensor_count": 0,
+      "reference_digest": "c3ece70f3789ce3aa87cd73b01dfd2f68e01d6a9fd7a6b5aba87ae2181b9200d",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    },
+    "val_metrics": {
+      "tensor_count": 0,
+      "reference_digest": "68d07dbf6c1e414e5c38b8564e41572bff0c7e610a72833ed832693e470ac415",
+      "different_leaves": 0,
+      "max_abs_difference": 0.0,
+      "first_difference": []
+    }
+  },
+  "prefetch_boundary": {
+    "epoch": 0,
+    "next_batch": 2,
+    "total": 5,
+    "order": [
+      6,
+      0,
+      3,
+      2,
+      1,
+      8,
+      7,
+      5,
+      4
+    ],
+    "microbatch": 2,
+    "workers": 1,
+    "global_step": 1,
+    "pending": 0,
+    "count": 2.0,
+    "loss_sum": 0.7016658782958984,
+    "skipped": 0,
+    "lr": 0.0005,
+    "scheduler_epoch": 0,
+    "scaler": {}
+  },
+  "prefetch_forward_calls": 9
+}

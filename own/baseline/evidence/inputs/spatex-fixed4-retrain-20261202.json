@@ -1,0 +1,821 @@
+{
+ "label": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+ "registration": "PROTOCOL.md \"Registered 2026-12-02 10:19 KST\"",
+ "training": {
+  "label": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+  "official_tree": "9d0cd2d5 (byte-identical; overlay outside the tree)",
+  "overlay": {
+   "files": {
+    "tools/spatex_fixed4_compat/overlay.py": "d601bc7de5e3b6446ea574247eb43cfb35c803b580d7717081359b496d33c51b",
+    "tools/spatex_fixed4_compat/train_overlay.py": "d99ef0b0f3846a5a4dd271d8b94ccfb88f98bdce725c5f99a78157f256ad2c5a"
+   },
+   "what": "per-DeFTAN-block activation checkpointing (torch.utils.checkpoint, non-reentrant, RNG preserved)"
+  },
+  "config": {
+   "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/run/config.json",
+   "sha256": "c9df7ee98d51fe5beb91f2719f3e6f1e9f050323b98a50d8979314f93b27d5d2",
+   "diff_vs_release": "data paths; n_workers 64 -> 3; gradient_accumulation_steps 8 (micro-batch 1)"
+  },
+  "epochs_done": 2,
+  "scenes_per_epoch": [
+   3600,
+   2400
+  ],
+  "optimizer_steps_per_epoch": [
+   450,
+   300
+  ],
+  "scenes_seen": 6000,
+  "optimizer_steps": 750,
+  "paper_scale": {
+   "epochs": 100,
+   "scenes_per_epoch": 10000,
+   "global_batch": 8,
+   "gpus": 8,
+   "scenes_total": 1000000,
+   "optimizer_steps_total": 125000,
+   "note": "release config spatex_fixed4.json (epochs 99, num_samples 10000, batch 8); train.py:740 runs epochs start..epochs inclusive = 100 epochs (corrected 2026-12-02 20:0x; earlier text said 99 epochs / 990,000 scenes / 123,750 steps); the authors' archive path names the fixed-4 run 'mctatt_logit_mean_fixed4_3090' (results/SOURCES.json)"
+  },
+  "fraction_of_paper_steps": 0.006,
+  "train_loss_per_epoch": [
+   0.41265550720194977,
+   0.38642163288003456
+  ],
+  "validation_si_snri_per_epoch": [
+   -2.6710768488645553,
+   -2.3806388008594515
+  ],
+  "validation_all_metrics_last_epoch": {
+   "signal_noise_ratio": 0.7179883571863175,
+   "signal_noise_ratio_i": 4.180424545824528,
+   "scale_invariant_signal_noise_ratio": -5.8372697240114215,
+   "scale_invariant_signal_noise_ratio_i": -2.3806388008594515,
+   "delta_ILD_mean": 0.22605540976393967,
+   "delta_IPD_mean": 0.9147088151574135,
+   "delta_ITD_gccphat_mean": 38.50000326538086,
+   "n_valid_mics": 4.0,
+   "loss": 0.4027387442588806
+  },
+  "selection": {
+   "rule": "highest validation scale_invariant_signal_noise_ratio_i (1,000 dev-clean scenes, seed 42); exact tie -> later epoch",
+   "validation_si_snri_per_epoch": [
+    -2.6710768488645553,
+    -2.3806388008594515
+   ],
+   "train_loss_per_epoch": [
+    0.41265550720194977,
+    0.38642163288003456
+   ],
+   "selected_epoch": 1,
+   "checkpoint": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/run/1.pt",
+   "checkpoint_sha256": "35e6745b525d733f2cb791e4a48bdc78d66f94641e1d1fbc0cbfe5e6283ddbb6"
+  },
+  "checkpoints": {
+   "0.pt": "c2e90edabc714e7adf351936de3e334f3089d3df0e5279f64ad04d912f867a93",
+   "1.pt": "35e6745b525d733f2cb791e4a48bdc78d66f94641e1d1fbc0cbfe5e6283ddbb6"
+  },
+  "segments": [
+   {
+    "log": "segment-0.log",
+    "lease_acquired": [
+     "2026-12-02 10:49:55"
+    ],
+    "trainer_exit": [
+     [
+      "2026-12-02 12:05:20",
+      "0"
+     ]
+    ],
+    "lease_minutes": 75.41666666666667,
+    "peak_allocated_MiB": 8546.4,
+    "peak_reserved_MiB": 9432.0
+   },
+   {
+    "log": "segment-1.log",
+    "lease_acquired": [
+     "2026-12-02 12:40:56"
+    ],
+    "trainer_exit": [
+     [
+      "2026-12-02 13:36:17",
+      "0"
+     ]
+    ],
+    "lease_minutes": 55.35,
+    "peak_allocated_MiB": 8546.4,
+    "peak_reserved_MiB": 9424.0
+   }
+  ],
+  "gpu_minutes": {
+   "profiling_and_probes": "memprofile (EXCLUSIVE ~0.1 min; L ~2 min), equivalence (L ~1 min), throughput probes mb2 5.6 min + mb1 3.0 min (L)",
+   "ditd_check_S_lease_min": 10.0,
+   "training_L_lease_min": [
+    75.41666666666667,
+    55.35
+   ],
+   "eval_exclusive_min": 2.3,
+   "eval_L_lease_min": 18.883333333333333,
+   "total_lease_minutes_this_stream": 173.65,
+   "note": "lease-holding minutes; from 10:58 an S-lease job (dITD check, then PhaseCoder 1.5M) shared the GPU, so the trainer ran at ~0.8 instead of 1.27 micro-batches/s"
+  },
+  "peak_vram": {
+   "training_step_micro_batch_1_allocated_GiB": 4.72,
+   "segment_peak_allocated_MiB": [
+    8546.4,
+    8546.4
+   ],
+   "segment_peak_reserved_MiB": [
+    9432.0,
+    9424.0
+   ],
+   "note": "segment peak = full validation at eval batch 8 (no grad); cap 11.0 GiB (L lease)",
+   "official_unpatched_micro_batch_1": "OOM at 14.5 GiB allocated / 15.29 GiB in process (needs ~17.3 GiB)"
+  }
+ },
+ "evaluation": {
+  "commands": "recipes/spatex_fixed4_eval_20261202.sh (same official commands as the 01:42 runs)",
+  "run_testsets_table": {
+   "model": "spatex_fixed4_indep_reduced",
+   "delta_ILD_mean": 0.216844,
+   "delta_IPD_mean": 0.918211,
+   "delta_ITD_gccphat_mean": 42.625004,
+   "loss": 0.394196,
+   "n_valid_mics": 4.0,
+   "pesq_nb": 1.34652,
+   "reference_scale_invariant_signal_noise_ratio": -5.755009,
+   "reference_scale_invariant_signal_noise_ratio_i": -2.218839,
+   "reference_signal_noise_ratio": 0.729302,
+   "reference_signal_noise_ratio_i": 4.261004,
+   "scale_invariant_signal_noise_ratio": -5.734503,
+   "scale_invariant_signal_noise_ratio_i": -2.219907,
+   "signal_noise_ratio": 0.729745,
+   "signal_noise_ratio_i": 4.239444,
+   "stoi": 0.462669
+  },
+  "doa_offsets": {
+   "0": {
+    "SI_SNRi_dB": -2.2181676478385923,
+    "DOA_drift_deg": 15.065795839606489,
+    "Pres_at_5_percent": 36.4,
+    "n_valid": 500,
+    "summary_sha256": "c39f897ebbd9a011390976d16c475101302d23900c3f73401116feec8c76ff23"
+   },
+   "-5": {
+    "SI_SNRi_dB": -2.209715486049652,
+    "DOA_drift_deg": 15.143003527447293,
+    "Pres_at_5_percent": 34.599999999999994,
+    "n_valid": 500,
+    "summary_sha256": "86aea9ba6ed6dfc36c6c57f25e761f193d274937df99c5ba61b0be685515b728"
+   },
+   "5": {
+    "SI_SNRi_dB": -2.2134641213417052,
+    "DOA_drift_deg": 15.151943803842599,
+    "Pres_at_5_percent": 33.800000000000004,
+    "n_valid": 500,
+    "summary_sha256": "c3ba01b2d545b2fe2b703fffa7a5a982ca080d82becbae55c1a9aad92050b60a"
+   },
+   "-10": {
+    "SI_SNRi_dB": -2.232032121419907,
+    "DOA_drift_deg": 15.599816474886312,
+    "Pres_at_5_percent": 32.800000000000004,
+    "n_valid": 500,
+    "summary_sha256": "82094fa5e03d95ce096b03043346caa9e50443ccd0349452698038828192b64c"
+   },
+   "10": {
+    "SI_SNRi_dB": -2.2261855280399323,
+    "DOA_drift_deg": 15.560096861817227,
+    "Pres_at_5_percent": 31.6,
+    "n_valid": 500,
+    "summary_sha256": "025de4d4ac24390c22d26ec5551c0edc602381f181df06024adfd4d9a44bd3e4"
+   },
+   "-15": {
+    "SI_SNRi_dB": -2.2184053161144255,
+    "DOA_drift_deg": 16.115584602128656,
+    "Pres_at_5_percent": 28.4,
+    "n_valid": 500,
+    "summary_sha256": "f005fa1a22c275c48a5014bab1b31b2d404feef9913afc918ff6e93b81fb8008"
+   },
+   "15": {
+    "SI_SNRi_dB": -2.225556911945343,
+    "DOA_drift_deg": 16.19871095104061,
+    "Pres_at_5_percent": 27.400000000000002,
+    "n_valid": 500,
+    "summary_sha256": "46978f59f1423cf42f187fe194ab710e9d58b4bc61ed547329f70fa2846dd62c"
+   }
+  },
+  "doa_ab": {
+   "0": {
+    "A": {
+     "SI_SNRi_dB": -2.2181676478385923,
+     "DOA_drift_deg": 15.065795839606489,
+     "Pres_at_5_percent": 36.4,
+     "n_valid": 500,
+     "summary_sha256": "c39f897ebbd9a011390976d16c475101302d23900c3f73401116feec8c76ff23",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset-+0/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "44fad83d31ca9dcda70734649aa91aa636e9db227724c2fb2f071c813cf36a7b"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.2181676478385923,
+     "DOA_drift_deg": 15.065795839606489,
+     "Pres_at_5_percent": 36.4,
+     "n_valid": 500,
+     "summary_sha256": "c39f897ebbd9a011390976d16c475101302d23900c3f73401116feec8c76ff23",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset-+0/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "44fad83d31ca9dcda70734649aa91aa636e9db227724c2fb2f071c813cf36a7b"
+    }
+   },
+   "-5": {
+    "A": {
+     "SI_SNRi_dB": -2.209715486049652,
+     "DOA_drift_deg": 15.143003527447293,
+     "Pres_at_5_percent": 34.599999999999994,
+     "n_valid": 500,
+     "summary_sha256": "86aea9ba6ed6dfc36c6c57f25e761f193d274937df99c5ba61b0be685515b728",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset--5/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "5efaf4cee45634d7e818dcb6f5313a1d94a3e1f57f993870dda4236a7809774a"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.209715486049652,
+     "DOA_drift_deg": 15.143003527447293,
+     "Pres_at_5_percent": 34.599999999999994,
+     "n_valid": 500,
+     "summary_sha256": "86aea9ba6ed6dfc36c6c57f25e761f193d274937df99c5ba61b0be685515b728",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset--5/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "5efaf4cee45634d7e818dcb6f5313a1d94a3e1f57f993870dda4236a7809774a"
+    }
+   },
+   "5": {
+    "A": {
+     "SI_SNRi_dB": -2.2134641213417052,
+     "DOA_drift_deg": 15.151943803842599,
+     "Pres_at_5_percent": 33.800000000000004,
+     "n_valid": 500,
+     "summary_sha256": "c3ba01b2d545b2fe2b703fffa7a5a982ca080d82becbae55c1a9aad92050b60a",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset-+5/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "efb851ed559ed8d8250a9a97bebba20731f09590f1b8acb08bd3e92ff69cd734"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.2134641213417052,
+     "DOA_drift_deg": 15.151943803842599,
+     "Pres_at_5_percent": 33.800000000000004,
+     "n_valid": 500,
+     "summary_sha256": "c3ba01b2d545b2fe2b703fffa7a5a982ca080d82becbae55c1a9aad92050b60a",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset-+5/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "efb851ed559ed8d8250a9a97bebba20731f09590f1b8acb08bd3e92ff69cd734"
+    }
+   },
+   "-10": {
+    "A": {
+     "SI_SNRi_dB": -2.232032121419907,
+     "DOA_drift_deg": 15.599816474886312,
+     "Pres_at_5_percent": 32.800000000000004,
+     "n_valid": 500,
+     "summary_sha256": "82094fa5e03d95ce096b03043346caa9e50443ccd0349452698038828192b64c",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset--10/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "10cd7f04820806a7ea402259a6fac04a294227031353b60fff123e5daf593063"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.232032121419907,
+     "DOA_drift_deg": 15.599816474886312,
+     "Pres_at_5_percent": 32.800000000000004,
+     "n_valid": 500,
+     "summary_sha256": "82094fa5e03d95ce096b03043346caa9e50443ccd0349452698038828192b64c",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset--10/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "10cd7f04820806a7ea402259a6fac04a294227031353b60fff123e5daf593063"
+    }
+   },
+   "10": {
+    "A": {
+     "SI_SNRi_dB": -2.2261855280399323,
+     "DOA_drift_deg": 15.560096861817227,
+     "Pres_at_5_percent": 31.6,
+     "n_valid": 500,
+     "summary_sha256": "025de4d4ac24390c22d26ec5551c0edc602381f181df06024adfd4d9a44bd3e4",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset-+10/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "4e80c6926f742f0da4d8afda8c686be9d6b0782fc14fa1d7b06332130400a183"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.2261855280399323,
+     "DOA_drift_deg": 15.560096861817227,
+     "Pres_at_5_percent": 31.6,
+     "n_valid": 500,
+     "summary_sha256": "025de4d4ac24390c22d26ec5551c0edc602381f181df06024adfd4d9a44bd3e4",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset-+10/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "4e80c6926f742f0da4d8afda8c686be9d6b0782fc14fa1d7b06332130400a183"
+    }
+   },
+   "-15": {
+    "A": {
+     "SI_SNRi_dB": -2.2184053161144255,
+     "DOA_drift_deg": 16.115584602128656,
+     "Pres_at_5_percent": 28.4,
+     "n_valid": 500,
+     "summary_sha256": "f005fa1a22c275c48a5014bab1b31b2d404feef9913afc918ff6e93b81fb8008",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset--15/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "af51bac357ca9d1554cdfb3a15439de2ab817d1cfeef3127f0daefbe50f4b5ab"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.2184053161144255,
+     "DOA_drift_deg": 16.115584602128656,
+     "Pres_at_5_percent": 28.4,
+     "n_valid": 500,
+     "summary_sha256": "f005fa1a22c275c48a5014bab1b31b2d404feef9913afc918ff6e93b81fb8008",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset--15/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "af51bac357ca9d1554cdfb3a15439de2ab817d1cfeef3127f0daefbe50f4b5ab"
+    }
+   },
+   "15": {
+    "A": {
+     "SI_SNRi_dB": -2.225556911945343,
+     "DOA_drift_deg": 16.19871095104061,
+     "Pres_at_5_percent": 27.400000000000002,
+     "n_valid": 500,
+     "summary_sha256": "46978f59f1423cf42f187fe194ab710e9d58b4bc61ed547329f70fa2846dd62c",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/doa-1_4ch_fixed/offset-+15/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "8f8115068d1a98169936e704953190f2a6fb7ba50f5f2e35651453d3ecf5df74"
+    },
+    "B": {
+     "SI_SNRi_dB": -2.225556911945343,
+     "DOA_drift_deg": 16.19871095104061,
+     "Pres_at_5_percent": 27.400000000000002,
+     "n_valid": 500,
+     "summary_sha256": "46978f59f1423cf42f187fe194ab710e9d58b4bc61ed547329f70fa2846dd62c",
+     "csv": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval-B/doa-1_4ch_fixed/offset-+15/spatex_fixed4_indep_reduced/1_4ch_fixed/per_sample.csv",
+     "scene_sha256": "8f8115068d1a98169936e704953190f2a6fb7ba50f5f2e35651453d3ecf5df74"
+    }
+   }
+  },
+  "paper_cells": [
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Table 3",
+    "paper_condition": "4ch fixed, fixed-array training",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "reference_scale_invariant_signal_noise_ratio_i",
+    "paper_value": 13.22,
+    "ours_A": -2.218839,
+    "ours_B": -2.218839,
+    "abs_diff_A": 15.438839000000002,
+    "rel_diff_A_percent": -116.7839561270802,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-1d27f9568767bd95",
+    "paper_cell": "reference_scale_invariant_signal_noise_ratio_i",
+    "signed_diff_A": -15.438839000000002,
+    "installation": "A and B; separate official benchmark processes (evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json)",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Table 3",
+    "paper_condition": "4ch fixed, fixed-array training",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "delta_IPD_mean",
+    "paper_value": 0.627,
+    "ours_A": 0.918211,
+    "ours_B": 0.918211,
+    "abs_diff_A": 0.291211,
+    "rel_diff_A_percent": 46.44513556618819,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-1d27f9568767bd95",
+    "paper_cell": "delta_IPD_mean",
+    "signed_diff_A": 0.291211,
+    "installation": "A and B; separate official benchmark processes (evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json)",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Table 3",
+    "paper_condition": "4ch fixed, fixed-array training",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "delta_ITD_gccphat_mean",
+    "paper_value": 4.75,
+    "ours_A": 42.625004,
+    "ours_B": 42.625004,
+    "abs_diff_A": 37.875004,
+    "rel_diff_A_percent": 797.3685052631579,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-1d27f9568767bd95",
+    "paper_cell": "delta_ITD_gccphat_mean",
+    "signed_diff_A": 37.875004,
+    "installation": "A and B; separate official benchmark processes (evidence/inputs/spatex-fixed4-benchmark-ab-20261203.json)",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "Figure2_reference_SI_SNRi_dB",
+    "paper_value": 13.238386844158171,
+    "ours_A": -2.2181676478385923,
+    "ours_B": -2.2181676478385923,
+    "abs_diff_A": 15.456554491996764,
+    "rel_diff_A_percent": -116.75557357517035,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-1d27f9568767bd95",
+    "paper_cell": "4ch fixed, fixed-array training Figure2_reference_SI_SNRi_dB",
+    "signed_diff_A": -15.456554491996764,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "DOA_drift_deg",
+    "paper_value": 2.069599716949115,
+    "ours_A": 15.065795839606489,
+    "ours_B": 15.065795839606489,
+    "abs_diff_A": 12.996196122657373,
+    "rel_diff_A_percent": 627.956991693815,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-1d27f9568767bd95",
+    "paper_cell": "4ch fixed, fixed-array training DOA_drift_deg",
+    "signed_diff_A": 12.996196122657373,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 5 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "reference_scale_invariant_signal_noise_ratio_i",
+    "paper_value": 11.422658498950302,
+    "ours_A": -2.211589803695679,
+    "ours_B": -2.211589803695679,
+    "abs_diff_A": 13.63424830264598,
+    "rel_diff_A_percent": -119.36142802394833,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-b8b4f563b8ed2b92",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 5 deg reference_scale_invariant_signal_noise_ratio_i",
+    "signed_diff_A": -13.63424830264598,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 5 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "DOA_drift_deg",
+    "paper_value": 2.5073242374180733,
+    "ours_A": 15.147473665644945,
+    "ours_B": 15.147473665644945,
+    "abs_diff_A": 12.640149428226872,
+    "rel_diff_A_percent": 504.129032838733,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-b8b4f563b8ed2b92",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 5 deg DOA_drift_deg",
+    "signed_diff_A": 12.640149428226872,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 10 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "reference_scale_invariant_signal_noise_ratio_i",
+    "paper_value": 6.468272947445512,
+    "ours_A": -2.2291088247299196,
+    "ours_B": -2.2291088247299196,
+    "abs_diff_A": 8.697381772175431,
+    "rel_diff_A_percent": -134.46219482142064,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-cf26221084c3e53e",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 10 deg reference_scale_invariant_signal_noise_ratio_i",
+    "signed_diff_A": -8.697381772175431,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 10 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "DOA_drift_deg",
+    "paper_value": 4.240939193907545,
+    "ours_A": 15.57995666835177,
+    "ours_B": 15.57995666835177,
+    "abs_diff_A": 11.339017474444224,
+    "rel_diff_A_percent": 267.37043272711026,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-cf26221084c3e53e",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 10 deg DOA_drift_deg",
+    "signed_diff_A": 11.339017474444224,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 15 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "reference_scale_invariant_signal_noise_ratio_i",
+    "paper_value": 1.2788319929242133,
+    "ours_A": -2.221981114029884,
+    "ours_B": -2.221981114029884,
+    "abs_diff_A": 3.5008131069540975,
+    "rel_diff_A_percent": -273.7508231201692,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-3bac5049447a6a79",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 15 deg reference_scale_invariant_signal_noise_ratio_i",
+    "signed_diff_A": -3.5008131069540975,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   },
+   {
+    "model": "spatex",
+    "component": "fixed-4 configuration, INDEPENDENT RETRAIN (reduced scale), selected epoch 1 of 2",
+    "paper_table": "Figure 2",
+    "paper_condition": "4ch fixed, fixed-array training, absolute DOA cue error 15 deg",
+    "dataset": "SPATEX authors' released test sets (HF e644e84)",
+    "split": "1_4ch_fixed",
+    "metric": "DOA_drift_deg",
+    "paper_value": 7.142298160458175,
+    "ours_A": 16.157147776584633,
+    "ours_B": 16.157147776584633,
+    "abs_diff_A": 9.014849616126458,
+    "rel_diff_A_percent": 126.21777211759752,
+    "track": "INDEPENDENT RETRAIN (reduced scale)",
+    "status": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt (INDEPENDENT RETRAIN (reduced scale), not the authors' fixed-array checkpoint)",
+    "official_checkpoint": "no (paper 97.pt unreleased; own retrain with the official trainer + checkpointing overlay)",
+    "official_dataset": "yes",
+    "source_record": "evidence/inputs/spatex-fixed4-retrain-20261202.json",
+    "condition_id": "spatex-3bac5049447a6a79",
+    "paper_cell": "4ch fixed, fixed-array training, absolute DOA cue error 15 deg DOA_drift_deg",
+    "signed_diff_A": 9.014849616126458,
+    "installation": "A and B; separate 500-scene official DOA runs. Evidence in source_record evaluation.doa_ab.",
+    "selected_epoch": 1,
+    "scenes_seen": 6000,
+    "optimizer_steps": 750,
+    "paper_optimizer_steps": 125000
+   }
+  ],
+  "per_scene_vs_authors_fixed4_export": {
+   "reference_scale_invariant_signal_noise_ratio_i": {
+    "ours_mean": -2.2188388843536377,
+    "authors_fixed4_mean": 13.22280333185196,
+    "mean_diff": -15.441642216205597,
+    "mean_abs_diff": 15.64394002199173,
+    "scenes_ours_better": 6
+   },
+   "reference_signal_noise_ratio_i": {
+    "ours_mean": 4.261003777742386,
+    "authors_fixed4_mean": 13.857410570383072,
+    "mean_diff": -9.596406792640686,
+    "mean_abs_diff": 9.644063559532166,
+    "scenes_ours_better": 7
+   },
+   "pesq_nb": {
+    "ours_mean": 1.3465199193954467,
+    "authors_fixed4_mean": 3.194333697795868,
+    "mean_diff": -1.8478137784004212,
+    "mean_abs_diff": 1.8619765095710754,
+    "scenes_ours_better": 8
+   },
+   "stoi": {
+    "ours_mean": 0.4626691546770039,
+    "authors_fixed4_mean": 0.8721160318391593,
+    "mean_diff": -0.40944687716215544,
+    "mean_abs_diff": 0.41352388388471945,
+    "scenes_ours_better": 6
+   },
+   "delta_IPD_mean": {
+    "ours_mean": 0.9182108410596848,
+    "authors_fixed4_mean": 0.6271804043054581,
+    "mean_diff": 0.2910304367542267,
+    "mean_abs_diff": 0.2917641172409058,
+    "scenes_ours_better": 3
+   },
+   "delta_ITD_gccphat_mean": {
+    "ours_mean": 42.625003524780276,
+    "authors_fixed4_mean": 4.750000427246094,
+    "mean_diff": 37.87500309753418,
+    "mean_abs_diff": 40.041670028686525,
+    "scenes_ours_better": 20
+   },
+   "delta_ILD_mean": {
+    "ours_mean": 0.21684399030636997,
+    "authors_fixed4_mean": 0.13176681109145283,
+    "mean_diff": 0.08507717921491713,
+    "mean_abs_diff": 0.13682445552293213,
+    "scenes_ours_better": 136
+   }
+  },
+  "logs": {
+   "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/eval.log": "2ab358cfd11ec862bdf79ccd0b9cdfe7e54941e710760cfd6b8440aea473b123",
+   "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/run_testsets.log": "a25d911465d35dd780ea641a445079588d438e387d7a1d0097e516ff5187a5c2"
+  }
+ },
+ "memory_profile": [
+  {
+   "block": 0,
+   "retained_MiB": 2762.03564453125,
+   "transient_peak_above_in_MiB": 3063.1083984375
+  },
+  {
+   "block": 1,
+   "retained_MiB": 2762.05712890625,
+   "transient_peak_above_in_MiB": 3063.1298828125
+  },
+  {
+   "block": 2,
+   "retained_MiB": 2762.05712890625,
+   "transient_peak_above_in_MiB": 3063.1298828125
+  },
+  {
+   "block": 3,
+   "retained_MiB": 2762.05712890625,
+   "transient_peak_above_in_MiB": 3063.1298828125
+  }
+ ],
+ "equivalence": {
+  "fp32": {
+   "precision": "fp32",
+   "device": "cuda:0",
+   "micro_batch": 1,
+   "samples": 4000,
+   "torch": "2.8.0+cu128",
+   "official_files_sha256": {
+    "network_DeFTAN2.py": "20ab8eb5125148d428fa0de058bd2c7339336df7160ee890787ee6632c596ad1",
+    "network_TACDeFTAN2.py": "56a68cca971d4d55a480ed7b551d7f621279b4ab44b3c5ffff27e7e1e11c5cfe",
+    "train.py": "aa7c81296b65114265b6119adc02e2cdddb9f1d6e3e4801d2841f7077bbab104",
+    "dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01"
+   },
+   "loss": {
+    "official_1": 0.3906581699848175,
+    "official_2": 0.3906581699848175,
+    "overlay": 0.3906581699848175,
+    "abs_overlay_minus_official_1": 0.0,
+    "abs_official_2_minus_1": 0.0
+   },
+   "output_max_abs": {
+    "overlay_vs_official_1": 0.0,
+    "official_2_vs_1": 0.0,
+    "overlay_bitwise_equal_official_1": true
+   },
+   "grads": {
+    "overlay_vs_official_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 708,
+     "max_abs_diff": 7.450580596923828e-09,
+     "max_per_tensor_rel_l2": 3.426644104113397e-07,
+     "global_rel_l2": 2.1879339160327974e-08
+    },
+    "official_2_vs_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 708,
+     "max_abs_diff": 7.450580596923828e-09,
+     "max_per_tensor_rel_l2": 3.5902912054720826e-07,
+     "global_rel_l2": 2.2106638329045067e-08
+    }
+   },
+   "peak_allocated_MiB": {
+    "official_1": 8330.91357421875,
+    "official_2": 8346.33837890625,
+    "overlay": 2183.31982421875
+   },
+   "files_unchanged_after": true
+  },
+  "amp": {
+   "precision": "amp",
+   "device": "cuda:0",
+   "micro_batch": 1,
+   "samples": 4000,
+   "torch": "2.8.0+cu128",
+   "official_files_sha256": {
+    "network_DeFTAN2.py": "20ab8eb5125148d428fa0de058bd2c7339336df7160ee890787ee6632c596ad1",
+    "network_TACDeFTAN2.py": "56a68cca971d4d55a480ed7b551d7f621279b4ab44b3c5ffff27e7e1e11c5cfe",
+    "train.py": "aa7c81296b65114265b6119adc02e2cdddb9f1d6e3e4801d2841f7077bbab104",
+    "dataset.py": "624e744ded3792475a0094eb41d9ba554ddfcc2a554e237feb6a586f218c1d01"
+   },
+   "loss": {
+    "official_1": 0.392833411693573,
+    "official_2": 0.392833411693573,
+    "overlay": 0.392833411693573,
+    "abs_overlay_minus_official_1": 0.0,
+    "abs_official_2_minus_1": 0.0
+   },
+   "output_max_abs": {
+    "overlay_vs_official_1": 0.0,
+    "official_2_vs_1": 0.0,
+    "overlay_bitwise_equal_official_1": true
+   },
+   "grads": {
+    "overlay_vs_official_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    },
+    "official_2_vs_1": {
+     "n_params_tensors": 737,
+     "n_bitwise_equal": 737,
+     "max_abs_diff": 0.0,
+     "max_per_tensor_rel_l2": 0.0,
+     "global_rel_l2": 0.0
+    }
+   },
+   "peak_allocated_MiB": {
+    "official_1": 5039.72509765625,
+    "official_2": 5055.263671875,
+    "overlay": 1373.02197265625
+   },
+   "files_unchanged_after": true
+  }
+ }
+}

@@ -1,0 +1,246 @@
+{
+ "label": "independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt",
+ "definition": "Independent CPU re-score of the SPATEX fixed-4 INDEPENDENT RETRAIN (reduced scale), selected checkpoint run/1.pt.\n\nPath: the official single-scene inference API of the unmodified tree (pact.inference.load_model / extract, the code behind\npython -m pact.infer), env/spatex (Python 3.8, torch 2.4.1+cpu, fp32, the pinned CPU environment), config configs/spatex_fixed4.json\n(release), all channels of the file (4) without a loader budget, scenes 000000, 000020, ..., 000480 of the released 1_4ch_fixed\nset (25, chosen by index only, same rule as the variable-array check). Waveforms stay in memory; nothing but the JSON is written.\nScoring: own float64 numpy reference-channel SI-SNRi / SNRi (channel 0, no zero-mean, no eps; same definition as\nrecipes/spatex_official_20261202_independent_score.py, no shared code with src/helpers/utils.py), compared per scene with the GPU\nper_sample.csv of the fixed-4 evaluation (installation A, AMP fp16, eval batch 8, 8 microphone slots).\nLabel: independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt.",
+ "checkpoint": {
+  "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/run/1.pt",
+  "sha256": "35e6745b525d733f2cb791e4a48bdc78d66f94641e1d1fbc0cbfe5e6283ddbb6",
+  "selected_epoch": 1
+ },
+ "config": {
+  "path": "/home/yereum/speech-official-XyMSS1/src/spatex/configs/spatex_fixed4.json",
+  "sha256": "f782b2462b6c38e0f5891b539263e821a37e796327ff0e0a0e75dc9f398ab43c"
+ },
+ "official_tree": {
+  "commit": "9d0cd2d5eaffb0af20aa1a3e458a56afe2411f05",
+  "clean": true,
+  "pact_inference_sha256": "24bd35ea0701788e0cc73949862b3f31d46841b30e9716a54f02db0e4e643aeb"
+ },
+ "environment": {
+  "python": "3.8.20",
+  "torch": "2.4.1+cpu",
+  "numpy": "1.23.5",
+  "threads": 4,
+  "device": "cpu",
+  "precision": "float32",
+  "loader_budget": "none (4 channels of the file)"
+ },
+ "gpu_reference": {
+  "path": "/home/yereum/speech-official-XyMSS1/outputs/spatex-fixed4-retrain-20261202/eval/per_scene/seg_2s/1_4ch_fixed/spatex_fixed4_indep_reduced/per_sample.csv",
+  "sha256": "768627c1f949fd699a3c583c545e7a322cf3597d3b8276f56d8910f9c0aaafbe"
+ },
+ "scenes": 25,
+ "independent_mean_si_snri": -2.3268265179490872,
+ "gpu_A_mean_si_snri_same_scenes": -2.3271556282043457,
+ "independent_mean_snri": 4.308125497737494,
+ "gpu_A_mean_snri_same_scenes": 4.3080955457687375,
+ "abs_diff_si_snri_mean": 0.0005450404062373782,
+ "abs_diff_si_snri_max": 0.001726565909061506,
+ "abs_diff_snri_mean": 5.227853859879783e-05,
+ "abs_diff_snri_max": 0.00018987822970384372,
+ "wall_s": 105.00691223144531,
+ "command": "SPX_SRC=<this source> taskset -c 12-15 nice -n 10 .artifacts/env/spatex/bin/python -I -B -c \"$SPX_SRC\" (source embedded below)",
+ "script_source": "\"\"\"Independent CPU re-score of the SPATEX fixed-4 INDEPENDENT RETRAIN (reduced scale), selected checkpoint run/1.pt.\n\nPath: the official single-scene inference API of the unmodified tree (pact.inference.load_model / extract, the code behind\npython -m pact.infer), env/spatex (Python 3.8, torch 2.4.1+cpu, fp32, the pinned CPU environment), config configs/spatex_fixed4.json\n(release), all channels of the file (4) without a loader budget, scenes 000000, 000020, ..., 000480 of the released 1_4ch_fixed\nset (25, chosen by index only, same rule as the variable-array check). Waveforms stay in memory; nothing but the JSON is written.\nScoring: own float64 numpy reference-channel SI-SNRi / SNRi (channel 0, no zero-mean, no eps; same definition as\nrecipes/spatex_official_20261202_independent_score.py, no shared code with src/helpers/utils.py), compared per scene with the GPU\nper_sample.csv of the fixed-4 evaluation (installation A, AMP fp16, eval batch 8, 8 microphone slots).\nLabel: independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt.\n\"\"\"\nimport csv, hashlib, json, os, statistics, subprocess, sys, time\nR = '/home/yereum/speech-official-XyMSS1'\nTREE = R + '/src/spatex'\nsys.path.insert(0, TREE)\nimport numpy as np\nimport soundfile as sf\nimport torch\nfrom pact.inference import load_model, extract\n\nOUT = '/home/yereum/proj/multi-speaker/own/baseline/evidence/inputs/spatex-fixed4-independent-20261202.json'\nTS = R + '/outputs/spatex-official-20261202/Testset/seg_2s/1_4ch_fixed'\nCKPT = R + '/outputs/spatex-fixed4-retrain-20261202/run/1.pt'\nCFG = TREE + '/configs/spatex_fixed4.json'\nGPU = R + '/outputs/spatex-fixed4-retrain-20261202/eval/per_scene/seg_2s/1_4ch_fixed/spatex_fixed4_indep_reduced/per_sample.csv'\n\n\ndef sha(p):\n    return hashlib.sha256(open(p, 'rb').read()).hexdigest()\n\n\ndef si_snr(y, t):\n    a = np.dot(y, t) / np.dot(t, t)\n    return 10 * np.log10(np.sum((a * t) ** 2) / np.sum((a * t - y) ** 2))\n\n\ndef snr(y, t):\n    return 10 * np.log10(np.sum(t ** 2) / np.sum((t - y) ** 2))\n\n\ntorch.set_num_threads(4)\nt0 = time.time()\ngpu = {r['sample_id']: r for r in csv.DictReader(open(GPU))}\nmodel = load_model(CFG, CKPT, 'cpu')\nrows = []\nfor i in range(0, 500, 20):\n    sid = '%06d' % i\n    meta = json.load(open('%s/meta/%s.json' % (TS, sid)))\n    wav, sr = sf.read('%s/mixture/%s.wav' % (TS, sid), dtype='float32', always_2d=True)\n    assert sr == 8000\n    xyz = torch.tensor(meta['mic_xyz'], dtype=torch.float32).unsqueeze(0)\n    est = extract(model, torch.from_numpy(wav.T).unsqueeze(0), xyz, float(meta['azim_deg']), None)[0].numpy().astype(np.float64).T\n    tgt, _ = sf.read('%s/target/%s.wav' % (TS, sid), dtype='float64', always_2d=True)\n    mix, _ = sf.read('%s/mixture/%s.wav' % (TS, sid), dtype='float64', always_2d=True)\n    assert est.shape == tgt.shape == mix.shape and np.isfinite(est).all(), (sid, est.shape, tgt.shape)\n    y, t, m = est[:, 0], tgt[:, 0], mix[:, 0]\n    g = gpu[sid]\n    assert int(float(g['n_valid_mics'])) == est.shape[1]\n    row = dict(sample_id=sid, channels=est.shape[1], si_snri=si_snr(y, t) - si_snr(m, t), snri=snr(y, t) - snr(m, t),\n               gpu_A_si_snri=float(g['reference_scale_invariant_signal_noise_ratio_i']),\n               gpu_A_snri=float(g['reference_signal_noise_ratio_i']))\n    rows.append(row)\n    print('%s %.4f %.4f  (%.0f s)' % (sid, row['si_snri'], row['gpu_A_si_snri'], time.time() - t0), flush=True)\nd = [abs(r['si_snri'] - r['gpu_A_si_snri']) for r in rows]\ne = [abs(r['snri'] - r['gpu_A_snri']) for r in rows]\ntree = subprocess.run(['git', '-C', TREE, 'status', '--porcelain', '--untracked-files=no'], capture_output=True, text=True).stdout\nout = dict(\n    label=\"independent reduced retrain (750 steps, ~0.6 % of paper training), not the paper's 97.pt\",\n    definition=__doc__.strip(),\n    checkpoint=dict(path=CKPT, sha256=sha(CKPT), selected_epoch=1),\n    config=dict(path=CFG, sha256=sha(CFG)),\n    official_tree=dict(commit=subprocess.run(['git', '-C', TREE, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip(),\n                       clean=(tree.strip() == ''), pact_inference_sha256=sha(TREE + '/pact/inference.py')),\n    environment=dict(python=sys.version.split()[0], torch=torch.__version__, numpy=np.__version__, threads=torch.get_num_threads(),\n                     device='cpu', precision='float32', loader_budget='none (4 channels of the file)'),\n    gpu_reference=dict(path=GPU, sha256=sha(GPU)),\n    scenes=len(rows),\n    independent_mean_si_snri=statistics.mean(r['si_snri'] for r in rows),\n    gpu_A_mean_si_snri_same_scenes=statistics.mean(r['gpu_A_si_snri'] for r in rows),\n    independent_mean_snri=statistics.mean(r['snri'] for r in rows),\n    gpu_A_mean_snri_same_scenes=statistics.mean(r['gpu_A_snri'] for r in rows),\n    abs_diff_si_snri_mean=statistics.mean(d), abs_diff_si_snri_max=max(d),\n    abs_diff_snri_mean=statistics.mean(e), abs_diff_snri_max=max(e),\n    wall_s=time.time() - t0,\n    command=\"SPX_SRC=<this source> taskset -c 12-15 nice -n 10 .artifacts/env/spatex/bin/python -I -B -c \\\"$SPX_SRC\\\" (source embedded below)\",\n    script_source=os.environ['SPX_SRC'],\n    script_sha256=hashlib.sha256(os.environ['SPX_SRC'].encode()).hexdigest(),\n    rows=rows)\nwith open(OUT, 'w') as fh:\n    fh.write(json.dumps(out, indent=1) + '\\n')\nprint(json.dumps({k: out[k] for k in ('scenes', 'independent_mean_si_snri', 'gpu_A_mean_si_snri_same_scenes', 'abs_diff_si_snri_mean',\n                                       'abs_diff_si_snri_max', 'independent_mean_snri', 'gpu_A_mean_snri_same_scenes',\n                                       'abs_diff_snri_mean', 'abs_diff_snri_max', 'wall_s')}, indent=1))",
+ "script_sha256": "179b90ec02047162bd751f1bb6b7518acf6ae9b372def6f111979edc0f348c38",
+ "rows": [
+  {
+   "sample_id": "000000",
+   "channels": 4,
+   "si_snri": -3.7485979506774934,
+   "snri": 1.6903992447067822,
+   "gpu_A_si_snri": -3.749119758605957,
+   "gpu_A_snri": 1.6903674602508545
+  },
+  {
+   "sample_id": "000020",
+   "channels": 4,
+   "si_snri": -1.7627996161536328,
+   "snri": 3.3474726045101315,
+   "gpu_A_si_snri": -1.7629008293151855,
+   "gpu_A_snri": 3.347476005554199
+  },
+  {
+   "sample_id": "000040",
+   "channels": 4,
+   "si_snri": -1.6182564626441227,
+   "snri": 7.512641640365507,
+   "gpu_A_si_snri": -1.618687629699707,
+   "gpu_A_snri": 7.512596130371094
+  },
+  {
+   "sample_id": "000060",
+   "channels": 4,
+   "si_snri": -1.9765756408986448,
+   "snri": 3.3360521534069134,
+   "gpu_A_si_snri": -1.9773151874542236,
+   "gpu_A_snri": 3.3359792232513428
+  },
+  {
+   "sample_id": "000080",
+   "channels": 4,
+   "si_snri": -1.7268525524081852,
+   "snri": 2.6695380339146806,
+   "gpu_A_si_snri": -1.726991891860962,
+   "gpu_A_snri": 2.669509172439575
+  },
+  {
+   "sample_id": "000100",
+   "channels": 4,
+   "si_snri": -3.8742810647692503,
+   "snri": 1.6339859136648398,
+   "gpu_A_si_snri": -3.8739426136016846,
+   "gpu_A_snri": 1.6340129375457764
+  },
+  {
+   "sample_id": "000120",
+   "channels": 4,
+   "si_snri": -2.653503833365116,
+   "snri": 5.865854643102083,
+   "gpu_A_si_snri": -2.6517772674560547,
+   "gpu_A_snri": 5.866044521331787
+  },
+  {
+   "sample_id": "000140",
+   "channels": 4,
+   "si_snri": -4.082122692201133,
+   "snri": 2.3860191977763607,
+   "gpu_A_si_snri": -4.082440376281738,
+   "gpu_A_snri": 2.3860011100769043
+  },
+  {
+   "sample_id": "000160",
+   "channels": 4,
+   "si_snri": -0.0627264724879888,
+   "snri": 7.437191821589353,
+   "gpu_A_si_snri": -0.06358814239501953,
+   "gpu_A_snri": 7.437099933624268
+  },
+  {
+   "sample_id": "000180",
+   "channels": 4,
+   "si_snri": -4.247251574544068,
+   "snri": 4.1080314733902314,
+   "gpu_A_si_snri": -4.247664928436279,
+   "gpu_A_snri": 4.107978820800781
+  },
+  {
+   "sample_id": "000200",
+   "channels": 4,
+   "si_snri": -3.430038705308392,
+   "snri": 4.522280582505851,
+   "gpu_A_si_snri": -3.430938243865967,
+   "gpu_A_snri": 4.5222086906433105
+  },
+  {
+   "sample_id": "000220",
+   "channels": 4,
+   "si_snri": -1.4922338409822675,
+   "snri": 7.74132250156774,
+   "gpu_A_si_snri": -1.4925012588500977,
+   "gpu_A_snri": 7.741293907165527
+  },
+  {
+   "sample_id": "000240",
+   "channels": 4,
+   "si_snri": -1.7106377317754582,
+   "snri": 5.560589193800965,
+   "gpu_A_si_snri": -1.7109947204589844,
+   "gpu_A_snri": 5.560568809509277
+  },
+  {
+   "sample_id": "000260",
+   "channels": 4,
+   "si_snri": -1.6398207574516794,
+   "snri": 5.54098590934683,
+   "gpu_A_si_snri": -1.6403193473815918,
+   "gpu_A_snri": 5.540929794311523
+  },
+  {
+   "sample_id": "000280",
+   "channels": 4,
+   "si_snri": -1.7895435333734744,
+   "snri": 4.956265671543232,
+   "gpu_A_si_snri": -1.789698600769043,
+   "gpu_A_snri": 4.9562482833862305
+  },
+  {
+   "sample_id": "000300",
+   "channels": 4,
+   "si_snri": 1.3224980870456156,
+   "snri": 8.148693801622812,
+   "gpu_A_si_snri": 1.32252836227417,
+   "gpu_A_snri": 8.148682594299316
+  },
+  {
+   "sample_id": "000320",
+   "channels": 4,
+   "si_snri": -1.4460254212510524,
+   "snri": 4.950161599677377,
+   "gpu_A_si_snri": -1.4463229179382324,
+   "gpu_A_snri": 4.95014762878418
+  },
+  {
+   "sample_id": "000340",
+   "channels": 4,
+   "si_snri": -1.7019516448045824,
+   "snri": 4.921519695203778,
+   "gpu_A_si_snri": -1.7025713920593262,
+   "gpu_A_snri": 4.921469688415527
+  },
+  {
+   "sample_id": "000360",
+   "channels": 4,
+   "si_snri": -5.99551517921807,
+   "snri": 0.020322937695363197,
+   "gpu_A_si_snri": -5.996271133422852,
+   "gpu_A_snri": 0.020263969898223877
+  },
+  {
+   "sample_id": "000380",
+   "channels": 4,
+   "si_snri": -0.09221814284028262,
+   "snri": 6.332648040258647,
+   "gpu_A_si_snri": -0.0924687385559082,
+   "gpu_A_snri": 6.332612037658691
+  },
+  {
+   "sample_id": "000400",
+   "channels": 4,
+   "si_snri": -5.80244915406157,
+   "snri": -0.6752161041109019,
+   "gpu_A_si_snri": -5.803225994110107,
+   "gpu_A_snri": -0.6752609610557556
+  },
+  {
+   "sample_id": "000420",
+   "channels": 4,
+   "si_snri": -3.6080872215754645,
+   "snri": 3.8325246484608795,
+   "gpu_A_si_snri": -3.607483386993408,
+   "gpu_A_snri": 3.832583427429199
+  },
+  {
+   "sample_id": "000440",
+   "channels": 4,
+   "si_snri": -3.999616481243643,
+   "snri": 2.4454465693704464,
+   "gpu_A_si_snri": -4.000214576721191,
+   "gpu_A_snri": 2.4453814029693604
+  },
+  {
+   "sample_id": "000460",
+   "channels": 4,
+   "si_snri": 1.5065824943100132,
+   "snri": 6.067532061644855,
+   "gpu_A_si_snri": 1.5052006244659424,
+   "gpu_A_snri": 6.067359924316406
+  },
+  {
+   "sample_id": "000480",
+   "channels": 4,
+   "si_snri": -2.5386378560472416,
+   "snri": 3.3508736084226025,
+   "gpu_A_si_snri": -2.5391807556152344,
+   "gpu_A_snri": 3.3508341312408447
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+  "episode": "/home/yereum/proj/multi-speaker/uma16-data-gen/data/N01_2026-11-25/episodes/A1",
+  "source_content_start_frame": 229830,
+  "episode_source_sha256_from_producer": "83bdf165c82b043dc273e89d4faba698c40f98b9ad229127453028a2e21fc084",
+  "crop": ".artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/uma16-16s.wav",
+  "crop_sha256": "1871060ed07946cf78054a4a3362c6fba67a520168d8e3d9de0d57bda1fd8c25",
+  "mono_sha256": "941525cba995ddee402305adbaec6f83f31f0cf513a9bbd3cde1b7e6e1102089",
+  "hardware_channel_zero_based": 7,
+  "audio_seconds": 16,
+  "sample_rate": 16000,
+  "activity": ".artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/diarizen.rttm",
+  "activity_sha256": "287a09d8592d4880dc318006e00a32aedebc1e4cffd6223642a3652709c3163b",
+  "activity_turns": 10,
+  "producer": [
+    "/home/yereum/miniconda3/bin/python3",
+    "-B",
+    "-m",
+    "research_baseline.inference",
+    "diarizen",
+    "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/uma16-16s.wav",
+    "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/outputs/uma16-inference-20261203/attempt-qtqd2_52/diarizen.rttm",
+    "--uma16-channels",
+    "7"
+  ],
+  "producer_metrics_sha256": "38f9694b8b43fce0f0af01dc200438e6c3198ec92502abc18567c73e742e8fc8",
+  "conditioning": "estimated",
+  "source_commit": "5f5a57f1b99cea3d5cb3bedd80f0efd470b0e453",
+  "demo_sha256": "5d403d9d1a5d35f35cb2a05cda2389e7d43cc30e29766221457db606dd34d573",
+  "adapter_sha256": "9a8bc9c268c41a6c111a6f35b496baade32a2199324606ae7026995a413ab836",
+  "replay_sha256": "568dd4c48ae05c05feeed669cf2dc279243422296b21b4d17317c04417b7bc16",
+  "model": "BUT-FIT/Dixtral_QA",
+  "revision": "83d1ee5649097e4b6c0bd711080aa0cabadd96db",
+  "model_files_sha256": {
+    "README.md": "e1fc6fa9d88c9ee86a9baf5cca28586cd34c5fb97bc14c67a43bb7fbb741bee2",
+    "config.json": "0944aa96678c1bbc589fdc8ef95939f598327abb652b6a8295c37e4760224b32",
+    "configuration_dixtral.py": "10989064770f28c93a63a688e42e7b654ed9122e6a150964adebf6e839ad6875",
+    "generation_config.json": "042e8787d223f5e46dc7bfe48e2ff0d74935cba93ee9e810b44b71390c9b8429",
+    "model-00001-of-00002.safetensors": "ed7c357a583f613b70454ba6b7e62e3fa07fb0313158f04eb98f5626d15963ca",
+    "model-00002-of-00002.safetensors": "341e1387ef0549316eefb63b42ffd421c9d0ee828d0c540041399b6b0b86ff50",
+    "model.safetensors.index.json": "0b0269f21629510447d38024a98eb8939e02130f0983ca0433de6cef55ead9e5",
+    "modeling_dixtral.py": "c39fc1572bf9ecfae9c2e0f4a2f499eb7d19f447d9815224636001df6b480869",
+    "preprocessor_config.json": "86d67d926e17d3a9bb0bae334c9fc46bc163181992357a0357c0aec2c7e131d1",
+    "tekken.json": "4aaf3836c2a5332f029ce85a7a62255c966f47b6797ef81dedd0ade9c862e4a8"
+  },
+  "transcript_sha256": "a75dd85a56775a49ffa8aff30c70c76fb7d3e58a3aa0c89e3b6eeeb8d0cf5dc1",
+  "timing": {
+    "api_seconds": 52.64385054199374,
+    "api_rtf": 3.290240658874609,
+    "peak_rss_kib": 9234524,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "torch_threads": 2,
+    "cuda_available": false,
+    "python": "3.11.18",
+    "packages": {
+      "torch": "2.10.0+cpu",
+      "transformers": "4.55.0",
+      "mistral-common": "1.8.5",
+      "soundfile": "0.12.1",
+      "numpy": "1.26.4"
+    },
+    "cold_process_seconds": 53.945078674005345,
+    "cold_process_rtf": 3.371567417125334
+  },
+  "contract_checks": {
+    "empty_oracle": true,
+    "empty_estimated": true,
+    "refused": {
+      "conditioning": "conditioning must be 'oracle' or 'estimated'",
+      "mono": "Dixtral requires a nonempty mono 16 kHz WAV",
+      "wrong recording": "RTTM line 1 must describe 'uma16-16s' on channel 1",
+      "out of bounds": "RTTM interval on line 1 is outside the recording or invalid",
+      "invalid interval": "RTTM interval on line 1 is outside the recording or invalid"
+    }
+  }
+}

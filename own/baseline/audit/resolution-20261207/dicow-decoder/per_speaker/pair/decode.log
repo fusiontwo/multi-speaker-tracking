@@ -1,0 +1,398 @@
+Detected torch version: 2.7.0+cu128
+Detected torch version: 2.7.0+cu128
+PyTorch: setting up devices
+average_tokens_across_devices is True but world size is 1. Setting it to False automatically.
+The default value for the training argument `--report_to` will change in v5 (from all installed integrations to none). In v5, you will need to use `--report_to all` to get the same behavior as now. You should start updating your code and make this info disappear :-).
+Config: Cfg(model=ModelArguments(ctc_weight=0.3, additional_layer=False, additional_self_attention_layer=True, pre_ctc_sub_sample=True, whisper_model='/home/yereum/speech-official-XyMSS1/models/dicow', reinit_encoder_from=None, reinit_from=None, fddt_is_diagonal=True, fddt_bias_only=False, fddt_use_silence=True, fddt_use_target=True, fddt_use_overlap=True, fddt_use_non_target=True, apply_fddt_to_n_layers=-1, fddt_init='suppressive', non_target_fddt_value=0.5, use_pre_pos_fddt=True, prefixes_to_preheat=['model.encoder.additional_layer', 'model.encoder.additional_self_attention_layer', 'model.encoder.lm_head', 'model.encoder.subsample_conv1', 'model.encoder.subsample_conv2', 'model.encoder.fddts', 'model.encoder.initial_fddt'], params_to_keep_frozen_keywords=[], scb_layers=None), data=DataArguments(use_libri=False, train_cutsets=['/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz'], enrollment_cutsets=None, dev_cutsets=['/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz'], eval_cutsets=['/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz'], merge_eval_cutsets=False, use_timestamps=True, train_text_norm='whisper_nsf', eval_text_norm='whisper_nsf', dataset_weights=None, use_enrollments=False, min_enrollment_mix_overlap=0.3, max_enrollment_mix_overlap=1.0, number_of_mixed_speakers=2, provide_gt_lang=True, global_lang_id='en', use_diar=True, dev_diar_cutsets=['/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/nsf/segments-1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz'], eval_diar_cutsets=['/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/b/nsf/segments-1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz'], load_channel_zero_only=False), aug=AugmentationArguments(musan_root=None, musan_augment_prob=0.0, do_augment=False, stno_gaussian_noise_var=None, stno_gaussian_noise_prob=0.0, stno_segment_augment_prob=0.0, stno_segment_change_prob=0.0, stno_min_segment_length=0, stno_max_segment_length=0, spec_aug_prob=0.0), decoding=DecodingArguments(decoding_ctc_weight=0.2, condition_on_prev=False, length_penalty=0.1, repetition_penalty=None), training=CustomTrainingArguments(output_dir='/home/yereum/proj/multi-speaker/own/baseline/audit/resolution-20261207/dicow-decoder/per_speaker/pair/exp/DiCoW_v3_3_beam_joint_diar', overwrite_output_dir=False, do_train=False, do_eval=True, do_predict=False, eval_strategy=<IntervalStrategy.EPOCH: 'epoch'>, prediction_loss_only=False, per_device_train_batch_size=64, per_device_eval_batch_size=2, per_gpu_train_batch_size=None, per_gpu_eval_batch_size=None, gradient_accumulation_steps=1, eval_accumulation_steps=None, eval_delay=2, torch_empty_cache_steps=None, learning_rate=2e-06, weight_decay=0.0, adam_beta1=0.9, adam_beta2=0.999, adam_epsilon=1e-08, max_grad_norm=1.0, num_train_epochs=10, max_steps=50000, lr_scheduler_type=<SchedulerType.LINEAR: 'linear'>, lr_scheduler_kwargs=None, warmup_ratio=0.0, warmup_steps=2000, log_level='passive', log_level_replica='warning', log_on_each_node=True, logging_dir='/home/yereum/proj/multi-speaker/own/baseline/audit/resolution-20261207/dicow-decoder/per_speaker/pair/exp/DiCoW_v3_3_beam_joint_diar/runs/Dec07_11-15-56_yereum-PC', logging_strategy=<IntervalStrategy.STEPS: 'steps'>, logging_first_step=False, logging_steps=5, logging_nan_inf_filter=True, save_strategy=<SaveStrategy.EPOCH: 'epoch'>, save_steps=1000, save_total_limit=1, save_safetensors=True, save_on_each_node=False, save_only_model=False, restore_callback_states_from_checkpoint=False, no_cuda=False, use_cpu=False, use_mps_device=False, seed=42, data_seed=None, jit_mode_eval=False, use_ipex=False, bf16=True, fp16=False, fp16_opt_level='O1', half_precision_backend='auto', bf16_full_eval=True, fp16_full_eval=False, tf32=None, local_rank=0, ddp_backend=None, tpu_num_cores=None, tpu_metrics_debug=False, debug=[], dataloader_drop_last=False, eval_steps=1000, dataloader_num_workers=2, dataloader_prefetch_factor=1, past_index=-1, run_name='DiCoW_v3_3_beam_joint_diar', disable_tqdm=False, remove_unused_columns=False, label_names=None, load_best_model_at_end=True, metric_for_best_model='eval_notsofar1_sdm_dev_set_240825.1_dev1_cutset_tcp_wer', greater_is_better=False, ignore_data_skip=False, fsdp=[], fsdp_min_num_params=0, fsdp_config={'min_num_params': 0, 'xla': False, 'xla_fsdp_v2': False, 'xla_fsdp_grad_ckpt': False}, fsdp_transformer_layer_cls_to_wrap=None, accelerator_config=AcceleratorConfig(split_batches=False, dispatch_batches=None, even_batches=True, use_seedable_sampler=True, non_blocking=False, gradient_accumulation_kwargs=None, use_configured_state=False), deepspeed=None, label_smoothing_factor=0.0, optim=<OptimizerNames.ADAMW_TORCH: 'adamw_torch'>, optim_args=None, adafactor=False, group_by_length=False, length_column_name='length', report_to=['wandb'], ddp_find_unused_parameters=False, ddp_bucket_cap_mb=None, ddp_broadcast_buffers=None, dataloader_pin_memory=False, dataloader_persistent_workers=False, skip_memory_metrics=True, use_legacy_prediction_loop=False, push_to_hub=False, resume_from_checkpoint=None, hub_model_id=None, hub_strategy=<HubStrategy.EVERY_SAVE: 'every_save'>, hub_token=None, hub_private_repo=None, hub_always_push=False, hub_revision=None, gradient_checkpointing=False, gradient_checkpointing_kwargs=None, include_inputs_for_metrics=False, include_for_metrics=[], eval_do_concat_batches=True, fp16_backend='auto', push_to_hub_model_id=None, push_to_hub_organization=None, push_to_hub_token=None, mp_parameters='', auto_find_batch_size=True, full_determinism=False, torchdynamo=None, ray_scope='last', ddp_timeout=1800, torch_compile=False, torch_compile_backend=None, torch_compile_mode=None, include_tokens_per_second=False, include_num_input_tokens_seen=False, neftune_noise_alpha=None, optim_target_modules=None, batch_eval_metrics=False, eval_on_start=False, use_liger_kernel=False, liger_kernel_config=None, eval_use_gather_object=False, average_tokens_across_devices=False, sortish_sampler=False, predict_with_generate=True, generation_max_length=445, generation_num_beams=5, generation_config=None, preprocess_dataset_only=False, do_evaluate=False, do_generate=False, restart_from='', early_stopping_patience=5, mask_unks=False, train_metrics_list=['tcp_wer', 'cp_wer'], eval_metrics_list=['tcp_wer', 'cp_wer'], compute_combined_metrics=False, watch_grads=False, store_src=False, save_visualizations=False, use_flash_attention=True, use_lora=False, pretrain_encoder=False, decode_only=True, use_custom_optimizer=True, use_fddt_only_n_epochs=1, use_fddt_only_n_steps=0, remove_timestamps_from_ctc=False, fddt_lr_multiplier=100.0, use_fddt=True, overall_batch_size=64, evaluation_strategy=None), wandb=WandbConfig(project='DiCoW_decoding_new'), experiment='DiCoW_v3_3_beam_joint_diar')
+Offline mode: forcing local_files_only=True
+Offline mode: forcing local_files_only=True
+loading configuration file /home/yereum/speech-official-XyMSS1/models/dicow/config.json
+Model config DiCoWConfig {
+  "activation_dropout": 0.0,
+  "activation_function": "gelu",
+  "additional_layer": false,
+  "additional_self_attention_layer": true,
+  "apply_fddt_to_n_layers": -1,
+  "apply_spec_augment": false,
+  "architectures": [
+    "DiCoWForConditionalGeneration"
+  ],
+  "attention_dropout": 0.0,
+  "auto_map": {
+    "AutoConfig": "config.DiCoWConfig",
+    "AutoModelForSpeechSeq2Seq": "modeling_dicow.DiCoWForConditionalGeneration"
+  },
+  "begin_suppress_tokens": [
+    220,
+    50256
+  ],
+  "blank_token_id": null,
+  "bos_token_id": 50257,
+  "classifier_proj_size": 256,
+  "ctc_loss_reduction": "mean",
+  "ctc_weight": 0.3,
+  "ctc_zero_infinity": false,
+  "d_model": 1280,
+  "decoder_attention_heads": 20,
+  "decoder_ffn_dim": 5120,
+  "decoder_layerdrop": 0.0,
+  "decoder_layers": 4,
+  "decoder_start_token_id": 50258,
+  "dropout": 0.0,
+  "encoder_attention_heads": 20,
+  "encoder_ffn_dim": 5120,
+  "encoder_layerdrop": 0.0,
+  "encoder_layers": 32,
+  "eos_token_id": 50257,
+  "fddt_bias_only": false,
+  "fddt_init": "suppressive",
+  "fddt_is_diagonal": true,
+  "fddt_use_non_target": true,
+  "fddt_use_overlap": true,
+  "fddt_use_silence": true,
+  "fddt_use_target": true,
+  "final_dropout": 0.0,
+  "forced_decoder_ids": null,
+  "init_std": 0.02,
+  "is_encoder_decoder": true,
+  "mask_feature_length": 10,
+  "mask_feature_min_masks": 0,
+  "mask_feature_prob": 0.0,
+  "mask_time_length": 10,
+  "mask_time_min_masks": 2,
+  "mask_time_prob": 0.05,
+  "max_source_positions": 1500,
+  "max_target_positions": 448,
+  "median_filter_width": 7,
+  "model_type": "DiCoW",
+  "non_target_fddt_value": 0.5,
+  "num_hidden_layers": 32,
+  "num_mel_bins": 128,
+  "pad_token_id": 50257,
+  "pre_ctc_sub_sample": true,
+  "remove_timestamps_from_ctc": false,
+  "scale_embedding": false,
+  "scb_layers": null,
+  "torch_dtype": "float32",
+  "transformers_version": "4.55.0",
+  "use_cache": true,
+  "use_enrollments": false,
+  "use_fddt": true,
+  "use_pre_pos_fddt": true,
+  "use_weighted_layer_sum": false,
+  "vocab_size": 51866
+}
+
+loading weights file /home/yereum/speech-official-XyMSS1/models/dicow/model.safetensors
+Generate config GenerationConfig {
+  "begin_suppress_tokens": [
+    220,
+    50256
+  ],
+  "bos_token_id": 50257,
+  "decoder_start_token_id": 50258,
+  "eos_token_id": 50257,
+  "pad_token_id": 50257
+}
+
+All model checkpoint weights were used when initializing DiCoWForConditionalGeneration.
+
+All the weights of DiCoWForConditionalGeneration were initialized from the model checkpoint at /home/yereum/speech-official-XyMSS1/models/dicow.
+If your task is similar to the task the model of the checkpoint was trained on, you can already use DiCoWForConditionalGeneration for predictions without further training.
+loading configuration file /home/yereum/speech-official-XyMSS1/models/dicow/generation_config.json
+Generate config GenerationConfig {
+  "additional_layer": false,
+  "additional_self_attention_layer": true,
+  "alignment_heads": [
+    [
+      2,
+      4
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      3,
+      14
+    ]
+  ],
+  "apply_fddt_to_n_layers": -1,
+  "bos_token_id": 50257,
+  "ctc_margin": 0,
+  "ctc_weight": 0.3,
+  "decoder_start_token_id": 50258,
+  "eos_token_id": 50257,
+  "fddt_bias_only": false,
+  "fddt_init": "suppressive",
+  "fddt_is_diagonal": true,
+  "fddt_use_non_target": true,
+  "fddt_use_overlap": true,
+  "fddt_use_silence": true,
+  "fddt_use_target": true,
+  "is_multilingual": true,
+  "lang_to_id": {
+    "<|af|>": 50327,
+    "<|am|>": 50334,
+    "<|ar|>": 50272,
+    "<|as|>": 50350,
+    "<|az|>": 50304,
+    "<|ba|>": 50355,
+    "<|be|>": 50330,
+    "<|bg|>": 50292,
+    "<|bn|>": 50302,
+    "<|bo|>": 50347,
+    "<|br|>": 50309,
+    "<|bs|>": 50315,
+    "<|ca|>": 50270,
+    "<|cs|>": 50283,
+    "<|cy|>": 50297,
+    "<|da|>": 50285,
+    "<|de|>": 50261,
+    "<|el|>": 50281,
+    "<|en|>": 50259,
+    "<|es|>": 50262,
+    "<|et|>": 50307,
+    "<|eu|>": 50310,
+    "<|fa|>": 50300,
+    "<|fi|>": 50277,
+    "<|fo|>": 50338,
+    "<|fr|>": 50265,
+    "<|gl|>": 50319,
+    "<|gu|>": 50333,
+    "<|haw|>": 50352,
+    "<|ha|>": 50354,
+    "<|he|>": 50279,
+    "<|hi|>": 50276,
+    "<|hr|>": 50291,
+    "<|ht|>": 50339,
+    "<|hu|>": 50286,
+    "<|hy|>": 50312,
+    "<|id|>": 50275,
+    "<|is|>": 50311,
+    "<|it|>": 50274,
+    "<|ja|>": 50266,
+    "<|jw|>": 50356,
+    "<|ka|>": 50329,
+    "<|kk|>": 50316,
+    "<|km|>": 50323,
+    "<|kn|>": 50306,
+    "<|ko|>": 50264,
+    "<|la|>": 50294,
+    "<|lb|>": 50345,
+    "<|ln|>": 50353,
+    "<|lo|>": 50336,
+    "<|lt|>": 50293,
+    "<|lv|>": 50301,
+    "<|mg|>": 50349,
+    "<|mi|>": 50295,
+    "<|mk|>": 50308,
+    "<|ml|>": 50296,
+    "<|mn|>": 50314,
+    "<|mr|>": 50320,
+    "<|ms|>": 50282,
+    "<|mt|>": 50343,
+    "<|my|>": 50346,
+    "<|ne|>": 50313,
+    "<|nl|>": 50271,
+    "<|nn|>": 50342,
+    "<|no|>": 50288,
+    "<|oc|>": 50328,
+    "<|pa|>": 50321,
+    "<|pl|>": 50269,
+    "<|ps|>": 50340,
+    "<|pt|>": 50267,
+    "<|ro|>": 50284,
+    "<|ru|>": 50263,
+    "<|sa|>": 50344,
+    "<|sd|>": 50332,
+    "<|si|>": 50322,
+    "<|sk|>": 50298,
+    "<|sl|>": 50305,
+    "<|sn|>": 50324,
+    "<|so|>": 50326,
+    "<|sq|>": 50317,
+    "<|sr|>": 50303,
+    "<|su|>": 50357,
+    "<|sv|>": 50273,
+    "<|sw|>": 50318,
+    "<|ta|>": 50287,
+    "<|te|>": 50299,
+    "<|tg|>": 50331,
+    "<|th|>": 50289,
+    "<|tk|>": 50341,
+    "<|tl|>": 50348,
+    "<|tr|>": 50268,
+    "<|tt|>": 50351,
+    "<|uk|>": 50280,
+    "<|ur|>": 50290,
+    "<|uz|>": 50337,
+    "<|vi|>": 50278,
+    "<|yi|>": 50335,
+    "<|yo|>": 50325,
+    "<|yue|>": 50358,
+    "<|zh|>": 50260
+  },
+  "language": null,
+  "max_initial_timestamp_index": null,
+  "max_length": 448,
+  "no_timestamps_token_id": 50364,
+  "non_target_fddt_value": 0.5,
+  "pad_token_id": 50257,
+  "pre_ctc_sub_sample": true,
+  "prev_sot_token_id": 50362,
+  "remove_timestamps_from_ctc": false,
+  "return_timestamps": true,
+  "suppress_tokens": [
+    1,
+    2,
+    7,
+    8,
+    9,
+    10,
+    14,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    90,
+    91,
+    92,
+    93,
+    359,
+    503,
+    522,
+    542,
+    873,
+    893,
+    902,
+    918,
+    922,
+    931,
+    1350,
+    1853,
+    1982,
+    2460,
+    2627,
+    3246,
+    3253,
+    3268,
+    3536,
+    3846,
+    3961,
+    4183,
+    4667,
+    6585,
+    6647,
+    7273,
+    9061,
+    9383,
+    10428,
+    10929,
+    11938,
+    12033,
+    12331,
+    12562,
+    13793,
+    14157,
+    14635,
+    15265,
+    15618,
+    16553,
+    16604,
+    18362,
+    18956,
+    20075,
+    21675,
+    22520,
+    26130,
+    26161,
+    26435,
+    28279,
+    29464,
+    31650,
+    32302,
+    32470,
+    36865,
+    42863,
+    47425,
+    49870,
+    50254,
+    50258,
+    50359,
+    50360,
+    50361,
+    50362,
+    50363
+  ],
+  "task": "transcribe",
+  "task_to_id": {
+    "transcribe": 50360,
+    "translate": 50359
+  },
+  "use_enrollments": false,
+  "use_fddt": true,
+  "use_pre_pos_fddt": true
+}
+
+Offline mode: forcing local_files_only=True
+loading configuration file /home/yereum/speech-official-XyMSS1/models/dicow/preprocessor_config.json
+Feature extractor WhisperFeatureExtractor {
+  "chunk_length": 30,
+  "dither": 0.0,
+  "feature_extractor_type": "WhisperFeatureExtractor",
+  "feature_size": 128,
+  "hop_length": 160,
+  "n_fft": 400,
+  "n_samples": 480000,
+  "nb_max_frames": 3000,
+  "padding_side": "right",
+  "padding_value": 0.0,
+  "processor_class": "WhisperProcessor",
+  "return_attention_mask": false,
+  "sampling_rate": 16000
+}
+
+Offline mode: forcing local_files_only=True
+loading file vocab.json
+loading file tokenizer.json
+loading file merges.txt
+loading file normalizer.json
+loading file added_tokens.json
+loading file special_tokens_map.json
+loading file tokenizer_config.json
+loading file chat_template.jinja
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+Using LhotseLongFormDataset
+Using LhotseLongFormDataset
+FDDTs: ['model.encoder.fddts.0.target_linear.weight', 'model.encoder.fddts.0.target_linear.bias', 'model.encoder.fddts.0.non_target_linear.weight', 'model.encoder.fddts.0.non_target_linear.bias', 'model.encoder.fddts.0.overlap_linear.weight', 'model.encoder.fddts.0.overlap_linear.bias', 'model.encoder.fddts.0.silence_linear.weight', 'model.encoder.fddts.0.silence_linear.bias', 'model.encoder.fddts.1.target_linear.weight', 'model.encoder.fddts.1.target_linear.bias', 'model.encoder.fddts.1.non_target_linear.weight', 'model.encoder.fddts.1.non_target_linear.bias', 'model.encoder.fddts.1.overlap_linear.weight', 'model.encoder.fddts.1.overlap_linear.bias', 'model.encoder.fddts.1.silence_linear.weight', 'model.encoder.fddts.1.silence_linear.bias', 'model.encoder.fddts.2.target_linear.weight', 'model.encoder.fddts.2.target_linear.bias', 'model.encoder.fddts.2.non_target_linear.weight', 'model.encoder.fddts.2.non_target_linear.bias', 'model.encoder.fddts.2.overlap_linear.weight', 'model.encoder.fddts.2.overlap_linear.bias', 'model.encoder.fddts.2.silence_linear.weight', 'model.encoder.fddts.2.silence_linear.bias', 'model.encoder.fddts.3.target_linear.weight', 'model.encoder.fddts.3.target_linear.bias', 'model.encoder.fddts.3.non_target_linear.weight', 'model.encoder.fddts.3.non_target_linear.bias', 'model.encoder.fddts.3.overlap_linear.weight', 'model.encoder.fddts.3.overlap_linear.bias', 'model.encoder.fddts.3.silence_linear.weight', 'model.encoder.fddts.3.silence_linear.bias', 'model.encoder.fddts.4.target_linear.weight', 'model.encoder.fddts.4.target_linear.bias', 'model.encoder.fddts.4.non_target_linear.weight', 'model.encoder.fddts.4.non_target_linear.bias', 'model.encoder.fddts.4.overlap_linear.weight', 'model.encoder.fddts.4.overlap_linear.bias', 'model.encoder.fddts.4.silence_linear.weight', 'model.encoder.fddts.4.silence_linear.bias', 'model.encoder.fddts.5.target_linear.weight', 'model.encoder.fddts.5.target_linear.bias', 'model.encoder.fddts.5.non_target_linear.weight', 'model.encoder.fddts.5.non_target_linear.bias', 'model.encoder.fddts.5.overlap_linear.weight', 'model.encoder.fddts.5.overlap_linear.bias', 'model.encoder.fddts.5.silence_linear.weight', 'model.encoder.fddts.5.silence_linear.bias', 'model.encoder.fddts.6.target_linear.weight', 'model.encoder.fddts.6.target_linear.bias', 'model.encoder.fddts.6.non_target_linear.weight', 'model.encoder.fddts.6.non_target_linear.bias', 'model.encoder.fddts.6.overlap_linear.weight', 'model.encoder.fddts.6.overlap_linear.bias', 'model.encoder.fddts.6.silence_linear.weight', 'model.encoder.fddts.6.silence_linear.bias', 'model.encoder.fddts.7.target_linear.weight', 'model.encoder.fddts.7.target_linear.bias', 'model.encoder.fddts.7.non_target_linear.weight', 'model.encoder.fddts.7.non_target_linear.bias', 'model.encoder.fddts.7.overlap_linear.weight', 'model.encoder.fddts.7.overlap_linear.bias', 'model.encoder.fddts.7.silence_linear.weight', 'model.encoder.fddts.7.silence_linear.bias', 'model.encoder.fddts.8.target_linear.weight', 'model.encoder.fddts.8.target_linear.bias', 'model.encoder.fddts.8.non_target_linear.weight', 'model.encoder.fddts.8.non_target_linear.bias', 'model.encoder.fddts.8.overlap_linear.weight', 'model.encoder.fddts.8.overlap_linear.bias', 'model.encoder.fddts.8.silence_linear.weight', 'model.encoder.fddts.8.silence_linear.bias', 'model.encoder.fddts.9.target_linear.weight', 'model.encoder.fddts.9.target_linear.bias', 'model.encoder.fddts.9.non_target_linear.weight', 'model.encoder.fddts.9.non_target_linear.bias', 'model.encoder.fddts.9.overlap_linear.weight', 'model.encoder.fddts.9.overlap_linear.bias', 'model.encoder.fddts.9.silence_linear.weight', 'model.encoder.fddts.9.silence_linear.bias', 'model.encoder.fddts.10.target_linear.weight', 'model.encoder.fddts.10.target_linear.bias', 'model.encoder.fddts.10.non_target_linear.weight', 'model.encoder.fddts.10.non_target_linear.bias', 'model.encoder.fddts.10.overlap_linear.weight', 'model.encoder.fddts.10.overlap_linear.bias', 'model.encoder.fddts.10.silence_linear.weight', 'model.encoder.fddts.10.silence_linear.bias', 'model.encoder.fddts.11.target_linear.weight', 'model.encoder.fddts.11.target_linear.bias', 'model.encoder.fddts.11.non_target_linear.weight', 'model.encoder.fddts.11.non_target_linear.bias', 'model.encoder.fddts.11.overlap_linear.weight', 'model.encoder.fddts.11.overlap_linear.bias', 'model.encoder.fddts.11.silence_linear.weight', 'model.encoder.fddts.11.silence_linear.bias', 'model.encoder.fddts.12.target_linear.weight', 'model.encoder.fddts.12.target_linear.bias', 'model.encoder.fddts.12.non_target_linear.weight', 'model.encoder.fddts.12.non_target_linear.bias', 'model.encoder.fddts.12.overlap_linear.weight', 'model.encoder.fddts.12.overlap_linear.bias', 'model.encoder.fddts.12.silence_linear.weight', 'model.encoder.fddts.12.silence_linear.bias', 'model.encoder.fddts.13.target_linear.weight', 'model.encoder.fddts.13.target_linear.bias', 'model.encoder.fddts.13.non_target_linear.weight', 'model.encoder.fddts.13.non_target_linear.bias', 'model.encoder.fddts.13.overlap_linear.weight', 'model.encoder.fddts.13.overlap_linear.bias', 'model.encoder.fddts.13.silence_linear.weight', 'model.encoder.fddts.13.silence_linear.bias', 'model.encoder.fddts.14.target_linear.weight', 'model.encoder.fddts.14.target_linear.bias', 'model.encoder.fddts.14.non_target_linear.weight', 'model.encoder.fddts.14.non_target_linear.bias', 'model.encoder.fddts.14.overlap_linear.weight', 'model.encoder.fddts.14.overlap_linear.bias', 'model.encoder.fddts.14.silence_linear.weight', 'model.encoder.fddts.14.silence_linear.bias', 'model.encoder.fddts.15.target_linear.weight', 'model.encoder.fddts.15.target_linear.bias', 'model.encoder.fddts.15.non_target_linear.weight', 'model.encoder.fddts.15.non_target_linear.bias', 'model.encoder.fddts.15.overlap_linear.weight', 'model.encoder.fddts.15.overlap_linear.bias', 'model.encoder.fddts.15.silence_linear.weight', 'model.encoder.fddts.15.silence_linear.bias', 'model.encoder.fddts.16.target_linear.weight', 'model.encoder.fddts.16.target_linear.bias', 'model.encoder.fddts.16.non_target_linear.weight', 'model.encoder.fddts.16.non_target_linear.bias', 'model.encoder.fddts.16.overlap_linear.weight', 'model.encoder.fddts.16.overlap_linear.bias', 'model.encoder.fddts.16.silence_linear.weight', 'model.encoder.fddts.16.silence_linear.bias', 'model.encoder.fddts.17.target_linear.weight', 'model.encoder.fddts.17.target_linear.bias', 'model.encoder.fddts.17.non_target_linear.weight', 'model.encoder.fddts.17.non_target_linear.bias', 'model.encoder.fddts.17.overlap_linear.weight', 'model.encoder.fddts.17.overlap_linear.bias', 'model.encoder.fddts.17.silence_linear.weight', 'model.encoder.fddts.17.silence_linear.bias', 'model.encoder.fddts.18.target_linear.weight', 'model.encoder.fddts.18.target_linear.bias', 'model.encoder.fddts.18.non_target_linear.weight', 'model.encoder.fddts.18.non_target_linear.bias', 'model.encoder.fddts.18.overlap_linear.weight', 'model.encoder.fddts.18.overlap_linear.bias', 'model.encoder.fddts.18.silence_linear.weight', 'model.encoder.fddts.18.silence_linear.bias', 'model.encoder.fddts.19.target_linear.weight', 'model.encoder.fddts.19.target_linear.bias', 'model.encoder.fddts.19.non_target_linear.weight', 'model.encoder.fddts.19.non_target_linear.bias', 'model.encoder.fddts.19.overlap_linear.weight', 'model.encoder.fddts.19.overlap_linear.bias', 'model.encoder.fddts.19.silence_linear.weight', 'model.encoder.fddts.19.silence_linear.bias', 'model.encoder.fddts.20.target_linear.weight', 'model.encoder.fddts.20.target_linear.bias', 'model.encoder.fddts.20.non_target_linear.weight', 'model.encoder.fddts.20.non_target_linear.bias', 'model.encoder.fddts.20.overlap_linear.weight', 'model.encoder.fddts.20.overlap_linear.bias', 'model.encoder.fddts.20.silence_linear.weight', 'model.encoder.fddts.20.silence_linear.bias', 'model.encoder.fddts.21.target_linear.weight', 'model.encoder.fddts.21.target_linear.bias', 'model.encoder.fddts.21.non_target_linear.weight', 'model.encoder.fddts.21.non_target_linear.bias', 'model.encoder.fddts.21.overlap_linear.weight', 'model.encoder.fddts.21.overlap_linear.bias', 'model.encoder.fddts.21.silence_linear.weight', 'model.encoder.fddts.21.silence_linear.bias', 'model.encoder.fddts.22.target_linear.weight', 'model.encoder.fddts.22.target_linear.bias', 'model.encoder.fddts.22.non_target_linear.weight', 'model.encoder.fddts.22.non_target_linear.bias', 'model.encoder.fddts.22.overlap_linear.weight', 'model.encoder.fddts.22.overlap_linear.bias', 'model.encoder.fddts.22.silence_linear.weight', 'model.encoder.fddts.22.silence_linear.bias', 'model.encoder.fddts.23.target_linear.weight', 'model.encoder.fddts.23.target_linear.bias', 'model.encoder.fddts.23.non_target_linear.weight', 'model.encoder.fddts.23.non_target_linear.bias', 'model.encoder.fddts.23.overlap_linear.weight', 'model.encoder.fddts.23.overlap_linear.bias', 'model.encoder.fddts.23.silence_linear.weight', 'model.encoder.fddts.23.silence_linear.bias', 'model.encoder.fddts.24.target_linear.weight', 'model.encoder.fddts.24.target_linear.bias', 'model.encoder.fddts.24.non_target_linear.weight', 'model.encoder.fddts.24.non_target_linear.bias', 'model.encoder.fddts.24.overlap_linear.weight', 'model.encoder.fddts.24.overlap_linear.bias', 'model.encoder.fddts.24.silence_linear.weight', 'model.encoder.fddts.24.silence_linear.bias', 'model.encoder.fddts.25.target_linear.weight', 'model.encoder.fddts.25.target_linear.bias', 'model.encoder.fddts.25.non_target_linear.weight', 'model.encoder.fddts.25.non_target_linear.bias', 'model.encoder.fddts.25.overlap_linear.weight', 'model.encoder.fddts.25.overlap_linear.bias', 'model.encoder.fddts.25.silence_linear.weight', 'model.encoder.fddts.25.silence_linear.bias', 'model.encoder.fddts.26.target_linear.weight', 'model.encoder.fddts.26.target_linear.bias', 'model.encoder.fddts.26.non_target_linear.weight', 'model.encoder.fddts.26.non_target_linear.bias', 'model.encoder.fddts.26.overlap_linear.weight', 'model.encoder.fddts.26.overlap_linear.bias', 'model.encoder.fddts.26.silence_linear.weight', 'model.encoder.fddts.26.silence_linear.bias', 'model.encoder.fddts.27.target_linear.weight', 'model.encoder.fddts.27.target_linear.bias', 'model.encoder.fddts.27.non_target_linear.weight', 'model.encoder.fddts.27.non_target_linear.bias', 'model.encoder.fddts.27.overlap_linear.weight', 'model.encoder.fddts.27.overlap_linear.bias', 'model.encoder.fddts.27.silence_linear.weight', 'model.encoder.fddts.27.silence_linear.bias', 'model.encoder.fddts.28.target_linear.weight', 'model.encoder.fddts.28.target_linear.bias', 'model.encoder.fddts.28.non_target_linear.weight', 'model.encoder.fddts.28.non_target_linear.bias', 'model.encoder.fddts.28.overlap_linear.weight', 'model.encoder.fddts.28.overlap_linear.bias', 'model.encoder.fddts.28.silence_linear.weight', 'model.encoder.fddts.28.silence_linear.bias', 'model.encoder.fddts.29.target_linear.weight', 'model.encoder.fddts.29.target_linear.bias', 'model.encoder.fddts.29.non_target_linear.weight', 'model.encoder.fddts.29.non_target_linear.bias', 'model.encoder.fddts.29.overlap_linear.weight', 'model.encoder.fddts.29.overlap_linear.bias', 'model.encoder.fddts.29.silence_linear.weight', 'model.encoder.fddts.29.silence_linear.bias', 'model.encoder.fddts.30.target_linear.weight', 'model.encoder.fddts.30.target_linear.bias', 'model.encoder.fddts.30.non_target_linear.weight', 'model.encoder.fddts.30.non_target_linear.bias', 'model.encoder.fddts.30.overlap_linear.weight', 'model.encoder.fddts.30.overlap_linear.bias', 'model.encoder.fddts.30.silence_linear.weight', 'model.encoder.fddts.30.silence_linear.bias', 'model.encoder.fddts.31.target_linear.weight', 'model.encoder.fddts.31.target_linear.bias', 'model.encoder.fddts.31.non_target_linear.weight', 'model.encoder.fddts.31.non_target_linear.bias', 'model.encoder.fddts.31.overlap_linear.weight', 'model.encoder.fddts.31.overlap_linear.bias', 'model.encoder.fddts.31.silence_linear.weight', 'model.encoder.fddts.31.silence_linear.bias', 'model.encoder.initial_fddt.target_linear.weight', 'model.encoder.initial_fddt.target_linear.bias', 'model.encoder.initial_fddt.non_target_linear.weight', 'model.encoder.initial_fddt.non_target_linear.bias', 'model.encoder.initial_fddt.overlap_linear.weight', 'model.encoder.initial_fddt.overlap_linear.bias', 'model.encoder.initial_fddt.silence_linear.weight', 'model.encoder.initial_fddt.silence_linear.bias']
+forced_decoder_ids=None was not used in the generation config
+max_steps is given, it will override any value given in num_train_epochs
+Using auto half precision backend
+
+***** Running Evaluation *****
+  Num examples = 2
+  Batch size = 2
+Setting `return_timestamps=True` for long-form generation.
+`generation_config` default values have been modified to match model-specific defaults: {'suppress_tokens': [1, 2, 7, 8, 9, 10, 14, 25, 26, 27, 28, 29, 31, 58, 59, 60, 61, 62, 63, 90, 91, 92, 93, 359, 503, 522, 542, 873, 893, 902, 918, 922, 931, 1350, 1853, 1982, 2460, 2627, 3246, 3253, 3268, 3536, 3846, 3961, 4183, 4667, 6585, 6647, 7273, 9061, 9383, 10428, 10929, 11938, 12033, 12331, 12562, 13793, 14157, 14635, 15265, 15618, 16553, 16604, 18362, 18956, 20075, 21675, 22520, 26130, 26161, 26435, 28279, 29464, 31650, 32302, 32470, 36865, 42863, 47425, 49870, 50254, 50258, 50359, 50360, 50361, 50362, 50363]}. If this is not desired, please set these values explicitly.
+A custom logits processor of type <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> has been passed to `.generate()`, but it was also created in `.generate()`, given its parameterization. The custom <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> will take precedence. Please check the docstring of <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> to see related `.generate()` flags.

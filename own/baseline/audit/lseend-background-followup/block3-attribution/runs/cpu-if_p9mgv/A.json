@@ -1,0 +1,4261 @@
+{
+  "mode": "A",
+  "environment": {
+    "python": "3.10.22 (main, Oct  9 2026, 15:21:30) [Clang 22.1.3 ]",
+    "executable": "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+    "versions": {
+      "torch": {
+        "version": "1.13.0+cpu",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "torchaudio": {
+        "version": "0.13.0+cpu",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "pytorch-lightning": {
+        "version": "1.8.2",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay"
+      },
+      "numpy": {
+        "version": "1.23.5",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "scipy": {
+        "version": "1.12.0",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "librosa": {
+        "version": "0.9.2",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "soundfile": {
+        "version": "0.14.0",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      },
+      "torchmetrics": {
+        "version": "0.10.3",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay"
+      },
+      "PyYAML": {
+        "version": "6.0.4",
+        "location": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages"
+      }
+    },
+    "torch_module": "/home/yereum/speech-official-XyMSS1/env/lseend/lib/python3.10/site-packages/torch/__init__.py",
+    "torch_build": "PyTorch built with:\n  - GCC 9.3\n  - C++ Version: 201402\n  - Intel(R) Math Kernel Library Version 2020.0.0 Product Build 20191122 for Intel(R) 64 architecture applications\n  - Intel(R) MKL-DNN v2.6.0 (Git Hash 52b5f107dd9cf10910aaa19cb47f3abf9b349815)\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX2\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -fabi-version=11 -Wno-deprecated -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -fopenmp -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DEDGE_PROFILER_USE_KINETO -O2 -fPIC -Wno-narrowing -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wunused-local-typedefs -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-error=deprecated-declarations -Wno-stringop-overflow -Wno-psabi -Wno-error=pedantic -Wno-error=redundant-decls -Wno-error=old-style-cast -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Werror=cast-function-type -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=1.13.0, USE_CUDA=0, USE_CUDNN=OFF, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, \n",
+    "source_tree": "/home/yereum/speech-official-XyMSS1/src/lseend/LS-EEND",
+    "source_sha256": {
+      "nnet/model/onl_conformer_retention_enc_1dcnn_tfm_retention_enc_linear_non_autoreg_pos_enc_l2norm_emb_loss_mask.py": "c126c7759809c3eb26d0eaeb7715ace39442563fe76977750846bb3785f91ca7",
+      "nnet/modules/retention.py": "c07841a013cb2766479f202422d89edcc84af766bc1e70c6ed9a2b70055e9113",
+      "nnet/conformer/encoder.py": "df39c6a69236d75f702e6eb52dabfc9cb0fe289fab763acd5d25dc8a82d4e01c",
+      "nnet/conformer/attention.py": "8d7763b8610185b151552cca6b896bd0efe545b70c48b03fc1731bd0fadbd643",
+      "datasets/feature.py": "0255994adbb2cd434cbf1e38dd5a69085fd69516e8281ab6227fc3cefbce4f46",
+      "datasets/diarization_dataset_on_the_fly.py": "7ea78b26cce95366f86e0c1c330159053dbfb98b907cb695f1f773ac5e293eca",
+      "train/oln_tfm_enc_dec_spk_pit_on_the_fly.py": "8b78a2b5be20967e2d1b4b9ca80821b4ead0ae401b7e3ac8753035de9e4f092d",
+      "train_dia_fintun_real.py": "da58a54d695795c8b9f8b60da56acc34f52cce56b9e185ecc6885e26d96c38f9"
+    },
+    "original_command": [
+      "/usr/bin/time",
+      "-v",
+      "-o",
+      "/home/yereum/speech-official-XyMSS1/outputs/lseend-paperfaithful-20261202/A/run-dev-S5/time.txt",
+      "/home/yereum/speech-official-XyMSS1/env/lseend/bin/python",
+      "-B",
+      "/home/yereum/speech-official-XyMSS1/src/lseend/LS-EEND/train_dia_fintun_real.py",
+      "--configs",
+      "/home/yereum/speech-official-XyMSS1/outputs/lseend-paperfaithful-20261202/A/run-dev-S5/evaluation.yaml",
+      "--test_from_folder",
+      "/home/yereum/speech-official-XyMSS1/outputs/lseend-paperfaithful-20261202/A/run-dev-S5/checkpoint"
+    ],
+    "original_overlay": "/home/yereum/speech-official-XyMSS1/env/lseend-lightning-overlay",
+    "original_command_sha256": "0ef5a7356513456737f4a43c3a991a1bcaa91971f1dea856875d78539394dc37",
+    "config_sha256": "d8ef56d83a2b9eaf10dbcb386486295415b116272192353bd29bfcca949e6e07",
+    "requirements": [
+      "pytorch-lightning==1.8.2",
+      "torch==1.13.0",
+      "pyyaml",
+      "hyperpyyaml",
+      "librosa",
+      "soundfile",
+      "scipy",
+      "torchaudio",
+      "torchmetrics",
+      "h5py",
+      "pyannote.metrics",
+      "pyannote.core"
+    ],
+    "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e"
+  },
+  "records": {
+    "IB4001": {
+      "capture": {
+        "length": 17806,
+        "padded_length": 18000,
+        "features_sha256": "2bbda56aac938f1f10d701b9edb8c00115f4a687e85c358d97c89e77fd5e6dd4",
+        "labels_sha256": "11f772263a0c099a2c7bdf567f91eaedf0a6e30ecc22b389682abf55d45c95d7",
+        "official_encoder": {
+          "b2": {
+            "sha256": "6ab6e4d83d988cf1c289b479a09214ac8b89d1a6275216a306cf26bb9907a29c",
+            "adjusted": 0.7879360501268083
+          },
+          "b3": {
+            "sha256": "4d4e8343491e0a7c1a834dc2964070c2e4b20779b9a10ae4646c5bdc3cf8113b",
+            "adjusted": 0.8465006585257386
+          },
+          "b4": {
+            "sha256": "75f0f5b420fe2e902ba89e167c5bfd574ede7bf6b1f0cbdb47ded98e9fc48176",
+            "adjusted": 0.8522260530388962
+          }
+        },
+        "block2_channel_mean_norm": 50.162410736083984
+      },
+      "block3": {
+        "input_sha256": "6ab6e4d83d988cf1c289b479a09214ac8b89d1a6275216a306cf26bb9907a29c",
+        "mask": {
+          "shape": [
+            4,
+            500,
+            500
+          ],
+          "sha256": "452808b6cf7ce73062f70ff62714eb4fc4a4a826c36ffcc8d886a1cebcd597b2",
+          "future_nonzero": 0,
+          "past_nonzero": 499000,
+          "diagonal_min": 0.04472136124968529,
+          "decay": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cross": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "inner_sha256": "897483321481dc539e95cbe7358cbb8e258bee8894582582dad76145aee7445d",
+          "sin_sha256": "cda96f71cea6c660a1df99e14a5ecb689f2472b451d5b0dad6735a7446ef032a",
+          "cos_sha256": "8a2b4a0d5cb66ad298890af09e95c3a60dc906a674e28fc53ae4692dd376fc24"
+        },
+        "sublayers": {
+          "ff1": {
+            "score": {
+              "adjusted": 0.7805207235158559,
+              "balanced_accuracy": 0.8353905426368919,
+              "shifted_balanced_accuracy": 0.06780908380288932,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2828,
+                    41,
+                    1,
+                    215
+                  ],
+                  [
+                    27,
+                    290,
+                    0,
+                    11
+                  ],
+                  [
+                    50,
+                    4,
+                    339,
+                    116
+                  ],
+                  [
+                    125,
+                    13,
+                    251,
+                    1374
+                  ]
+                ],
+                [
+                  [
+                    2651,
+                    56,
+                    4,
+                    74
+                  ],
+                  [
+                    46,
+                    264,
+                    0,
+                    1
+                  ],
+                  [
+                    27,
+                    3,
+                    444,
+                    74
+                  ],
+                  [
+                    134,
+                    11,
+                    165,
+                    1471
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "sha256": "96765612a9f902592b0a8baf0c875e213e65d9ea930b6c38fc6ffd174d1f04a1"
+          },
+          "retention": {
+            "score": {
+              "adjusted": 0.7619864339848771,
+              "balanced_accuracy": 0.8214898254886578,
+              "shifted_balanced_accuracy": 0.08344585208773846,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2835,
+                    82,
+                    3,
+                    165
+                  ],
+                  [
+                    33,
+                    276,
+                    0,
+                    19
+                  ],
+                  [
+                    40,
+                    4,
+                    339,
+                    126
+                  ],
+                  [
+                    108,
+                    20,
+                    244,
+                    1391
+                  ]
+                ],
+                [
+                  [
+                    2599,
+                    103,
+                    13,
+                    70
+                  ],
+                  [
+                    43,
+                    264,
+                    0,
+                    4
+                  ],
+                  [
+                    21,
+                    4,
+                    408,
+                    115
+                  ],
+                  [
+                    152,
+                    17,
+                    134,
+                    1478
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "sha256": "24a829490e2aac1237170901be24267f080bddb3ebd462c66fe85bff0ab92c95"
+          },
+          "convolution": {
+            "score": {
+              "adjusted": 0.8651353835066323,
+              "balanced_accuracy": 0.8988515376299743,
+              "shifted_balanced_accuracy": 0.057793293040770584,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2878,
+                    68,
+                    4,
+                    135
+                  ],
+                  [
+                    10,
+                    305,
+                    0,
+                    13
+                  ],
+                  [
+                    13,
+                    5,
+                    385,
+                    106
+                  ],
+                  [
+                    34,
+                    15,
+                    111,
+                    1603
+                  ]
+                ],
+                [
+                  [
+                    2641,
+                    82,
+                    4,
+                    58
+                  ],
+                  [
+                    12,
+                    297,
+                    0,
+                    2
+                  ],
+                  [
+                    6,
+                    4,
+                    452,
+                    86
+                  ],
+                  [
+                    47,
+                    9,
+                    61,
+                    1664
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "sha256": "13c43f38cf52e0b01b598d370966c930c3dc028af052c6127abaf0751f8727ba"
+          },
+          "ff2": {
+            "score": {
+              "adjusted": 0.8530476179573699,
+              "balanced_accuracy": 0.8897857134680275,
+              "shifted_balanced_accuracy": 0.05365691501061645,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2959,
+                    40,
+                    3,
+                    83
+                  ],
+                  [
+                    27,
+                    291,
+                    0,
+                    10
+                  ],
+                  [
+                    32,
+                    2,
+                    385,
+                    90
+                  ],
+                  [
+                    64,
+                    8,
+                    104,
+                    1587
+                  ]
+                ],
+                [
+                  [
+                    2674,
+                    67,
+                    5,
+                    39
+                  ],
+                  [
+                    29,
+                    280,
+                    0,
+                    2
+                  ],
+                  [
+                    14,
+                    4,
+                    454,
+                    76
+                  ],
+                  [
+                    72,
+                    8,
+                    51,
+                    1650
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "sha256": "f7198b5ac159ccc02938ed2a8298e13c82b28a645f7a50e4a69cb4e5542f9e50"
+          },
+          "norm": {
+            "score": {
+              "adjusted": 0.8465006585257386,
+              "balanced_accuracy": 0.884875493894304,
+              "shifted_balanced_accuracy": 0.055985516831562054,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2963,
+                    33,
+                    3,
+                    86
+                  ],
+                  [
+                    29,
+                    289,
+                    0,
+                    10
+                  ],
+                  [
+                    27,
+                    1,
+                    379,
+                    102
+                  ],
+                  [
+                    49,
+                    6,
+                    131,
+                    1577
+                  ]
+                ],
+                [
+                  [
+                    2682,
+                    59,
+                    4,
+                    40
+                  ],
+                  [
+                    33,
+                    277,
+                    0,
+                    1
+                  ],
+                  [
+                    13,
+                    4,
+                    449,
+                    82
+                  ],
+                  [
+                    68,
+                    6,
+                    59,
+                    1648
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "sha256": "73d92436ed0286c5ce74a011427acb847cc1f344035c7e26093ffdb070d2cf50"
+          }
+        },
+        "arms": {
+          "mean_exchange": {
+            "b3": {
+              "adjusted": 0.8335884585903841,
+              "balanced_accuracy": 0.8751913439427881,
+              "shifted_balanced_accuracy": 0.05976876220626755,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2942,
+                    50,
+                    1,
+                    92
+                  ],
+                  [
+                    26,
+                    291,
+                    0,
+                    11
+                  ],
+                  [
+                    24,
+                    1,
+                    370,
+                    114
+                  ],
+                  [
+                    55,
+                    13,
+                    197,
+                    1498
+                  ]
+                ],
+                [
+                  [
+                    2672,
+                    79,
+                    0,
+                    34
+                  ],
+                  [
+                    32,
+                    278,
+                    0,
+                    1
+                  ],
+                  [
+                    15,
+                    4,
+                    458,
+                    71
+                  ],
+                  [
+                    87,
+                    11,
+                    89,
+                    1594
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.8149573125176381,
+              "balanced_accuracy": 0.8612179843882286,
+              "shifted_balanced_accuracy": 0.0670823762426642,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2730,
+                    111,
+                    18,
+                    226
+                  ],
+                  [
+                    19,
+                    286,
+                    0,
+                    23
+                  ],
+                  [
+                    14,
+                    4,
+                    373,
+                    118
+                  ],
+                  [
+                    42,
+                    17,
+                    115,
+                    1589
+                  ]
+                ],
+                [
+                  [
+                    2439,
+                    142,
+                    98,
+                    106
+                  ],
+                  [
+                    10,
+                    277,
+                    7,
+                    17
+                  ],
+                  [
+                    2,
+                    7,
+                    453,
+                    86
+                  ],
+                  [
+                    26,
+                    19,
+                    123,
+                    1613
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 8.412369728088379,
+              "rms": 0.4875293574622074,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 27.48155403137207,
+              "rms": 0.3621869441477794,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 5.773693084716797,
+              "rms": 0.4305596789175398,
+              "exact": false
+            }
+          },
+          "optional_mask": {
+            "b3": {
+              "adjusted": 0.8465006585257386,
+              "balanced_accuracy": 0.884875493894304,
+              "shifted_balanced_accuracy": 0.055985516831562054,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2963,
+                    33,
+                    3,
+                    86
+                  ],
+                  [
+                    29,
+                    289,
+                    0,
+                    10
+                  ],
+                  [
+                    27,
+                    1,
+                    379,
+                    102
+                  ],
+                  [
+                    49,
+                    6,
+                    131,
+                    1577
+                  ]
+                ],
+                [
+                  [
+                    2682,
+                    59,
+                    4,
+                    40
+                  ],
+                  [
+                    33,
+                    277,
+                    0,
+                    1
+                  ],
+                  [
+                    13,
+                    4,
+                    449,
+                    82
+                  ],
+                  [
+                    68,
+                    6,
+                    59,
+                    1648
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.8522260530388962,
+              "balanced_accuracy": 0.8891695397791721,
+              "shifted_balanced_accuracy": 0.04058017146479754,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2816,
+                    48,
+                    29,
+                    192
+                  ],
+                  [
+                    25,
+                    280,
+                    1,
+                    22
+                  ],
+                  [
+                    10,
+                    4,
+                    425,
+                    70
+                  ],
+                  [
+                    41,
+                    17,
+                    109,
+                    1596
+                  ]
+                ],
+                [
+                  [
+                    2570,
+                    42,
+                    47,
+                    126
+                  ],
+                  [
+                    18,
+                    271,
+                    7,
+                    15
+                  ],
+                  [
+                    4,
+                    5,
+                    488,
+                    51
+                  ],
+                  [
+                    26,
+                    18,
+                    95,
+                    1642
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          },
+          "position_identity": {
+            "b3": {
+              "adjusted": 0.8465006585257386,
+              "balanced_accuracy": 0.884875493894304,
+              "shifted_balanced_accuracy": 0.055985516831562054,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2963,
+                    33,
+                    3,
+                    86
+                  ],
+                  [
+                    29,
+                    289,
+                    0,
+                    10
+                  ],
+                  [
+                    27,
+                    1,
+                    379,
+                    102
+                  ],
+                  [
+                    49,
+                    6,
+                    131,
+                    1577
+                  ]
+                ],
+                [
+                  [
+                    2682,
+                    59,
+                    4,
+                    40
+                  ],
+                  [
+                    33,
+                    277,
+                    0,
+                    1
+                  ],
+                  [
+                    13,
+                    4,
+                    449,
+                    82
+                  ],
+                  [
+                    68,
+                    6,
+                    59,
+                    1648
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.8522260530388962,
+              "balanced_accuracy": 0.8891695397791721,
+              "shifted_balanced_accuracy": 0.04058017146479754,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2816,
+                    48,
+                    29,
+                    192
+                  ],
+                  [
+                    25,
+                    280,
+                    1,
+                    22
+                  ],
+                  [
+                    10,
+                    4,
+                    425,
+                    70
+                  ],
+                  [
+                    41,
+                    17,
+                    109,
+                    1596
+                  ]
+                ],
+                [
+                  [
+                    2570,
+                    42,
+                    47,
+                    126
+                  ],
+                  [
+                    18,
+                    271,
+                    7,
+                    15
+                  ],
+                  [
+                    4,
+                    5,
+                    488,
+                    51
+                  ],
+                  [
+                    26,
+                    18,
+                    95,
+                    1642
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          },
+          "diagonal": {
+            "b3": {
+              "adjusted": 0.8143631294237745,
+              "balanced_accuracy": 0.8607723470678309,
+              "shifted_balanced_accuracy": 0.06881893198402142,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2879,
+                    78,
+                    0,
+                    128
+                  ],
+                  [
+                    14,
+                    305,
+                    0,
+                    9
+                  ],
+                  [
+                    15,
+                    2,
+                    363,
+                    129
+                  ],
+                  [
+                    50,
+                    5,
+                    383,
+                    1325
+                  ]
+                ],
+                [
+                  [
+                    2620,
+                    103,
+                    1,
+                    61
+                  ],
+                  [
+                    16,
+                    292,
+                    0,
+                    3
+                  ],
+                  [
+                    6,
+                    4,
+                    443,
+                    95
+                  ],
+                  [
+                    59,
+                    9,
+                    163,
+                    1550
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.6217047933115252,
+              "balanced_accuracy": 0.7162785949836439,
+              "shifted_balanced_accuracy": 0.13266882350760703,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2440,
+                    194,
+                    121,
+                    330
+                  ],
+                  [
+                    31,
+                    269,
+                    10,
+                    18
+                  ],
+                  [
+                    31,
+                    5,
+                    255,
+                    218
+                  ],
+                  [
+                    104,
+                    31,
+                    335,
+                    1293
+                  ]
+                ],
+                [
+                  [
+                    2212,
+                    184,
+                    151,
+                    238
+                  ],
+                  [
+                    11,
+                    279,
+                    2,
+                    19
+                  ],
+                  [
+                    105,
+                    5,
+                    254,
+                    184
+                  ],
+                  [
+                    129,
+                    20,
+                    332,
+                    1300
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 15.236157417297363,
+              "rms": 0.6324309727953994,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 25.14619255065918,
+              "rms": 0.39845016569623914,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 7.559123992919922,
+              "rms": 0.8824966952453501,
+              "exact": false
+            }
+          },
+          "reset_retention": {
+            "b3": {
+              "adjusted": 0.8400438387965528,
+              "balanced_accuracy": 0.8800328790974146,
+              "shifted_balanced_accuracy": 0.06627244512456448,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2901,
+                    67,
+                    1,
+                    116
+                  ],
+                  [
+                    19,
+                    299,
+                    0,
+                    10
+                  ],
+                  [
+                    6,
+                    2,
+                    349,
+                    152
+                  ],
+                  [
+                    39,
+                    9,
+                    221,
+                    1494
+                  ]
+                ],
+                [
+                  [
+                    2627,
+                    117,
+                    1,
+                    40
+                  ],
+                  [
+                    11,
+                    299,
+                    0,
+                    1
+                  ],
+                  [
+                    10,
+                    5,
+                    471,
+                    62
+                  ],
+                  [
+                    58,
+                    7,
+                    129,
+                    1587
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.7358571146902069,
+              "balanced_accuracy": 0.8018928360176552,
+              "shifted_balanced_accuracy": 0.09852903140091873,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2782,
+                    129,
+                    7,
+                    167
+                  ],
+                  [
+                    56,
+                    261,
+                    1,
+                    10
+                  ],
+                  [
+                    20,
+                    6,
+                    333,
+                    150
+                  ],
+                  [
+                    81,
+                    55,
+                    217,
+                    1410
+                  ]
+                ],
+                [
+                  [
+                    2425,
+                    214,
+                    77,
+                    69
+                  ],
+                  [
+                    19,
+                    279,
+                    4,
+                    9
+                  ],
+                  [
+                    6,
+                    12,
+                    368,
+                    162
+                  ],
+                  [
+                    31,
+                    53,
+                    229,
+                    1468
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 13.866406440734863,
+              "rms": 0.5342686668538285,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 25.335447311401367,
+              "rms": 0.34273298874132213,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 3.814697265625e-06,
+              "rms": 2.170831955186599e-08,
+              "exact": false
+            }
+          },
+          "reset_retention_diagonal": {
+            "b3": {
+              "adjusted": 0.7817049880406927,
+              "balanced_accuracy": 0.8362787410305195,
+              "shifted_balanced_accuracy": 0.07700740152469487,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2904,
+                    76,
+                    3,
+                    102
+                  ],
+                  [
+                    22,
+                    298,
+                    0,
+                    8
+                  ],
+                  [
+                    29,
+                    6,
+                    337,
+                    137
+                  ],
+                  [
+                    99,
+                    14,
+                    380,
+                    1270
+                  ]
+                ],
+                [
+                  [
+                    2638,
+                    100,
+                    3,
+                    44
+                  ],
+                  [
+                    20,
+                    287,
+                    0,
+                    4
+                  ],
+                  [
+                    21,
+                    3,
+                    432,
+                    92
+                  ],
+                  [
+                    111,
+                    24,
+                    222,
+                    1424
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.5900995936372109,
+              "balanced_accuracy": 0.6925746952279082,
+              "shifted_balanced_accuracy": 0.12439636292326073,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2090,
+                    404,
+                    230,
+                    361
+                  ],
+                  [
+                    16,
+                    301,
+                    0,
+                    11
+                  ],
+                  [
+                    27,
+                    35,
+                    313,
+                    134
+                  ],
+                  [
+                    82,
+                    141,
+                    616,
+                    924
+                  ]
+                ],
+                [
+                  [
+                    1794,
+                    423,
+                    157,
+                    411
+                  ],
+                  [
+                    15,
+                    281,
+                    2,
+                    13
+                  ],
+                  [
+                    62,
+                    13,
+                    355,
+                    118
+                  ],
+                  [
+                    322,
+                    155,
+                    216,
+                    1088
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 15.84558391571045,
+              "rms": 0.9352508608202644,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 24.633594512939453,
+              "rms": 0.4767404646590244,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 7.559123992919922,
+              "rms": 0.8824966953424096,
+              "exact": false
+            }
+          },
+          "reset_convolution": {
+            "b3": {
+              "adjusted": 0.8447389400377222,
+              "balanced_accuracy": 0.8835542050282916,
+              "shifted_balanced_accuracy": 0.056154235647756484,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2963,
+                    32,
+                    3,
+                    87
+                  ],
+                  [
+                    29,
+                    289,
+                    0,
+                    10
+                  ],
+                  [
+                    27,
+                    1,
+                    379,
+                    102
+                  ],
+                  [
+                    50,
+                    6,
+                    134,
+                    1573
+                  ]
+                ],
+                [
+                  [
+                    2685,
+                    57,
+                    4,
+                    39
+                  ],
+                  [
+                    35,
+                    275,
+                    0,
+                    1
+                  ],
+                  [
+                    13,
+                    4,
+                    452,
+                    79
+                  ],
+                  [
+                    81,
+                    6,
+                    61,
+                    1633
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.8490478341031787,
+              "balanced_accuracy": 0.8867858755773841,
+              "shifted_balanced_accuracy": 0.04352788486870147,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2822,
+                    45,
+                    25,
+                    193
+                  ],
+                  [
+                    27,
+                    276,
+                    1,
+                    24
+                  ],
+                  [
+                    11,
+                    4,
+                    415,
+                    79
+                  ],
+                  [
+                    40,
+                    16,
+                    98,
+                    1609
+                  ]
+                ],
+                [
+                  [
+                    2582,
+                    42,
+                    48,
+                    113
+                  ],
+                  [
+                    17,
+                    272,
+                    7,
+                    15
+                  ],
+                  [
+                    4,
+                    5,
+                    483,
+                    56
+                  ],
+                  [
+                    23,
+                    19,
+                    88,
+                    1651
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 8.608667373657227,
+              "rms": 0.10825389043669337,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 30.095022201538086,
+              "rms": 0.0967027360141184,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 3.814697265625e-06,
+              "rms": 3.0472165277327924e-08,
+              "exact": false
+            }
+          },
+          "right_padding": {
+            "b3": {
+              "adjusted": 0.8465006585257386,
+              "balanced_accuracy": 0.884875493894304,
+              "shifted_balanced_accuracy": 0.055985516831562054,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2963,
+                    33,
+                    3,
+                    86
+                  ],
+                  [
+                    29,
+                    289,
+                    0,
+                    10
+                  ],
+                  [
+                    27,
+                    1,
+                    379,
+                    102
+                  ],
+                  [
+                    49,
+                    6,
+                    131,
+                    1577
+                  ]
+                ],
+                [
+                  [
+                    2682,
+                    59,
+                    4,
+                    40
+                  ],
+                  [
+                    33,
+                    277,
+                    0,
+                    1
+                  ],
+                  [
+                    13,
+                    4,
+                    449,
+                    82
+                  ],
+                  [
+                    68,
+                    6,
+                    59,
+                    1648
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.8522260530388962,
+              "balanced_accuracy": 0.8891695397791721,
+              "shifted_balanced_accuracy": 0.04058017146479754,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    2816,
+                    48,
+                    29,
+                    192
+                  ],
+                  [
+                    25,
+                    280,
+                    1,
+                    22
+                  ],
+                  [
+                    10,
+                    4,
+                    425,
+                    70
+                  ],
+                  [
+                    41,
+                    17,
+                    109,
+                    1596
+                  ]
+                ],
+                [
+                  [
+                    2570,
+                    42,
+                    47,
+                    126
+                  ],
+                  [
+                    18,
+                    271,
+                    7,
+                    15
+                  ],
+                  [
+                    4,
+                    5,
+                    488,
+                    51
+                  ],
+                  [
+                    26,
+                    18,
+                    95,
+                    1642
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  2785,
+                  311,
+                  548,
+                  1781
+                ],
+                [
+                  3085,
+                  328,
+                  509,
+                  1763
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          }
+        },
+        "isolated_b3_vs_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true
+        },
+        "propagated_b4_vs_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true
+        },
+        "frozen_input_b3": {
+          "adjusted": 0.8465006585257386,
+          "balanced_accuracy": 0.884875493894304,
+          "shifted_balanced_accuracy": 0.055985516831562054,
+          "held_even_then_odd_confusion": [
+            [
+              [
+                2963,
+                33,
+                3,
+                86
+              ],
+              [
+                29,
+                289,
+                0,
+                10
+              ],
+              [
+                27,
+                1,
+                379,
+                102
+              ],
+              [
+                49,
+                6,
+                131,
+                1577
+              ]
+            ],
+            [
+              [
+                2682,
+                59,
+                4,
+                40
+              ],
+              [
+                33,
+                277,
+                0,
+                1
+              ],
+              [
+                13,
+                4,
+                449,
+                82
+              ],
+              [
+                68,
+                6,
+                59,
+                1648
+              ]
+            ]
+          ],
+          "eligible_speaker_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "solo_counts_by_fold": [
+            [
+              2785,
+              311,
+              548,
+              1781
+            ],
+            [
+              3085,
+              328,
+              509,
+              1763
+            ]
+          ]
+        },
+        "frozen_input_b4": {
+          "adjusted": 0.8522260530388962,
+          "balanced_accuracy": 0.8891695397791721,
+          "shifted_balanced_accuracy": 0.04058017146479754,
+          "held_even_then_odd_confusion": [
+            [
+              [
+                2816,
+                48,
+                29,
+                192
+              ],
+              [
+                25,
+                280,
+                1,
+                22
+              ],
+              [
+                10,
+                4,
+                425,
+                70
+              ],
+              [
+                41,
+                17,
+                109,
+                1596
+              ]
+            ],
+            [
+              [
+                2570,
+                42,
+                47,
+                126
+              ],
+              [
+                18,
+                271,
+                7,
+                15
+              ],
+              [
+                4,
+                5,
+                488,
+                51
+              ],
+              [
+                26,
+                18,
+                95,
+                1642
+              ]
+            ]
+          ],
+          "eligible_speaker_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "solo_counts_by_fold": [
+            [
+              2785,
+              311,
+              548,
+              1781
+            ],
+            [
+              3085,
+              328,
+              509,
+              1763
+            ]
+          ]
+        }
+      },
+      "decoder": {
+        "feature_sha256": "ad0bd78ab4cdefc75f3ed888c5973d02f86cf1348283f9e4c5283b297c17e0e5",
+        "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+        "direct_sha256": "4ae1d5d2c2d32d7ed3ecbca50407c4494d85ab50729901b7638df59699627888",
+        "archived_path": "/home/yereum/speech-official-XyMSS1/outputs/lseend-paperfaithful-20261202/A/run-dev-S5/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds/IB4001.npy",
+        "archived_sha256": "35379681cb0b2f928e3915a56120b41e7e6d91733c348af05328e6bdd465e62c",
+        "archived_interior": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 4900,
+          "decision_changes": 0
+        },
+        "vs_pinned_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "original_labels": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "time_reversed_labels": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "test_step_source": "/home/yereum/speech-official-XyMSS1/src/lseend/LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py",
+        "zero_decoder_slot_positions": {
+          "max_abs": 1.9700922966003418,
+          "rms": 0.8637526423960606,
+          "exact": false,
+          "decisions": 5000,
+          "decision_changes": 1140,
+          "max_between_head_range": 2.980232238769531e-07,
+          "native_max_between_head_range": 1.9999054670333862
+        }
+      }
+    },
+    "IB4002": {
+      "capture": {
+        "length": 18823,
+        "padded_length": 19000,
+        "features_sha256": "ec43cd9972196af77b2ff3e5a768613a20125bdd4fb49645e81a80f392c2b26e",
+        "labels_sha256": "5c08c54bf357984498b941543ac5916cf3070a78e58c5b136bf200bfff470194",
+        "official_encoder": {
+          "b2": {
+            "sha256": "4ccaa6c49a83a7a4f1f5610a38ae05ea2d7280b56b0cc4bcccf0e3aee8b364a2",
+            "adjusted": 0.5970642234192131
+          },
+          "b3": {
+            "sha256": "fb80cf55236e9079024ad86c769ac0aaef167c4a11e6b7fc0ef250586332ac9f",
+            "adjusted": 0.625877229208764
+          },
+          "b4": {
+            "sha256": "ef42137873fb9bec44fe81ad799524763ed3492f7e4e70c78c190601a9789fe6",
+            "adjusted": 0.33730423604174636
+          }
+        },
+        "block2_channel_mean_norm": 54.49687194824219
+      },
+      "block3": {
+        "input_sha256": "4ccaa6c49a83a7a4f1f5610a38ae05ea2d7280b56b0cc4bcccf0e3aee8b364a2",
+        "mask": {
+          "shape": [
+            4,
+            500,
+            500
+          ],
+          "sha256": "452808b6cf7ce73062f70ff62714eb4fc4a4a826c36ffcc8d886a1cebcd597b2",
+          "future_nonzero": 0,
+          "past_nonzero": 499000,
+          "diagonal_min": 0.04472136124968529,
+          "decay": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cross": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "inner_sha256": "897483321481dc539e95cbe7358cbb8e258bee8894582582dad76145aee7445d",
+          "sin_sha256": "51b86dd6023676dbdd0fe3b6623ea94e0c8da63f8bd4f2842db5482895adfe51",
+          "cos_sha256": "6043caa3e42baa3bae8dcdbd8193db530a5ac3e4936d1d312aa54cb243c1697e"
+        },
+        "sublayers": {
+          "ff1": {
+            "score": {
+              "adjusted": 0.6022089492477645,
+              "balanced_accuracy": 0.7016567119358234,
+              "shifted_balanced_accuracy": 0.048169336260950456,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    592,
+                    43,
+                    199,
+                    10
+                  ],
+                  [
+                    55,
+                    1141,
+                    194,
+                    202
+                  ],
+                  [
+                    297,
+                    90,
+                    1380,
+                    36
+                  ],
+                  [
+                    23,
+                    113,
+                    62,
+                    218
+                  ]
+                ],
+                [
+                  [
+                    524,
+                    38,
+                    131,
+                    39
+                  ],
+                  [
+                    60,
+                    1479,
+                    64,
+                    324
+                  ],
+                  [
+                    242,
+                    150,
+                    745,
+                    42
+                  ],
+                  [
+                    9,
+                    87,
+                    18,
+                    430
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "sha256": "beb2b2c1ae71023b890f71a852777959a47110cf1db0966e0f0563ba9eb3998f"
+          },
+          "retention": {
+            "score": {
+              "adjusted": 0.5780706489031332,
+              "balanced_accuracy": 0.6835529866773499,
+              "shifted_balanced_accuracy": 0.053560111073875594,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    582,
+                    79,
+                    176,
+                    7
+                  ],
+                  [
+                    62,
+                    1232,
+                    140,
+                    158
+                  ],
+                  [
+                    310,
+                    199,
+                    1258,
+                    36
+                  ],
+                  [
+                    25,
+                    134,
+                    51,
+                    206
+                  ]
+                ],
+                [
+                  [
+                    525,
+                    46,
+                    127,
+                    34
+                  ],
+                  [
+                    59,
+                    1497,
+                    46,
+                    325
+                  ],
+                  [
+                    265,
+                    191,
+                    674,
+                    49
+                  ],
+                  [
+                    21,
+                    107,
+                    10,
+                    406
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "sha256": "7af228fd34574247d000da719433d4f281b66528fadd63749841b2c00633da28"
+          },
+          "convolution": {
+            "score": {
+              "adjusted": 0.6512174791292962,
+              "balanced_accuracy": 0.7384131093469721,
+              "shifted_balanced_accuracy": 0.030826458195459035,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    610,
+                    38,
+                    190,
+                    6
+                  ],
+                  [
+                    60,
+                    1292,
+                    118,
+                    122
+                  ],
+                  [
+                    346,
+                    104,
+                    1346,
+                    7
+                  ],
+                  [
+                    21,
+                    144,
+                    37,
+                    214
+                  ]
+                ],
+                [
+                  [
+                    564,
+                    21,
+                    133,
+                    14
+                  ],
+                  [
+                    47,
+                    1573,
+                    42,
+                    265
+                  ],
+                  [
+                    234,
+                    104,
+                    823,
+                    18
+                  ],
+                  [
+                    4,
+                    88,
+                    2,
+                    450
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "sha256": "1da7681d5d4de94944f0213ec2c8aaee97b734993ac9b66e0c1808b6bfd292d9"
+          },
+          "ff2": {
+            "score": {
+              "adjusted": 0.6285033660923581,
+              "balanced_accuracy": 0.7213775245692686,
+              "shifted_balanced_accuracy": 0.03537200036922168,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    611,
+                    26,
+                    204,
+                    3
+                  ],
+                  [
+                    59,
+                    1260,
+                    146,
+                    127
+                  ],
+                  [
+                    450,
+                    93,
+                    1253,
+                    7
+                  ],
+                  [
+                    23,
+                    124,
+                    50,
+                    219
+                  ]
+                ],
+                [
+                  [
+                    517,
+                    24,
+                    177,
+                    14
+                  ],
+                  [
+                    61,
+                    1528,
+                    50,
+                    288
+                  ],
+                  [
+                    249,
+                    67,
+                    841,
+                    22
+                  ],
+                  [
+                    13,
+                    76,
+                    8,
+                    447
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "sha256": "01f99c8594981dd2ec2ade5e6f676123f45037dcb188eec49b0cf910c48141e7"
+          },
+          "norm": {
+            "score": {
+              "adjusted": 0.625877229208764,
+              "balanced_accuracy": 0.719407921906573,
+              "shifted_balanced_accuracy": 0.03528925644388056,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    605,
+                    30,
+                    206,
+                    3
+                  ],
+                  [
+                    56,
+                    1259,
+                    143,
+                    134
+                  ],
+                  [
+                    451,
+                    89,
+                    1258,
+                    5
+                  ],
+                  [
+                    22,
+                    123,
+                    52,
+                    219
+                  ]
+                ],
+                [
+                  [
+                    514,
+                    27,
+                    173,
+                    18
+                  ],
+                  [
+                    56,
+                    1526,
+                    50,
+                    295
+                  ],
+                  [
+                    224,
+                    84,
+                    843,
+                    28
+                  ],
+                  [
+                    8,
+                    89,
+                    4,
+                    443
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "sha256": "8af28cb0f809499cd13cf7639e3b0568a94191d2855599eb48680b32020bccc1"
+          }
+        },
+        "arms": {
+          "mean_exchange": {
+            "b3": {
+              "adjusted": 0.6598640736992789,
+              "balanced_accuracy": 0.7448980552744592,
+              "shifted_balanced_accuracy": 0.031115173490489555,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    595,
+                    36,
+                    208,
+                    5
+                  ],
+                  [
+                    32,
+                    1319,
+                    119,
+                    122
+                  ],
+                  [
+                    303,
+                    68,
+                    1421,
+                    11
+                  ],
+                  [
+                    14,
+                    143,
+                    49,
+                    210
+                  ]
+                ],
+                [
+                  [
+                    573,
+                    22,
+                    118,
+                    19
+                  ],
+                  [
+                    58,
+                    1626,
+                    38,
+                    205
+                  ],
+                  [
+                    267,
+                    62,
+                    820,
+                    30
+                  ],
+                  [
+                    9,
+                    91,
+                    3,
+                    441
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.3700928715850429,
+              "balanced_accuracy": 0.5275696536887822,
+              "shifted_balanced_accuracy": 0.029342458919164066,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    491,
+                    34,
+                    319,
+                    0
+                  ],
+                  [
+                    28,
+                    1058,
+                    110,
+                    396
+                  ],
+                  [
+                    1026,
+                    71,
+                    699,
+                    7
+                  ],
+                  [
+                    7,
+                    195,
+                    43,
+                    171
+                  ]
+                ],
+                [
+                  [
+                    357,
+                    32,
+                    328,
+                    15
+                  ],
+                  [
+                    73,
+                    1167,
+                    6,
+                    681
+                  ],
+                  [
+                    569,
+                    57,
+                    500,
+                    53
+                  ],
+                  [
+                    7,
+                    179,
+                    0,
+                    358
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 9.025217056274414,
+              "rms": 0.5982202941091207,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 24.724178314208984,
+              "rms": 0.5344822231082819,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 6.5210723876953125,
+              "rms": 0.5747029861011618,
+              "exact": false
+            }
+          },
+          "optional_mask": {
+            "b3": {
+              "adjusted": 0.625877229208764,
+              "balanced_accuracy": 0.719407921906573,
+              "shifted_balanced_accuracy": 0.03528925644388056,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    605,
+                    30,
+                    206,
+                    3
+                  ],
+                  [
+                    56,
+                    1259,
+                    143,
+                    134
+                  ],
+                  [
+                    451,
+                    89,
+                    1258,
+                    5
+                  ],
+                  [
+                    22,
+                    123,
+                    52,
+                    219
+                  ]
+                ],
+                [
+                  [
+                    514,
+                    27,
+                    173,
+                    18
+                  ],
+                  [
+                    56,
+                    1526,
+                    50,
+                    295
+                  ],
+                  [
+                    224,
+                    84,
+                    843,
+                    28
+                  ],
+                  [
+                    8,
+                    89,
+                    4,
+                    443
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.33730423604174636,
+              "balanced_accuracy": 0.5029781770313098,
+              "shifted_balanced_accuracy": 0.09656081847337485,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    563,
+                    67,
+                    206,
+                    8
+                  ],
+                  [
+                    390,
+                    726,
+                    208,
+                    268
+                  ],
+                  [
+                    725,
+                    238,
+                    711,
+                    129
+                  ],
+                  [
+                    71,
+                    77,
+                    54,
+                    214
+                  ]
+                ],
+                [
+                  [
+                    394,
+                    25,
+                    273,
+                    40
+                  ],
+                  [
+                    374,
+                    992,
+                    66,
+                    495
+                  ],
+                  [
+                    533,
+                    57,
+                    537,
+                    52
+                  ],
+                  [
+                    113,
+                    164,
+                    4,
+                    263
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          },
+          "position_identity": {
+            "b3": {
+              "adjusted": 0.625877229208764,
+              "balanced_accuracy": 0.719407921906573,
+              "shifted_balanced_accuracy": 0.03528925644388056,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    605,
+                    30,
+                    206,
+                    3
+                  ],
+                  [
+                    56,
+                    1259,
+                    143,
+                    134
+                  ],
+                  [
+                    451,
+                    89,
+                    1258,
+                    5
+                  ],
+                  [
+                    22,
+                    123,
+                    52,
+                    219
+                  ]
+                ],
+                [
+                  [
+                    514,
+                    27,
+                    173,
+                    18
+                  ],
+                  [
+                    56,
+                    1526,
+                    50,
+                    295
+                  ],
+                  [
+                    224,
+                    84,
+                    843,
+                    28
+                  ],
+                  [
+                    8,
+                    89,
+                    4,
+                    443
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.33730423604174636,
+              "balanced_accuracy": 0.5029781770313098,
+              "shifted_balanced_accuracy": 0.09656081847337485,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    563,
+                    67,
+                    206,
+                    8
+                  ],
+                  [
+                    390,
+                    726,
+                    208,
+                    268
+                  ],
+                  [
+                    725,
+                    238,
+                    711,
+                    129
+                  ],
+                  [
+                    71,
+                    77,
+                    54,
+                    214
+                  ]
+                ],
+                [
+                  [
+                    394,
+                    25,
+                    273,
+                    40
+                  ],
+                  [
+                    374,
+                    992,
+                    66,
+                    495
+                  ],
+                  [
+                    533,
+                    57,
+                    537,
+                    52
+                  ],
+                  [
+                    113,
+                    164,
+                    4,
+                    263
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          },
+          "diagonal": {
+            "b3": {
+              "adjusted": 0.5321215459710628,
+              "balanced_accuracy": 0.6490911594782971,
+              "shifted_balanced_accuracy": 0.05304533100756363,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    560,
+                    67,
+                    214,
+                    3
+                  ],
+                  [
+                    77,
+                    1070,
+                    209,
+                    236
+                  ],
+                  [
+                    579,
+                    245,
+                    929,
+                    50
+                  ],
+                  [
+                    29,
+                    106,
+                    68,
+                    213
+                  ]
+                ],
+                [
+                  [
+                    517,
+                    52,
+                    153,
+                    10
+                  ],
+                  [
+                    73,
+                    1439,
+                    40,
+                    375
+                  ],
+                  [
+                    263,
+                    146,
+                    752,
+                    18
+                  ],
+                  [
+                    5,
+                    135,
+                    2,
+                    402
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.16724797768958144,
+              "balanced_accuracy": 0.3754359832671861,
+              "shifted_balanced_accuracy": 0.16853656957139151,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    331,
+                    239,
+                    234,
+                    40
+                  ],
+                  [
+                    179,
+                    727,
+                    434,
+                    252
+                  ],
+                  [
+                    372,
+                    645,
+                    509,
+                    277
+                  ],
+                  [
+                    46,
+                    164,
+                    110,
+                    96
+                  ]
+                ],
+                [
+                  [
+                    368,
+                    100,
+                    211,
+                    53
+                  ],
+                  [
+                    504,
+                    923,
+                    51,
+                    449
+                  ],
+                  [
+                    553,
+                    228,
+                    286,
+                    112
+                  ],
+                  [
+                    147,
+                    159,
+                    11,
+                    227
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 13.365190505981445,
+              "rms": 0.6255228542618061,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 18.511398315429688,
+              "rms": 0.3106591153548368,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 11.741397857666016,
+              "rms": 0.9592515826064855,
+              "exact": false
+            }
+          },
+          "reset_retention": {
+            "b3": {
+              "adjusted": 0.5735282526492137,
+              "balanced_accuracy": 0.6801461894869103,
+              "shifted_balanced_accuracy": 0.03924272562686376,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    615,
+                    41,
+                    187,
+                    1
+                  ],
+                  [
+                    69,
+                    1206,
+                    165,
+                    152
+                  ],
+                  [
+                    503,
+                    118,
+                    1170,
+                    12
+                  ],
+                  [
+                    28,
+                    128,
+                    50,
+                    210
+                  ]
+                ],
+                [
+                  [
+                    450,
+                    23,
+                    234,
+                    25
+                  ],
+                  [
+                    72,
+                    1475,
+                    38,
+                    342
+                  ],
+                  [
+                    247,
+                    76,
+                    828,
+                    28
+                  ],
+                  [
+                    7,
+                    143,
+                    3,
+                    391
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.27927572024041175,
+              "balanced_accuracy": 0.4594567901803088,
+              "shifted_balanced_accuracy": 0.12556042373433887,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    581,
+                    55,
+                    173,
+                    35
+                  ],
+                  [
+                    452,
+                    633,
+                    223,
+                    284
+                  ],
+                  [
+                    625,
+                    322,
+                    661,
+                    195
+                  ],
+                  [
+                    129,
+                    67,
+                    64,
+                    156
+                  ]
+                ],
+                [
+                  [
+                    427,
+                    53,
+                    200,
+                    52
+                  ],
+                  [
+                    482,
+                    964,
+                    35,
+                    446
+                  ],
+                  [
+                    496,
+                    135,
+                    483,
+                    65
+                  ],
+                  [
+                    128,
+                    217,
+                    6,
+                    193
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 10.506563186645508,
+              "rms": 0.44087044673275994,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 19.23140525817871,
+              "rms": 0.2072696350468679,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 3.814697265625e-06,
+              "rms": 2.6406438831306324e-08,
+              "exact": false
+            }
+          },
+          "reset_retention_diagonal": {
+            "b3": {
+              "adjusted": 0.4829393812604625,
+              "balanced_accuracy": 0.6122045359453469,
+              "shifted_balanced_accuracy": 0.07441831095322687,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    531,
+                    104,
+                    199,
+                    10
+                  ],
+                  [
+                    95,
+                    914,
+                    281,
+                    302
+                  ],
+                  [
+                    430,
+                    322,
+                    948,
+                    103
+                  ],
+                  [
+                    23,
+                    96,
+                    97,
+                    200
+                  ]
+                ],
+                [
+                  [
+                    493,
+                    29,
+                    169,
+                    41
+                  ],
+                  [
+                    155,
+                    1350,
+                    56,
+                    366
+                  ],
+                  [
+                    330,
+                    71,
+                    721,
+                    57
+                  ],
+                  [
+                    36,
+                    123,
+                    3,
+                    382
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.1031907892694958,
+              "balanced_accuracy": 0.32739309195212185,
+              "shifted_balanced_accuracy": 0.18913933027480617,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    300,
+                    188,
+                    246,
+                    110
+                  ],
+                  [
+                    181,
+                    776,
+                    436,
+                    199
+                  ],
+                  [
+                    245,
+                    616,
+                    571,
+                    371
+                  ],
+                  [
+                    47,
+                    196,
+                    101,
+                    72
+                  ]
+                ],
+                [
+                  [
+                    305,
+                    31,
+                    154,
+                    242
+                  ],
+                  [
+                    544,
+                    231,
+                    83,
+                    1069
+                  ],
+                  [
+                    525,
+                    47,
+                    234,
+                    373
+                  ],
+                  [
+                    161,
+                    61,
+                    22,
+                    300
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 14.451059341430664,
+              "rms": 0.8266658702176913,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 23.19681167602539,
+              "rms": 0.37577223064215226,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 11.741397857666016,
+              "rms": 0.959251582683503,
+              "exact": false
+            }
+          },
+          "reset_convolution": {
+            "b3": {
+              "adjusted": 0.6247568087162563,
+              "balanced_accuracy": 0.7185676065371922,
+              "shifted_balanced_accuracy": 0.03605902826293728,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    605,
+                    32,
+                    204,
+                    3
+                  ],
+                  [
+                    61,
+                    1260,
+                    141,
+                    130
+                  ],
+                  [
+                    452,
+                    88,
+                    1258,
+                    5
+                  ],
+                  [
+                    23,
+                    123,
+                    52,
+                    218
+                  ]
+                ],
+                [
+                  [
+                    516,
+                    27,
+                    171,
+                    18
+                  ],
+                  [
+                    56,
+                    1527,
+                    51,
+                    293
+                  ],
+                  [
+                    243,
+                    83,
+                    829,
+                    24
+                  ],
+                  [
+                    11,
+                    84,
+                    4,
+                    445
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.3312308499224071,
+              "balanced_accuracy": 0.49842313744180533,
+              "shifted_balanced_accuracy": 0.09976363962755669,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    557,
+                    71,
+                    209,
+                    7
+                  ],
+                  [
+                    407,
+                    720,
+                    196,
+                    269
+                  ],
+                  [
+                    725,
+                    264,
+                    676,
+                    138
+                  ],
+                  [
+                    74,
+                    77,
+                    55,
+                    210
+                  ]
+                ],
+                [
+                  [
+                    400,
+                    23,
+                    264,
+                    45
+                  ],
+                  [
+                    370,
+                    948,
+                    78,
+                    531
+                  ],
+                  [
+                    538,
+                    46,
+                    528,
+                    67
+                  ],
+                  [
+                    113,
+                    151,
+                    3,
+                    277
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 7.834829330444336,
+              "rms": 0.10921811837668947,
+              "exact": false
+            },
+            "b4_change": {
+              "max_abs": 27.53316879272461,
+              "rms": 0.13392342836979076,
+              "exact": false
+            },
+            "first_chunk_change": {
+              "max_abs": 7.62939453125e-06,
+              "rms": 3.985875587739127e-08,
+              "exact": false
+            }
+          },
+          "right_padding": {
+            "b3": {
+              "adjusted": 0.625877229208764,
+              "balanced_accuracy": 0.719407921906573,
+              "shifted_balanced_accuracy": 0.03528925644388056,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    605,
+                    30,
+                    206,
+                    3
+                  ],
+                  [
+                    56,
+                    1259,
+                    143,
+                    134
+                  ],
+                  [
+                    451,
+                    89,
+                    1258,
+                    5
+                  ],
+                  [
+                    22,
+                    123,
+                    52,
+                    219
+                  ]
+                ],
+                [
+                  [
+                    514,
+                    27,
+                    173,
+                    18
+                  ],
+                  [
+                    56,
+                    1526,
+                    50,
+                    295
+                  ],
+                  [
+                    224,
+                    84,
+                    843,
+                    28
+                  ],
+                  [
+                    8,
+                    89,
+                    4,
+                    443
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b4": {
+              "adjusted": 0.33730423604174636,
+              "balanced_accuracy": 0.5029781770313098,
+              "shifted_balanced_accuracy": 0.09656081847337485,
+              "held_even_then_odd_confusion": [
+                [
+                  [
+                    563,
+                    67,
+                    206,
+                    8
+                  ],
+                  [
+                    390,
+                    726,
+                    208,
+                    268
+                  ],
+                  [
+                    725,
+                    238,
+                    711,
+                    129
+                  ],
+                  [
+                    71,
+                    77,
+                    54,
+                    214
+                  ]
+                ],
+                [
+                  [
+                    394,
+                    25,
+                    273,
+                    40
+                  ],
+                  [
+                    374,
+                    992,
+                    66,
+                    495
+                  ],
+                  [
+                    533,
+                    57,
+                    537,
+                    52
+                  ],
+                  [
+                    113,
+                    164,
+                    4,
+                    263
+                  ]
+                ]
+              ],
+              "eligible_speaker_indices": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "solo_counts_by_fold": [
+                [
+                  732,
+                  1927,
+                  1179,
+                  544
+                ],
+                [
+                  844,
+                  1592,
+                  1803,
+                  416
+                ]
+              ]
+            },
+            "b3_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "b4_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            },
+            "first_chunk_change": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "exact": true
+            }
+          }
+        },
+        "isolated_b3_vs_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true
+        },
+        "propagated_b4_vs_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true
+        },
+        "frozen_input_b3": {
+          "adjusted": 0.625877229208764,
+          "balanced_accuracy": 0.719407921906573,
+          "shifted_balanced_accuracy": 0.03528925644388056,
+          "held_even_then_odd_confusion": [
+            [
+              [
+                605,
+                30,
+                206,
+                3
+              ],
+              [
+                56,
+                1259,
+                143,
+                134
+              ],
+              [
+                451,
+                89,
+                1258,
+                5
+              ],
+              [
+                22,
+                123,
+                52,
+                219
+              ]
+            ],
+            [
+              [
+                514,
+                27,
+                173,
+                18
+              ],
+              [
+                56,
+                1526,
+                50,
+                295
+              ],
+              [
+                224,
+                84,
+                843,
+                28
+              ],
+              [
+                8,
+                89,
+                4,
+                443
+              ]
+            ]
+          ],
+          "eligible_speaker_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "solo_counts_by_fold": [
+            [
+              732,
+              1927,
+              1179,
+              544
+            ],
+            [
+              844,
+              1592,
+              1803,
+              416
+            ]
+          ]
+        },
+        "frozen_input_b4": {
+          "adjusted": 0.33730423604174636,
+          "balanced_accuracy": 0.5029781770313098,
+          "shifted_balanced_accuracy": 0.09656081847337485,
+          "held_even_then_odd_confusion": [
+            [
+              [
+                563,
+                67,
+                206,
+                8
+              ],
+              [
+                390,
+                726,
+                208,
+                268
+              ],
+              [
+                725,
+                238,
+                711,
+                129
+              ],
+              [
+                71,
+                77,
+                54,
+                214
+              ]
+            ],
+            [
+              [
+                394,
+                25,
+                273,
+                40
+              ],
+              [
+                374,
+                992,
+                66,
+                495
+              ],
+              [
+                533,
+                57,
+                537,
+                52
+              ],
+              [
+                113,
+                164,
+                4,
+                263
+              ]
+            ]
+          ],
+          "eligible_speaker_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "solo_counts_by_fold": [
+            [
+              732,
+              1927,
+              1179,
+              544
+            ],
+            [
+              844,
+              1592,
+              1803,
+              416
+            ]
+          ]
+        }
+      },
+      "decoder": {
+        "feature_sha256": "e5000d6ef44ddf02e0bd51ed82a718221fb51d499a25496f4fa570801ab3e5eb",
+        "checkpoint_sha256": "5b1df8f050faabda0432a650567c0e4db9826e54ba7d709677bfe3e62db5a73e",
+        "direct_sha256": "150ada311352f48c01641d7744938ac0b906f5eb3ecddddf70bd3ef116f95257",
+        "archived_path": "/home/yereum/speech-official-XyMSS1/outputs/lseend-paperfaithful-20261202/A/run-dev-S5/outputs/data/onl_allspk_version_10w_ver_204_ch_ver_88/preds/IB4002.npy",
+        "archived_sha256": "a3417eb4af0cbfde4d5447ee5f3933c8823b2f5b4eca1a19d45dcbecf005a34f",
+        "archived_interior": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 4900,
+          "decision_changes": 0
+        },
+        "vs_pinned_A": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "original_labels": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "time_reversed_labels": {
+          "max_abs": 0.0,
+          "rms": 0.0,
+          "exact": true,
+          "decisions": 5000,
+          "decision_changes": 0
+        },
+        "test_step_source": "/home/yereum/speech-official-XyMSS1/src/lseend/LS-EEND/train/oln_tfm_enc_dec_spk_pit_on_the_fly.py",
+        "zero_decoder_slot_positions": {
+          "max_abs": 1.9760692119598389,
+          "rms": 0.7854193900114906,
+          "exact": false,
+          "decisions": 5000,
+          "decision_changes": 1092,
+          "max_between_head_range": 2.384185791015625e-07,
+          "native_max_between_head_range": 1.999617338180542
+        }
+      }
+    }
+  },
+  "limits": {
+    "cpu": [
+      9
+    ],
+    "quota": 1.0,
+    "memory_cap": 4294967296,
+    "memory_peak": 1527934976,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/lseend-section5-attribution.service"
+  },
+  "script_sha256": "2b170e45aabe49ac0a0f0d6c8f3670bc24ac0087fda0cc314683e475ea3e5574",
+  "registration_sha256": "7409ecabcfcb57386d24bfcba430d99cbe2ec6392e4fda362188eb7c261db261",
+  "prior_probe_sha256": "3802ad03efbae395ad9e5380af42fb20a5d560d7e5ea5e9cc78d2db9f54b0a2c"
+}

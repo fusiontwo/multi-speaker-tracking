@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "interpretation": "Retrospective text-only enrollment sensitivity proxy for linguistic ambiguity",
+  "encoders": {
+    "minilm": ["sentence-transformers/all-MiniLM-L6-v2","1110a243fdf4706b3f48f1d95db1a4f5529b4d41","53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"],
+    "mpnet": ["sentence-transformers/all-mpnet-base-v2","e8c3b32edf5434bc2275fc9bab85f82640a19130","78c0197b6159d92658e319bc1d72e4c73a9a03dd03815e70e555c5ef05615658"]
+  },
+  "input": "Original transcripts; keep transcription tags. Last ten completed unlabeled turns, delimited by separator tokens, then the complete current transcript. Truncate oldest history tokens first.",
+  "token_limit": 256,
+  "pooling": "Mean over current utterance tokens only after contextualization, L2 normalize. Enrollment is mean pooled over the individual labeled utterance tokens without history.",
+  "score": "Mean of the two retained exemplar cosine similarities for each speaker, independently choose any 2 out of the fixed 3 per speaker.",
+  "flag": "A speaker is feasible if its best retained-pair score reaches all competitors' worst retained-pair scores (ties included). Set proxy=1 if at least two identical IDs are feasible in BOTH encoders.",
+  "audit": "Binary encoder agreement, Cohen kappa, feasible-set Jaccard, shares by length, and known-target retrieval in each encoder after freezing. Ten words or more is a length diagnostic only. Within-meeting length-bin and spatial-stratified comparison."
+}

@@ -1,0 +1,45 @@
+--- a/src/training/network_TACDeFTAN2.py
++++ b/src/training/network_TACDeFTAN2.py
+@@ -357,7 +357,8 @@
+         return self.geom_embedding(mic_xyz, mic_mask)
+ 
+     def forward(self, input, gt=None, enrollment=None, azim_vec=None,
+-                mic_mask=None, mic_xyz=None, timestamp_or_activity=None):
++                mic_mask=None, mic_xyz=None, timestamp_or_activity=None,
++                enrolled_activity_target=None):
+         raw_input = input
+         mic_mask = self._default_mask(input, mic_mask)
+         input = input * mic_mask[:, :, None]
+@@ -442,7 +443,11 @@
+         if self.waveform_loss_weight > 0:
+             total_loss = total_loss + self.waveform_loss_weight * masked_waveform_l1(output, gt, mic_mask)
+         if activity_logits is not None and self.act_loss_weight > 0:
+-            oracle_activity = self._compute_oracle_activity(gt, mic_mask, frames)
++            # An alternate direction target can share the original enrollment.
++            activity_target = gt if enrolled_activity_target is None else enrolled_activity_target
++            if activity_target.shape != gt.shape:
++                raise ValueError("Enrolled activity target and extraction target must have the same shape")
++            oracle_activity = self._compute_oracle_activity(activity_target, mic_mask, frames)
+             total_loss = total_loss + self.act_loss_weight * F.binary_cross_entropy_with_logits(activity_logits, oracle_activity)
+         if self.ipd_loss_weight > 0 or self.coherence_loss_weight > 0:
+             spatial_terms = spatial_fidelity_losses(
+--- a/src/training/dataset.py
++++ b/src/training/dataset.py
+@@ -181,7 +181,7 @@
+     for key in [
+             'mixture', 'target', 'enrollment', 'azim_vec', 'mic_mask',
+             'mic_xyz', 'source_components', 'source_directions',
+-            'target_anechoic', 'target_reverb']:
++            'target_anechoic', 'target_reverb', 'enrolled_activity_target']:
+         if key in batch[0] and batch[0][key] is not None:
+             out[key] = torch.stack([item[key] for item in batch], dim=0)
+     out['metadata'] = [item.get('metadata', {}) for item in batch]
+@@ -225,7 +225,7 @@
+     auxiliary = {}
+     for key in (
+             'source_components', 'source_directions',
+-            'target_anechoic', 'target_reverb'):
++            'target_anechoic', 'target_reverb', 'enrolled_activity_target'):
+         value = batch.get(key)
+         if value is not None:
+             auxiliary[key] = value.to(device) if device is not None else value

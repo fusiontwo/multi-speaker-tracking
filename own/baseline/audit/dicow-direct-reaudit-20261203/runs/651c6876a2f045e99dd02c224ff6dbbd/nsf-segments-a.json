@@ -1,0 +1,116 @@
+{
+  "split": "nsf",
+  "stage": "segments",
+  "side": "a",
+  "receipt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1/result.json",
+  "receipt_sha256": "318a58da5d3a0c97b9fff05f6feed58f64474721be7cd751d68b362832986170",
+  "identity": {
+    "split": "nsf",
+    "installation": "a",
+    "inputs": {
+      "cuts": 160,
+      "manifest": "/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "manifest_sha256": "402ff9728eb38260dbd4f17e0c0d38045ede50744a0d58b518eff9cc9a4e1226",
+      "ordered_cut_session_sha256": "12efba717e86030ec2e93a4cfebe87b9c26473e0bfde261e5d86b3cbfe989e0e",
+      "sources": 160,
+      "source_bytes": 1920053440,
+      "source_sha256": "73a31536f5d45b0fc1a271071bc50418191f925e40d4d1f980fb868bec3897af",
+      "oracle_speaker_items": 758,
+      "audio_seconds": 60001.45000000001,
+      "oracle_speaker_seconds": 288171.9797499999
+    },
+    "commit": "4f100c039dd14e4a329afb9e5159eba70bd634aa",
+    "tree": "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1",
+    "tool_sha256": "4368ee47602efdcfad7b6398393c2b2ce3dfd57485e9913f2a0599abf1967114",
+    "batch_sha256": "5a71f81fef7134a26b96107caffd5f419097af6a3d631476d4450c07ce9fc465",
+    "models": {
+      "BUT-FIT/diarizen-wavlm-large-s80-md": "6285693ddd5b38e8229acb93f864f3d04a82bee1",
+      "pyannote/wespeaker-voxceleb-resnet34-LM": "837717ddb9ff5507820346191109dc79c958d614"
+    }
+  },
+  "scorer": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "executable": "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/dicow-independent/bin/python",
+    "meeteval": "0.4.2",
+    "module": "/home/yereum/speech-official-XyMSS1/env/dicow-independent/lib/python3.12/site-packages/meeteval/__init__.py",
+    "producer_modules": {
+      "a": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270/lib/python3.11/site-packages/meeteval/__init__.py",
+      "b": "/home/yereum/speech-official-XyMSS1/env/dicow-official-torch270-b/lib/python3.11/site-packages/meeteval/__init__.py"
+    },
+    "collar_seconds": 5,
+    "script_sha256": "31329ee28493dc9b92504b32d3bec5f727de743a3a36f5487c8eeb409e3bace1"
+  },
+  "segments": {
+    "rttms": 160,
+    "rttm_sha256": "454405f7ef31d28a42c736d85c8cb82f6012b9dc4a0a1efeca34dce91f407fc7",
+    "mask_sha256": "a01f4dc981b6d6b1799608b859b9389411c6b7d8fe88f883e92c74cedefb143f",
+    "mask_items": 777
+  },
+  "mask": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+  "command": {
+    "driver": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/utils/diarizen_diar.py",
+      "--model=BUT-FIT/diarizen-wavlm-large-s80-md",
+      "--input_cutset=/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "--output_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1/rttm"
+    ],
+    "convert": [
+      "/home/yereum/speech-official-XyMSS1/env/diarizen-gpu/bin/python",
+      "/home/yereum/speech-official-XyMSS1/src/ts-asr-pristine-4f100c039dd1/utils/prepare_diar_cutset_from_rttm_dir.py",
+      "--rttm_dir=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1/rttm",
+      "--lhotse_manifest_path=/home/yereum/speech-official-XyMSS1/data/manifests/notsofar1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz",
+      "--out_manifest_path=/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1/notsofar1_sdm_eval_set_240629.1_eval_small_with_GT_cutset.jsonl.gz"
+    ]
+  },
+  "command_sha256": "965732349aa35de05f4abe5b40c88bc965629273f6dc1352f721b983fadeab4f",
+  "source": {
+    "invocation": "651c6876a2f045e99dd02c224ff6dbbd",
+    "ledger": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/batch-nsh5zmsc",
+    "start_event": {
+      "utc": "2026-12-02T23:48:07.131099+00:00",
+      "stage": "nsf/segments/a",
+      "status": "started",
+      "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1",
+      "byte_budget": {
+        "capture": 31000000000,
+        "other_free_space": 11000000000,
+        "output": 6309828,
+        "telemetry": 16777216,
+        "temp": 67108864
+      },
+      "free_bytes": 101320904704,
+      "available_ram_bytes": 36544053248,
+      "gpu_after_locks": {
+        "uuid": "GPU-7a08ddf0-15f3-fc60-cf93-dfc3bd1ceb71",
+        "total_mib": 16303,
+        "used_mib": 64,
+        "free_mib": 15777,
+        "util_pct": 91,
+        "compute_pids": []
+      },
+      "runtime": {
+        "torch": "2.8.0+cu128",
+        "device": "NVIDIA GeForce RTX 5080"
+      }
+    },
+    "terminal_event": {
+      "utc": "2026-12-03T00:13:59.517365+00:00",
+      "stage": "nsf/segments/a",
+      "status": "completed",
+      "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1"
+    },
+    "batch_path": "/home/yereum/proj/multi-speaker/own/baseline/audit/dicow-direct-reaudit-20261203/runs/651c6876a2f045e99dd02c224ff6dbbd/producer-at-bind.txt",
+    "batch_sha256": "5a71f81fef7134a26b96107caffd5f419097af6a3d631476d4450c07ce9fc465"
+  },
+  "consuming_invocation": "651c6876a2f045e99dd02c224ff6dbbd",
+  "consuming_batch_sha256": "5a71f81fef7134a26b96107caffd5f419097af6a3d631476d4450c07ce9fc465",
+  "consuming_ledger": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/batch-nsh5zmsc",
+  "consuming_event": {
+    "utc": "2026-12-03T00:13:59.517365+00:00",
+    "stage": "nsf/segments/a",
+    "status": "completed",
+    "attempt": "/home/yereum/speech-official-XyMSS1/outputs/dicow-direct-20261203/a/nsf/segments-1"
+  },
+  "retry_verifier_sha256": "a93abae71ba8a4744722955df46852214166f5c19a8c5c309e08e407f7c2784d"
+}

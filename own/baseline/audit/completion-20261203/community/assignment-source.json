@@ -1,0 +1,15 @@
+{
+  "score_revision": "669dc5739c4ed51d6474e4c8c16252f369084d44",
+  "date_first_22_8": "2025-08-14T14:35:28.000Z",
+  "card": "https://huggingface.co/pyannote/speaker-diarization-community-1/tree/669dc5739c4ed51d6474e4c8c16252f369084d44",
+  "asset_history_sha256": "e39b3f7f927f37fa1f200535e9066f4e7d02a5c44c16e0cee299fa00bfa12ab9",
+  "revision": "1fcd256e4c0d355a7c4e895be2ed65b6efbe3bdf",
+  "date_fix": "2025-09-12T11:53:13Z",
+  "fix_url": "https://github.com/pyannote/pyannote-audio/commit/1fcd256e4c0d355a7c4e895be2ed65b6efbe3bdf",
+  "upstream_api_sha256": "2f2b7749dbed07ab55289d80dfd9c01f13fd87ceddc3e9297d50009b114b2351",
+  "file": "src/pyannote/audio/pipelines/clustering.py",
+  "patch": "@@ -664,10 +664,8 @@ def __call__(\n         else:\n             hard_clusters = np.argmax(soft_clusters, axis=2)\n \n-        # re-number clusters from 0 to num_large_clusters\n-        _, hard_clusters = np.unique(hard_clusters, return_inverse=True)\n         hard_clusters = hard_clusters.reshape(num_chunks, num_speakers)\n-\n+        \n         return hard_clusters, soft_clusters, centroids\n \n ",
+  "panel_sha256": "c7ccae953775c775f151672114e7c366d37a8d337ca5fea44c88f77dd5439583",
+  "evaluated_historical_source": "365704d3364f2d71e9b1aced6cca4ddbea6d3e6c",
+  "author_run_manifest_verified": false
+}
