@@ -40,8 +40,12 @@ def prepare(run, cache, start, end, workers, prefill):
                     owned.pop(old).unlink(missing_ok=True)
             if progress >= end:
                 return
-            if block < active:
-                block = active
+            # After the first update the trainer already holds its full window
+            # and has three additional blocks in flight. Spend producer time
+            # beyond those blocks, even when a cold room delayed this process.
+            needed = active + WINDOW + 3 if progress > start else active
+            if block < needed:
+                block = min(needed, last)
                 continue
             if (
                 block >= active + WINDOW + 12

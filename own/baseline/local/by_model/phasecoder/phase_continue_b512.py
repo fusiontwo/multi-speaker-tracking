@@ -344,6 +344,13 @@ def run(out, until, cache=None, mode="hybrid", workers=4, crossed_start=None):
             t = time.monotonic()
             if save_state:
                 R.tree_save(state, (w, mom, np.int32(step), np.float32(elapsed)))
+                if step in MILESTONES:
+                    # resume.npz is atomically replaced at the next save.
+                    snapshot = out / f"state-{step}.npz"
+                    pending = snapshot.with_suffix(".pending")
+                    pending.unlink(missing_ok=True)
+                    os.link(state, pending)
+                    os.replace(pending, snapshot)
             ck = time.monotonic() - t
             R.write_json(
                 out / f"step-{step}.json",
