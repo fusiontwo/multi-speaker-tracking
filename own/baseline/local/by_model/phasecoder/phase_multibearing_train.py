@@ -41,7 +41,7 @@ def load_rooms(cache, first, count=48):
     return bank,hashes
 
 
-def draw(bank,speech,step):
+def draw(bank,speech,step,drop_windows=None):
     rng=np.random.default_rng([92037,step])
     c=int(rng.integers(3,9))
     dry,crops=speech.draw(rng,R.LH-1)
@@ -76,9 +76,14 @@ def draw(bank,speech,step):
         targets.extend(offsets)
     coords=np.stack(coords)
     lab,truth=R.source_targets(np.stack(targets))
-    lab[dropped.repeat(2)]=(37,17,12)
+    mask = dropped.repeat(2) if drop_windows is None else np.asarray(drop_windows,dtype=bool)
+    if mask.shape != (len(lab),):
+        raise ValueError("Expected one speech-drop decision per waveform")
+    metadata = np.array(meta,dtype="i4")
+    metadata[:,5] = mask
+    lab[mask]=(37,17,12)
     return (dict(spc=(dry.astype("f4")/32768).repeat(2,axis=0),rir=wave_filter,
-                 keep_s=(~dropped).repeat(2).astype("f4")),R.mpe_batch(coords).astype("f4"),lab,np.array(meta,dtype="i4"))
+                 keep_s=(~mask).astype("f4")),R.mpe_batch(coords).astype("f4"),lab,metadata)
 
 
 def distilled_gradient(ctx):
@@ -140,6 +145,8 @@ def run(out,cache,until,distill_parent=None):
             R.write_json(out/"config-first-4096.json",saved)
         elif saved==dict(config,code="93ba0fc355590a72377869999164f7ea1a8ff2de891c1559b36bc60b52a1129d") and not distill_parent:
             R.write_json(out/"config-four-view.json",saved)
+        elif saved==dict(config,code="46a435378f8c703a87c576d8b8180c40eece420923f96cda11e25ba75b8226ba"):
+            R.write_json(out/"config-before-drop-api.json",saved)
         elif saved!=config:
             raise ValueError("Configuration changed")
     R.write_json(out/"config.json",config)

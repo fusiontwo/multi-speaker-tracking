@@ -1,4 +1,5 @@
 """Update registered cells from complete new runs, retaining the frozen measurements elsewhere."""
+
 import argparse
 import csv
 import json
@@ -11,7 +12,12 @@ REV = "ca3f93a516ff172e32951928aea6f96a977a7600"
 CHECKPOINT = "867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d"
 LICENSED = {
     "dihard3": ("DIHARD III", "dihard3_eval.json", 0.0, [(1, 4), (5, 9)]),
-    "callhome2": ("CALLHOME-Part2", "callhome_part2_eval.json", 0.25, [(n, n) for n in range(2, 7)]),
+    "callhome2": (
+        "CALLHOME-Part2",
+        "callhome_part2_eval.json",
+        0.25,
+        [(n, n) for n in range(2, 7)],
+    ),
 }
 
 
@@ -25,6 +31,7 @@ def roster(path):
 
 def scores(folder):
     from nemo_licensed import rescore
+
     receipt = json.loads((folder / "score.json").read_text())
     rows = roster(folder / "audio.jsonl")
     if len(rows) != receipt["recordings"]:
@@ -32,16 +39,26 @@ def scores(folder):
     if receipt.get("dataset") in LICENSED:
         ds, source, collar, groups = LICENSED[receipt["dataset"]]
         expected = roster(BASE / "audit/ivan-20261212/manifests" / source)
-        if (rows.keys() != expected.keys() or receipt["source_revision"] != REV
-                or hash_file(folder / "audio.jsonl") != receipt["manifest_sha256"]
-                or hash_file(folder / "inputs.sha256.json") != receipt["input_hashes_sha256"]):
+        if (
+            rows.keys() != expected.keys()
+            or receipt["source_revision"] != REV
+            or hash_file(folder / "audio.jsonl") != receipt["manifest_sha256"]
+            or hash_file(folder / "inputs.sha256.json")
+            != receipt["input_hashes_sha256"]
+        ):
             raise ValueError(f"Licensed roster or provenance differs in {folder}")
         hashes = json.loads((folder / "inputs.sha256.json").read_text())
-        if (hashes.keys() != rows.keys() or receipt["collar"] != collar or receipt["ignore_overlap"]
-                or receipt["explicit_uem_recordings"] != 0):
+        if (
+            hashes.keys() != rows.keys()
+            or receipt["collar"] != collar
+            or receipt["ignore_overlap"]
+            or receipt["explicit_uem_recordings"] != 0
+        ):
             raise ValueError(f"Unexpected scoring contract in {folder}")
         for uid, row in rows.items():
-            if set(hashes[uid]) != {"audio_filepath", "rttm_filepath"} or row.get("uem_filepath"):
+            if set(hashes[uid]) != {"audio_filepath", "rttm_filepath"} or row.get(
+                "uem_filepath"
+            ):
                 raise ValueError(f"Input roster differs for {uid}")
             for k in ("offset", "duration"):
                 if row[k] != expected[uid][k]:
@@ -52,21 +69,29 @@ def scores(folder):
         expected_der = receipt["DER_percent"]
     else:
         code = receipt["condition"]
-        ds, = [label for label, slug in CONDITIONS.items() if slug == code]
+        (ds,) = [label for label, slug in CONDITIONS.items() if slug == code]
         reference = expected_inputs(code)
-        if (rows.keys() != reference.keys() or receipt["revision"] != REV
-                or receipt["checkpoint_sha256"] != CHECKPOINT):
+        if (
+            rows.keys() != reference.keys()
+            or receipt["revision"] != REV
+            or receipt["checkpoint_sha256"] != CHECKPOINT
+        ):
             raise ValueError(f"Public roster or revision differs in {folder}")
         for uid, row in rows.items():
             _, rttm, frames = reference[uid]
-            if (not rttm.samefile(row["rttm_filepath"]) or row["offset"] != 0
-                    or round(row["duration"] * 16000) != frames or row.get("uem_filepath")):
+            if (
+                not rttm.samefile(row["rttm_filepath"])
+                or row["offset"] != 0
+                or round(row["duration"] * 16000) != frames
+                or row.get("uem_filepath")
+            ):
                 raise ValueError(f"Reference timeline differs for {uid}")
         prepared = folder / "prepared-inputs.json"
         if prepared.is_file():
             inputs = json.loads(prepared.read_text())["recordings"]
             if inputs.keys() != rows.keys() or any(
-                hash_file(Path(row["audio_filepath"])) != inputs[uid]["sha256"] for uid,row in rows.items()
+                hash_file(Path(row["audio_filepath"])) != inputs[uid]["sha256"]
+                for uid, row in rows.items()
             ):
                 raise ValueError(f"Prepared waveform hashes differ in {folder}")
         groups = [(3, 4), (5, 7)] if ds.startswith("NOTSOFAR") else []
@@ -74,14 +99,20 @@ def scores(folder):
     observed = rescore(rows, folder / "rttm", collar, groups)
     if abs(observed["DER_percent"] - expected_der) > 0.001:
         raise ValueError(f"Independent DER differs in {folder}")
-    cell, = [r for r in conditions() if r["dataset"] == ds and r["condition"] == receipt["latency"] + " s"]
+    (cell,) = [
+        r
+        for r in conditions()
+        if r["dataset"] == ds and r["condition"] == receipt["latency"] + " s"
+    ]
     return compare(cell, observed, str(folder.resolve()))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("runs", nargs="*", type=Path, help="Complete per-latency output directories")
+    p.add_argument(
+        "runs", nargs="*", type=Path, help="Complete per-latency output directories"
+    )
     a = p.parse_args()
     with (BASE / "audit/completion-20261212/nemotron-card.csv").open() as f:
         prior = list(csv.DictReader(f))

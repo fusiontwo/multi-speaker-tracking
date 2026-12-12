@@ -23,9 +23,16 @@ def distractor_crop(rng,noise):
     return ctx,(i,t)
 
 
-def sample(step,bank,lookup,speech,noise):
+def sample(step,bank,lookup,speech,noise,spread=False):
     rng=np.random.default_rng([71092,step])
-    b,m,y,draws=draw(bank,speech,12288+step)
+    drop_windows = None
+    if spread and step >= 8192:
+        # Eight of each 160 successive windows have their speech removed, still exactly 5%.
+        # Spread negative examples over all five updates irrespective of matched scene grouping.
+        count = (2, 2, 2, 1, 1)[(step-8192) % 5]
+        drop_windows = np.zeros(32,dtype=bool)
+        drop_windows[np.random.default_rng([11793,step]).choice(32,count,replace=False)] = True
+    b,m,y,draws=draw(bank,speech,12288+step,drop_windows)
     # For each pair of directions use another source from the SAME room as interferer.
     # Matched early/full views retain the same source and noise crop.
     c=b["rir"].shape[1]
@@ -94,11 +101,15 @@ def run(out,cache,parent,until,speech_teacher=False):
     if speech_teacher:
         config.update(native_stage="modified noisy", first_data_block=1,
                       teacher="native 6M on matched speech-only waveform",
-                      scene_gain_db=[-28., 0.], gain_seed=581996,
+                      scene_gain_db=[-28., 0.], gain_seed=581996, spread_negative_start=8192,
                       objective="native CE plus 0.5*T^2 KL on nonempty bins for speech-present samples; T=2")
     if (out/"config.json").exists():
         saved = json.loads((out/"config.json").read_text())
-        if not speech_teacher and saved == dict(config, code="3f030f94187bb4bd9a9dbc0e5427b136e4f082419b081475417b4a399818b40d"):
+        previous = dict(config,code="d28923f0a30a11a49060142381d3aeb89d570188e3a453cc3638420cf634d25b",draw_code="46a435378f8c703a87c576d8b8180c40eece420923f96cda11e25ba75b8226ba")
+        previous.pop("spread_negative_start",None)
+        if saved == previous:
+            R.write_json(out/"config-before-spread.json",saved)
+        elif not speech_teacher and saved == dict(config, draw_code="46a435378f8c703a87c576d8b8180c40eece420923f96cda11e25ba75b8226ba",code="3f030f94187bb4bd9a9dbc0e5427b136e4f082419b081475417b4a399818b40d"):
             R.write_json(out/"config-native-original.json", saved)
         elif saved != config:
             raise ValueError("Changed noisy configuration")
@@ -133,11 +144,11 @@ def run(out,cache,parent,until,speech_teacher=False):
         speech=SegmentSpeech(ordered[256*data_block:256*(data_block+1)])
         stop=min(until,1024*(block+1));records=[];losses=[];redraws=0
         with ThreadPoolExecutor(1) as worker:
-            fut=worker.submit(sample,step,bank,lookup,speech,noise)
+            fut=worker.submit(sample,step,bank,lookup,speech,noise,speech_teacher)
             while step<stop:
                 if step%128==0:resources("gpu")
                 b,m,y,draws,ids=fut.result()
-                if step+1<stop:fut=worker.submit(sample,step+1,bank,lookup,speech,noise)
+                if step+1<stop:fut=worker.submit(sample,step+1,bank,lookup,speech,noise,speech_teacher)
                 rng=np.random.default_rng([62113,step])
                 for attempt in range(32):
                     power=np.asarray(noise_power(b["dsp"],b["drir"]))

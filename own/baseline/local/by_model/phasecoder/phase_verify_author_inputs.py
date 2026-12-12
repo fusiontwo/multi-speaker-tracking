@@ -1,4 +1,5 @@
 """Check author import interfaces on a generated native Orbax and stored 250 ms decisions."""
+
 import argparse
 import csv
 import json
@@ -30,11 +31,17 @@ def verify(directory):
             writer.writerows((*key, 0.75) for key, _ in known.values())
         join(name, roster, output)
         with output.open() as f:
-            for row, (key, angle) in zip(csv.DictReader(f), known.values(), strict=True):
+            for row, (key, angle) in zip(
+                csv.DictReader(f), known.values(), strict=True
+            ):
                 assert (row["recording"], int(row["frame_start_ms"])) == key
                 assert float(row["author_weight"]) == 0.75
                 assert bool(int(row["native_no_source"])) == (angle is None)
-                assert (float(row["native_azimuth_deg"]) if row["native_azimuth_deg"] else None) == angle
+                assert (
+                    float(row["native_azimuth_deg"])
+                    if row["native_azimuth_deg"]
+                    else None
+                ) == angle
         outcomes[name] = "exact-key speech and no-source decisions"
     for i, csv_content in enumerate(("missing,0\n", "duplicate,0\nduplicate,0\n")):
         roster = directory / f"bad-{i}.csv"
@@ -54,8 +61,14 @@ def verify(directory):
         ck.wait_until_finished()
     export(path, config, directory / "export")
     data = json.loads((directory / "export/receipt.json").read_text())
-    return dict(synthetic_orbax=True, parameters=data["parameters"], max_abs=data["native_max_abs"],
-                source_revision=data["source_revision"], windows=outcomes, invalid_rosters_rejected=2)
+    return dict(
+        synthetic_orbax=True,
+        parameters=data["parameters"],
+        max_abs=data["native_max_abs"],
+        source_revision=data["source_revision"],
+        windows=outcomes,
+        invalid_rosters_rejected=2,
+    )
 
 
 if __name__ == "__main__":
