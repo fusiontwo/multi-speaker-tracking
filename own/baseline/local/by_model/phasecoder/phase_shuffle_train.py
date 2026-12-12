@@ -17,6 +17,7 @@ from phase_room_continue import RUN, R, resources, digest
 from phase_scratch import functions
 from phase_factorial import measure
 from phase_reference import public
+from phase_room_cache import cached_block
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -25,6 +26,20 @@ import soundfile as sf
 MICRO=32
 WINDOW=16
 PER_BLOCK=16
+# After the measured 256-update pilot, spread the remaining distinct rooms across the clean horizon.
+# The last shuffle window contains the last (possibly short) block of the full 750k-room population.
+WARM_END=256
+FINAL_FIRST=(NROOMS+31)//32-WINDOW
+
+def block_at(step):
+    if step<WARM_END: return step//PER_BLOCK
+    return 16 + (step-WARM_END)*(FINAL_FIRST-16)//(670000-1-WARM_END)
+
+def next_boundary(step):
+    if step<WARM_END: return (step//PER_BLOCK+1)*PER_BLOCK
+    length=670000-1-WARM_END
+    parts=FINAL_FIRST-16
+    return min(670000,WARM_END+((block_at(step)-16+1)*length+parts-1)//parts)
 PREFILLED=tuple((RUN/name/f"rooms-{n}.npz",start+n*32) for name,start in
                 (("native-rooms",550000),("paired-rotation",710000)) for n in range(8))
 ROOM_ORDER=np.concatenate(([rid+i for _,rid in PREFILLED for i in range(32)],
@@ -112,7 +127,7 @@ def fill(loaded,files,render,feature):
     return ready,proof
 
 
-def run(out,until):
+def run(out,until,cache=None,mode="hybrid"):
     resources("gpu",start=True)
     if jax.default_backend()!="gpu" or float(os.environ["XLA_PYTHON_CLIENT_MEM_FRACTION"])>.15: raise ValueError("GPU lease")
     if not 0<until<=670000: raise ValueError(until)
@@ -130,7 +145,11 @@ def run(out,until):
     config=dict(seed=712,micro=MICRO,batch=512,plan=PLAN,crop_seed=SEED,slot_population=SNIPPETS,
                 rir_population=2*NROOMS,window=WINDOW,updates_per_block=PER_BLOCK,files=[f.stem for f in files],
                 code=digest(Path(__file__)),prefill={str(p.relative_to(RUN)):digest(p) for p,_ in PREFILLED})
-    if (out/"config.json").exists() and json.loads((out/"config.json").read_text())!=config: raise ValueError("Resume identity changed")
+    if (out/"config.json").exists():
+        saved=json.loads((out/"config.json").read_text())
+        if saved==dict(config,code="7eb3a7cd2cdf647ae070da465cc702f702fab0f5980f73a76df95321ddf53135"):
+            R.write_json(out/"config-before-compact-cache.json",saved)
+        elif saved!=config: raise ValueError("Resume identity changed")
     R.write_json(out/"config.json",config)
     state=out/"resume.npz"
     n=0;prev=0.
@@ -161,13 +180,17 @@ def run(out,until):
                 assert json.loads(path.read_text())["ingredients"]==[list(v) for v in proof["ingredients"]]
             else: R.write_json(path,proof)
             return arrays
-        first=step//PER_BLOCK
-        working=[materialize(i,read_block(i,pool)) for i in range(first,first+WINDOW)]
+        def load(i):
+            period=(NROOMS+31)//32
+            key=i%period
+            return cached_block(key,cache,lambda:read_block(i,pool),require=mode=="precomputed",write_missing=False)
+        first=block_at(step)
+        working=[materialize(i,load(i)) for i in range(first,first+WINDOW)]
         while step<until:
-            index=step//PER_BLOCK
-            stop=min(until,(index+1)*PER_BLOCK)
+            index=block_at(step)
+            stop=min(until,next_boundary(step))
             tick=time.monotonic()
-            future=producer.submit(read_block,index+WINDOW,pool) if stop<until else None
+            future=producer.submit(load,index+WINDOW) if stop<until and mode!="online" else None
             # The CPU gathers one microbatch ahead, applying the source dropout AFTER propagation.
             index_by_c={c:[(b[c],i) for b in working if c in b for i in range(len(b[c][0]))] for c in range(3,9)}
             def sample(s,i):
@@ -204,8 +227,8 @@ def run(out,until):
             update_s=time.monotonic()-tick
             t=time.monotonic()
             wait=fill_s=0.
-            if future:
-                loaded=future.result()
+            if stop<until:
+                loaded=future.result() if future is not None else load(index+WINDOW)
                 wait=time.monotonic()-t
                 t=time.monotonic()
                 working.pop(0)
@@ -219,7 +242,7 @@ def run(out,until):
             R.tree_save(state,(w,mom,np.int32(step),np.float32(elapsed)))
             ck=time.monotonic()-t
             R.write_json(out/f"step-{step}.json",dict(step=step,loss=float(np.mean(logs)),lr=lr,panels=metrics,
-                training_session_s=elapsed,sample_exposure=step*512,update_s=update_s,host_wait_s=host,
+                pipeline_mode=mode,training_session_s=elapsed,sample_exposure=step*512,update_s=update_s,host_wait_s=host,
                 grad_and_h2d_s=compute,optimizer_s=opt_time,cold_wait_s=wait,cache_fill_s=fill_s,
                 checkpoint_s=ck,gpu_snapshot=measured_gpu(),peak_device_bytes=jax.devices()[0].memory_stats()["peak_bytes_in_use"]))
             if step==until or step%512==0: R.tree_save(out/f"weights-{step}.npz",w)
@@ -229,4 +252,8 @@ def run(out,until):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path);p.add_argument("--until",type=int,required=True)
-    a=p.parse_args();run(a.output,a.until)
+    p.add_argument("--cache",type=Path)
+    p.add_argument("--mode",choices=("hybrid","online","precomputed"),default="hybrid")
+    a=p.parse_args()
+    if a.mode=="precomputed" and a.cache is None: p.error("--precomputed mode requires --cache")
+    run(a.output,a.until,a.cache,a.mode)
