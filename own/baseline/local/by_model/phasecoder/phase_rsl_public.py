@@ -86,7 +86,7 @@ def load_release(repo, work):
     return checkpoint_utils.load_model(checkpoint_path=overlay, hparams=hp), hp
 
 
-def predict_directions(model, hp, windows, coords):
+def predict_directions(model, hp, windows, coords, *, phase_transform=None):
     import jax.numpy as jnp
     from phasecoder_jax import checkpoint_utils, phasecoder_model, utils
 
@@ -98,6 +98,9 @@ def predict_directions(model, hp, windows, coords):
         part = windows[start : start + 32]
         batch = np.pad(part, ((0, 32 - len(part)), (0, 0), (0, 0)))
         features = utils.get_mag_phase_features(jnp.asarray(batch), hparams=hp)
+        if phase_transform is not None:
+            positions = jnp.broadcast_to(coords, (len(batch), *coords.shape))
+            features = phase_transform(features, positions)
         pred = np.asarray(checkpoint_utils.eval_step(model, features, emb)[0])[: len(part)]
         assert pred.shape == (len(part), 38) and np.isfinite(pred).all()
         outputs.append(pred)

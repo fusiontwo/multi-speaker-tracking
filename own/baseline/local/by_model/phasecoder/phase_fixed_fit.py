@@ -31,6 +31,16 @@ BATCH = 64
 MICRO = 16
 
 
+def relative_phase(x, xyz, fraction=1.0):
+    """Keep magnitude and express each STFT bin's phase relative to the most central mic."""
+    mag, phase = jnp.split(x, 2, axis=-1)
+    center = xyz.mean(axis=1, keepdims=True)
+    mic = jnp.argmin(jnp.sum((xyz - center) ** 2, axis=-1), axis=1)
+    reference = jnp.take_along_axis(phase, mic[:, None, None, None], axis=-1)
+    delta = phase - fraction * reference
+    return jnp.concatenate((mag, jnp.arctan2(jnp.sin(delta), jnp.cos(delta))), axis=-1)
+
+
 def resources(backend, start=False):
     if backend == "gpu":
         while True:
@@ -89,7 +99,8 @@ def resources(backend, start=False):
 def run(args):
     resources(args.backend, True)
     assert jax.default_backend() == args.backend
-    run = (RAM if args.backend == "cpu" else RUN) / ("fixed-" + args.model)
+    folder = "fixed-" + args.model + ("-relative-phase" if args.relative_phase else "")
+    run = (RAM if args.backend == "cpu" else RUN) / folder
     run.mkdir(parents=True, exist_ok=True)
     with ExitStack() as locks:
         leases = [run / "run.lock"]
@@ -122,6 +133,8 @@ def run(args):
             corpus_sha256=hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
         )
         config_path = run / "config.json"
+        if args.relative_phase:
+            config["features"] = "modified: wrapped phase relative to nearest array-centroid mic"
         if config_path.exists():
             assert json.loads(config_path.read_bytes()) == config
         R.write_json(config_path, config)
@@ -130,10 +143,20 @@ def run(args):
             weights, mom, n, clock = R.tree_load(state, (weights, mom, np.int32(0), np.float32(0)))
             step = int(n)
             elapsed = float(clock)
-        feat = jax.jit(lambda w: u.get_mag_phase_features(w, hparams=hp))
+
+        @jax.jit
+        def feat(w, c):
+            x = u.get_mag_phase_features(w, hparams=hp)
+            return relative_phase(x, c) if args.relative_phase else x
+
         panels = {
             k: (
-                np.concatenate([np.asarray(feat(q)) for q in np.split(w, 4)]),
+                np.concatenate(
+                    [
+                        np.asarray(feat(q, xyz))
+                        for q, xyz in zip(np.split(w, 4), np.split(c, 4), strict=True)
+                    ]
+                ),
                 R.mpe_batch(c).astype("f4"),
                 y,
                 t,
@@ -150,10 +173,12 @@ def run(args):
             for name in names:
                 x, m, y, t = panels[name]
                 pieces = [
-                    pred(weights, x[i : i + MICRO], m[i : i + MICRO], empty)
-                    for i in range(0, BATCH, MICRO)
+                    pred(weights, x[i : i + MICRO], m[i : i + MICRO], empty) for i in range(0, BATCH, MICRO)
                 ]
                 value = score(list(map(np.concatenate, zip(*pieces))), y, t)
+                value["mean_no_source_probability"] = float(
+                    jax.nn.softmax(np.concatenate([a for a, _, _ in pieces]), axis=-1)[:, 37].mean()
+                )
                 result[name] = value
             total = elapsed + time.monotonic() - begin
             if checkpoint:
@@ -223,6 +248,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=["small", "medium", "corrected"])
     parser.add_argument("--backend", choices=["cpu", "gpu"], required=True)
+    parser.add_argument(
+        "--relative-phase", action="store_true", help="Independent input representation experiment"
+    )
     parser.add_argument("--until", type=int, default=2048)
     parser.add_argument("--minutes", type=int, choices=range(1, 56), default=45, metavar="1..55")
     run(parser.parse_args())

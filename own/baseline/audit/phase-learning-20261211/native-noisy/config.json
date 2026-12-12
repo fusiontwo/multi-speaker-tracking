@@ -1,0 +1,43 @@
+{
+ "clean_sha256": "f562133ca0660caa483737ecaddd965a79d0c1b6ceb3ec161ea017ebd6fe2e03",
+ "parent_step": 13312,
+ "stage_local_adam_reset": true,
+ "source_sha256": "97ff8204ff77b50675138b52c671d63a8d2f88d8d61bd7f18a707426daddcbd1",
+ "batch": 16,
+ "micro": 8,
+ "lr": {
+  "micro_batch": 128,
+  "accumulation": 4,
+  "peak_lr": 0.0001,
+  "end_lr": 1e-05,
+  "warmup": 2000,
+  "stage1_fraction_of_horizon": 0.44666666666666666,
+  "stage2_peak_lr": 1e-05,
+  "stage2_end_lr": 9e-06,
+  "stage2_ratio": 0.04477611940298507,
+  "stage2_warmup_ratio": 0.06666666666666667,
+  "adamw": {
+   "b1": 0.9,
+   "b2": 0.999,
+   "eps": 1e-08,
+   "weight_decay": 0.0001
+  },
+  "val_every": 2000,
+  "ring_window": 32,
+  "ring_ahead": 8,
+  "pool_utterances": 2500,
+  "val_per_mics": 512,
+  "init_seed": 0,
+  "stage1_horizon": 1500000,
+  "stage2_warmup": 2000,
+  "stage2_steps": 30000
+ },
+ "esc_train_folds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "esc_sha256": "9ddc230c51dd86c7c8f86190a0f00f57869cb90d644fb872969126e7ca24af17",
+ "data": "calibrated paired RIR pooled across all eight groups"
+}

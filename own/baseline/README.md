@@ -2,6 +2,10 @@
 
 **모델을 찾을 때는 [models/](models/), 우리가 작성한 코드를 수정할 때는 [local/](local/), 실험 점수를 확인할 때는 [평가 원장](evidence/ledgers/)에서 시작한다.** 모델 이름은 공식 프로토콜에 등록한 10개를 사용한다.
 
+## PhaseCoder Small GPU 학습 및 실녹음 평가 · 2026-12-12
+
+공개 6M에서 Small로 전이하고 3–8채널 배열과 새 방에서 학습한 clean 체크포인트는 RSL Dev **27.54° / 29.58%**, Test **42.11° / 32.89%**를 기록했다. 외부 VAD가 선택한 창에 방향 하나를 요구한 독립 평가다. Clean은 누적 13,312 update, 후속 noisy는 3,072 update를 실행했다. 무작위 초기화 Small의 실녹음 일반화와 저자 Small 재현은 미해결이다. [A–G 전체 판정과 재개 명령](audit/ivan-20261212/README.md) · [clean 가중치와 채점](audit/phase-learning-20261211/native-rooms/) · [noisy 가중치와 채점](audit/phase-learning-20261211/native-noisy/)
+
 ## Nemotron 저자 제공 평가 명단과 PhaseCoder 표 1 · 2026-12-12
 
 NVIDIA가 보낸 DIHARD III Eval 259개와 CALLHOME Part 2 250개를 녹음 ID별로 대조했다. 저자 지정 NeMo 커밋 `ca3f93a`, 공식 BF16 체크포인트, SoX 헤드셋 혼합음으로 실행한 공개 조건에서 논문 18/18개가 DER ±0.5%p 안에 들었다(중앙 절대차 0.030%p). 네 번째 지연의 모델 카드 6개도 같은 기준을 충족했다. 같은 입력의 현재 NeMo main과 12쌍을 비교한 최대 차이는 0.000118%p였다. PhaseCoder 공개 6M은 RSL Test 80개에서 모델이 방향을 출력한 11,841창 기준 **11.15° / 82.13%**로 논문의 **11.63° / 82.31%**에 근접했다. [실험 조건과 두 모델의 결과표](audit/ivan-20261212/README.md) · [Nemotron 조건별 DER](audit/ivan-20261212/nemotron-conditions.csv)
