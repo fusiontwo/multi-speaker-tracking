@@ -172,7 +172,7 @@ def example(step, speech, win, render):
     return wave, mic, y, crops, -1 - (step * 16 + np.arange(16)), kind
 
 
-def train(until):
+def train(until, scratch=False):
     resources("gpu", start=True)
     assert jax.default_backend() == "gpu"
     jax.config.update("jax_default_matmul_precision", "highest")
@@ -180,18 +180,24 @@ def train(until):
     pred, grad, apply, tx = functions(ctx, "reference")
     render = R.make_fns(g, rest, hp, u)["wave"]
     parent = PARENT / "resume.npz"
-    s = OUT / "resume.npz"
-    weights, mom, n, t = R.tree_load(
-        s if s.exists() else parent, (weights, tx.init(weights), np.int32(0), np.float32(0))
-    )
+    folder = RUN / "scratch-rooms" if scratch else OUT
+    folder.mkdir(exist_ok=True)
+    s = folder / "resume.npz"
+    state = weights, tx.init(weights), np.int32(0), np.float32(0)
+    if s.exists() or not scratch:
+        state = R.tree_load(s if s.exists() else parent, state)
+    weights, mom, n, t = state
     step = int(n)
-    assert START <= step <= until <= END
+    first = 0 if scratch else START
+    last = first + END - START
+    assert first <= step <= until <= last
     elapsed = float(t) if s.exists() else 0.0
     # Check the parent is the native endpoint advertised for this continuation.
-    pr, _, par_step, _ = R.tree_load(parent, (weights, mom, np.int32(0), np.float32(0)))
-    assert int(par_step) == START
-    assert R.params_digest(pr) == R.params_digest(R.tree_load(PARENT / "weights-5120.npz", weights))
-    del pr
+    if not scratch:
+        pr, _, par_step, _ = R.tree_load(parent, (weights, mom, np.int32(0), np.float32(0)))
+        assert int(par_step) == START
+        assert R.params_digest(pr) == R.params_digest(R.tree_load(PARENT / "weights-5120.npz", weights))
+        del pr
     files = R.libri_files("train-clean-100")
     manifest = json.loads((RUN.parent / "phase-pipeline-20261211/subset-manifest.json").read_text())
     exclude = {row["utterance"] for panel in manifest.values() for row in panel}
@@ -200,12 +206,12 @@ def train(until):
     blocs = len(files) // 256
     config = dict(
         renderer_max_abs_error=validate_early(),
-        parent_sha256=digest(parent),
+        parent_sha256=None if scratch else digest(parent),
         code_sha256=digest(Path(__file__)),
         batch=16,
         micro=MICRO,
-        start=START,
-        end=END,
+        start=first,
+        end=last,
         files=[p.stem for p in files],
         stage="clean; native Small only",
         native_inputs=True,
@@ -213,10 +219,19 @@ def train(until):
         lr=PLAN,
         schedule="Every 512 updates change the dry source pool; every 1024 updates change the calibrated room bank; same three-head objective",
     )
-    path = OUT / "config.json"
-    if path.exists() and json.loads(path.read_text()) != config:
-        raise ValueError("Configuration differs")
-    R.write_json(path, config)
+    if scratch:
+        config["initialization"] = "random native Small; fresh AdamW and clean-stage warm-up"
+        config["paired_transfer_scene_offset"] = START
+    path = folder / "config.json"
+    if path.exists():
+        saved = json.loads(path.read_text())
+        # Completed trajectories can be inspected with a newer entry point without rewriting provenance.
+        if step == until and {**saved, "code_sha256": config["code_sha256"]} == config:
+            return
+        if saved != config:
+            raise ValueError("Configuration differs")
+    else:
+        R.write_json(path, config)
     features = jax.jit(lambda w: u.get_mag_phase_features(w, hparams=hp))
     mean = jax.jit(lambda a, b: jax.tree.map(lambda v, w: (v + w) * 0.5, a, b))
     empty = jnp.zeros((MICRO, 1))
@@ -241,7 +256,7 @@ def train(until):
     while step < until:
         if step % 8 == 0:
             resources("gpu")
-        room_group = (step - START) // 1024
+        room_group = (step - first) // 1024
         if room_group != prior_room:
             shard = OUT / f"rooms-{room_group}.npz"
             receipt = shard.with_suffix(".json")
@@ -254,12 +269,12 @@ def train(until):
             win.shards = {0: R.load_shard(shard)}
             win.counts = [len(win.shards[0]["room"])]
             prior_room = room_group
-        pool_id = ((step - START) // 512) % blocs
+        pool_id = ((step - first) // 512) % blocs
         if pool_id != prior_pool:
             speech = SegmentSpeech(files[pool_id * 256 : (pool_id + 1) * 256])
             ids = np.array([config["files"].index(k) for k in speech.names])
             prior_pool = pool_id
-        wave, xyz, y, crops, rir, kind = example(step, speech, win, render)
+        wave, xyz, y, crops, rir, kind = example(START + step - first, speech, win, render)
         x = features(wave)
         m = R.mpe_batch(xyz).astype("f4")
         hs = []
@@ -290,7 +305,7 @@ def train(until):
                 scores[k] = measure(list(map(np.concatenate, zip(*logits))), yy, tt)
             clock = elapsed + time.monotonic() - start
             R.write_json(
-                OUT / f"step-{step:05d}.json",
+                folder / f"step-{step:05d}.json",
                 dict(
                     step=step,
                     loss=float(np.mean(losses)),
@@ -302,13 +317,13 @@ def train(until):
                     device=measured_gpu(),
                 ),
             )
-            with R.atomic_output(OUT / f"draws-{step:05d}.npz", "wb") as f:
+            with R.atomic_output(folder / f"draws-{step:05d}.npz", "wb") as f:
                 np.savez_compressed(
                     f, draws=np.concatenate(records).astype("i4"), first_step=step - len(records)
                 )
             R.tree_save(s, (weights, mom, np.int32(step), np.float32(clock)))
             if step % 1024 == 0 or step == until:
-                R.tree_save(OUT / f"weights-{step}.npz", weights)
+                R.tree_save(folder / f"weights-{step}.npz", weights)
             print(
                 step,
                 scores["array"]["hits"],
@@ -322,7 +337,8 @@ def train(until):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prepare", action="store_true")
-    p.add_argument("--until", type=int, default=END)
+    p.add_argument("--until", type=int)
+    p.add_argument("--scratch", action="store_true", help="Start a native Small at random on the same scenes")
     args = p.parse_args()
     if args.prepare:
         prepare()
@@ -331,4 +347,5 @@ if __name__ == "__main__":
             for name in ("large-gpu.lock", "dicow-second-gpu.lock"):
                 f = locks.enter_context((R.ART / name).open("rb"))
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            train(args.until)
+            default = END - START if args.scratch else END
+            train(default if args.until is None else args.until, scratch=args.scratch)

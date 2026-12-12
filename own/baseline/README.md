@@ -4,7 +4,7 @@
 
 ## PhaseCoder Small GPU 학습 및 실녹음 평가 · 2026-12-12
 
-공개 6M에서 Small로 전이하고 3–8채널 배열과 새 방에서 학습한 clean 체크포인트는 RSL Dev **27.54° / 29.58%**, Test **42.11° / 32.89%**를 기록했다. 외부 VAD가 선택한 창에 방향 하나를 요구한 독립 평가다. Clean은 누적 13,312 update, 후속 noisy는 3,072 update를 실행했다. 무작위 초기화 Small의 실녹음 일반화와 저자 Small 재현은 미해결이다. [A–G 전체 판정과 재개 명령](audit/ivan-20261212/README.md) · [clean 가중치와 채점](audit/phase-learning-20261211/native-rooms/) · [noisy 가중치와 채점](audit/phase-learning-20261211/native-noisy/)
+공개 6M에서 Small로 전이하고 3–8채널 배열과 새 방에서 학습한 clean 체크포인트는 RSL Dev **27.54° / 29.58%**, Test **42.11° / 32.89%**를 기록했다. 외부 VAD가 선택한 창에 방향 하나를 요구한 독립 평가다. Clean은 누적 13,312 update, 후속 noisy는 3,072 update를 실행했다. 끝의 8,192회에 사용한 131,072개 장면을 그대로 학습한 무작위 초기화 Small의 실측은 Dev 90.00° / 6.97%, Test 89.33° / 3.21%였다. 세 평가셋에서 두 지표를 함께 충족한 Small은 없었다. [A–G 전체 판정과 재개 명령](audit/ivan-20261212/README.md) · [clean 가중치와 채점](audit/phase-learning-20261211/native-rooms/) · [noisy 가중치와 채점](audit/phase-learning-20261211/native-noisy/)
 
 ## Nemotron 저자 제공 평가 명단과 PhaseCoder 표 1 · 2026-12-12
 

@@ -53,7 +53,7 @@ DER는 %, 절대 차이는 %p다. 별표는 모델 카드의 추가 지연이다
 | CALLHOME-Part2 | 0.64* | 10.66 | 미측정 | — | manifest 확보, 원음 부족 | BLOCKED_ACCESS |
 | CALLHOME-Part2 | 0.32 | 11.32 | 미측정 | — | manifest 확보, 원음 부족 | BLOCKED_ACCESS |
 
-논문 표 1 Practical **12/24**, 수치 충족 **18/24**. 공개 데이터는 수치 18/18·입력 검증 12/18, 제한 데이터는 전체 평가 0/6이다. 카드 추가 공개 지연은 수치 6/6, 확장 Practical 원장은 16/32다. [조건별 원측정](nemotron-conditions.csv) · [런타임](runtime.json)
+논문 표 1 Practical **12/24**, 수치 충족 **18/24**. 공개 데이터는 수치 18/18·입력 검증 12/18, 제한 데이터는 전체 평가 0/6이다. 논문 공개 18조건의 절대차 중앙값은 0.030%p, 최대는 0.442%p였다. 카드 추가 공개 지연은 수치 6/6, 확장 Practical 원장은 16/32다. [조건별 원측정](nemotron-conditions.csv) · [런타임](runtime.json)
 
 ## C. PhaseCoder 공식 가중치와 독립 가중치
 
@@ -73,14 +73,18 @@ DER는 %, 절대 차이는 %p다. 별표는 모델 카드의 추가 지연이다
 | 무작위 초기화·기존 clean 2,048 | 89.82° / 6.93% | 89.69° / 8.45% | 90.52° / 5.05% | [실측](../phase-learning-20261211/clean-2048/real/endpoint.json) |
 | 무작위 초기화·원래 입력 4,096 | 89.93° / 6.95% | 90.04° / 14.91% | 99.12° / 3.75% | [실측](../phase-learning-20261211/array-transfer/real-native/endpoint.json) |
 | 무작위 초기화·상대위상 4,096 | 66.23° / 14.72% | 63.41° / 25.28% | 121.93° / 0.21% | [실측](../phase-learning-20261211/array-transfer/real-relative/endpoint.json) |
+| 무작위 초기화·동일 3–8채널 8,192 | 90.00° / 6.97% | 89.33° / 3.21% | 48.83° / 9.16% | [실측](../phase-learning-20261211/scratch-rooms/real/endpoint.json) |
 | 6M 전이·기본 Small 5,120 | 86.00° / 8.17% | 85.49° / 12.47% | 43.53° / 18.07% | [실측](../phase-learning-20261211/progressive-small/real/endpoint.json) |
 | 6M 전이·clean 13,312 | 27.54° / 29.58% | 42.11° / 32.89% | 70.55° / 5.18% | [실측](../phase-learning-20261211/native-rooms/real/endpoint.json) |
 | 같은 clean에서 noisy 3,072 | 28.70° / 27.43% | 49.51° / 29.50% | 43.58° / 11.09% | [실측](../phase-learning-20261211/native-noisy/real/endpoint.json) |
 
-RSL은 외부 WebRTC와 방향 1개를 요구한 녹음별 macro, LOCATA는 정답 화자 수로 일대일 대응한 녹음별 점수를 두 split에 동일 가중했다. 논문 허용 오차를 두 지표에서 동시에 충족한 신규 조건은 0개다. Dev의 총 25,919개 중 WebRTC 활성 창이 있는 25,843개 녹음이 첫 표의 독립 Small macro에 기여했다.
+위 독립 Small 표에서 RSL은 외부 WebRTC가 활성으로 판정한 창마다 한 방향을 요구한 녹음별 macro, LOCATA는 정답 화자 수로 일대일 대응한 녹음별 점수를 두 split에 동일 가중했다. 논문 허용 오차를 두 지표에서 동시에 충족한 신규 조건은 0개다. Dev의 총 25,919개 중 WebRTC 활성 창이 있는 25,843개 녹음이 독립 Small macro에 기여했다.
 
 | 실제 decoder | 셋 | 활성 중 출력 | 무음 중 출력 | 출력 창 MAE / Acc@10 |
 | --- | --- | --- | --- | --- |
+| 무작위 Small · 동일 3–8채널 | dev | 160725/160746 | 10296/10298 | 89.92° / 6.99% |
+| 무작위 Small · 동일 3–8채널 | test | 13134/13135 | 16659/16659 | 89.83° / 3.09% |
+| 무작위 Small · 동일 3–8채널 | LOCATA | 520/522 | 169/171 | 37.20° / 20.58% |
 | 6M 전이·clean 13,312 | dev | 160746/160746 | 10298/10298 | 29.05° / 28.58% |
 | 6M 전이·clean 13,312 | test | 13135/13135 | 16659/16659 | 62.41° / 23.07% |
 | 6M 전이·clean 13,312 | LOCATA | 522/522 | 171/171 | 64.02° / 11.88% |
@@ -98,6 +102,7 @@ RSL 마지막 열은 무음 포함 모델 출력 창의 녹음 macro다. LOCATA 
 | 공식 구조 Medium · 기존 GPU | 8/64 | 64/64 | 8/64 | 6/64 | 40/64 | 96 |
 | 상대위상 Small · CPU | 4/64 | 64/64 | 64/64 | 9/64 | 60/64 | 64 |
 | 무작위 Small · GPU | 무작위 | 8/64 | 8/64 | 1/64 | 8/64 | 4,096 |
+| 무작위 Small · 동일 3–8채널 | 무작위 | 6/64 | 6/64 | 9/64 | 6/64 | 8,192 |
 | 전이 Small · clean | 전이 | 18/64 | 19/64 | 22/64 | 17/64 | 13,312 |
 | 전이 Small · noisy | clean에서 재개 | 20/64 | 14/64 | 23/64 | 23/64 | 3,072 |
 
@@ -111,6 +116,7 @@ RSL 마지막 열은 무음 포함 모델 출력 창의 녹음 macro다. LOCATA 
 | 원래 입력으로 전이 | 공통 위상 제거량을 512회에 걸쳐 0으로 복귀 · phase_utterance_fit.py | 미사용 발화 60/512 | 1,024회 뒤 68/512 | 8방위 균등 기대 64/512 |
 | 6M 일괄 축소 | 공식 6M의 추가 head·블록을 점진적으로 제거 · phase_progressive_small.py | 일괄 축소 시 새 배열 2/64 | 5,120회 후 기본 Small 24/64 | 학습 파라미터 1,533,253개, 평가 때 추가 블록 0개 |
 | 6채널 직접파 편중 | 3–8채널·새 1차 반사 방·보정 RIR 256개 방 · phase_room_continue.py | 독립 clean 방 20/188 | 32/188 | 동일 dev-clean 4·6·8채널, 새 방 1차 반사 렌더 최대 절대 오차 4.94×10⁻⁶ 미만 |
+| 6M 전이와 3–8채널 학습의 기여 구분 | 같은 8,192회 데이터에 무작위 Small·새 AdamW 적용 | 무작위 Small 새 방 13/188 | 6M 전이 후 같은 구간 32/188 | 발화·시작 샘플·RIR·장면 종류·채널 수·방위 클래스 131,072행 동일. 초기 가중치와 Adam·warm-up 이력은 다름 |
 | RIR·LR 연결 | 기존 보정 생성기와 실제 Adam schedule 재사용 | 과거 12,287번째 LR 1×10⁻⁵ | 같은 update에서 약 1×10⁻⁴ | 신규 보정 RIR 사용 이력·실측 T20 및 LR 기록 |
 
 상대위상 실험에서는 공식 파라미터 수, 세 head loss와 decoder를 유지했다. 점진적 축소에서는 추가 6M 블록과 head를 고정하고 Small 파라미터만 최적화했다. 둘 다 저자 Small 체크포인트를 사용하지 않았다.
@@ -123,10 +129,11 @@ RSL 마지막 열은 무음 포함 모델 출력 창의 녹음 macro다. LOCATA 
 | 원래 입력 / 상대위상 각 분기 | 32 | 4,096 | 131,072 | 107,540 / 222 | 122,880 | 0.0170 공동 | 0.0001 | 새 발화 8/64 및 64/64 |
 | 발화 교체·기본 위상 복귀 | 64 | 1,024 | 65,536 | 1,988 / 1 | 32 | 0.0104 | 0.0003 | 미사용 발화 68/512 |
 | 6M 전이 | 16 | 5,120 | 81,920 | 72,035 / 222 | 31,328 | 0.0265 | 0.0001 | 새 clean 방 20/188 |
+| 무작위 Small · 동일 3–8채널 | 16 | 8,192 | 131,072 | 127,454 / 251 | 82,528 | 0.0224 | 0.0001 | 새 clean 방 13/188 |
 | 전이 clean 연속 구간 | 16 | 8,192 | 131,072 | 127,454 / 251 | 82,528 | 0.1427 | 0.0001 | 새 clean 방 32/188 |
 | 전이 noisy | 16 | 3,072 | 49,152 | 48,479 / 251 | 512 | 0.0125 | 1e-05 | 간섭 방 활성 적중 21/172 |
 
-전이 경로의 clean 누적은 13,312회·212,992표본이다. noisy는 같은 clean 가중치에서 새 Adam으로 시작했다. 시간에는 입력 대기와 구간 검증이 포함되며, 두 분기를 함께 실행한 시간은 두 번 합산하지 않았다. [고유 발화·방·배열·RIR 재사용 및 체크포인트 SHA-256](../phase-learning-20261211/transfer-exposures.json) · [배치 512 구성요소 실측](../phase-learning-20261211/batch512-components.json)
+무작위 대조에서는 이미 생성한 256개 방을 재사용해 방 생성 대기 시간이 줄었다. 무작위 대조 모델은 4·6·8채널 독립 clean 패널에서 각각 5·3·5개를 맞혔다. 전이 모델의 대응 적중은 10·11·11개다. 전이 경로의 clean 누적은 13,312회·212,992표본이다. noisy는 같은 clean 가중치에서 새 Adam으로 시작했다. 시간에는 입력 대기와 구간 검증이 포함되며, 두 분기를 함께 실행한 시간은 두 번 합산하지 않았다. [고유 발화·방·배열·RIR 재사용 및 체크포인트 SHA-256](../phase-learning-20261211/transfer-exposures.json) · [배치 512 구성요소 실측](../phase-learning-20261211/batch512-components.json)
 
 | 실측 B512 (초) | 입력 준비 | convolution·혼합 | 특징 | 역전파·누적 | Adam | update 전체 | 상태 저장 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -135,7 +142,11 @@ RSL 마지막 열은 무음 포함 모델 출력 창의 녹음 macro다. LOCATA 
 
 세 update 중앙값, 16개씩 32번 누적, 보정 RIR 캐시, 각 성분 GPU 동기화 조건이다. 별도 실측에서 2 CPU worker로 방 12개를 생성하는 데 10.81초가 걸렸다. 일반 학습 진입점의 B512 clean 2,048회는 4,219.57초였고, 같은 처리율로 670,000회는 약 383 GPU 점유시간이다. 신규 3–8채널 작업은 다른 배치이므로 이 외삽에 사용하지 않았다. RIR 준비·대기 시간이 clean과 같고 noisy update의 추가 비용이 배치 512 실측 차이와 같다는 가정에서는 noisy 30,000회 약 17시간, 전체 약 401시간이다. 공식 Small 전용 배치·스케줄 및 저자 장비의 실처리량은 미확인이다. 256개 신규 보정 방의 실제 shard 크기를 75만 방에 단순 비례한 저장량은 약 230 GB다. 디스크 사전 검사에서는 20 GB 하한·25 GB 시작 기준을 유지했다. 공개 WAV 20개를 검증 후 NTFS로 옮겨 루트 여유가 18.1→28.1 GB가 됐다. 원래 경로는 같은 보관본으로 연결된다. [파일별 해시](../phase-learning-20261211/alimeeting-cache-archive.json)
 
+RTX 5080에서 256 update마다 읽은 장치 전체 GPU 사용률의 중앙값은 점진적 전이 65%, 전이 clean 연속 구간 38%, noisy 40%, 무작위 대조 47%였다. 점진적 전이 중 별도 3초 간격 표본의 최대 온도는 62°C, 장치 전체 최대 메모리는 3,390 MiB였다. [자원 실측](../phase-learning-20261211/progressive-small/resource-samples.csv)
+
 논문은 AdamW, 배치 512, warm-up과 cosine decay, clean 670,000회 및 noisy 30,000회, 배열·방·발화 무작위화와 발화·간섭원 dropout을 기술한다. 이 설정 전부를 저자 Small에 적용했는지는 미확인이다. [논문 학습 조건](https://arxiv.org/html/2601.21124v2)
+
+실제 학습의 256회 간격 손실·채널 수별 검증·출력 클래스 빈도는 각 디렉터리의 `step-*.json`에 있다. 공개 구조로 내보낸 clean 체크포인트들의 평균 no-source 확률은 동일한 평가 파형과 CPU float32에서 측정했다. [무작위 Small 학습 기록](../phase-learning-20261211/scratch-rooms/) · [체크포인트별 활성·부재 확률](../phase-learning-20261211/native-presence.json)
 
 ## G. 남은 외부 의존성과 재개
 
@@ -158,10 +169,14 @@ run=audit/phase-learning-20261211
 "$py" -IB "$pc/phase_progressive_small.py" --until 5120
 env JAX_PLATFORMS=cpu "$py" -IB "$pc/phase_room_continue.py" --prepare
 "$py" -IB "$pc/phase_room_continue.py" --until 13312
+"$py" -IB "$pc/phase_room_continue.py" --scratch --until 8192
 "$py" -IB "$pc/phase_native_noisy.py" --until 3072
 "$py" -IB "$pc/phase_small_endpoint.py" "$run/native-rooms/weights-13312.npz" locata test dev \
   --archive .artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz --dev-probes "$run/rsl-cache-verification.json" \
   --output "$run/native-rooms/real" --also-native "$run/native-noisy/weights-3072.npz" "$run/native-noisy/real"
+"$py" -IB "$pc/phase_small_endpoint.py" "$run/scratch-rooms/weights-8192.npz" locata test dev \
+  --archive .artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz --dev-probes "$run/rsl-cache-verification.json" --output "$run/scratch-rooms/real"
+"$py" -IB "$pc/phase_pipeline_compare.py" endpoint --folder "$run/scratch-rooms/real" --checkpoint "$run/scratch-rooms/weights-8192.npz"
 "$py" -IB "$pc/phase_pipeline_compare.py" endpoint --folder "$run/native-rooms/real" --checkpoint "$run/native-rooms/weights-13312.npz"
 "$py" -IB "$pc/phase_pipeline_compare.py" endpoint --folder "$run/native-noisy/real" --checkpoint "$run/native-noisy/weights-3072.npz"
 ```
