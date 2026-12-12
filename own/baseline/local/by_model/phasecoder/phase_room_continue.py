@@ -172,7 +172,26 @@ def example(step, speech, win, render):
     return wave, mic, y, crops, -1 - (step * 16 + np.arange(16)), kind
 
 
-def train(until, scratch=False):
+def release_initialization(small):
+    from flax import nnx
+    from phase_rsl_public import CHECKPOINT, digest_roster
+    from phase_student_recovery import compress
+
+    loader, config, _, _ = R.import_official()
+    source = Path(R.tb.CKPT)
+    original = RUN.parents[1] / "models/phasecoder/source/checkpoints/v1"
+    roster = {
+        str(p.relative_to(original)): digest(p) for p in original.rglob("*")
+        if p.is_file() and p.name != "_METADATA"
+    }
+    if digest_roster(roster) != CHECKPOINT or any(digest(source / k) != v for k, v in roster.items()):
+        raise ValueError("Release checkpoint differs")
+    model = loader.load_model(checkpoint_path=source, hparams=config.HParams())
+    _, large, _ = nnx.split(model, nnx.Param, ...)
+    return compress(small, large), CHECKPOINT
+
+
+def train(until, scratch=False, fresh_transfer=False):
     resources("gpu", start=True)
     assert jax.default_backend() == "gpu"
     jax.config.update("jax_default_matmul_precision", "highest")
@@ -181,19 +200,23 @@ def train(until, scratch=False):
     render = R.make_fns(g, rest, hp, u)["wave"]
     parent = PARENT / "resume.npz"
     folder = RUN / "scratch-rooms" if scratch else OUT
+    if fresh_transfer:
+        folder = RUN / "fresh-release-small"
+        weights, release_hash = release_initialization(weights)
+    continuation = not (scratch or fresh_transfer)
     folder.mkdir(exist_ok=True)
     s = folder / "resume.npz"
     state = weights, tx.init(weights), np.int32(0), np.float32(0)
-    if s.exists() or not scratch:
+    if s.exists() or continuation:
         state = R.tree_load(s if s.exists() else parent, state)
     weights, mom, n, t = state
     step = int(n)
-    first = 0 if scratch else START
+    first = START if continuation else 0
     last = first + END - START
     assert first <= step <= until <= last
     elapsed = float(t) if s.exists() else 0.0
     # Check the parent is the native endpoint advertised for this continuation.
-    if not scratch:
+    if continuation:
         pr, _, par_step, _ = R.tree_load(parent, (weights, mom, np.int32(0), np.float32(0)))
         assert int(par_step) == START
         assert R.params_digest(pr) == R.params_digest(R.tree_load(PARENT / "weights-5120.npz", weights))
@@ -206,7 +229,7 @@ def train(until, scratch=False):
     blocs = len(files) // 256
     config = dict(
         renderer_max_abs_error=validate_early(),
-        parent_sha256=None if scratch else digest(parent),
+        parent_sha256=digest(parent) if continuation else None,
         code_sha256=digest(Path(__file__)),
         batch=16,
         micro=MICRO,
@@ -222,6 +245,9 @@ def train(until, scratch=False):
     if scratch:
         config["initialization"] = "random native Small; fresh AdamW and clean-stage warm-up"
         config["paired_transfer_scene_offset"] = START
+    if fresh_transfer:
+        config.update(initialization="compressed public 6M; fresh AdamW; clean warm-up from zero",
+                      release_roster_sha256=release_hash, paired_transfer_scene_offset=START)
     path = folder / "config.json"
     if path.exists():
         saved = json.loads(path.read_text())
@@ -338,7 +364,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prepare", action="store_true")
     p.add_argument("--until", type=int)
-    p.add_argument("--scratch", action="store_true", help="Start a native Small at random on the same scenes")
+    init = p.add_mutually_exclusive_group()
+    init.add_argument("--fresh-transfer", action="store_true", help="Use compressed release weights with fresh AdamW on the scratch scene order")
+    init.add_argument("--scratch", action="store_true", help="Start a native Small at random on the same scenes")
     args = p.parse_args()
     if args.prepare:
         prepare()
@@ -347,5 +375,5 @@ if __name__ == "__main__":
             for name in ("large-gpu.lock", "dicow-second-gpu.lock"):
                 f = locks.enter_context((R.ART / name).open("rb"))
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            default = END - START if args.scratch else END
-            train(default if args.until is None else args.until, scratch=args.scratch)
+            default = END - START if (args.scratch or args.fresh_transfer) else END
+            train(default if args.until is None else args.until, scratch=args.scratch, fresh_transfer=args.fresh_transfer)
