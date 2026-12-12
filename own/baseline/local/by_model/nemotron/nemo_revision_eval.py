@@ -69,6 +69,29 @@ def inputs(condition, previous_mix=False):
     return rows
 
 
+def supplied_headsets(code, directory):
+    """Bind an externally prepared 16 kHz mono roster to the frozen reference timeline."""
+    import soundfile as sf
+
+    if code not in ("ali-near", "nsf-mhm"):
+        raise ValueError("Prepared inputs apply to the headset conditions")
+    expected = expected_inputs(code)
+    files = {wav.stem: wav.resolve() for wav in directory.glob("*.wav")}
+    missing = expected.keys() - files.keys()
+    if missing:
+        raise ValueError(f"Missing prepared headsets: {sorted(missing)}")
+    rows, hashes = [], {}
+    for uid, (_, reference, frames) in expected.items():
+        wav = files[uid]
+        info = sf.info(wav)
+        if (info.samplerate, info.channels, info.frames) != (16000, 1, frames):
+            raise ValueError(f"Prepared waveform or time extent differs for {uid}: {info}")
+        rows.append(dict(audio_filepath=str(directory.resolve() / (uid + ".wav")), rttm_filepath=str(reference),
+                         offset=0, duration=frames / 16000, label="infer", text="-"))
+        hashes[uid] = dict(sha256=hash_file(wav), subtype=info.subtype)
+    return rows, {"recordings": hashes, "unused_wav_ids": sorted(files.keys() - expected.keys())}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkout", type=Path)
@@ -77,7 +100,9 @@ def main():
     p.add_argument("latency", choices=LATENCIES)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--max-batch-dur", type=int, choices=(3000, 36000), default=3000)
-    p.add_argument(
+    mix=p.add_mutually_exclusive_group()
+    mix.add_argument("--prepared-headsets", type=Path, help="Directory of verified author-prepared UID.wav files")
+    mix.add_argument(
         "--previous-mix",
         action="store_true",
         help="use the original local PCM24 headset mix",
@@ -110,8 +135,13 @@ def main():
     out = (
         args.root.resolve() / args.revision[:7] / (args.condition + "-" + args.latency)
     )
-    out.mkdir(exist_ok=True, parents=True)
-    rows = inputs(args.condition, args.previous_mix)
+    if args.prepared_headsets:
+        rows, hashes = supplied_headsets(args.condition,args.prepared_headsets)
+        out.mkdir(exist_ok=False,parents=True)
+        (out/"prepared-inputs.json").write_text(json.dumps(hashes,indent=2)+"\n")
+    else:
+        out.mkdir(exist_ok=True, parents=True)
+        rows = inputs(args.condition, args.previous_mix)
     manifest = out / "audio.jsonl"
     manifest.write_text("".join(json.dumps(r) + "\n" for r in rows))
     weight = ASSETS / "models/nemotron/Nemotron-3-Diarization.nemo"
@@ -170,7 +200,7 @@ def main():
         subprocess.run(
             cmd, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, check=True
         )
-    summary, sessions, _ = measure(BASE / out.relative_to(BASE), len(rows))
+    summary, sessions, _ = measure(out, len(rows))
     paper = None
     if args.condition != "dihard-sample" and args.latency in PAPER_LATENCIES:
         name = next(k for k, v in CONDITIONS.items() if v == args.condition)

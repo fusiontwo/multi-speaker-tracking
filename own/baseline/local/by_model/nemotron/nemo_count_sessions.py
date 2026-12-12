@@ -4,6 +4,7 @@ import csv
 from collections import defaultdict
 import json
 from pathlib import Path
+import re
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -70,6 +71,10 @@ def run(base,out):
         folder=base/group[0]["pinned_run"]
         rows=[session(json.loads(line),folder) for line in (folder/"audio.jsonl").read_text().splitlines()]
         assert len(rows)==len({r["id"] for r in rows}) and all(r["explicit_uem"] is None for r in rows)
+        logged=re.findall(r"Wrong Spk. Count with uniq_id: (\S+?), Ref: (\d+), Hyp: (\d+)",(folder/"inference.log").read_text())
+        errors=[(r["id"],str(len(r["reference"])),str(len(r["prediction"]))) for r in rows if r["delta"]]
+        if sorted(logged)!=sorted(errors):
+            raise ValueError(f"Saved NeMo inference log differs for {cid}")
         sessions[cid]=rows
         n=len(rows)
         error=sum(abs(r["delta"]) for r in rows)
@@ -86,7 +91,7 @@ def run(base,out):
                             nearest_published_numerator=num,local_numerator=correct if k=="SCA_percent" else error,
                             difference_in_count_units=(correct if k=="SCA_percent" else error)-num)
         summary[cid]=dict(n=n, over=sum(r["delta"]>0 for r in rows),under=sum(r["delta"]<0 for r in rows),
-                          correct=correct,absolute_error=error,metrics=metrics)
+                          correct=correct,pinned_log_errors_verified=len(logged),absolute_error=error,metrics=metrics)
     out.write_text(json.dumps(dict(summary=summary,sessions=sessions),indent=1,allow_nan=False)+"\n")
 
 
