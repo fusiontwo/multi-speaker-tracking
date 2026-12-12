@@ -65,7 +65,7 @@ def analyze(bank, training, output, indices):
                     row[f"msc_{lo}_{hi}"] = msc[:, (f >= lo) & (f < hi)].mean()
                 rows.append(row)
     with output.with_suffix(".csv").open("w") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0])
+        writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

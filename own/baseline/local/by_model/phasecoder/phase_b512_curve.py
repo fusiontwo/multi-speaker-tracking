@@ -47,7 +47,7 @@ def run(roots, output, font, end):
     assert len({r[0] for r in rows}) == len(rows)
     output.parent.mkdir(exist_ok=True, parents=True)
     with output.with_suffix(".csv").open("w") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(("update", "training_loss", "held_room_total_loss"))
         w.writerows(rows)
     fig, ax = plt.subplots(figsize=(3.48, 2.05), layout="constrained")
