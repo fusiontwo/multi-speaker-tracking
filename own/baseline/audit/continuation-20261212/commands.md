@@ -149,3 +149,33 @@ cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/research-dev" \
 ```
 
 기본 낮은 오경보 모델을 복원할 때는 `fit`의 `--match-native-recall`을 생략한다. 두 JSON 모두 저장된 training 예측으로 byte 단위 재생성을 확인했다. LOCATA는 별도 프로세스에서 녹음별 방향을 재생성해 이전의 frame 오류 목록과 맞췄고, RSL Test는 저장 class를 고정된 독립 reference로 계산했다.
+
+## 250 ms 음향 특성을 사용한 연구용 검출기
+
+같은 noisy Small과 GCC-PHAT 방향 출력에 시간·주파수 단서가 있는 CPU 검출기를 붙였다. 각 창의 RMS를 공통 정규화한 뒤 32개 mel 대역의 평균·표준편차·프레임 간 변화, 자기상관과 주기 통계, Silero 점수를 사용한다. 학습은 128개 train 방의 30,720창에서 수행했다. 별도의 train 방 32개에서 기존 noisy encoder의 speech recall과 같은 운용점을 설정했다. 250 ms 창의 생성, fit, 독립 평가 본문에 공급되는 클래스에 평가 reference는 입력되지 않는다.
+
+```bash
+s="$d/short-speech"
+for entry in '31004 0' '31006 1' '31007 3' '31008 4' '31005 2'; do
+  read -r seed idx <<< "$entry"
+  n=120
+  align=()
+  if [ "$seed" = 31004 ]; then align=(--align "$d/calibration/fit.npz"); fi
+  if [ "$seed" = 31005 ]; then n=60; align=(--align "$d/calibration/operating-point.npz"); fi
+  cpu "$pc/phase_short_speech_data.py" "$run/train-$seed.npz" "$vadpy" "$vad" \
+    --split train --rooms "$rooms/rooms-$idx.npz" --seed "$seed" --batches "$n" "${align[@]}"
+done
+"$vadpy" -IB "$pc/phase_short_speech_fit.py" fit "$s/train-31005.npz" \
+  "$d/calibration/operating-point.npz" "$run/speech-model.npz" "$s"/train-{31004,31006,31007,31008}.npz
+cpu "$pc/phase_blind_rooms.py" /dev/shm/phase-speech-blind-9100000.npz --first 9100000
+cpu "$pc/phase_activity_decoder.py" "$w" "$vadpy" "$vad" "$run/blind-directions.json" \
+  --fresh-rooms /dev/shm/phase-speech-blind-9100000.npz --seed 9100241
+cpu "$pc/phase_short_speech_data.py" "$run/blind.npz" "$vadpy" "$vad" --split test \
+  --rooms /dev/shm/phase-speech-blind-9100000.npz --seed 9100241 --align "$run/blind-directions.npz"
+"$vadpy" -IB "$pc/phase_short_speech_fit.py" score "$s/model.npz" "$s/blind.npz" \
+  "$s/blind-directions.npz" "$run/blind-scores.json"
+cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/real-spectral" --speech-classifier "$s/model.npz"
+cpu "$pc/phase_activity_verify.py" "$run/real-spectral" "$w" "$vadpy" "$vad" --speech-classifier "$s/model.npz"
+```
+
+배포 모델은 학습 환경의 Python 객체를 역직렬화하지 않고 NPZ의 수치 배열로 추론한다. fit에 사용한 scikit-learn과 배포 추론의 확률을 전체 운용점 결정 표본에서 대조했다. 제3 독립 방은 ID 9,100,000부터 48개, speech는 test-clean, 간섭은 ESC fold 5다. [배포 가중치](short-speech/model.npz) · [운용점](short-speech/model.json) · [제3 독립 방 결과](short-speech/blind-scores.json) · [실녹음 독립 검산](short-speech/real/verified-detection.json)

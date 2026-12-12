@@ -13,9 +13,10 @@ from phase_activity_real import predictor
 from phase_real_system import recordings, report
 from phase_reference import OUT, R
 from phase_room_continue import digest
+from phase_short_speech import SpeechClassifier
 
 
-def verify(folder, checkpoint, python, detector, calibration):
+def verify(folder, checkpoint, python, detector, calibration, speech_classifier=None):
     model, hp, _ = R.load_trained_model(checkpoint)
     cfg = json.loads(calibration.read_text()) if calibration else None
     original = json.loads((folder / "scores.json").read_text())
@@ -26,8 +27,12 @@ def verify(folder, checkpoint, python, detector, calibration):
         digest(calibration) if calibration else None
     )
     classes = []
+    assert original.get("speech_classifier_sha256") == (
+        digest(speech_classifier) if speech_classifier else None
+    )
+    acoustic = SpeechClassifier(speech_classifier) if speech_classifier else None
     with activity_worker(python, detector) as detect:
-        predict = predictor(model, hp, python, detector, cfg, detect)
+        predict = predictor(model, hp, python, detector, cfg, detect, acoustic)
         for wave, xyz, *_ in recordings("locata"):
             z = predict(wave, xyz)
             classes.append(np.stack((z[:, :37].argmax(1), z.argmax(1)), axis=1))
@@ -75,6 +80,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ["folder", "checkpoint", "vad_python", "detector"]:
         p.add_argument(name, type=Path)
-    p.add_argument("--calibration", type=Path)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--calibration", type=Path)
+    mode.add_argument("--speech-classifier", type=Path)
     a = p.parse_args()
-    verify(a.folder, a.checkpoint, a.vad_python, a.detector, a.calibration)
+    verify(
+        a.folder,
+        a.checkpoint,
+        a.vad_python,
+        a.detector,
+        a.calibration,
+        a.speech_classifier,
+    )

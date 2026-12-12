@@ -17,9 +17,18 @@ from phase_small_endpoint import locata, rsl
 from phase_spatial_feature import inference
 from phase_spatial_readout import fuse
 import phase_activity_decoder
+from phase_short_speech import SpeechClassifier, features as speech_features
 
 
-def predictor(model, hp, vad_python, detector, calibration=None, detect=None):
+def predictor(
+    model,
+    hp,
+    vad_python,
+    detector,
+    calibration=None,
+    detect=None,
+    acoustic_detector=None,
+):
     directions = inference(model, hp, readout=partial(fuse, scale=PHYSICAL_SCALE))
     if calibration is not None:
         import jax
@@ -63,7 +72,12 @@ def predictor(model, hp, vad_python, detector, calibration=None, detect=None):
                     check=True,
                 )
                 activity = np.load(result)
-        if calibration is None:
+        if acoustic_detector is not None:
+            probability = acoustic_detector.score(
+                speech_features(windows[:, :, 0], activity)
+            )
+            emit = probability >= acoustic_detector.threshold
+        elif calibration is None:
             emit = activity >= 0.5
         else:
             geo = R.mpe_batch(np.broadcast_to(xyz, (32, *xyz.shape))).astype("f4")
@@ -90,7 +104,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("checkpoint", "vad_python", "detector", "output"):
         p.add_argument(k, type=Path)
-    p.add_argument("--calibration", type=Path)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--calibration", type=Path)
+    mode.add_argument("--speech-classifier", type=Path)
     p.add_argument(
         "--rsl-dev-archive",
         type=Path,
@@ -110,6 +126,11 @@ if __name__ == "__main__":
     from phase_small_endpoint import replay
 
     sha = digest(a.checkpoint)
+    acoustic_detector = (
+        SpeechClassifier(a.speech_classifier) if a.speech_classifier else None
+    )
+    if acoustic_detector and acoustic_detector.vad_sha != digest(a.detector):
+        p.error("VAD hash differs from the training inputs of the speech classifier")
     identity = dict(
         protocol="modified research decoder; local roster and activity contract",
         checkpoint=sha,
@@ -118,7 +139,11 @@ if __name__ == "__main__":
         scale=PHYSICAL_SCALE,
     )
     with phase_activity_decoder.activity_worker(a.vad_python, a.detector) as detect:
-        pred = predictor(model, hp, a.vad_python, a.detector, calibration, detect)
+        if acoustic_detector:
+            identity["speech_classifier_sha256"] = digest(a.speech_classifier)
+        pred = predictor(
+            model, hp, a.vad_python, a.detector, calibration, detect, acoustic_detector
+        )
         split = "dev" if a.rsl_dev_archive else "test"
         if split == "test":
             locata(model, hp, sha, a.output, spatial_predict=pred)
