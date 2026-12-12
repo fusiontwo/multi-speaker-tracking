@@ -61,7 +61,9 @@ condition ID의 공통 접두사는 `phasecoder-`다. [원시 공식 checkpoint 
 
 **LOCATA.** NAO prototype head의 benchmark2 채널 1–8을 사용했다. 로컬 reference는 배열 중심·회전 행렬로 변환한 source 위치를 창 중앙에 보간하고 화자별 VAD 비율 2/3 이상을 활성으로 잡았다. 공개 녹음은 Task 1이 dev 3·eval 13, Task 2가 dev 2·eval 13이다. 저자가 제외한 Task 2 파일명과 이유는 미확인이다. 771창 = 유효 발화 522 + 완전 무음 171 + 전이·좌표 불확실 78이다. 방향 출력 78창 중 각각 74·0·4창이다. 우세 화자는 8채널의 수신 전력을 별도 추정해 정했다. 적중 54/74 = 72.97%, 전체 활성 창에서의 적중 54/522 = 10.34%다. 출력이 있는 dev 녹음 2개와 eval 녹음 19개에서 각 녹음 평균을 구하고 split에 각각 ½을 주면 81.93%다. 활동 화자 중 가장 가까운 화자를 선택하면 같은 74창에서 64개가 적중한다. 두 화자가 활성인 109창에서 둘 다 복원한 경우는 0개다. [771개 창과 개별 가중치](locata-frames.csv) · [독립 가중합](locata-aggregation.json) · [원본 배열 설명](https://www.locata.lms.tf.fau.de/corpus/)
 
-**Gemma.** 11,000 update 체크포인트의 내부 T1 검증 32문항에서 전체 필드 정답은 1문항이었다. 거리 13/64, 고도 39/64, 방위 45/64였다. 같은 체크포인트를 사용한 독립 RSL 2,048문항의 재생 검증 reference·scorer A 기준 T3 평균 WER는 43.45%(502건), T4 평균 WER는 74.71%(404건), T4 정확도는 55.86%다. 이 로컬 질문·응답과 저자 공식 Table 3 평가 셀의 대응은 미확인이다. [T1 원시 필드](../final-20261206/gemma/t1-controls-11000/summary.json) · [독립 RSL 재채점](../sprint-20261208/rsl-published-scores.json) · [공식 24셀 원장](../../evidence/ledgers/FINAL_GEMMA_METRICS.csv)
+**Gemma.** 독립 Synthetic·RSL 평가는 24/24셀을 측정했다. T1 방위 MAE는 합성 7.45°에서 RSL 33.29°로, 거리 MAE는 1.17 m에서 1.81 m로 증가했다. [로컬 24셀과 양쪽 scorer 해시](../resolution-20261207/gemma-local-final.json)
+
+11,000 update 체크포인트의 내부 T1 검증 32문항에서 전체 필드 정답은 1문항이었다. 거리 13/64, 고도 39/64, 방위 45/64였다. 같은 체크포인트를 사용한 독립 RSL 2,048문항의 재생 검증 reference·scorer A 기준 T3 평균 WER는 43.45%(502건), T4 평균 WER는 74.71%(404건), T4 정확도는 55.86%다. 이 로컬 질문·응답과 저자 공식 Table 3 평가 셀의 대응은 미확인이다. [T1 원시 필드](../final-20261206/gemma/t1-controls-11000/summary.json) · [독립 RSL 재채점](../sprint-20261208/rsl-published-scores.json) · [공식 24셀 원장](../../evidence/ledgers/FINAL_GEMMA_METRICS.csv)
 
 ### C. Small 학습 복구 결과
 
