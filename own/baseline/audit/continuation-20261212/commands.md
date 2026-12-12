@@ -89,3 +89,63 @@ cpu "$pc/phase_activity_decoder.py" "$w" "$vadpy" "$vad" "$run/noisy-independent
     --seed 7125001 --fresh-rooms /dev/shm/phase-b512-blind-2710000.npz
 cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/research-real"
 ```
+
+## 저장된 가중치 사용
+
+`package`의 각 단계는 번호순으로 연결하는 gzip tar 스트림이다. 새 디렉터리에서 복원하면 현재 진행 중인 optimizer 상태를 보존할 수 있다. 첫 단계에는 5,000·10,000회의 inference 가중치, 10,000회의 AdamW 상태, 발화·offset·RIR hash와 실제 optimizer draw가 있다. 10,000회 이후 실행 프로그램은 `0e28c67660`의 `phase_continue_b512.py`다. 초기 캐시 producer는 `e05edbc8df`이고 진행 중인 trainer의 lookahead까지 고려한 producer는 `0e28c67660`이다. 이 변경은 worker가 미리 계산하는 블록 선택에 적용된다.
+
+```bash
+d=audit/continuation-20261212
+restore=$(mktemp -d)
+cat "$d"/package/clean-02560-10000.tgz.part* | tar -xz -C "$restore"
+sha256sum "$restore/scratch/resume.npz" "$restore/scratch/weights-10000.npz"
+```
+
+10,000회 AdamW 상태 SHA-256은 `db3c82423244d9f5a7867c51c399b712ad6e9b510f0c4f21068f12fd91670f41`, 추론 가중치는 `44c4fa4d05903ba0d66c4f71725c0e03223889d53be81b21a6554716437ad4a2`다. 연구용 활동 검출기의 ONNX는 `$d/activity-model/silero_vad.onnx`, 라이선스는 같은 폴더의 `LICENSE`다. 위의 `vad` 변수를 이 경로로 지정할 수 있다. 학습과 별도 CPU 추론 환경의 설치 버전은 [environment.json](environment.json)에 있다. 데이터 및 원 모델의 기존 소스·버전은 [환경 lock](../../locks/environments/)과 [모델 자산 원장](../../evidence/ledgers/official_protocol_manifest.json)에 있다.
+
+## 기관 데이터와 저자 답변
+
+기관의 승인 경로와 발송 수신처가 없다는 확인을 받았다. 기관에서 승인하는 읽기 전용 배포 루트를 `DIHARD_ROOT`(LDC2022S14)와 `CALLHOME_ROOT`(LDC2001S97)에 연결하고 결과는 승인된 비공개 `PRIVATE_RESULTS` 아래에 둔다. DIHARD는 추가 원음 258개와 대응 reference/UEM, CALLHOME은 Part 2 원음 250개가 필요하다. [기관 요청문](../closure-20261212/requests.md) · [DIHARD 259개 ID](../ivan-20261212/manifests/dihard3_eval.json) · [CALLHOME 250개 ID](../ivan-20261212/manifests/callhome_part2_eval.json) · [네 latency 실행 명령](../closure-20261212/commands.md)
+
+Ivan의 12월 11일 회신에 나온 `sox -m`은 기억에 따른 설명이다. AliMeeting Near와 NOTSOFAR MHM은 녹음별 track ID, gain·resampling·PCM을 포함한 명령 또는 prepared mono hash가 필요하다. AliMeeting Near 30.4 s, MHM 0.64 s, SC 30.4/1.04/0.32 s에는 회의별 ref/pred 수, UEM 적용 범위, 짧은 슬롯과 후처리 설정이 필요하다. 비교 사례 R8009_M8028은 reference 2명, prediction 3명으로 추가 슬롯이 3.47초다. 사용자가 후속 문의 발송을 보류했다.
+
+PhaseCoder는 12월 10일 보낸 기존 요청의 회신을 기다리기로 했다. Small Orbax와 전용 설정, RSL Dev 명단과 Test 분모, LOCATA 1·2·3 명단(Task 2의 14개 ID 포함), 250 ms VAD·no-source·지배 화자·중첩·시각 정렬·집계 scorer, Gemma backbone revision·LoRA·projector·token 정렬·공식 질문/정답·parser·generation config가 미수령 상태다. 이 자료를 수령하면 저장 예측으로 해당 조건을 채점할 수 있다.
+
+## 잔향 끝의 no-source 표본 수정
+
+새 crossed sampler의 최초 6,000 update 전체에서 방향이 한 번도 활성화되지 않은 슬롯을 찾아 실제 발화, RIR, 각 microbatch의 표본 추출과 dropout을 복원했다. 유효 RIR 탭이 모두 끝난 후에도 JAX FFT의 반올림 잔여가 phase feature에 들어갔다. 11개 물리적 무음 슬롯의 236회 노출 중 228회가 dropout을 통과했다. 코드가 no-source로 판정한 clean 슬롯에는 실제 영파형의 feature를 공급한다. 음성 잔향이 실제로 남으면 원래 방향 레이블과 feature를 사용한다.
+
+```bash
+cpu "$pc/phase_crossed_cache.py" "$run/empty-proof-directory" /dev/shm/phase-boundary-0 \
+  --start 10000 --until 50000 --workers 4 --prefill 1
+cpu "$pc/phase_window_boundary.py" /dev/shm/phase-boundary-0 "$run/crossed/block-0.json" "$run/boundary.json"
+cpu "$pc/phase_null_windows.py" "$run/crossed" --until 16000 --output "$run/replayed-null.json"
+gpu "$pc/phase_continue_b512.py" "$run/crossed" --crossed-start 10000 --exact-null-from 19216 \
+  --until 50000 --cache "$cross_cache" --workers 6
+```
+
+19,216회의 동일 AdamW 상태에서 수정본으로 전환했다. 최초 `support-parent-19216.npz`의 SHA-256은 `1baaeb7e98c1cbce88aeb54193aa1d8ba0473d048d30f9993a71fb45b312bf1d`이다. 빈 디렉터리에서 전체 과정을 재실행하는 경우 10,000~19,216회 구간은 `0e28c67660`의 runner로 실행하고, optimizer 상태가 보존된 같은 경로에서 위 명령으로 잇는다. 발화·RIR·방문 순서·LR는 해당 지점에서 연속이다. 수치적으로 매우 드문 입력 수정이므로 이 변화만으로 실제 방위 일반화 개선을 설명할 수 없다.
+
+## 연구용 검출기의 두 운용점
+
+네 입력 값을 사용한다. Silero의 최대 speech probability, 원 encoder의 방위·고도·거리 no-source 확률을 각각 logit으로 바꾼다. LibriSpeech train-clean-100과 ESC folds 1~4로만 회귀계수를 적합하고 다른 train 방과 발화에서 임계값을 구했다. 낮은 오경보 운용점은 Silero 기본 오경보 수, 높은 recall 운용점은 원 encoder가 검출한 active 창 수를 기준으로 한다. 두 임계값을 독립 데이터에 그대로 사용한다. 실제 RSL/LOCATA에는 저자 평가 규칙이 확인되기 전까지 로컬 마스크를 쓴다.
+
+```bash
+c="$d/calibration"
+w="$base/distilled-noisy/weights-12288.npz"
+vad="$d/activity-model/silero_vad.onnx"
+rooms=audit/phase-learning-20261211/native-rooms
+cpu "$pc/phase_activity_decoder.py" "$w" "$vadpy" "$vad" "$run/fit.json" \
+  --seed 31004 --batches 120 --train-partition --fresh-rooms "$rooms/rooms-0.npz"
+cpu "$pc/phase_activity_decoder.py" "$w" "$vadpy" "$vad" "$run/operating-point.json" \
+  --seed 31005 --batches 60 --train-partition --fresh-rooms "$rooms/rooms-2.npz"
+cpu "$pc/phase_detection_calibration.py" fit "$c/fit.npz" "$c/operating-point.npz" "$run/native-recall.json" --match-native-recall
+cpu "$pc/phase_detection_calibration.py" evaluate "$run/native-recall.json" "$d/noisy-independent.npz" "$run/independent-scores.json"
+cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/real-recall" --calibration "$run/native-recall.json"
+cpu "$pc/phase_activity_verify.py" "$run/real-recall" "$w" "$vadpy" "$vad" --calibration "$run/native-recall.json"
+cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/research-dev" \
+  --rsl-dev-archive .artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz \
+  --dev-probes audit/phase-learning-20261211/rsl-cache-verification.json
+```
+
+기본 낮은 오경보 모델을 복원할 때는 `fit`의 `--match-native-recall`을 생략한다. 두 JSON 모두 저장된 training 예측으로 byte 단위 재생성을 확인했다. LOCATA는 별도 프로세스에서 녹음별 방향을 재생성해 이전의 frame 오류 목록과 맞췄고, RSL Test는 저장 class를 고정된 독립 reference로 계산했다.

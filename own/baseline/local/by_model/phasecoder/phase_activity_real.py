@@ -19,8 +19,20 @@ from phase_spatial_readout import fuse
 import phase_activity_decoder
 
 
-def predictor(model, hp, vad_python, detector):
+def predictor(model, hp, vad_python, detector, calibration=None, detect=None):
     directions = inference(model, hp, readout=partial(fuse, scale=PHYSICAL_SCALE))
+    if calibration is not None:
+        import jax
+        import jax.numpy as jnp
+        from phase_detection_calibration import probabilities
+
+        _, _, _, utils = R.import_official()
+
+        @jax.jit
+        def source_heads(wave, geo):
+            x = utils.get_mag_phase_features(wave, hparams=hp)
+            az, distance, elevation, _ = model(x, geo, train=False)
+            return jnp.stack((az[:, -1], elevation[:, -1], distance[:, -1]), axis=1)
 
     def predict(windows, xyz):
         if (
@@ -31,23 +43,39 @@ def predictor(model, hp, vad_python, detector):
             raise ValueError(
                 "Expected 16 kHz, 250 ms multichannel clips and channel-ordered XYZ in metres"
             )
-        with tempfile.TemporaryDirectory() as td:
-            wave = Path(td) / "channel.npy"
-            result = Path(td) / "prob.npy"
-            np.save(wave, windows[:, :, 0])
-            subprocess.run(
-                [
-                    vad_python,
-                    "-IB",
-                    phase_activity_decoder.__file__,
-                    "detect",
-                    wave,
-                    detector,
-                    result,
-                ],
-                check=True,
+        if detect is not None:
+            activity = detect(windows[:, :, 0])
+        else:
+            with tempfile.TemporaryDirectory() as td:
+                wave = Path(td) / "channel.npy"
+                result = Path(td) / "prob.npy"
+                np.save(wave, windows[:, :, 0])
+                subprocess.run(
+                    [
+                        vad_python,
+                        "-IB",
+                        phase_activity_decoder.__file__,
+                        "detect",
+                        wave,
+                        detector,
+                        result,
+                    ],
+                    check=True,
+                )
+                activity = np.load(result)
+        if calibration is None:
+            emit = activity >= 0.5
+        else:
+            geo = R.mpe_batch(np.broadcast_to(xyz, (32, *xyz.shape))).astype("f4")
+            none_heads = []
+            for i in range(0, len(windows), 32):
+                batch = windows[i : i + 32]
+                padded = np.pad(batch, ((0, 32 - len(batch)), (0, 0), (0, 0)))
+                none_heads.append(np.asarray(source_heads(padded, geo))[: len(batch)])
+            emit = (
+                probabilities(calibration, activity, np.concatenate(none_heads))
+                >= calibration["threshold"]
             )
-            emit = np.load(result) >= 0.5
         post = directions(windows, xyz)[:, :37]
         conditional = post / np.maximum(post.sum(1, keepdims=True), 1e-30)
         # Adapter for the existing argmax-based endpoint API. The last column
@@ -62,26 +90,54 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("checkpoint", "vad_python", "detector", "output"):
         p.add_argument(k, type=Path)
+    p.add_argument("--calibration", type=Path)
+    p.add_argument(
+        "--rsl-dev-archive",
+        type=Path,
+        help="Evaluate only the complete RSL Dev archive",
+    )
+    p.add_argument("--dev-probes", type=Path)
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     model, hp, _ = R.load_trained_model(a.checkpoint)
-    pred = predictor(model, hp, a.vad_python, a.detector)
-    sha = digest(a.checkpoint)
-    locata(model, hp, sha, a.output, spatial_predict=pred)
-    rsl(model, hp, "test", None, sha, a.output, spatial_predict=pred)
+    calibration = json.loads(a.calibration.read_text()) if a.calibration else None
+    if calibration and (
+        calibration["checkpoint"] != digest(a.checkpoint)
+        or calibration["detector"] != digest(a.detector)
+    ):
+        p.error("Calibration model hashes differ from the supplied encoder or VAD")
     from phase_recovery_score import rsl as score_rsl
     from phase_small_endpoint import replay
 
-    with np.load(a.output / "small-test-classes.npz") as z:
-        test = score_rsl(replay.ARCHIVE / "rsl", "test", z["classes"])
-    R.write_json(
-        a.output / "scores.json",
-        dict(
-            protocol="modified research decoder; local roster and activity contract",
-            checkpoint=sha,
-            detector=digest(a.detector),
-            scale=PHYSICAL_SCALE,
-            rsl_test=test,
-            locata=json.loads((a.output / "small-locata.json").read_text()),
-        ),
+    sha = digest(a.checkpoint)
+    identity = dict(
+        protocol="modified research decoder; local roster and activity contract",
+        checkpoint=sha,
+        detector=digest(a.detector),
+        calibration_sha256=digest(a.calibration) if a.calibration else None,
+        scale=PHYSICAL_SCALE,
     )
+    with phase_activity_decoder.activity_worker(a.vad_python, a.detector) as detect:
+        pred = predictor(model, hp, a.vad_python, a.detector, calibration, detect)
+        split = "dev" if a.rsl_dev_archive else "test"
+        if split == "test":
+            locata(model, hp, sha, a.output, spatial_predict=pred)
+            identity["locata"] = json.loads(
+                (a.output / "small-locata.json").read_text()
+            )
+        rsl(
+            model,
+            hp,
+            split,
+            None,
+            sha,
+            a.output,
+            spatial_predict=pred,
+            archive=a.rsl_dev_archive,
+            verification=a.dev_probes,
+        )
+    with np.load(a.output / f"small-{split}-classes.npz") as z:
+        identity["rsl_" + split] = score_rsl(
+            replay.ARCHIVE / "rsl", split, z["classes"]
+        )
+    R.write_json(a.output / "scores.json", identity)

@@ -47,7 +47,24 @@ from phase_shuffle_train import (
 MILESTONES = (5000, 10000, 25000, 50000)
 
 
-def run(out, until, cache=None, mode="hybrid", workers=4, crossed_start=None):
+def exact_null_features(x, labels, blank):
+    absent = labels[:, 0] == 37
+    if not np.any(absent):
+        return 0, 0
+    changed = np.any(x[absent] != blank, axis=(1, 2, 3))
+    x[absent] = blank
+    return int(absent.sum()), int(changed.sum())
+
+
+def run(
+    out,
+    until,
+    cache=None,
+    mode="hybrid",
+    workers=4,
+    crossed_start=None,
+    exact_null_from=None,
+):
     resources("gpu", start=True)
     if (
         jax.default_backend() != "gpu"
@@ -132,7 +149,28 @@ def run(out, until, cache=None, mode="hybrid", workers=4, crossed_start=None):
                 out / "crossed-parent.json",
                 dict(step=step, state_sha256=digest(state), config=saved),
             )
-    if saved != config:
+    if exact_null_from is not None:
+        if crossed_start is None or step < exact_null_from:
+            raise ValueError(
+                "Exact unsupported-window silence requires its crossed parent"
+            )
+        previous = dict(
+            config,
+            code="71d63026919f930cd22e8869a510825f7b52d6e14ee3b9fc74347271f86a0750",
+        )
+        config["exact_null_from"] = exact_null_from
+        if saved != config:
+            if (
+                step != exact_null_from
+                or saved != previous
+                or int(mom[0].count) != step
+            ):
+                raise ValueError("Unexpected state for exact-silence transition")
+            R.write_json(
+                out / "exact-null-parent.json",
+                dict(step=step, state_sha256=digest(state), config=saved),
+            )
+    elif saved != config:
         if saved != old or saved["code"] not in legacy_codes:
             raise ValueError("Resume identity changed")
         R.write_json(out / "config-before-milestones.json", saved)
@@ -191,6 +229,17 @@ def run(out, until, cache=None, mode="hybrid", workers=4, crossed_start=None):
 
         def materialize(i, loaded):
             arrays, proof = make_features(loaded, files, render, feature)
+            if exact_null_from is not None:
+                # FFT roundoff beyond the last nonzero tap has an arbitrary
+                # phase. Its mathematical waveform and training target are silent.
+                blanks = replaced = 0
+                for c, (_, x, _, label) in arrays.items():
+                    n, changed = exact_null_features(x, label, zero[c])
+                    blanks += n
+                    replaced += changed
+                proof.update(
+                    unsupported_windows=blanks, corrected_fft_features=replaced
+                )
             path = out / f"block-{i}.json"
             if path.exists():
                 assert json.loads(path.read_text())["ingredients"] == [
@@ -407,9 +456,18 @@ if __name__ == "__main__":
     )
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--crossed-start", type=int)
+    p.add_argument("--exact-null-from", type=int)
     a = p.parse_args()
     if a.workers < 1:
         p.error("workers must be positive")
     if a.mode == "precomputed" and a.cache is None:
         p.error("--precomputed mode requires --cache")
-    run(a.output, a.until, a.cache, a.mode, a.workers, a.crossed_start)
+    run(
+        a.output,
+        a.until,
+        a.cache,
+        a.mode,
+        a.workers,
+        a.crossed_start,
+        a.exact_null_from,
+    )
