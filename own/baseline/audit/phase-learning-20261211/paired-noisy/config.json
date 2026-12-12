@@ -1,0 +1,43 @@
+{
+ "clean_sha256": "a3db51de94f869906bbef916889dc4cd8d51fd13ab510ed5577416a28be20ab9",
+ "parent_step": 21504,
+ "stage_local_adam_reset": true,
+ "source_sha256": "49a66b8cc33e8e26e73125b7b7d2457a047c635252b06ee778a27d4034768587",
+ "batch": 16,
+ "micro": 8,
+ "lr": {
+  "micro_batch": 128,
+  "accumulation": 4,
+  "peak_lr": 0.0001,
+  "end_lr": 1e-05,
+  "warmup": 2000,
+  "stage1_fraction_of_horizon": 0.44666666666666666,
+  "stage2_peak_lr": 1e-05,
+  "stage2_end_lr": 9e-06,
+  "stage2_ratio": 0.04477611940298507,
+  "stage2_warmup_ratio": 0.06666666666666667,
+  "adamw": {
+   "b1": 0.9,
+   "b2": 0.999,
+   "eps": 1e-08,
+   "weight_decay": 0.0001
+  },
+  "val_every": 2000,
+  "ring_window": 32,
+  "ring_ahead": 8,
+  "pool_utterances": 2500,
+  "val_per_mics": 512,
+  "init_seed": 0,
+  "stage1_horizon": 1500000,
+  "stage2_warmup": 2000,
+  "stage2_steps": 30000
+ },
+ "esc_train_folds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "esc_sha256": "9ddc230c51dd86c7c8f86190a0f00f57869cb90d644fb872969126e7ca24af17",
+ "data": "512 calibrated rooms from both native clean segments, paired speech and distractor paths"
+}

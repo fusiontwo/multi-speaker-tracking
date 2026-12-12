@@ -2,6 +2,10 @@
 
 **모델을 찾을 때는 [models/](models/), 우리가 작성한 코드를 수정할 때는 [local/](local/), 실험 점수를 확인할 때는 [평가 원장](evidence/ledgers/)에서 시작한다.** 모델 이름은 공식 프로토콜에 등록한 10개를 사용한다.
 
+## Nemotron 및 PhaseCoder 등록 평가와 Small 학습 · 2026-12-12
+
+Nemotron 공개 24조건의 DER가 모두 공차를 충족했고, 부가 지표를 포함하면 88개 셀 중 80개가 충족했다. RSL2019 공개 발화 25,920개 중 한 녹음이 스테레오여서 4마이크 평가에서 빠진 이유를 확인했다. 점진 전이 Small의 미사용 배열 적중은 22/64에서 45/64로 개선됐고, 독립 잔향 방은 32/188에서 30/188이었다. 공식 원장은 Nemotron 12/24·16/32, PhaseCoder encoder 0/7, Gemma 0/24다. [A–F 전체 대조표·원시 결과](audit/completion-20261212/README.md) · [학습·재채점·복원 명령](audit/completion-20261212/commands.md)
+
 ## PhaseCoder Small GPU 학습 및 실녹음 평가 · 2026-12-12
 
 공개 6M에서 Small로 전이하고 3–8채널 배열과 새 방에서 학습한 clean 체크포인트는 RSL Dev **27.54° / 29.58%**, Test **42.11° / 32.89%**를 기록했다. 외부 VAD가 선택한 창에 방향 하나를 요구한 독립 평가다. Clean은 누적 13,312 update, 후속 noisy는 3,072 update를 실행했다. 끝의 8,192회에 사용한 131,072개 장면을 그대로 학습한 무작위 초기화 Small의 실측은 Dev 90.00° / 6.97%, Test 89.33° / 3.21%였다. 세 평가셋에서 두 지표를 함께 충족한 Small은 없었다. [A–G 전체 판정과 재개 명령](audit/ivan-20261212/README.md) · [clean 가중치와 채점](audit/phase-learning-20261211/native-rooms/) · [noisy 가중치와 채점](audit/phase-learning-20261211/native-noisy/)
