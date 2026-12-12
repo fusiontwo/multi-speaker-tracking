@@ -49,7 +49,7 @@ def training(folder):
                     name = str(names[voice])
                     crops.add((name, int(offset)))
                     voices.add(name)
-                if folder.name == "noisy":
+                if folder.name in ("noisy", "distilled-noisy"):
                     present = rows[:, 5] == 0
                     interference = rows[:, 8] != 0
                     assert np.all(rows[interference, 10] > 1e-12)
@@ -112,7 +112,7 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("output", type=Path)
     args = p.parse_args()
-    stats = {name: training(args.folder / name) for name in ("scratch", "transfer", "distilled", "noisy")}
+    stats = {name: training(args.folder / name) for name in ("scratch", "transfer", "distilled", "noisy", "distilled-noisy")}
     scores = coverage(args.folder.parent / "completion-20261212")
     result = dict(training=stats, archived_native_speech=scores)
     args.output.write_text(json.dumps(result, indent=2) + "\n")

@@ -8,6 +8,7 @@ from nemo_inputs import BASE, CONDITIONS, expected_inputs, hash_file
 from nemo_registered_metrics import compare, conditions
 
 REV = "ca3f93a516ff172e32951928aea6f96a977a7600"
+CHECKPOINT = "867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d"
 LICENSED = {
     "dihard3": ("DIHARD III", "dihard3_eval.json", 0.0, [(1, 4), (5, 9)]),
     "callhome2": ("CALLHOME-Part2", "callhome_part2_eval.json", 0.25, [(n, n) for n in range(2, 7)]),
@@ -36,7 +37,12 @@ def scores(folder):
                 or hash_file(folder / "inputs.sha256.json") != receipt["input_hashes_sha256"]):
             raise ValueError(f"Licensed roster or provenance differs in {folder}")
         hashes = json.loads((folder / "inputs.sha256.json").read_text())
+        if (hashes.keys() != rows.keys() or receipt["collar"] != collar or receipt["ignore_overlap"]
+                or receipt["explicit_uem_recordings"] != 0):
+            raise ValueError(f"Unexpected scoring contract in {folder}")
         for uid, row in rows.items():
+            if set(hashes[uid]) != {"audio_filepath", "rttm_filepath"} or row.get("uem_filepath"):
+                raise ValueError(f"Input roster differs for {uid}")
             for k in ("offset", "duration"):
                 if row[k] != expected[uid][k]:
                     raise ValueError(f"Timeline differs for {uid}")
@@ -47,8 +53,22 @@ def scores(folder):
     else:
         code = receipt["condition"]
         ds, = [label for label, slug in CONDITIONS.items() if slug == code]
-        if rows.keys() != expected_inputs(code).keys() or receipt["revision"] != REV:
+        reference = expected_inputs(code)
+        if (rows.keys() != reference.keys() or receipt["revision"] != REV
+                or receipt["checkpoint_sha256"] != CHECKPOINT):
             raise ValueError(f"Public roster or revision differs in {folder}")
+        for uid, row in rows.items():
+            _, rttm, frames = reference[uid]
+            if (not rttm.samefile(row["rttm_filepath"]) or row["offset"] != 0
+                    or round(row["duration"] * 16000) != frames or row.get("uem_filepath")):
+                raise ValueError(f"Reference timeline differs for {uid}")
+        prepared = folder / "prepared-inputs.json"
+        if prepared.is_file():
+            inputs = json.loads(prepared.read_text())["recordings"]
+            if inputs.keys() != rows.keys() or any(
+                hash_file(Path(row["audio_filepath"])) != inputs[uid]["sha256"] for uid,row in rows.items()
+            ):
+                raise ValueError(f"Prepared waveform hashes differ in {folder}")
         groups = [(3, 4), (5, 7)] if ds.startswith("NOTSOFAR") else []
         collar, expected_der = 0.0, receipt["DER"]
     observed = rescore(rows, folder / "rttm", collar, groups)

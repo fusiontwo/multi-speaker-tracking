@@ -43,12 +43,47 @@ def sample(step,bank,lookup,speech,noise):
     return b,m,y,draws,ids
 
 
-def run(out,cache,parent,until):
+def speech_teacher_gradient(ctx):
+    """Keep direction information on speech using the clean counterpart of each noisy input."""
+    import optax
+    from flax import nnx
+
+    _, graph, _, rest, _ = ctx
+    loader, params, _, _ = R.import_official()
+    teacher = loader.load_model(checkpoint_path=Path(R.tb.CKPT), hparams=params.HParams())
+
+    @jax.jit
+    def grad(weights, features, microphones, clean, labels, unused):
+        teacher_az, teacher_dist, teacher_el, _ = R.forward_logits(teacher, clean, microphones)
+        has_speech = labels[:, 0] != 37
+
+        def objective(params):
+            az, dist, el, _ = R.forward_logits(nnx.merge(graph, params, rest), features, microphones)
+            loss = 0.
+            for index, (student, target, weight) in enumerate(
+                zip((az, el, dist), (teacher_az, teacher_el, teacher_dist), (1., 1., .5))
+            ):
+                hard = optax.softmax_cross_entropy_with_integer_labels(student, labels[:, index])
+                # Preserve relative directional/distance evidence without supervising speech detection with the teacher.
+                q = jax.nn.log_softmax(target[:, :-1] / 2.)
+                log_p = jax.nn.log_softmax(student[:, :-1] / 2.)
+                kl = (jnp.exp(q) * (q - log_p)).sum(axis=1)
+                loss += weight * (hard + 2. * kl * has_speech)
+            return loss.mean()
+
+        return jax.value_and_grad(objective)(weights)
+
+    return grad
+
+
+def run(out,cache,parent,until,speech_teacher=False):
     resources("gpu",start=True)
     if jax.default_backend()!="gpu":raise ValueError("CUDA required")
     jax.config.update("jax_default_matmul_precision","highest")
     hp,g,w,other,u=ctx=public()
     pred,grad,apply,tx=functions(ctx,"reference")
+    if speech_teacher:
+        grad = speech_teacher_gradient(ctx)
     w=R.tree_load(parent,w);mom=tx.init(w)
     out.mkdir(parents=True,exist_ok=True)
     files=R.libri_files("train-clean-100")
@@ -56,7 +91,17 @@ def run(out,cache,parent,until):
     config=dict(parent=digest(parent),code=digest(Path(__file__)),draw_code=digest(Path(__file__).with_name("phase_multibearing_train.py")),
                 files=[p.stem for p in ordered],esc_sha256=digest(R.ESC_NPZ),native_stage="noisy",batch=32,adam_reset=True,
                 schedule=PLAN,dropout=.05,noise_folds=[1,2,3,4],warmup_assumption=PLAN["stage2_warmup"])
-    if (out/"config.json").exists() and json.loads((out/"config.json").read_text())!=config:raise ValueError("Changed noisy configuration")
+    if speech_teacher:
+        config.update(native_stage="modified noisy", first_data_block=1,
+                      teacher="native 6M on matched speech-only waveform",
+                      scene_gain_db=[-28., 0.], gain_seed=581996,
+                      objective="native CE plus 0.5*T^2 KL on nonempty bins for speech-present samples; T=2")
+    if (out/"config.json").exists():
+        saved = json.loads((out/"config.json").read_text())
+        if not speech_teacher and saved == dict(config, code="3f030f94187bb4bd9a9dbc0e5427b136e4f082419b081475417b4a399818b40d"):
+            R.write_json(out/"config-native-original.json", saved)
+        elif saved != config:
+            raise ValueError("Changed noisy configuration")
     R.write_json(out/"config.json",config)
     state=out/"resume.npz"
     n=0;elapsed=0.
@@ -82,9 +127,10 @@ def run(out,cache,parent,until):
     start=time.monotonic()
     while step<until:
         block=step//1024
-        bank,hashes=load_rooms(cache,192+48*block,192)
+        data_block = block + int(speech_teacher)
+        bank,hashes=load_rooms(cache,192+48*data_block,192)
         lookup={(rid,a+j):(xyz,offsets[j],ir[j]) for entries in bank.values() for rid,a,xyz,offsets,ir in entries for j in (0,1)}
-        speech=SegmentSpeech(ordered[256*block:256*(block+1)])
+        speech=SegmentSpeech(ordered[256*data_block:256*(data_block+1)])
         stop=min(until,1024*(block+1));records=[];losses=[];redraws=0
         with ThreadPoolExecutor(1) as worker:
             fut=worker.submit(sample,step,bank,lookup,speech,noise)
@@ -103,15 +149,30 @@ def run(out,cache,parent,until):
                         b["dsp"][ix],ids[ix]=distractor_crop(rng,noise)
                     redraws+=len(bad)
                 else:raise ValueError("No audible interferer after 32 draws")
-                x=feature(render(b))
-                a,ha=grad(w,x[:16],m[:16],empty,y[:16],np.float32(1))
-                v,hb=grad(w,x[16:],m[16:],empty,y[16:],np.float32(1))
+                wave = render(b)
+                gain_db = None
+                if speech_teacher:
+                    # Bracket the 28 dB measured-to-synthetic RMS difference on the independent SOFA fixture.
+                    # The entire scene gets one gain per physical pair, preserving SNR, phase and delays.
+                    gain_rng = np.random.default_rng([581996, step])
+                    gain_db = gain_rng.uniform(-28., 0., 8).repeat(4).astype("f4")
+                    wave = wave * jnp.asarray(10. ** (gain_db / 20.))[:, None, None]
+                x = feature(wave)
+                left, right = empty, empty
+                if speech_teacher:
+                    clean = feature(render({k: b[k] for k in ("spc", "rir", "keep_s")}))
+                    left, right = clean[:16], clean[16:]
+                a,ha=grad(w,x[:16],m[:16],left,y[:16],np.float32(1))
+                v,hb=grad(w,x[16:],m[16:],right,y[16:],np.float32(1))
                 lr=R.lr_at(PLAN,2,step)
                 w,mom=apply(w,mom,mean(ha,hb),np.float32(lr))
                 loss=float((a+v)*.5)
                 if not np.isfinite(loss):raise FloatingPointError(step)
                 losses.append(loss)
-                records.append(np.column_stack((draws,ids,b["keep_d"],b["snr"],power,y)))
+                fields = [draws, ids, b["keep_d"], b["snr"], power, y]
+                if gain_db is not None:
+                    fields.append(gain_db)
+                records.append(np.column_stack(fields))
                 step+=1
         metrics=evaluate();wall=float(elapsed)+time.monotonic()-start
         with R.atomic_output(out/f"draws-{step}.npz","wb") as f:
@@ -126,4 +187,5 @@ def run(out,cache,parent,until):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path);p.add_argument("cache",type=Path)
     p.add_argument("parent",type=Path);p.add_argument("--until",type=int,required=True)
-    a=p.parse_args();run(a.output,a.cache,a.parent,a.until)
+    p.add_argument("--speech-teacher", action="store_true", help="Research-only clean teacher on speech windows")
+    a=p.parse_args();run(a.output,a.cache,a.parent,a.until,a.speech_teacher)

@@ -40,6 +40,23 @@ def next_boundary(step):
     length=670000-1-WARM_END
     parts=FINAL_FIRST-16
     return min(670000,WARM_END+((block_at(step)-16+1)*length+parts-1)//parts)
+# Broaden acoustic replay after the initial warm-up. The active window still visits
+# every RIR. Only the deterministic replay sample is bounded, so a resume can
+# rebuild exactly the same set of features in a temporary directory.
+REPLAY_START = 2048
+REPLAY_BLOCKS = 48
+
+
+def replay_priority(index):
+    return hashlib.sha256(f"phasecoder-acoustic-replay-712-{index}".encode()).digest()
+
+
+def replay_blocks(active_first):
+    start = block_at(REPLAY_START)
+    visited = [*range(REPLAY_BLOCKS), *range(start, active_first)]
+    return sorted(sorted(visited, key=replay_priority)[:REPLAY_BLOCKS])
+
+
 PREFILLED=tuple((RUN/name/f"rooms-{n}.npz",start+n*32) for name,start in
                 (("native-rooms",550000),("paired-rotation",710000)) for n in range(8))
 ROOM_ORDER=np.concatenate(([rid+i for _,rid in PREFILLED for i in range(32)],
@@ -145,9 +162,13 @@ def run(out,until,cache=None,mode="hybrid"):
     config=dict(seed=712,micro=MICRO,batch=512,plan=PLAN,crop_seed=SEED,slot_population=SNIPPETS,
                 rir_population=2*NROOMS,window=WINDOW,updates_per_block=PER_BLOCK,files=[f.stem for f in files],
                 code=digest(Path(__file__)),prefill={str(p.relative_to(RUN)):digest(p) for p,_ in PREFILLED})
+    config["acoustic_replay"] = dict(start=REPLAY_START, blocks=REPLAY_BLOCKS)
     if (out/"config.json").exists():
         saved=json.loads((out/"config.json").read_text())
-        if saved==dict(config,code="7eb3a7cd2cdf647ae070da465cc702f702fab0f5980f73a76df95321ddf53135"):
+        predecessor = {k: v for k, v in config.items() if k != "acoustic_replay"}
+        if saved == dict(predecessor, code="a22e91db101ad628eb19ef98e58e43cebf4b167d491ded041bd10d7ef171a532"):
+            R.write_json(out/"config-before-room-replay.json", saved)
+        elif saved==dict(predecessor,code="7eb3a7cd2cdf647ae070da465cc702f702fab0f5980f73a76df95321ddf53135"):
             R.write_json(out/"config-before-compact-cache.json",saved)
         elif saved!=config: raise ValueError("Resume identity changed")
     R.write_json(out/"config.json",config)
@@ -186,13 +207,18 @@ def run(out,until,cache=None,mode="hybrid"):
             return cached_block(key,cache,lambda:read_block(i,pool),require=mode=="precomputed",write_missing=False)
         first=block_at(step)
         working=[materialize(i,load(i)) for i in range(first,first+WINDOW)]
+        replay = {}
         while step<until:
             index=block_at(step)
-            stop=min(until,next_boundary(step))
+            if step >= REPLAY_START and not replay:
+                replay = {i: materialize(i,load(i)) for i in replay_blocks(index)}
+            sampled_replay = list(replay)
+            stop=min(until,next_boundary(step),REPLAY_START if step < REPLAY_START else until)
             tick=time.monotonic()
-            future=producer.submit(load,index+WINDOW) if stop<until and mode!="online" else None
+            advance = stop < until and block_at(stop) != index
+            future=producer.submit(load,index+WINDOW) if advance and mode!="online" else None
             # The CPU gathers one microbatch ahead, applying the source dropout AFTER propagation.
-            index_by_c={c:[(b[c],i) for b in working if c in b for i in range(len(b[c][0]))] for c in range(3,9)}
+            index_by_c={c:[(b[c],i) for b in [*working, *replay.values()] if c in b for i in range(len(b[c][0]))] for c in range(3,9)}
             def sample(s,i):
                 rng=np.random.default_rng([129817,s,i])
                 c=int(rng.integers(3,9)); entries=index_by_c[c]
@@ -227,12 +253,16 @@ def run(out,until,cache=None,mode="hybrid"):
             update_s=time.monotonic()-tick
             t=time.monotonic()
             wait=fill_s=0.
-            if stop<until:
+            if advance:
                 loaded=future.result() if future is not None else load(index+WINDOW)
                 wait=time.monotonic()-t
                 t=time.monotonic()
-                working.pop(0)
+                previous = working.pop(0)
                 working.append(materialize(index+WINDOW,loaded))
+                if replay:
+                    keep = replay_blocks(index + 1)
+                    replay[index] = previous
+                    replay = {i: replay[i] for i in keep}
                 fill_s=time.monotonic()-t
             with R.atomic_output(out/f"draws-{step}.npz","wb") as f:
                 np.savez_compressed(f,slot_and_azimuth=np.stack(draws).reshape(-1,512,2),micro_loss=np.array(logs))
@@ -242,7 +272,7 @@ def run(out,until,cache=None,mode="hybrid"):
             R.tree_save(state,(w,mom,np.int32(step),np.float32(elapsed)))
             ck=time.monotonic()-t
             R.write_json(out/f"step-{step}.json",dict(step=step,loss=float(np.mean(logs)),lr=lr,panels=metrics,
-                pipeline_mode=mode,training_session_s=elapsed,sample_exposure=step*512,update_s=update_s,host_wait_s=host,
+                pipeline_mode=mode,replayed_blocks=sampled_replay,training_session_s=elapsed,sample_exposure=step*512,update_s=update_s,host_wait_s=host,
                 grad_and_h2d_s=compute,optimizer_s=opt_time,cold_wait_s=wait,cache_fill_s=fill_s,
                 checkpoint_s=ck,gpu_snapshot=measured_gpu(),peak_device_bytes=jax.devices()[0].memory_stats()["peak_bytes_in_use"]))
             if step==until or step%512==0: R.tree_save(out/f"weights-{step}.npz",w)
