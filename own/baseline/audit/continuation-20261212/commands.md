@@ -242,3 +242,23 @@ cpu "$pc/phase_localize_clip.py" recording.wav microphone-xyz-metres.json "$w" "
 ```
 
 좌표 파일은 녹음 채널 순서의 `[[x,y,z], ...]`이다. 3–8채널 WAV를 공통 시간축에서 16 kHz로 변환하고 완전한 비중첩 250 ms 창마다 speech probability와 방위각을 출력한다. 미검출은 JSON `null`이며 남은 끝부분의 길이를 기록한다. LOCATA 첫 녹음에서 독립 평가기와 파일 인터페이스가 12/12창의 방향·미검출 결과를 동일하게 출력했다. [검증에 사용한 출력](speech-mask/clip-example.json)
+
+## 공유 호스트에서 같은 optimizer 상태로 재개
+
+35,600회 이후 11 GiB 호스트 메모리 하한에 도달했다. 최초 중단 직전의 64회와 복구 후 같은 구간에 공급한 32,768개 표본의 slot·label 및 micro-loss가 일치했다. 보호 기준은 원래 설정을 사용한다. GPU lease 획득과 일시적 자원 중단 후 재시도는 아래 진입점으로 처리할 수 있다. 설정 불일치나 학습 수치 오류는 즉시 호출자에게 반환한다.
+
+```bash
+export PHASE_SHOEBOX_LIB="$run/shoebox.so" JAX_PLATFORMS=cuda XLA_PYTHON_CLIENT_MEM_FRACTION=.15
+export XLA_FLAGS='--xla_gpu_enable_triton_gemm=false --xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true'
+"$py" -IBu "$pc/phase_resume_when_available.py" "$restore/crossed" "$cross_cache" \
+  "$run/resume.log" "$run/restarts.jsonl" .artifacts --until "$target" --workers 6 --trace "$run/processes.jsonl"
+```
+
+CPU RIR producer는 위의 동일한 target으로 실행한다. 호스트 메모리 하한에서 새 trainer는 그 시점까지 마친 update를 원자적으로 저장하고 종료한다. CPU simulator worker 수와 GPU 메모리 점유율은 각자 별도 설정이다. [중단과 재생 검증](memory-handoff.json) · [호스트 임시 캐시 이전](host-cache-handoff.json) · [승인된 레거시 파일 처리](storage-recovery.json)
+
+학습에 실제 노출된 RIR의 주파수대별 마이크 간 coherence를 재계산하려면 [CSV](rir-spatial.csv)의 block ID를 사용한다. `phase_crossed_rooms.read_block`과 `phase_room_cache.pack`으로 해당 블록의 캐시를 다시 만든 뒤 다음을 실행한다. CSV의 RIR SHA-256을 학습 manifest의 개별 source RIR과 대조한다.
+
+```bash
+cpu "$pc/phase_rir_spatial_distribution.py" "$run/physics-blocks" "$restore/crossed" "$run/rir-spatial.json" \
+  1663 1683 1708 3218 3228 3239 3249 3260
+```

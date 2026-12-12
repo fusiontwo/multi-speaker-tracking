@@ -159,7 +159,16 @@ def run(
             code="71d63026919f930cd22e8869a510825f7b52d6e14ee3b9fc74347271f86a0750",
         )
         config["exact_null_from"] = exact_null_from
-        if saved != config:
+        preceding = dict(
+            config,
+            code="142f08967af6f3ae1ce230acc64118e57000836a589c90b4de6137c541288975",
+        )
+        if saved == preceding and saved != config:
+            R.write_json(
+                out / f"resource-parent-{step}.json",
+                dict(step=step, state_sha256=digest(state), config=saved),
+            )
+        elif saved != config:
             if (
                 step != exact_null_from
                 or saved != previous
@@ -443,7 +452,19 @@ def run(
                     [metrics[f"held_{c}ch_clean"]["hits"] for c in (4, 6, 8)],
                     flush=True,
                 )
-            resources("gpu")
+            try:
+                resources("gpu")
+            except SystemExit as exc:
+                if not save_state and str(exc).startswith(
+                    "GUARD phase-pipeline: MemAvailable"
+                ):
+                    # Release the lease after preserving this already completed optimizer update.
+                    R.tree_save(state, (w, mom, np.int32(step), np.float32(elapsed)))
+                    R.write_json(
+                        out / f"memory-stop-{step}.json",
+                        dict(step=step, state_sha256=digest(state), reason=str(exc)),
+                    )
+                raise
 
 
 if __name__ == "__main__":
