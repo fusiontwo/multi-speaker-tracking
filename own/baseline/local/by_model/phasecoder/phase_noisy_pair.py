@@ -15,7 +15,7 @@ import numpy as np
 from scipy.special import softmax
 
 
-def run(out, paired=False):
+def run(out, paired=False, checkpoints=None):
     hp, g, initial, rest, u = ctx = public()
     fn = functions(ctx, "reference")[0]
     feat = jax.jit(lambda w: u.get_mag_phase_features(w, hparams=hp))
@@ -29,6 +29,8 @@ def run(out, paired=False):
             "clean": RUN / "paired-rotation/weights-21504.npz",
             "noisy": RUN / "paired-noisy/weights-3072.npz",
         }
+    if checkpoints is not None:
+        paths = dict(zip(("clean", "noisy"), checkpoints, strict=True))
     states = {k: R.tree_load(p, initial) for k, p in paths.items()}
     win = R.Window()
     win.keys = [0]
@@ -139,6 +141,8 @@ def run(out, paired=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("--paired", action="store_true")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--paired", action="store_true")
+    source.add_argument("--checkpoints", nargs=2, type=Path, metavar=("CLEAN", "NOISY"))
     args = p.parse_args()
-    run(args.output, args.paired)
+    run(args.output, args.paired, args.checkpoints)

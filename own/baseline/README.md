@@ -4,6 +4,8 @@
 
 ## Nemotron 및 PhaseCoder 등록 평가와 Small 학습 · 2026-12-12
 
+후속 실험은 5개 Nemotron 조건의 녹음별 화자 수, PhaseCoder Task 3의 시간축, Small의 독립 잔향 방·측정 RIR 평가와 재개 가능한 학습 상태를 제공한다. [최종 평가·학습 결과](audit/closure-20261212/README.md) · [재실행 명령](audit/closure-20261212/commands.md) · [외부 자료 요청 초안](audit/closure-20261212/requests.md)
+
 Nemotron 공개 24조건의 DER가 모두 공차를 충족했고, 부가 지표를 포함하면 88개 셀 중 80개가 충족했다. RSL2019 공개 발화 25,920개 중 한 녹음이 스테레오여서 4마이크 평가에서 빠진 이유를 확인했다. 점진 전이 Small의 미사용 배열 적중은 22/64에서 45/64로 개선됐고, 독립 잔향 방은 32/188에서 30/188이었다. 공식 원장은 Nemotron 12/24·16/32, PhaseCoder encoder 0/7, Gemma 0/24다. [A–F 전체 대조표·원시 결과](audit/completion-20261212/README.md) · [학습·재채점·복원 명령](audit/completion-20261212/commands.md)
 
 ## PhaseCoder Small GPU 학습 및 실녹음 평가 · 2026-12-12

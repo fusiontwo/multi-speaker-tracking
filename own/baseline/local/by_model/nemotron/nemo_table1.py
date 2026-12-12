@@ -115,7 +115,7 @@ def measure(folder, n):
         receipts[uid] = (rh, hh, start, stop)
     err, den = map(int, np.sum(list(sums.values()), axis=0))
     summary = dict(
-        path=str(folder.relative_to(BASE)),
+        path=str(folder.relative_to(BASE) if folder.is_relative_to(BASE) else folder),
         DER=100 * err / den,
         error_seconds=err / 1e6,
         speaker_seconds=den / 1e6,
