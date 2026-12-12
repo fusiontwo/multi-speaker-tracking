@@ -37,6 +37,7 @@ def run(a):
     folds = [1, 2, 3, 4] if a.split == "train" else [5]
     noise = R.load_esc(set(folds))
     rows = []
+    redraws = []
     with activity_worker(a.vad_python, a.detector) as detect:
         for i in range(a.batches):
             b = R.assemble(
@@ -49,6 +50,10 @@ def run(a):
                 label_rir_support=True,
                 source_metadata=True,
             )
+            if a.require_components:
+                from phase_valid_components import ensure_components
+
+                redraws.extend(ensure_components(b, render, speech, noise, a.seed, i))
             mono = []
             masks = []
             for kind, s, d in zip(KINDS, (1, 1, 0, 0), (0, 1, 1, 0), strict=True):
@@ -89,6 +94,8 @@ def run(a):
                 aligned_sha=digest(a.align) if a.align else None,
                 vad_replay_max_error=vad_replay_max_error,
                 features_sha=digest(a.output),
+                require_components=a.require_components,
+                component_redraws=redraws,
             ),
             indent=2,
         )
@@ -106,4 +113,5 @@ if __name__ == "__main__":
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--batches", type=int, default=24)
     p.add_argument("--align", type=Path)
+    p.add_argument("--require-components", action="store_true")
     run(p.parse_args())

@@ -79,6 +79,7 @@ def evaluate(
     fresh_rooms=None,
     train_partition=False,
     batches=24,
+    require_components=False,
 ):
     import jax
     from scipy.special import softmax, entr
@@ -133,6 +134,7 @@ def evaluate(
             "none_head",
         )
     }
+    redraws = []
     for i in range(batches):
         b = R.assemble(
             np.random.default_rng([seed, i]),
@@ -144,11 +146,21 @@ def evaluate(
             label_rir_support=True,
             source_metadata=True,
         )
+        if require_components:
+            from phase_valid_components import ensure_components
+
+            redraws.extend(ensure_components(b, render, speech, noise, seed, i))
         _, truth = R.source_targets(b["source_xyz"])
         for kind, s, d in zip(KINDS, (1, 1, 0, 0), (0, 1, 1, 0), strict=True):
             batch = {k: b[k] for k in ("spc", "rir", "dsp", "drir", "snr")}
             batch.update(keep_s=np.full(16, s, "f4"), keep_d=np.full(16, d, "f4"))
             wave = np.asarray(render(batch))
+            if require_components:
+                power = np.mean(wave.astype("f8") ** 2, axis=(1, 2))
+                if kind in ("clean", "distractor"):
+                    assert np.all(power > 1e-12)
+                if kind == "silence":
+                    assert not np.any(power)
             if kind == "clean":
                 supported = np.any(wave != 0, axis=(1, 2))
             x = features(wave)
@@ -239,6 +251,8 @@ def evaluate(
                 detector=digest(detector),
                 bank_sha256=digest(bank_path),
                 speech_split=speech_split,
+                require_components=require_components,
+                component_redraws=redraws,
                 esc_folds=sorted(folds),
                 speech_files=[p.stem for p in files],
                 fusion_scale=PHYSICAL_SCALE,
@@ -277,6 +291,7 @@ if __name__ == "__main__":
         p.add_argument("--fresh-rooms", type=Path)
         p.add_argument("--train-partition", action="store_true")
         p.add_argument("--batches", type=int, default=24)
+        p.add_argument("--require-components", action="store_true")
         a = p.parse_args()
         evaluate(
             a.checkpoint,
@@ -287,4 +302,5 @@ if __name__ == "__main__":
             a.fresh_rooms,
             a.train_partition,
             a.batches,
+            a.require_components,
         )

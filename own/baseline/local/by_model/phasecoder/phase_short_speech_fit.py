@@ -90,11 +90,39 @@ def fit(paths, operating, native, target):
     target.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
 
 
-def score(model, path, archive, output):
+def match_fpr(model, operating, output):
+    _, x, _, kind, _ = load(operating, "train")
+    neg = kind == "distractor"
+    count = int((x[neg, -1] >= 0.5).sum())
+    detector = SpeechClassifier(model)
+    scores = detector.score(x[neg])
+    threshold = (
+        float(np.nextafter(np.sort(scores)[::-1][count], np.inf))
+        if count < len(scores)
+        else 0.0
+    )
+    output.write_text(
+        json.dumps(
+            dict(
+                model_sha256=sha(model),
+                operating_sha256=sha(operating),
+                criterion="match default Silero distractor false positives on held-back training rooms",
+                threshold=threshold,
+                windows=len(scores),
+                default_false=count,
+                classifier_false=int((scores >= threshold).sum()),
+            ),
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+def score(model, path, archive, output, operating_point=None):
     cfg = json.loads(path.with_suffix(".json").read_text())
     assert cfg["split"] in ("dev", "test") and cfg["aligned_sha"] == sha(archive)
     _, x, y, k, _ = load(path, cfg["split"])
-    detector = SpeechClassifier(model)
+    detector = SpeechClassifier(model, operating_point)
     assert detector.vad_sha == cfg["vad_sha"]
     p = detector.score(x)
     emit = p >= detector.threshold
@@ -123,6 +151,7 @@ def score(model, path, archive, output):
             dict(
                 model_sha256=sha(model),
                 prediction_sha256=sha(archive),
+                threshold=detector.threshold,
                 conditions=conditions,
                 recall=float(emit[y].mean()),
                 precision=float(y[emit].mean()),
@@ -144,8 +173,14 @@ if __name__ == "__main__":
     e = subs.add_parser("score")
     for n in ("model", "features", "archive", "output"):
         e.add_argument(n, type=Path)
+    e.add_argument("--operating-point", type=Path)
+    o = subs.add_parser("match-fpr")
+    for n in ("model", "operating", "output"):
+        o.add_argument(n, type=Path)
     a = p.parse_args()
     if a.mode == "fit":
         fit(a.train, a.operating, a.native, a.target)
+    elif a.mode == "match-fpr":
+        match_fpr(a.model, a.operating, a.output)
     else:
-        score(a.model, a.features, a.archive, a.output)
+        score(a.model, a.features, a.archive, a.output, a.operating_point)

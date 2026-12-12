@@ -152,7 +152,7 @@ cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/research-dev" \
 
 ## 250 ms 음향 특성을 사용한 연구용 검출기
 
-같은 noisy Small과 GCC-PHAT 방향 출력에 시간·주파수 단서가 있는 CPU 검출기를 붙였다. 각 창의 RMS를 공통 정규화한 뒤 32개 mel 대역의 평균·표준편차·프레임 간 변화, 자기상관과 주기 통계, Silero 점수를 사용한다. 학습은 128개 train 방의 30,720창에서 수행했다. 별도의 train 방 32개에서 기존 noisy encoder의 speech recall과 같은 운용점을 설정했다. 250 ms 창의 생성, fit, 독립 평가 본문에 공급되는 클래스에 평가 reference는 입력되지 않는다.
+같은 noisy Small과 GCC-PHAT 방향 출력에 시간·주파수 단서가 있는 CPU 검출기를 붙였다. 각 창의 RMS를 공통 정규화한 뒤 32개 mel 대역의 평균·표준편차·프레임 간 변화, 자기상관과 주기 통계, Silero 점수를 사용한다. 128개 train 방에서 생성한 30,720창 중 실질적으로 무음인 distractor-only 11창을 제외하고 30,709창으로 적합했다. 별도의 train 방 32개에서 기존 noisy encoder의 speech recall과 같은 운용점을 설정했다. 250 ms 창의 생성, fit, 독립 평가 본문에 공급되는 클래스에 평가 reference는 입력되지 않는다.
 
 ```bash
 s="$d/short-speech"
@@ -179,3 +179,45 @@ cpu "$pc/phase_activity_verify.py" "$run/real-spectral" "$w" "$vadpy" "$vad" --s
 ```
 
 배포 모델은 학습 환경의 Python 객체를 역직렬화하지 않고 NPZ의 수치 배열로 추론한다. fit에 사용한 scikit-learn과 배포 추론의 확률을 전체 운용점 결정 표본에서 대조했다. 제3 독립 방은 ID 9,100,000부터 48개, speech는 test-clean, 간섭은 ESC fold 5다. [배포 가중치](short-speech/model.npz) · [운용점](short-speech/model.json) · [제3 독립 방 결과](short-speech/blind-scores.json) · [실녹음 독립 검산](short-speech/real/verified-detection.json)
+
+## 물리 성분을 확인한 독립 검출 평가
+
+동일한 RIR·좌표·SNR에서 입력 음원과 혼합 뒤 성분의 평균제곱이 각각 기준을 통과하도록 dry crop을 결정론적으로 다시 뽑는다. 제3 독립 패널 전체에서 3개 성분을 다시 뽑았다. 아래 낮은 오경보 임계값은 별도 train 방에서 정한다. 연구용 방향 모델과 검출기의 입력은 동일한 파형이며, 평가 정답은 점수 계산 때만 사용한다.
+
+```bash
+s="$d/short-speech"
+bank=/dev/shm/phase-speech-blind-9100000.npz
+cpu "$pc/phase_activity_decoder.py" "$w" "$vadpy" "$vad" "$run/valid-directions.json" \
+  --fresh-rooms "$bank" --seed 9100241 --require-components
+cpu "$pc/phase_short_speech_data.py" "$run/valid.npz" "$vadpy" "$vad" --split test \
+  --rooms "$bank" --seed 9100241 --align "$run/valid-directions.npz" --require-components
+"$vadpy" -IB "$pc/phase_short_speech_fit.py" match-fpr "$s/model.npz" "$s/train-31005.npz" "$run/low-fpr-point.json"
+"$vadpy" -IB "$pc/phase_short_speech_fit.py" score "$s/model.npz" "$run/valid.npz" "$run/valid-directions.npz" "$run/valid-low-fpr.json" \
+  --operating-point "$run/low-fpr-point.json"
+cpu "$pc/phase_activity_rescore.py" "$run/real-spectral" "$s/model.npz" "$run/low-fpr-point.json" "$vadpy" "$vad"
+```
+
+## 19,216회 이후 재개와 임시 캐시
+
+19,216회에서 물리적 RIR 지지구간 밖의 잔향만 정확한 0으로 복원했다. 이 전환 시점의 이전 학습 상태가 `support-parent-19216.npz`다. 이전 구간을 새로 재생할 때는 `0e28c67660`의 소스로 19,216회까지 실행하고, 이후 `4e8a2692ed`의 trainer에 `--exact-null-from 19216`을 전달한다. 패키지에서 복원한 학습에는 이전 구간을 다시 실행할 필요가 없다. 23,320회부터 CPU worker 8개가 6개 블록을 동시에 준비했다. 각 블록의 생성 순서와 학습 표본 선택 seed는 개별 worker의 완료 순서와 독립적이다.
+
+```bash
+cat "$d"/package/clean-10000-50000.tgz.part* | tar -xz -C "$restore"
+# 50,000회까지 재실행하거나 이후 단일 AdamW 상태에서 연장할 때 사용
+target=670000
+cpu "$pc/phase_crossed_cache.py" "$restore/crossed" "$cross_cache" \
+  --start 10000 --until "$target" --workers 8 --pipeline 6 > "$run/next-producer.log" &
+gpu "$pc/phase_continue_b512.py" "$restore/crossed" --crossed-start 10000 \
+  --exact-null-from 19216 --until "$target" --cache "$cross_cache" --workers 6
+wait
+```
+
+`phase_backend_replay.py`는 CPU에서 만든 동일 파형과 feature를 양쪽 장치에 공급한다. 아래 디렉터리는 동일 실행에서 만들어 재사용한다. 공유한 feature의 방향 class와 장치마다 새로 렌더링한 방의 방향 class를 각각 비교할 수 있다.
+
+```bash
+fixture=$(mktemp -d)
+cpu "$pc/phase_backend_replay.py" "$fixture"
+states=("$restore/scratch/weights-10000.npz" "$restore/crossed/weights-50000.npz")
+cpu "$pc/phase_backend_replay.py" "$fixture" --weights "${states[@]}" --output "$run/backend-cpu.json"
+gpu "$pc/phase_backend_replay.py" "$fixture" --weights "${states[@]}" --output "$run/backend-gpu.json"
+```

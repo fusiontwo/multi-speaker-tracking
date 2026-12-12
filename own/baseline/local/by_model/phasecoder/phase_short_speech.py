@@ -1,6 +1,8 @@
 """Amplitude-normalized short-window speech features and portable boosted-tree inference."""
 
 import functools
+import hashlib
+import json
 import numpy as np
 from scipy.special import expit
 
@@ -53,12 +55,23 @@ def features(waves, vad):
 
 
 class SpeechClassifier:
-    def __init__(self, path):
+    def __init__(self, path, operating_point=None):
         with np.load(path, allow_pickle=False) as z:
             self.baseline = float(z["baseline"])
             self.threshold = float(z["threshold"])
             self.vad_sha = str(z["vad_sha"])
             self.trees = [z[f"tree_{i}"] for i in range(int(z["trees"]))]
+        if operating_point:
+            setting = json.loads(operating_point.read_text())
+            with path.open("rb") as f:
+                if (
+                    setting["model_sha256"]
+                    != hashlib.file_digest(f, "sha256").hexdigest()
+                ):
+                    raise ValueError(
+                        "Operating point belongs to a different speech classifier"
+                    )
+            self.threshold = float(setting["threshold"])
 
     def score(self, x):
         raw = np.full(len(x), self.baseline)
