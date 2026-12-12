@@ -5,6 +5,7 @@ from collections import defaultdict
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -58,9 +59,15 @@ def inspect(source, dataset):
     import soundfile as sf
 
     if dataset == "dihard3":
-        # The public pyannote .test.rttm contains predictions. Use LDC's original labels.
         catalog = json.loads((BASE / "evidence/inputs/dihard-public-recording.json").read_bytes())
         expected = set(catalog["published_eval_roster"])
+        original = BASE / ".artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.rttm"
+        assert hashlib.sha256(original.read_bytes()).hexdigest() == catalog["catalog_rttm_sha256"]
+    else:
+        refs = callhome_refs()
+        expected = set(refs)
+    if dataset == "dihard3" and source.is_dir():
+        # The public pyannote .test.rttm contains predictions. Use LDC's original labels.
         assert len(expected) == 259
         data = source.resolve() / "data"
         available = {p.stem for p in (data / "flac").glob("*.flac")}
@@ -69,11 +76,6 @@ def inspect(source, dataset):
                 f"dihard3: {len(available & expected)}/259 expected recordings and "
                 f"{len(available - expected)} unexpected recordings in {data / 'flac'}"
             )
-        sample = data / "rttm" / (catalog["recording"] + ".rttm")
-        original = BASE / ".artifacts/data/dihard-catalog/desc/addenda/LDC2022S14.rttm"
-        assert hashlib.sha256(original.read_bytes()).hexdigest() == catalog["catalog_rttm_sha256"]
-        if load_rttm(sample) != load_rttm(original):
-            raise ValueError("DIHARD reference for the catalog sample differs from LDC's labels.")
         rows = [
             dict(
                 audio_filepath=str(data / "flac" / (uid + ".flac")),
@@ -85,8 +87,6 @@ def inspect(source, dataset):
             for uid in sorted(expected)
         ]
     else:
-        refs = callhome_refs()
-        expected = set(refs)
         rows = [json.loads(line) for line in source.read_text().splitlines() if line.strip()]
     session_rows = {}
     for row in rows:
@@ -101,18 +101,16 @@ def inspect(source, dataset):
         info = sf.info(audio)
         start = row.get("offset") or 0
         dur = info.duration if row.get("duration") is None else row["duration"]
-        if (
-            info.channels != 1
-            or start != 0
-            or not math.isclose(dur, info.duration, rel_tol=0, abs_tol=0.001)
-        ):
+        if info.channels != 1 or start != 0 or not math.isclose(dur, info.duration, rel_tol=0, abs_tol=0.001):
             raise ValueError(f"Expected the full mono recording; supply scoring regions in a UEM: {uid}")
         if not info.frames:
             raise ValueError(f"Empty audio: {uid}")
-        row.update(offset=0, duration=info.duration)
+        row.update(offset=0, duration=dur)
         labels = load_rttm(Path(row["rttm_filepath"]))
         if set(labels) != {uid} or (dataset == "callhome2" and labels[uid] != refs[uid]):
             raise ValueError(f"Reference does not match the expected recording or labels: {uid}")
+        if dataset == "dihard3" and uid == catalog["recording"] and labels != load_rttm(original):
+            raise ValueError("DIHARD reference for the catalog sample differs from LDC's labels.")
         regions(row, uid)
         session_rows[uid] = row
     missing = expected - session_rows.keys()
@@ -157,8 +155,14 @@ def main():
         type=Path,
         help="LDC2022S14 release root for DIHARD, or CALLHOME JSONL with mono audio, per-recording RTTM and optional UEM",
     )
-    p.add_argument("--latency", choices=("30.4", "1.04", "0.32"), default="30.4")
+    p.add_argument("--latency", choices=LATENCIES, default="30.4")
     p.add_argument("--output", type=Path, help="new output directory; omit to validate only")
+    p.add_argument(
+        "--checkout",
+        type=Path,
+        default=BASE / "models/nemotron/source",
+        help="NeMo Git checkout to import and execute",
+    )
     args = p.parse_args()
     rows = inspect(args.source, args.dataset)
     print(f"Validated {len(rows)} {args.dataset} recordings")
@@ -168,7 +172,10 @@ def main():
 
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError("The model-card BF16 GPU run needs a CUDA device with BF16 support.")
-    subprocess.run([sys.executable, BASE / "local/prepare_models.py", "--check", "nemotron"], check=True)
+    subprocess.run(
+        [sys.executable, BASE / "local/prepare_models.py", "--check", "nemotron"],
+        check=True,
+    )
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     manifest = out / "audio.jsonl"
@@ -184,7 +191,17 @@ def main():
     collar = 0.25 if args.dataset == "callhome2" else 0.0
     chunk, right, fifo, update = LATENCIES[args.latency]
     model = BASE / "models/nemotron"
-    script = model / "source/examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py"
+    checkout = args.checkout.resolve()
+    revision = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
+    env = dict(os.environ)
+    runtime_paths = [str(checkout)]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from nemo_revision_deps import PROFILES
+
+    if revision in PROFILES:
+        runtime_paths.append(str(BASE / ".artifacts/tools" / PROFILES[revision][0]))
+    env["PYTHONPATH"] = os.pathsep.join(runtime_paths)
+    script = checkout / "examples/speaker_tasks/diarization/neural_diarizer/e2e_diarize_speech.py"
     cmd = [
         sys.executable,
         str(script),
@@ -195,6 +212,7 @@ def main():
         f"collar={collar}",
         "ignore_overlap=false",
         "compile_encoder=false",
+        "max_batch_dur=3000",
         "spkcache_len=264",
         f"chunk_len={chunk}",
         f"chunk_right_context={right}",
@@ -203,7 +221,7 @@ def main():
         f"out_rttm_dir={out}/rttm",
     ]
     (out / "command.json").write_text(json.dumps(cmd, indent=2) + "\n")
-    subprocess.run(cmd, cwd=out, check=True)
+    subprocess.run(cmd, cwd=out, env=env, check=True)
     scores = rescore(rows, out / "rttm", collar)
     result = dict(
         dataset=args.dataset,
@@ -214,9 +232,7 @@ def main():
         explicit_uem_recordings=sum(bool(r.get("uem_filepath")) for r in rows.values()),
         manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest(),
         input_hashes_sha256=hashlib.sha256((out / "inputs.sha256.json").read_bytes()).hexdigest(),
-        source_revision=subprocess.check_output(
-            ["git", "-C", model / "source", "rev-parse", "HEAD"], text=True
-        ).strip(),
+        source_revision=revision,
         **scores,
     )
     (out / "score.json").write_text(json.dumps(result, indent=2) + "\n")

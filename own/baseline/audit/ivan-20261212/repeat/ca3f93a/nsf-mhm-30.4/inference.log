@@ -1,0 +1,330 @@
+OneLogger: Setting error_handling_strategy to DISABLE_QUIETLY_AND_REPORT_METRIC_ERROR for rank (rank=0) with OneLogger disabled. To override: explicitly set error_handling_strategy parameter.
+No exporters were provided. This means that no telemetry data will be collected.
+Seed set to 42
+[NeMo W 2026-12-12 15:10:27 nemo_logging:365] /home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/hydra/_internal/hydra.py:119: UserWarning: Future Hydra versions will no longer change working directory at job runtime by default.
+    See https://hydra.cc/docs/1.2/upgrades/1.1_to_1.2/changes_to_job_working_dir/ for more information.
+      ret = run_job(
+    
+[NeMo W 2026-12-12 15:10:27 modelPT:176] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-12 15:10:27 modelPT:183] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 15:10:27 modelPT:190] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 15:10:27 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-12 15:10:28 save_restore_connector:288] Model SortformerEncLabelModel was successfully restored from /home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo.
+[NeMo W 2026-12-12 15:10:28 nemo_logging:365] /home/yereum/speech-official-XyMSS1/tools/nemo-ivan-logger/lightning/fabric/connector.py:571: `precision=bf16` is supported for historical reasons but its usage is discouraged. Please set your precision to bf16-mixed instead!
+    
+Using bfloat16 Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+[NeMo I 2026-12-12 15:10:28 speaker_utils:92] Number of files to diarize: 160
+[NeMo I 2026-12-12 15:10:28 dataloader:613] We will be using a Lhotse DataLoader.
+[NeMo W 2026-12-12 15:10:28 dataloader:1283] The following configuration keys are ignored by Lhotse dataloader: soft_targets,num_spks,session_len_sec,subsampling_factor
+[NeMo I 2026-12-12 15:10:28 dataloader:1015] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo W 2026-12-12 15:10:28 sortformer_modules:241] spkcache_update_period (300) is less than chunk_len (340). The effective update period will be 340.
+[NeMo I 2026-12-12 15:10:28 vad_utils:90] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s]
+Streaming Steps:   0%|          | 0/18 [00:00<?, ?it/s][A
+Streaming Steps:   6%|▌         | 1/18 [00:00<00:13,  1.22it/s][A
+Streaming Steps:  11%|█         | 2/18 [00:00<00:06,  2.51it/s][A
+Streaming Steps:  17%|█▋        | 3/18 [00:01<00:05,  2.75it/s][A
+Streaming Steps:  28%|██▊       | 5/18 [00:01<00:02,  4.67it/s][A
+Streaming Steps:  39%|███▉      | 7/18 [00:01<00:01,  6.16it/s][A
+Streaming Steps:  50%|█████     | 9/18 [00:01<00:01,  7.31it/s][A
+Streaming Steps:  61%|██████    | 11/18 [00:02<00:00,  8.15it/s][A
+Streaming Steps:  72%|███████▏  | 13/18 [00:02<00:00,  8.77it/s][A
+Streaming Steps:  83%|████████▎ | 15/18 [00:02<00:00,  9.27it/s][A
+Streaming Steps:  94%|█████████▍| 17/18 [00:02<00:00,  9.67it/s][AStreaming Steps: 100%|██████████| 18/18 [00:02<00:00,  6.74it/s]
+[NeMo I 2026-12-12 15:10:31 sortformer_diar_models:1575] Prediction and target frame counts differ (47937 vs 47938). Truncating both to 47937 frames.
+[NeMo I 2026-12-12 15:10:31 sortformer_diar_models:1996] batch 0: f1_acc=0.9406865835189819, precision=0.951870858669281, recall=0.9297630786895752
+[NeMo I 2026-12-12 15:10:31 sortformer_diar_models:2001] batch 0: f1_acc_ats=0.7076040506362915, precision_ats=0.7160171270370483, recall_ats=0.69938725233078
+1it [00:03,  3.84s/it]
+Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
+Streaming Steps:  14%|█▍        | 2/14 [00:00<00:00, 13.47it/s][A
+Streaming Steps:  29%|██▊       | 4/14 [00:00<00:00, 11.31it/s][A
+Streaming Steps:  43%|████▎     | 6/14 [00:00<00:00, 10.61it/s][A
+Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 10.52it/s][A
+Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 10.45it/s][A
+Streaming Steps:  86%|████████▌ | 12/14 [00:01<00:00, 10.42it/s][A
+Streaming Steps: 100%|██████████| 14/14 [00:01<00:00, 10.95it/s][AStreaming Steps: 100%|██████████| 14/14 [00:01<00:00, 10.85it/s]
+[NeMo I 2026-12-12 15:10:33 sortformer_diar_models:1996] batch 1: f1_acc=0.9590206146240234, precision=0.9638195633888245, recall=0.9542701840400696
+[NeMo I 2026-12-12 15:10:33 sortformer_diar_models:2001] batch 1: f1_acc_ats=0.8354324102401733, precision_ats=0.8396130204200745, recall_ats=0.8312942385673523
+2it [00:05,  2.79s/it]
+Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
+Streaming Steps:  14%|█▍        | 2/14 [00:00<00:00, 13.81it/s][A
+Streaming Steps:  29%|██▊       | 4/14 [00:00<00:00, 11.44it/s][A
+Streaming Steps:  43%|████▎     | 6/14 [00:00<00:00, 10.93it/s][A
+Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 10.72it/s][A
+Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 10.60it/s][A
+Streaming Steps:  86%|████████▌ | 12/14 [00:01<00:00, 10.52it/s][A
+Streaming Steps: 100%|██████████| 14/14 [00:01<00:00, 10.91it/s][AStreaming Steps: 100%|██████████| 14/14 [00:01<00:00, 10.94it/s]
+[NeMo I 2026-12-12 15:10:35 sortformer_diar_models:1575] Prediction and target frame counts differ (36015 vs 36016). Truncating both to 36015 frames.
+[NeMo I 2026-12-12 15:10:35 sortformer_diar_models:1996] batch 2: f1_acc=0.9691888093948364, precision=0.9747321605682373, recall=0.9637089371681213
+[NeMo I 2026-12-12 15:10:35 sortformer_diar_models:2001] batch 2: f1_acc_ats=0.8492811918258667, precision_ats=0.8541387915611267, recall_ats=0.8444793820381165
+3it [00:07,  2.43s/it]
+Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
+Streaming Steps:  14%|█▍        | 2/14 [00:00<00:00, 12.90it/s][A
+Streaming Steps:  29%|██▊       | 4/14 [00:00<00:00, 10.94it/s][A
+Streaming Steps:  43%|████▎     | 6/14 [00:00<00:00, 10.68it/s][A
+Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 10.56it/s][A
+Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 10.51it/s][A
+Streaming Steps:  86%|████████▌ | 12/14 [00:01<00:00, 10.45it/s][A
+Streaming Steps: 100%|██████████| 14/14 [00:01<00:00, 11.39it/s][AStreaming Steps: 100%|██████████| 14/14 [00:01<00:00, 11.02it/s]
+[NeMo I 2026-12-12 15:10:37 sortformer_diar_models:1996] batch 3: f1_acc=0.9610314965248108, precision=0.96865314245224, recall=0.9535298347473145
+[NeMo I 2026-12-12 15:10:37 sortformer_diar_models:2001] batch 3: f1_acc_ats=0.843880832195282, precision_ats=0.8505734205245972, recall_ats=0.8372936248779297
+4it [00:09,  2.27s/it]
+Streaming Steps:   0%|          | 0/14 [00:00<?, ?it/s][A
+Streaming Steps:  14%|█▍        | 2/14 [00:00<00:00, 13.14it/s][A
+Streaming Steps:  29%|██▊       | 4/14 [00:00<00:00, 10.85it/s][A
+Streaming Steps:  43%|████▎     | 6/14 [00:00<00:00, 10.49it/s][A
+Streaming Steps:  57%|█████▋    | 8/14 [00:00<00:00, 10.45it/s][A
+Streaming Steps:  71%|███████▏  | 10/14 [00:00<00:00, 10.39it/s][A
+Streaming Steps:  86%|████████▌ | 12/14 [00:01<00:00, 10.34it/s][A
+Streaming Steps: 100%|██████████| 14/14 [00:01<00:00, 11.27it/s][AStreaming Steps: 100%|██████████| 14/14 [00:01<00:00, 10.90it/s]
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:1996] batch 4: f1_acc=0.9676658511161804, precision=0.9711419939994812, recall=0.9642154574394226
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:2001] batch 4: f1_acc_ats=0.8103145360946655, precision_ats=0.813225507736206, recall_ats=0.8074252605438232
+5it [00:11,  2.18s/it]5it [00:11,  2.39s/it]
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:2042] Batch F1Acc. MEAN: 0.9595186114311218
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:2043] Batch Precision MEAN: 0.9660435914993286
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:2044] Batch Recall MEAN: 0.9530975222587585
+[NeMo I 2026-12-12 15:10:40 sortformer_diar_models:2045] Batch ATS F1Acc. MEAN: 0.8093026280403137
+Inference profile: audio=60001.45s, model_forward=8.279s (RTF=0.000138, 7247.40x realtime), preprocessor=0.475s (5.74%, RTF=0.000008), main_inference=7.804s (94.26%, RTF=0.000130), calls=5
+Streaming step profile: total=7.768s, calls=74, per_call=104.968ms
+  pre_encode: total=0.065s, step=0.84%, calls=74, per_call=0.880ms
+  state_concat: total=0.005s, step=0.07%, calls=74, per_call=0.069ms
+  frontend_encoder: total=7.452s, step=95.94%, calls=74, per_call=100.704ms
+  forward_infer: total=0.160s, step=2.06%, calls=74, per_call=2.161ms
+  prediction_mask: total=0.004s, step=0.06%, calls=74, per_call=0.058ms
+  state_update: total=0.073s, step=0.94%, calls=74, per_call=0.986ms
+  downsample_preds: total=0.001s, step=0.02%, calls=74, per_call=0.019ms
+  other: total=0.007s, step=0.09%
+  cache_compress (inside state_update): total=0.060s, state_update=82.68%, calls=74, per_call=0.815ms
+Running offline diarization evaluation...
+Binarization:   0%|          | 0/160 [00:00<?, ?it/s]Binarization:  29%|██▉       | 47/160 [00:00<00:00, 465.56it/s]Binarization:  64%|██████▍   | 103/160 [00:00<00:00, 520.79it/s]Binarization: 100%|██████████| 160/160 [00:00<00:00, 541.54it/s]Binarization: 100%|██████████| 160/160 [00:00<00:00, 530.17it/s]
+Evaluating the model on the 160 audio segments...
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32063201, Ref: 3, Hyp: 4
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32063301, Ref: 3, Hyp: 4
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32040401, Ref: 5, Hyp: 6
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32040221, Ref: 5, Hyp: 6
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32322101, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32322301, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32346501, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32346101, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32338501, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:41 der:601] Wrong Spk. Count with uniq_id: S32338221, Ref: 4, Hyp: 5
+[NeMo I 2026-12-12 15:10:42 der:652] 
+    file            total false alarm       %      missed       %   confusion       %       DER %
+    ---------------------------------------------------------------------------------------------
+    S32000201      400.11       10.64   2.66%       10.20   2.55%        2.49   0.62%       5.83%
+    S32000301      400.11       10.64   2.66%       10.20   2.55%        2.49   0.62%       5.83%
+    S32003101      388.36       11.36   2.93%        8.88   2.29%        0.71   0.18%       5.39%
+    S32003301      388.36       11.36   2.93%        8.88   2.29%        0.71   0.18%       5.39%
+    S32004101      404.46       12.88   3.18%        9.84   2.43%        1.12   0.28%       5.89%
+    S32004301      404.46       12.88   3.18%        9.84   2.43%        1.12   0.28%       5.89%
+    S32005221      441.39       10.71   2.43%       10.65   2.41%        0.64   0.14%       4.98%
+    S32005301      441.39       10.71   2.43%       10.65   2.41%        0.64   0.14%       4.98%
+    S32006221      429.83       12.11   2.82%        8.67   2.02%        1.09   0.25%       5.09%
+    S32006301      429.83       12.11   2.82%        8.67   2.02%        1.09   0.25%       5.09%
+    S32007101      410.85        8.84   2.15%        7.71   1.88%        0.69   0.17%       4.20%
+    S32007301      410.85        8.84   2.15%        7.71   1.88%        0.69   0.17%       4.20%
+    S32008221      545.09       16.69   3.06%       14.57   2.67%        4.23   0.78%       6.51%
+    S32008301      545.09       16.69   3.06%       14.57   2.67%        4.23   0.78%       6.51%
+    S32009101      351.97        8.38   2.38%        8.23   2.34%        1.49   0.42%       5.14%
+    S32009301      351.97        8.38   2.38%        8.23   2.34%        1.49   0.42%       5.14%
+    S32020101      394.30        7.07   1.79%       13.91   3.53%        2.86   0.73%       6.05%
+    S32020401      394.30        7.07   1.79%       13.91   3.53%        2.86   0.73%       6.05%
+    S32021211      384.15        8.89   2.31%       10.87   2.83%        1.09   0.28%       5.43%
+    S32021301      384.15        8.89   2.31%       10.87   2.83%        1.09   0.28%       5.43%
+    S32022101      380.52        9.97   2.62%       13.07   3.43%        1.20   0.32%       6.37%
+    S32022301      380.52        9.97   2.62%       13.07   3.43%        1.20   0.32%       6.37%
+    S32023101      417.78        8.03   1.92%       11.83   2.83%        3.36   0.80%       5.56%
+    S32023401      417.78        8.03   1.92%       11.83   2.83%        3.36   0.80%       5.56%
+    S32024211      383.75       10.69   2.79%        9.07   2.36%        2.67   0.70%       5.84%
+    S32024401      383.75       10.69   2.79%        9.07   2.36%        2.67   0.70%       5.84%
+    S32025221      431.06        9.30   2.16%       16.40   3.80%        2.74   0.64%       6.60%
+    S32025401      431.06        9.30   2.16%       16.40   3.80%        2.74   0.64%       6.60%
+    S32026221      386.55        8.28   2.14%        9.96   2.58%        1.63   0.42%       5.14%
+    S32026301      386.55        8.28   2.14%        9.96   2.58%        1.63   0.42%       5.14%
+    S32027211      467.37       13.72   2.94%       31.57   6.75%       15.40   3.30%      12.99%
+    S32027401      467.37       13.72   2.94%       31.57   6.75%       15.40   3.30%      12.99%
+    S32029211      424.87        9.41   2.21%       12.97   3.05%        3.07   0.72%       5.99%
+    S32029401      424.87        9.41   2.21%       12.97   3.05%        3.07   0.72%       5.99%
+    S32030101      477.33       10.19   2.13%       19.00   3.98%        9.17   1.92%       8.04%
+    S32030301      477.33       10.19   2.13%       19.00   3.98%        9.17   1.92%       8.04%
+    S32040221      407.75        8.02   1.97%       18.81   4.61%        3.67   0.90%       7.48%
+    S32040401      407.75        8.02   1.97%       18.81   4.61%        3.67   0.90%       7.48%
+    S32041221      472.47       10.58   2.24%       21.55   4.56%        6.32   1.34%       8.14%
+    S32041401      472.47       10.58   2.24%       21.55   4.56%        6.32   1.34%       8.14%
+    S32042101      438.01       11.78   2.69%       21.81   4.98%        7.68   1.75%       9.42%
+    S32042401      438.01       11.78   2.69%       21.81   4.98%        7.68   1.75%       9.42%
+    S32046221      303.37        5.32   1.75%        5.67   1.87%        0.53   0.17%       3.80%
+    S32046301      303.37        5.32   1.75%        5.67   1.87%        0.53   0.17%       3.80%
+    S32047211      401.62        6.70   1.67%       10.27   2.56%        2.12   0.53%       4.75%
+    S32047401      401.62        6.70   1.67%       10.27   2.56%        2.12   0.53%       4.75%
+    S32048211      439.43        5.39   1.23%       13.28   3.02%        3.93   0.89%       5.14%
+    S32048301      439.43        5.39   1.23%       13.28   3.02%        3.93   0.89%       5.14%
+    S32049211      355.47       14.61   4.11%       13.73   3.86%        8.90   2.50%      10.48%
+    S32049401      355.47       14.61   4.11%       13.73   3.86%        8.90   2.50%      10.48%
+    S32050221      475.77       11.14   2.34%       23.59   4.96%        7.22   1.52%       8.82%
+    S32050401      475.77       11.14   2.34%       23.59   4.96%        7.22   1.52%       8.82%
+    S32052211      451.90       11.94   2.64%       13.63   3.02%        3.98   0.88%       6.54%
+    S32052401      451.90       11.94   2.64%       13.63   3.02%        3.98   0.88%       6.54%
+    S32055221      416.15       15.09   3.63%       15.46   3.72%        4.97   1.19%       8.54%
+    S32055401      416.15       15.09   3.63%       15.46   3.72%        4.97   1.19%       8.54%
+    S32063201      397.61       13.67   3.44%       12.45   3.13%       11.60   2.92%       9.49%
+    S32063301      397.61       13.67   3.44%       12.45   3.13%       11.60   2.92%       9.49%
+    S32068101      392.85       17.22   4.38%        8.45   2.15%        1.28   0.33%       6.86%
+    S32068301      392.85       17.22   4.38%        8.45   2.15%        1.28   0.33%       6.86%
+    S32069101      332.96       14.84   4.46%        7.73   2.32%        0.42   0.13%       6.90%
+    S32069301      332.96       14.84   4.46%        7.73   2.32%        0.42   0.13%       6.90%
+    S32070211      415.82        9.44   2.27%       10.71   2.58%        0.87   0.21%       5.06%
+    S32070401      415.82        9.44   2.27%       10.71   2.58%        0.87   0.21%       5.06%
+    S32071101      400.85       11.71   2.92%        7.94   1.98%        1.72   0.43%       5.33%
+    S32071301      400.85       11.71   2.92%        7.94   1.98%        1.72   0.43%       5.33%
+    S32072201      385.67       12.32   3.19%        6.09   1.58%        2.73   0.71%       5.48%
+    S32072301      385.67       12.32   3.19%        6.09   1.58%        2.73   0.71%       5.48%
+    S32073101      384.12       15.95   4.15%       10.55   2.75%        1.18   0.31%       7.21%
+    S32073401      384.12       15.95   4.15%       10.55   2.75%        1.18   0.31%       7.21%
+    S32074201      481.03       10.33   2.15%       14.64   3.04%        1.73   0.36%       5.55%
+    S32074401      481.03       10.33   2.15%       14.64   3.04%        1.73   0.36%       5.55%
+    S32075221      412.28        8.00   1.94%       13.35   3.24%        2.78   0.67%       5.85%
+    S32075301      412.28        8.00   1.94%       13.35   3.24%        2.78   0.67%       5.85%
+    S32080101      355.95        6.01   1.69%       10.42   2.93%        0.53   0.15%       4.76%
+    S32080301      355.95        6.01   1.69%       10.42   2.93%        0.53   0.15%       4.76%
+    S32081101      384.62       10.19   2.65%       13.70   3.56%        1.08   0.28%       6.49%
+    S32081401      384.62       10.19   2.65%       13.70   3.56%        1.08   0.28%       6.49%
+    S32082211      345.75        9.80   2.83%        7.82   2.26%        1.19   0.34%       5.44%
+    S32082301      345.75        9.80   2.83%        7.82   2.26%        1.19   0.34%       5.44%
+    S32085221      512.64       17.53   3.42%       45.25   8.83%       18.08   3.53%      15.77%
+    S32085401      512.64       17.53   3.42%       45.25   8.83%       18.08   3.53%      15.77%
+    S32087101      381.72        6.40   1.68%       13.45   3.52%        1.30   0.34%       5.54%
+    S32087301      381.72        6.40   1.68%       13.45   3.52%        1.30   0.34%       5.54%
+    S32088221      392.27        6.00   1.53%       12.50   3.19%        0.81   0.21%       4.92%
+    S32088301      392.27        6.00   1.53%       12.50   3.19%        0.81   0.21%       4.92%
+    S32089211      338.03        5.52   1.63%       11.69   3.46%        0.80   0.24%       5.33%
+    S32089301      338.03        5.52   1.63%       11.69   3.46%        0.80   0.24%       5.33%
+    S32090221      438.66        8.60   1.96%       15.71   3.58%        3.03   0.69%       6.23%
+    S32090401      438.66        8.60   1.96%       15.71   3.58%        3.03   0.69%       6.23%
+    S32091201      344.00        8.29   2.41%        9.18   2.67%        0.58   0.17%       5.25%
+    S32091401      344.00        8.29   2.41%        9.18   2.67%        0.58   0.17%       5.25%
+    S32092221      340.16        5.14   1.51%        8.34   2.45%        0.79   0.23%       4.20%
+    S32092401      340.16        5.14   1.51%        8.34   2.45%        0.79   0.23%       4.20%
+    S32101211      561.64       16.65   2.96%       35.82   6.38%       11.84   2.11%      11.45%
+    S32101301      561.64       16.65   2.96%       35.82   6.38%       11.84   2.11%      11.45%
+    S32102221      621.85       13.35   2.15%       41.65   6.70%        8.34   1.34%      10.19%
+    S32102301      621.85       13.35   2.15%       41.65   6.70%        8.34   1.34%      10.19%
+    S32105201      390.68        2.89   0.74%        7.77   1.99%        0.00   0.00%       2.73%
+    S32105301      390.68        2.89   0.74%        7.77   1.99%        0.00   0.00%       2.73%
+    S32106101      608.35       10.14   1.67%       29.35   4.82%       10.87   1.79%       8.28%
+    S32106301      608.35       10.14   1.67%       29.35   4.82%       10.87   1.79%       8.28%
+    S32107101      730.73       12.09   1.65%       49.96   6.84%      108.39  14.83%      23.32%
+    S32107301      730.73       12.09   1.65%       49.96   6.84%      108.39  14.83%      23.32%
+    S32108211      609.00       15.88   2.61%       33.49   5.50%       11.58   1.90%      10.01%
+    S32108301      609.00       15.88   2.61%       33.49   5.50%       11.58   1.90%      10.01%
+    S32109101      442.76        7.68   1.73%       15.79   3.57%        2.49   0.56%       5.86%
+    S32109401      442.76        7.68   1.73%       15.79   3.57%        2.49   0.56%       5.86%
+    S32110221      791.69       15.45   1.95%       77.26   9.76%       22.58   2.85%      14.56%
+    S32110401      791.69       15.45   1.95%       77.26   9.76%       22.58   2.85%      14.56%
+    S32178221      362.25        9.46   2.61%       30.08   8.30%        6.02   1.66%      12.58%
+    S32178301      362.25        9.46   2.61%       30.08   8.30%        6.02   1.66%      12.58%
+    S32179201      422.15        9.36   2.22%       15.94   3.78%        4.80   1.14%       7.13%
+    S32179501      422.15        9.36   2.22%       15.94   3.78%        4.80   1.14%       7.13%
+    S32182101      414.94        6.86   1.65%       13.97   3.37%        4.99   1.20%       6.22%
+    S32182501      414.94        6.86   1.65%       13.97   3.37%        4.99   1.20%       6.22%
+    S32183101      441.46        8.04   1.82%       19.52   4.42%       21.42   4.85%      11.10%
+    S32183501      441.46        8.04   1.82%       19.52   4.42%       21.42   4.85%      11.10%
+    S32185201      375.00        4.19   1.12%        3.78   1.01%        0.00   0.00%       2.13%
+    S32185501      375.00        4.19   1.12%        3.78   1.01%        0.00   0.00%       2.13%
+    S32190201      400.02        6.26   1.56%       11.85   2.96%        5.16   1.29%       5.82%
+    S32190501      400.02        6.26   1.56%       11.85   2.96%        5.16   1.29%       5.82%
+    S32191201      403.51        6.25   1.55%       16.61   4.12%        9.51   2.36%       8.02%
+    S32191501      403.51        6.25   1.55%       16.61   4.12%        9.51   2.36%       8.02%
+    S32250201      386.42        7.36   1.90%       10.07   2.61%        2.12   0.55%       5.06%
+    S32250401      386.42        7.36   1.90%       10.07   2.61%        2.12   0.55%       5.06%
+    S32252201      419.92        7.29   1.74%       11.54   2.75%        0.70   0.17%       4.65%
+    S32252401      419.92        7.29   1.74%       11.54   2.75%        0.70   0.17%       4.65%
+    S32255101      363.77        6.06   1.67%       10.87   2.99%        0.45   0.12%       4.78%
+    S32255501      363.77        6.06   1.67%       10.87   2.99%        0.45   0.12%       4.78%
+    S32256101      299.16        2.35   0.79%        5.85   1.96%        0.00   0.00%       2.74%
+    S32256501      299.16        2.35   0.79%        5.85   1.96%        0.00   0.00%       2.74%
+    S32257221      609.26       20.87   3.43%       22.79   3.74%        4.04   0.66%       7.83%
+    S32257501      609.26       20.87   3.43%       22.79   3.74%        4.04   0.66%       7.83%
+    S32260201      405.88        8.09   1.99%       12.00   2.96%        1.11   0.27%       5.22%
+    S32260401      405.88        8.09   1.99%       12.00   2.96%        1.11   0.27%       5.22%
+    S32263101      402.35        8.44   2.10%       10.25   2.55%        2.08   0.52%       5.16%
+    S32263501      402.35        8.44   2.10%       10.25   2.55%        2.08   0.52%       5.16%
+    S32265101      393.17        5.70   1.45%       10.13   2.58%        2.01   0.51%       4.54%
+    S32265501      393.17        5.70   1.45%       10.13   2.58%        2.01   0.51%       4.54%
+    S32312211      349.44        6.56   1.88%        8.05   2.30%        0.25   0.07%       4.25%
+    S32312501      349.44        6.56   1.88%        8.05   2.30%        0.25   0.07%       4.25%
+    S32313221      341.95        3.36   0.98%        5.88   1.72%        0.08   0.02%       2.73%
+    S32313501      341.95        3.36   0.98%        5.88   1.72%        0.08   0.02%       2.73%
+    S32314221      446.20        9.22   2.07%       20.56   4.61%        1.08   0.24%       6.92%
+    S32314401      446.20        9.22   2.07%       20.56   4.61%        1.08   0.24%       6.92%
+    S32315101      560.10        8.76   1.56%       14.11   2.52%        1.53   0.27%       4.36%
+    S32315501      560.10        8.76   1.56%       14.11   2.52%        1.53   0.27%       4.36%
+    S32320221      349.24        5.09   1.46%        7.27   2.08%        0.10   0.03%       3.57%
+    S32320501      349.24        5.09   1.46%        7.27   2.08%        0.10   0.03%       3.57%
+    S32321211      363.52        4.69   1.29%        4.41   1.21%        0.03   0.01%       2.51%
+    S32321501      363.52        4.69   1.29%        4.41   1.21%        0.03   0.01%       2.51%
+    S32322101      390.85        6.41   1.64%        8.15   2.09%        0.75   0.19%       3.92%
+    S32322301      390.85        6.41   1.64%        8.15   2.09%        0.75   0.19%       3.92%
+    S32338221      371.23        2.77   0.75%        7.64   2.06%        3.50   0.94%       3.75%
+    S32338501      371.23        2.77   0.75%        7.64   2.06%        3.50   0.94%       3.75%
+    S32345101      330.43        3.92   1.19%        5.56   1.68%        0.00   0.00%       2.87%
+    S32345501      330.43        3.92   1.19%        5.56   1.68%        0.00   0.00%       2.87%
+    S32346101      549.42       12.37   2.25%       22.82   4.15%        2.20   0.40%       6.81%
+    S32346501      549.42       12.37   2.25%       22.82   4.15%        2.20   0.40%       6.81%
+    ---------------------------------------------------------------------------------------------
+    TOTAL        68054.01     1517.10   2.23%     2451.91   3.60%      814.98   1.20%       7.03%
+[NeMo I 2026-12-12 15:10:42 der:653] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
+    | FA: 0.0223 | MISS: 0.0360 | CER: 0.0120 | DER: 0.0703 | Spk. Count Acc. 0.9375 | Spk. Count MAE: 0.0625
+    
+PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}

@@ -1,0 +1,121 @@
+OneLogger: Setting error_handling_strategy to DISABLE_QUIETLY_AND_REPORT_METRIC_ERROR for rank (rank=0) with OneLogger disabled. To override: explicitly set error_handling_strategy parameter.
+No exporters were provided. This means that no telemetry data will be collected.
+Seed set to 42
+[NeMo W 2026-12-12 12:36:54 nemo_logging:365] /home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/hydra/_internal/hydra.py:119: UserWarning: Future Hydra versions will no longer change working directory at job runtime by default.
+    See https://hydra.cc/docs/1.2/upgrades/1.1_to_1.2/changes_to_job_working_dir/ for more information.
+      ret = run_job(
+    
+[NeMo W 2026-12-12 12:36:54 modelPT:176] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-12 12:36:54 modelPT:183] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 12:36:54 modelPT:190] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-12 12:36:54 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-12 12:36:54 save_restore_connector:288] Model SortformerEncLabelModel was successfully restored from /home/yereum/speech-official-XyMSS1/models/nemotron/Nemotron-3-Diarization.nemo.
+[NeMo W 2026-12-12 12:36:54 nemo_logging:365] /home/yereum/speech-official-XyMSS1/tools/nemo-ivan-logger/lightning/fabric/connector.py:571: `precision=bf16` is supported for historical reasons but its usage is discouraged. Please set your precision to bf16-mixed instead!
+    
+Using bfloat16 Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+[NeMo I 2026-12-12 12:36:54 speaker_utils:92] Number of files to diarize: 1
+[NeMo I 2026-12-12 12:36:54 dataloader:613] We will be using a Lhotse DataLoader.
+[NeMo W 2026-12-12 12:36:54 dataloader:1283] The following configuration keys are ignored by Lhotse dataloader: subsampling_factor,soft_targets,num_spks,session_len_sec
+[NeMo I 2026-12-12 12:36:54 dataloader:1015] Creating a Lhotse DynamicCutSampler (bucketing is disabled, max_batch_duration=100000.0 max_batch_size=32)
+[NeMo I 2026-12-12 12:36:54 vad_utils:90] No postprocessing YAML file has been provided. Default postprocessing configurations will be applied.
+No saved prediction tensors found. Running inference on the dataset...
+0it [00:00, ?it/s]
+Streaming Steps:   0%|          | 0/103 [00:00<?, ?it/s][A[NeMo W 2026-12-12 12:36:56 nemo_logging:365] /home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/triton/language/core.py:2284: UserWarning: tl.make_block_ptr is deprecated. Use TensorDescriptor or tl.make_tensor_descriptor instead.
+      warn("tl.make_block_ptr is deprecated. Use TensorDescriptor or tl.make_tensor_descriptor instead.")
+    
+
+Streaming Steps:   1%|          | 1/103 [00:02<03:29,  2.06s/it][A
+Streaming Steps:   2%|▏         | 2/103 [00:02<02:15,  1.34s/it][A
+Streaming Steps:  13%|█▎        | 13/103 [00:03<00:12,  7.14it/s][A
+Streaming Steps:  20%|██        | 21/103 [00:03<00:09,  8.36it/s][A
+Streaming Steps:  24%|██▍       | 25/103 [00:03<00:07,  9.94it/s][A
+Streaming Steps:  35%|███▍      | 36/103 [00:04<00:03, 18.21it/s][A
+Streaming Steps:  46%|████▌     | 47/103 [00:04<00:02, 27.74it/s][A
+Streaming Steps:  56%|█████▋    | 58/103 [00:04<00:01, 38.08it/s][A
+Streaming Steps:  66%|██████▌   | 68/103 [00:04<00:00, 47.65it/s][A
+Streaming Steps:  76%|███████▌  | 78/103 [00:04<00:00, 56.99it/s][A
+Streaming Steps:  84%|████████▍ | 87/103 [00:04<00:00, 63.47it/s][A
+Streaming Steps:  95%|█████████▌| 98/103 [00:04<00:00, 73.27it/s][AStreaming Steps: 100%|██████████| 103/103 [00:04<00:00, 21.67it/s]
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:1575] Prediction and target frame counts differ (4931 vs 4932). Truncating both to 4931 frames.
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:1996] batch 0: f1_acc=0.9098476767539978, precision=0.9014787077903748, recall=0.9183744788169861
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:2001] batch 0: f1_acc_ats=0.9098476767539978, precision_ats=0.9014787077903748, recall_ats=0.9183744788169861
+1it [00:04,  4.94s/it]1it [00:04,  4.94s/it]
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:2042] Batch F1Acc. MEAN: 0.9098476767539978
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:2043] Batch Precision MEAN: 0.9014787077903748
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:2044] Batch Recall MEAN: 0.9183744788169861
+[NeMo I 2026-12-12 12:36:59 sortformer_diar_models:2045] Batch ATS F1Acc. MEAN: 0.9098476767539978
+Inference profile: audio=49.32s, model_forward=4.902s (RTF=0.099389, 10.06x realtime), preprocessor=0.142s (2.90%, RTF=0.002879), main_inference=4.760s (97.10%, RTF=0.096510), calls=1
+Streaming step profile: total=4.747s, calls=103, per_call=46.092ms
+  pre_encode: total=0.046s, step=0.97%, calls=103, per_call=0.448ms
+  state_concat: total=0.002s, step=0.03%, calls=103, per_call=0.015ms
+  frontend_encoder: total=4.562s, step=96.10%, calls=103, per_call=44.294ms
+  forward_infer: total=0.104s, step=2.18%, calls=103, per_call=1.005ms
+  prediction_mask: total=0.006s, step=0.12%, calls=103, per_call=0.056ms
+  state_update: total=0.017s, step=0.36%, calls=103, per_call=0.166ms
+  downsample_preds: total=0.002s, step=0.05%, calls=103, per_call=0.022ms
+  other: total=0.009s, step=0.19%
+  cache_compress (inside state_update): total=0.014s, state_update=81.29%, calls=1, per_call=13.886ms
+Running offline diarization evaluation...
+Binarization:   0%|          | 0/1 [00:00<?, ?it/s]Binarization: 100%|██████████| 1/1 [00:00<00:00, 1277.97it/s]
+Evaluating the model on the 1 audio segments...
+[NeMo I 2026-12-12 12:36:59 der:601] Wrong Spk. Count with uniq_id: DH_EVAL_0002, Ref: 3, Hyp: 2
+[NeMo I 2026-12-12 12:36:59 der:652] 
+    file               total false alarm       %      missed       %   confusion       %       DER %
+    ------------------------------------------------------------------------------------------------
+    DH_EVAL_0002       57.09        4.03   7.06%        2.95   5.17%        1.67   2.93%      15.16%
+    ------------------------------------------------------------------------------------------------
+    TOTAL              57.09        4.03   7.06%        2.95   5.17%        1.67   2.93%      15.16%
+[NeMo I 2026-12-12 12:36:59 der:653] Cumulative Results for collar 0.0 sec and ignore_overlap False: 
+    | FA: 0.0706 | MISS: 0.0517 | CER: 0.0293 | DER: 0.1516 | Spk. Count Acc. 0.0000 | Spk. Count MAE: 1.0000
+    
+PostProcessingParams: {'onset': 0.5, 'offset': 0.5, 'pad_onset': 0.0, 'pad_offset': 0.0, 'min_duration_on': 0.0, 'min_duration_off': 0.0}

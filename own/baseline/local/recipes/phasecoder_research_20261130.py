@@ -210,7 +210,7 @@ def tod(t):
     return t['hour'] * 3600.0 + t['minute'] * 60.0 + t['second']
 
 
-def load_recording(src, rec):
+def load_recording(src, rec, starts_16k=None):
     """rec 'eval/task3/recording4'. Returns 16 kHz float32 (n16, 8), per-frame truth (n, S) [deg, NaN = unknown],
     VAD fractions (n, S), frame-centre times, local microphone coordinates, and file hashes."""
     import numpy as np
@@ -247,12 +247,21 @@ def load_recording(src, rec):
     n = len(x16) // FRAME
     assert n * FRAME * DOWN <= n48
     s48 = np.arange(n) * FRAME * DOWN
+    if starts_16k is not None:
+        s48 = np.asarray(starts_16k, dtype=np.int64) * DOWN
+        if np.any(s48 < 0) or np.any(s48 + FRAME * DOWN > n48) or np.any(np.diff(s48) < FRAME * DOWN):
+            raise ValueError("Expected complete, ordered, non-overlapping scoring windows")
+        n = len(s48)
     centre = 0.5 * (t_audio[s48 + FRAME * DOWN // 2 - 1] + t_audio[s48 + FRAME * DOWN // 2])
     truth, vadf, gap = [], [], []
     for name in sources:
         v = np.loadtxt(io.BytesIO(raw[f'VAD_benchmark2_{name}.txt']), skiprows=1)
         assert v.shape == (n48,)
-        vadf.append(v[:n * FRAME * DOWN].reshape(n, FRAME * DOWN).mean(axis=1))
+        if starts_16k is None:
+            vadf.append(v[:n * FRAME * DOWN].reshape(n, FRAME * DOWN).mean(axis=1))
+        else:
+            total = np.r_[0, v.cumsum()]
+            vadf.append((total[s48 + FRAME * DOWN] - total[s48]) / (FRAME * DOWN))
         h = np.column_stack([table(raw[f'position_source_{name}.txt'])[k] for k in 'xyz'])
         loc = np.einsum('tji,tj->ti', R, h - p)
         az = np.arctan2(loc[:, 1] - cen[:, 1], loc[:, 0] - cen[:, 0])
@@ -266,7 +275,7 @@ def load_recording(src, rec):
             np.abs(tt[np.clip(np.searchsorted(tt, centre), 0, len(tt) - 1)] - centre)
         unknown = (centre < tt[0]) | (centre > tt[-1]) | (near > 0.25)
         truth.append(np.where(unknown, np.nan, val))
-        gap.append(float(np.max(near)))
+        gap.append(float(np.max(near, initial=0)))
     info = dict(recording=rec, source=src.label, frames=int(n), sources=sources, rigid_geometry_max_dev_m=rigid,
                 tracker_rows=int(len(req)), invalid_tracker_rows=int(np.sum(req['valid_flag'] != 1)),
                 max_centre_to_tracker_s=max(gap), audio_max_abs=float(np.max(np.abs(pcm[:, :8]))), files_sha256=hashes)
