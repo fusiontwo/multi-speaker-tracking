@@ -16,7 +16,16 @@ from phase_room_continue import digest
 from phase_short_speech import SpeechClassifier
 
 
-def verify(folder, checkpoint, python, detector, calibration, speech_classifier=None):
+def verify(
+    folder,
+    checkpoint,
+    python,
+    detector,
+    calibration,
+    speech_classifier=None,
+    operating_point=None,
+    direction_mask=None,
+):
     model, hp, _ = R.load_trained_model(checkpoint)
     cfg = json.loads(calibration.read_text()) if calibration else None
     original = json.loads((folder / "scores.json").read_text())
@@ -26,13 +35,25 @@ def verify(folder, checkpoint, python, detector, calibration, speech_classifier=
     assert original.get("calibration_sha256") == (
         digest(calibration) if calibration else None
     )
+    assert original.get("direction_mask_sha256") == (
+        digest(direction_mask) if direction_mask else None
+    )
     classes = []
     assert original.get("speech_classifier_sha256") == (
         digest(speech_classifier) if speech_classifier else None
     )
-    acoustic = SpeechClassifier(speech_classifier) if speech_classifier else None
+    assert original.get("operating_point_sha256") == (
+        digest(operating_point) if operating_point else None
+    )
+    acoustic = (
+        SpeechClassifier(speech_classifier, operating_point)
+        if speech_classifier
+        else None
+    )
     with activity_worker(python, detector) as detect:
-        predict = predictor(model, hp, python, detector, cfg, detect, acoustic)
+        predict = predictor(
+            model, hp, python, detector, cfg, detect, acoustic, direction_mask
+        )
         for wave, xyz, *_ in recordings("locata"):
             z = predict(wave, xyz)
             classes.append(np.stack((z[:, :37].argmax(1), z.argmax(1)), axis=1))
@@ -83,6 +104,8 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--calibration", type=Path)
     mode.add_argument("--speech-classifier", type=Path)
+    p.add_argument("--speech-operating-point", type=Path)
+    p.add_argument("--direction-mask", type=Path)
     a = p.parse_args()
     verify(
         a.folder,
@@ -91,4 +114,6 @@ if __name__ == "__main__":
         a.detector,
         a.calibration,
         a.speech_classifier,
+        a.speech_operating_point,
+        a.direction_mask,
     )

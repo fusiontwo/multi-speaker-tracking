@@ -5,6 +5,7 @@ import ast
 from collections import Counter
 import json
 import math
+import subprocess
 from pathlib import Path
 from statistics import mean
 
@@ -82,6 +83,45 @@ def stage(folder, start, end, parent):
     )
 
 
+def interval(folder, begin, end):
+    start = read(folder / f"step-{begin}.json")
+    finish = read(folder / f"step-{end}.json")
+    rows = [
+        read(p) for p in folder.glob("step-*.json") if begin < int(p.stem[5:]) <= end
+    ]
+    duration = finish["training_session_s"] - start["training_session_s"]
+    samples = (end - begin) * 512
+    return dict(
+        begin=begin,
+        end=end,
+        updates=end - begin,
+        training_session_s=duration,
+        samples_per_second=samples / duration,
+        wall_pct={
+            key: 100 * sum(r[key] for r in rows) / duration
+            for key in ("update_s", "cache_fill_s", "cold_wait_s", "checkpoint_s")
+        },
+    )
+
+
+def log_span(root, name):
+    # statx birth time records the actual original output log creation on this host.
+    path = root / name
+    born, last = map(
+        int, subprocess.check_output(["stat", "-c", "%W %Y", path], text=True).split()
+    )
+    return (
+        {
+            "log": name,
+            "start_epoch": born,
+            "last_write_epoch": last,
+            "wall_s": last - born,
+        }
+        if born > 0
+        else {"log": name, "wall_s": None}
+    )
+
+
 def summarize(root, baseline, samples_file):
     first = stage(root / "scratch", 2560, 10000, read(baseline / "step-2560.json"))
     second = stage(
@@ -113,6 +153,23 @@ def summarize(root, baseline, samples_file):
     }
     return dict(
         stages=[first, second],
+        producer_transition=read(root / "producer-transition.json"),
+        intervals=[
+            interval(root / "crossed", 19216, 23320),
+            interval(root / "crossed", 23320, 50000),
+        ],
+        local_log_wall_spans=[
+            log_span(root, p) for p in ("continue.log", "crossed.log", "support.log")
+        ],
+        storage_projection_bytes_per_full_population={
+            p: round(v["compressed_bytes"] / v["blocks"] * 1500000 / 64)
+            for p, v in producer.items()
+            if v["blocks"]
+        },
+        corrected_features=sum(
+            read(p).get("corrected_fft_features", 0)
+            for p in (root / "crossed").glob("block-*.json")
+        ),
         producer=producer,
         partial_process_counters=io,
         process_interval_steps=[rows[0]["step"], rows[-1]["step"]],

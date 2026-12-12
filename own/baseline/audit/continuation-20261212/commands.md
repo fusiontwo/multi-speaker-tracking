@@ -221,3 +221,24 @@ states=("$restore/scratch/weights-10000.npz" "$restore/crossed/weights-50000.npz
 cpu "$pc/phase_backend_replay.py" "$fixture" --weights "${states[@]}" --output "$run/backend-cpu.json"
 gpu "$pc/phase_backend_replay.py" "$fixture" --weights "${states[@]}" --output "$run/backend-gpu.json"
 ```
+
+## 간섭 속 방향 추정과 실제 WAV 입력
+
+25,000회 native 모델에 시간·주파수별 음성 비중을 학습한 방향 readout을 적용한 연구용 모델이다. 독립적인 LibriSpeech·ESC 학습 음원을 128개 train 방에 배치하고 혼합 전 두 성분의 시간·주파수 전력으로 ratio mask를 감독했다. 배포 시에는 관측한 혼합 파형과 마이크 좌표만 입력한다. 방향 후처리의 검출 운용점은 앞서 동결한 낮은 오경보점이다. 학습 데이터와 held-out 평가의 room ID, 음원 목록, 가중치 digest는 [speech-mask](speech-mask/)에 있다.
+
+```bash
+m="$d/speech-mask"
+w="$restore/crossed/weights-25000.npz"
+cpu "$pc/phase_masked_direction.py" collect "$rooms" "$run/mask-training.npz"
+cpu "$pc/phase_masked_direction.py" fit "$run/mask-training.npz" "$run/mask.npz"
+cpu "$pc/phase_masked_direction.py" evaluate "$w" "$m/mask.npz" \
+  /dev/shm/phase-speech-blind-9100000.npz 9100241 "$run/mask-eval.json"
+cpu "$pc/phase_activity_real.py" "$w" "$vadpy" "$vad" "$run/masked-real" \
+  --speech-classifier "$s/model.npz" --speech-operating-point "$s/low-fpr-point.json" --direction-mask "$m/mask.npz"
+cpu "$pc/phase_activity_verify.py" "$run/masked-real" "$w" "$vadpy" "$vad" \
+  --speech-classifier "$s/model.npz" --speech-operating-point "$s/low-fpr-point.json" --direction-mask "$m/mask.npz"
+cpu "$pc/phase_localize_clip.py" recording.wav microphone-xyz-metres.json "$w" "$m/mask.npz" \
+  "$s/model.npz" "$s/low-fpr-point.json" "$vad" "$vadpy" output.json
+```
+
+좌표 파일은 녹음 채널 순서의 `[[x,y,z], ...]`이다. 3–8채널 WAV를 공통 시간축에서 16 kHz로 변환하고 완전한 비중첩 250 ms 창마다 speech probability와 방위각을 출력한다. 미검출은 JSON `null`이며 남은 끝부분의 길이를 기록한다. LOCATA 첫 녹음에서 독립 평가기와 파일 인터페이스가 12/12창의 방향·미검출 결과를 동일하게 출력했다. [검증에 사용한 출력](speech-mask/clip-example.json)

@@ -28,8 +28,14 @@ def predictor(
     calibration=None,
     detect=None,
     acoustic_detector=None,
+    direction_mask=None,
 ):
-    directions = inference(model, hp, readout=partial(fuse, scale=PHYSICAL_SCALE))
+    if direction_mask:
+        from phase_masked_direction import inference as masked_inference
+
+        directions = masked_inference(model, hp, direction_mask)
+    else:
+        directions = inference(model, hp, readout=partial(fuse, scale=PHYSICAL_SCALE))
     if calibration is not None:
         import jax
         import jax.numpy as jnp
@@ -107,6 +113,8 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--calibration", type=Path)
     mode.add_argument("--speech-classifier", type=Path)
+    p.add_argument("--speech-operating-point", type=Path)
+    p.add_argument("--direction-mask", type=Path)
     p.add_argument(
         "--rsl-dev-archive",
         type=Path,
@@ -114,6 +122,8 @@ if __name__ == "__main__":
     )
     p.add_argument("--dev-probes", type=Path)
     a = p.parse_args()
+    if a.speech_operating_point and not a.speech_classifier:
+        p.error("--speech-operating-point requires --speech-classifier")
     a.output.mkdir(parents=True, exist_ok=True)
     model, hp, _ = R.load_trained_model(a.checkpoint)
     calibration = json.loads(a.calibration.read_text()) if a.calibration else None
@@ -127,7 +137,9 @@ if __name__ == "__main__":
 
     sha = digest(a.checkpoint)
     acoustic_detector = (
-        SpeechClassifier(a.speech_classifier) if a.speech_classifier else None
+        SpeechClassifier(a.speech_classifier, a.speech_operating_point)
+        if a.speech_classifier
+        else None
     )
     if acoustic_detector and acoustic_detector.vad_sha != digest(a.detector):
         p.error("VAD hash differs from the training inputs of the speech classifier")
@@ -139,10 +151,21 @@ if __name__ == "__main__":
         scale=PHYSICAL_SCALE,
     )
     with phase_activity_decoder.activity_worker(a.vad_python, a.detector) as detect:
+        if a.direction_mask:
+            identity["direction_mask_sha256"] = digest(a.direction_mask)
         if acoustic_detector:
             identity["speech_classifier_sha256"] = digest(a.speech_classifier)
+            if a.speech_operating_point:
+                identity["operating_point_sha256"] = digest(a.speech_operating_point)
         pred = predictor(
-            model, hp, a.vad_python, a.detector, calibration, detect, acoustic_detector
+            model,
+            hp,
+            a.vad_python,
+            a.detector,
+            calibration,
+            detect,
+            acoustic_detector,
+            a.direction_mask,
         )
         split = "dev" if a.rsl_dev_archive else "test"
         if split == "test":
