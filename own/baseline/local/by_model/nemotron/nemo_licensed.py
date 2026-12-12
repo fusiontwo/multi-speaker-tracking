@@ -121,8 +121,11 @@ def inspect(source, dataset):
     return session_rows
 
 
-def rescore(rows, folder, collar):
-    from nemo.collections.asr.metrics.der import score_labels
+def rescore(rows, folder, collar, groups=()):
+    from nemo.collections.asr.metrics.der import (
+        _count_speakers_in_manifest_region,
+        score_labels,
+    )
     from nemo.collections.asr.parts.utils.speaker_utils import (
         get_uem_object,
         labels_to_supervisions,
@@ -132,14 +135,45 @@ def rescore(rows, folder, collar):
     refs, hyps, uems = [], [], []
     for uid, row in rows.items():
         ext = row["offset"] + row["duration"]
-        refs.append([uid, labels_to_supervisions(rttm_to_labels(row["rttm_filepath"]), uid)])
+        refs.append(
+            [uid, labels_to_supervisions(rttm_to_labels(row["rttm_filepath"]), uid)]
+        )
         hyp = folder / (uid + ".rttm")
-        hyps.append([uid, labels_to_supervisions(rttm_to_labels(str(hyp)), uid, audio_end=ext)])
+        hyps.append(
+            [uid, labels_to_supervisions(rttm_to_labels(str(hyp)), uid, audio_end=ext)]
+        )
         uems.append(get_uem_object(regions(row, uid), uid))
+    counts = [
+        (
+            _count_speakers_in_manifest_region(ref, rows[uid]),
+            _count_speakers_in_manifest_region(hyp, rows[uid]),
+        )
+        for (uid, ref), (_, hyp) in zip(refs, hyps, strict=True)
+    ]
+    differences = [abs(a - b) for a, b in counts]
+    additional = dict(
+        SCA_percent=100 * differences.count(0) / len(counts),
+        speaker_count_MAE=sum(differences) / len(counts),
+    )
+    for low, high in groups:
+        selected = [i for i, (n, _) in enumerate(counts) if low <= n <= high]
+        if not selected:
+            raise ValueError(f"Empty registered reference speaker group {low}..{high}")
+        subset = {refs[i][0]: rows[refs[i][0]] for i in selected}
+        _, _, (sub_der, _, _, _) = score_labels(
+            subset,
+            *([items[i] for i in selected] for items in (refs, hyps, uems)),
+            collar=collar,
+            ignore_overlap=False,
+            verbose=False,
+        )
+        label = str(low) if low == high else f"{low}_{high}"
+        additional[f"DER_{label}_spk_percent"] = 100 * sub_der
     _, _, (der, conf, fa, miss) = score_labels(
         rows, refs, hyps, uems, collar=collar, ignore_overlap=False, verbose=False
     )
     return dict(
+        **additional,
         DER_percent=100 * der,
         confusion_percent=100 * conf,
         false_alarm_percent=100 * fa,
@@ -213,6 +247,7 @@ def main():
         "ignore_overlap=false",
         "compile_encoder=false",
         "max_batch_dur=3000",
+        "chunk_left_context=0",
         "spkcache_len=264",
         f"chunk_len={chunk}",
         f"chunk_right_context={right}",
@@ -222,8 +257,17 @@ def main():
     ]
     (out / "command.json").write_text(json.dumps(cmd, indent=2) + "\n")
     subprocess.run(cmd, cwd=out, env=env, check=True)
-    scores = rescore(rows, out / "rttm", collar)
+    groups = (
+        [(1, 4), (5, 9)] if args.dataset == "dihard3" else [(n, n) for n in range(2, 7)]
+    )
+    sys.path[:0] = runtime_paths
+    scores = rescore(rows, out / "rttm", collar, groups)
+    from nemo_registered_metrics import compare, conditions
+
+    dataset_label = "DIHARD III" if args.dataset == "dihard3" else "CALLHOME-Part2"
+    cell, = [r for r in conditions() if r["dataset"] == dataset_label and r["condition"] == args.latency + " s"]
     result = dict(
+        registered_metrics=compare(cell, scores, str(out)),
         dataset=args.dataset,
         recordings=len(rows),
         collar=collar,

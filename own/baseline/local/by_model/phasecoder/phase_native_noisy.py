@@ -24,19 +24,22 @@ import optax
 OUT = RUN / "native-noisy"
 
 
-def run(until):
+def run(until, paired_clean=False):
     resources("gpu", start=True)
     assert jax.default_backend() == "gpu"
     jax.config.update("jax_default_matmul_precision", "highest")
     hp, g, w, r, u = ctx = public()
     pred, grad, apply, tx = functions(ctx, "reference")
-    parent = CLEAN / f"weights-{END}.npz"
+    clean = RUN / "paired-rotation" if paired_clean else CLEAN
+    parent_step = 21504 if paired_clean else END
+    folder = RUN / "paired-noisy" if paired_clean else OUT
+    parent = clean / f"weights-{parent_step}.npz"
     w = R.tree_load(parent, w)
     mom = tx.init(w)
-    OUT.mkdir(exist_ok=True)
+    folder.mkdir(exist_ok=True)
     config = dict(
         clean_sha256=digest(parent),
-        parent_step=END,
+        parent_step=parent_step,
         stage_local_adam_reset=True,
         source_sha256=digest(Path(__file__)),
         batch=16,
@@ -46,29 +49,35 @@ def run(until):
         esc_sha256=digest(R.ESC_NPZ),
         data="calibrated paired RIR pooled across all eight groups",
     )
-    cp = OUT / "config.json"
-    if cp.exists() and json.loads(cp.read_text()) != config:
+    if paired_clean:
+        config["data"] = "512 calibrated rooms from both native clean segments, paired speech and distractor paths"
+    cp = folder / "config.json"
+    saved = json.loads(cp.read_text()) if cp.exists() else None
+    if saved and saved != config and not paired_clean and {**saved, "source_sha256": config["source_sha256"]} == config:
+        if (folder / f"weights-{until}.npz").exists():
+            return
+    if saved and saved != config:
         raise ValueError("Mismatched run")
     R.write_json(cp, config)
     step = 0
     elapsed = 0.0
-    state = OUT / "resume.npz"
+    state = folder / "resume.npz"
     if state.exists():
         w, mom, n, t = R.tree_load(state, (w, mom, np.int32(0), np.float32(0)))
         step, elapsed = int(n), float(t)
     noise = R.load_esc({1, 2, 3, 4})
     win = R.Window()
-    win.keys = list(range(GROUPS))
+    shards = [root / f"rooms-{k}.npz" for root in ([CLEAN, clean] if paired_clean else [CLEAN]) for k in range(GROUPS)]
+    win.keys = list(range(len(shards)))
     win.shards = {}
-    for k in win.keys:
-        path = CLEAN / f"rooms-{k}.npz"
+    for k, path in enumerate(shards):
         assert digest(path) == json.loads(path.with_suffix(".json").read_text())["sha256"]
         win.shards[k] = R.load_shard(path)
     win.counts = [len(win.shards[k]["room"]) for k in win.keys]
     rooms = np.concatenate([win.shards[k]["room"] for k in win.keys])
     candidates = {c: np.flatnonzero(3 + rooms % 6 == c) for c in range(3, 9)}
     files = R.libri_files("train-clean-100")
-    roster = json.loads((CLEAN / "config.json").read_text())["files"]
+    roster = json.loads((clean / "config.json").read_text())["training_files" if paired_clean else "files"]
     by_name = {p.stem: p for p in files}
     files = [by_name[name] for name in roster]
     render = R.make_fns(g, r, hp, u)["wave"]
@@ -98,7 +107,7 @@ def run(until):
         return results
 
     if not step:
-        R.write_json(OUT / "initial.json", evaluate())
+        R.write_json(folder / "initial.json", evaluate())
     last = None
     losses = []
     records = []
@@ -160,10 +169,10 @@ def run(until):
                 raise FloatingPointError("Invalid update")
             val = evaluate()
             clock = elapsed + time.monotonic() - begin
-            with R.atomic_output(OUT / f"draws-{step:05d}.npz", "wb") as f:
+            with R.atomic_output(folder / f"draws-{step:05d}.npz", "wb") as f:
                 np.savez_compressed(f, draws=np.concatenate(records), first_step=step - len(records))
             R.write_json(
-                OUT / f"step-{step:05d}.json",
+                folder / f"step-{step:05d}.json",
                 dict(
                     step=step,
                     lr=float(lr),
@@ -177,7 +186,7 @@ def run(until):
             )
             R.tree_save(state, (w, mom, np.int32(step), np.float32(clock)))
             if step == until:
-                R.tree_save(OUT / f"weights-{step}.npz", w)
+                R.tree_save(folder / f"weights-{step}.npz", w)
             print(step, [val[f"held_{c}ch_noisy"]["hits"] for c in (4, 6, 8)], flush=True)
             records = []
             losses = []
@@ -186,9 +195,10 @@ def run(until):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--until", type=int, default=3072)
+    p.add_argument("--paired-clean", action="store_true", help="Start from the paired-rotation clean endpoint and both calibrated room banks")
     args = p.parse_args()
     with ExitStack() as locks:
         for name in ("large-gpu.lock", "dicow-second-gpu.lock"):
             f = locks.enter_context((R.ART / name).open("rb"))
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.until)
+        run(args.until, paired_clean=args.paired_clean)

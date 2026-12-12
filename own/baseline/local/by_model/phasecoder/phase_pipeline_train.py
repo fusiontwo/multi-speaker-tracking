@@ -106,6 +106,20 @@ def measured_gpu():
     return list(map(int, line.strip().split(",")))
 
 
+def microbatches(stream, step, count, size, producer=None):
+    """At most one pending host batch. The stream is accessed serially in draw order."""
+    if producer is None:
+        for index in range(count):
+            yield stream.batch(step, index, size)
+        return
+    pending = producer.submit(stream.batch, step, 0, size)
+    for index in range(count):
+        batch = pending.result()
+        if index + 1 < count:
+            pending = producer.submit(stream.batch, step, index + 1, size)
+        yield batch
+
+
 def run(args):
     guarded_wait(start=True)
     fixed = args.stage.startswith("fixed")
@@ -201,9 +215,20 @@ def run(args):
             weights = R.tree_load(
                 parent, weights
             )  # stage-local Adam reset is a documented local assumption
-        if log.exists() and json.loads(log.read_text()) != config:
-            raise SystemExit("Saved run/config identity differs")
-        R.write_json(log, config)
+        migration = False
+        if log.exists():
+            saved = json.loads(log.read_text())
+            # The predecessor uses exactly this sequential batch generator. Preserve its
+            # receipt and permit this single code migration when every other field matches.
+            previous = dict(config, code_sha256=dict(config["code_sha256"]))
+            previous["code_sha256"]["phase_pipeline_train.py"] = (
+                "a2c6a42ab7403903fb2987e47630e9ff2d5dd527f433522c721123a2e29a8efb"
+            )
+            migration = saved != config and saved == previous
+            if saved != config and not migration:
+                raise SystemExit("Saved run/config identity differs")
+        else:
+            R.write_json(log, config)
         # Bitsets record exactly which source RIRs and defined scene slots were consumed.
         rbits = np.zeros((2 * NROOMS + 7) // 8, "u1")
         sbits = np.zeros((SNIPPETS + 7) // 8, "u1")
@@ -221,6 +246,12 @@ def run(args):
             if step == args.until and not (directory / f"weights-{step}.npz").exists():
                 R.tree_save(directory / f"weights-{step}.npz", weights)
             return
+        if migration:
+            backup = directory / "config-before-microbatch-prefetch.json"
+            if backup.exists() and json.loads(backup.read_text()) != saved:
+                raise ValueError("Conflicting predecessor provenance")
+            R.write_json(backup, saved)
+            R.write_json(log, config)
         streams = []
         if not fixed:
             workers = stack.enter_context(
@@ -232,6 +263,11 @@ def run(args):
                 streams.append(Stream(cache, noisy, simulator=workers))
                 stack.callback(streams[-1].close)
             producer = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        batch_producer = (
+            stack.enter_context(ThreadPoolExecutor(1))
+            if args.prefetch_microbatch and not fixed
+            else None
+        )
         stream = None
         pending = None
         current_block = None
@@ -300,6 +336,11 @@ def run(args):
             loader += load_done - tick
             summed = None
             permutation = np.random.default_rng([94815, step]).permutation(64) if fixed else None
+            batches = (
+                None
+                if fixed
+                else microbatches(stream, step, batch // MICRO, MICRO, batch_producer)
+            )
             for micro in range(batch // MICRO):
                 if fixed:
                     x, m, y, _ = panels["train"]
@@ -307,7 +348,7 @@ def run(args):
                     xx, mm, yy = x[ids], m[ids], y[ids]
                 else:
                     load_start = time.perf_counter()
-                    b = stream.batch(step, micro, MICRO)
+                    b = next(batches)
                     render_keys = ("spc", "rir", "keep_s", "dsp", "drir", "keep_d", "snr")
                     xx = features(render({k: b[k] for k in render_keys if k in b}))
                     mm, yy = b["mpe"], b["lab"]
@@ -345,6 +386,8 @@ def run(args):
                 recorded = dict(
                     step=step,
                     sample_exposure=batch * step,
+                    prefetch_microbatch=batch_producer is not None,
+                    training_code_sha256=config["code_sha256"],
                     loss=float(np.mean(losses)),
                     lr=lr,
                     grad_norm=norm,
@@ -391,6 +434,11 @@ if __name__ == "__main__":
     parser.add_argument("--until", type=int, required=True)
     parser.add_argument("--minutes", type=int, default=45, choices=range(1, 56), metavar="1..55")
     parser.add_argument("--parent-step", type=int, default=670000)
+    parser.add_argument(
+        "--prefetch-microbatch",
+        action="store_true",
+        help="Prepare one host microbatch while the GPU computes the preceding gradient",
+    )
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
     if args.preflight_only:

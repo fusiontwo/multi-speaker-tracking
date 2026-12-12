@@ -181,7 +181,8 @@ def release_initialization(small):
     source = Path(R.tb.CKPT)
     original = RUN.parents[1] / "models/phasecoder/source/checkpoints/v1"
     roster = {
-        str(p.relative_to(original)): digest(p) for p in original.rglob("*")
+        str(p.relative_to(original)): digest(p)
+        for p in original.rglob("*")
         if p.is_file() and p.name != "_METADATA"
     }
     if digest_roster(roster) != CHECKPOINT or any(digest(source / k) != v for k, v in roster.items()):
@@ -191,7 +192,7 @@ def release_initialization(small):
     return compress(small, large), CHECKPOINT
 
 
-def train(until, scratch=False, fresh_transfer=False):
+def train(until, scratch=False, fresh_transfer=False, fresh_progressive=False):
     resources("gpu", start=True)
     assert jax.default_backend() == "gpu"
     jax.config.update("jax_default_matmul_precision", "highest")
@@ -203,7 +204,11 @@ def train(until, scratch=False, fresh_transfer=False):
     if fresh_transfer:
         folder = RUN / "fresh-release-small"
         weights, release_hash = release_initialization(weights)
-    continuation = not (scratch or fresh_transfer)
+    if fresh_progressive:
+        folder = RUN / "fresh-progressive-small"
+        parent_weights = PARENT / "weights-5120.npz"
+        weights = R.tree_load(parent_weights, weights)
+    continuation = not (scratch or fresh_transfer or fresh_progressive)
     folder.mkdir(exist_ok=True)
     s = folder / "resume.npz"
     state = weights, tx.init(weights), np.int32(0), np.float32(0)
@@ -246,8 +251,17 @@ def train(until, scratch=False, fresh_transfer=False):
         config["initialization"] = "random native Small; fresh AdamW and clean-stage warm-up"
         config["paired_transfer_scene_offset"] = START
     if fresh_transfer:
-        config.update(initialization="compressed public 6M; fresh AdamW; clean warm-up from zero",
-                      release_roster_sha256=release_hash, paired_transfer_scene_offset=START)
+        config.update(
+            initialization="compressed public 6M; fresh AdamW; clean warm-up from zero",
+            release_roster_sha256=release_hash,
+            paired_transfer_scene_offset=START,
+        )
+    if fresh_progressive:
+        config.update(
+            initialization="progressive 5120 weights only; fresh AdamW and warm-up",
+            parent_weights_sha256=digest(parent_weights),
+            paired_transfer_scene_offset=START,
+        )
     path = folder / "config.json"
     if path.exists():
         saved = json.loads(path.read_text())
@@ -365,8 +379,19 @@ if __name__ == "__main__":
     p.add_argument("--prepare", action="store_true")
     p.add_argument("--until", type=int)
     init = p.add_mutually_exclusive_group()
-    init.add_argument("--fresh-transfer", action="store_true", help="Use compressed release weights with fresh AdamW on the scratch scene order")
-    init.add_argument("--scratch", action="store_true", help="Start a native Small at random on the same scenes")
+    init.add_argument(
+        "--fresh-progressive",
+        action="store_true",
+        help="Reset optimizer and scheduler at the exported progressive Small weights",
+    )
+    init.add_argument(
+        "--fresh-transfer",
+        action="store_true",
+        help="Use compressed release weights with fresh AdamW on the scratch scene order",
+    )
+    init.add_argument(
+        "--scratch", action="store_true", help="Start a native Small at random on the same scenes"
+    )
     args = p.parse_args()
     if args.prepare:
         prepare()
@@ -375,5 +400,12 @@ if __name__ == "__main__":
             for name in ("large-gpu.lock", "dicow-second-gpu.lock"):
                 f = locks.enter_context((R.ART / name).open("rb"))
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            default = END - START if (args.scratch or args.fresh_transfer) else END
-            train(default if args.until is None else args.until, scratch=args.scratch, fresh_transfer=args.fresh_transfer)
+            default = (
+                END - START if (args.scratch or args.fresh_transfer or args.fresh_progressive) else END
+            )
+            train(
+                default if args.until is None else args.until,
+                scratch=args.scratch,
+                fresh_transfer=args.fresh_transfer,
+                fresh_progressive=args.fresh_progressive,
+            )
