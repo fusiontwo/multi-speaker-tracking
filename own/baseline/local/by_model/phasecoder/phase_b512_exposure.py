@@ -82,11 +82,23 @@ def collect(folders, end, start=0):
         )
 
     freq = np.array(sorted(count.values(), reverse=True))
+    # A rendered slot can reuse the same dry speech in different rooms.
+    # Compare actual utterance/sample offsets, including the pre-dropout draws.
+    first_dry_room = {}
+    dry_in_multiple_rooms = set()
+    for slot in count:
+        utterance, offset, _ = meta[slot]
+        dry = (utterance, offset)
+        room, _ = spatial_ids(slot)
+        if first_dry_room.setdefault(dry, room) != room:
+            dry_in_multiple_rooms.add(dry)
     return dict(
         first_update=start,
         updates=end,
         samples=int(freq.sum()),
         unique_slots=len(freq),
+        distinct_dry_excerpts=len(first_dry_room),
+        dry_excerpts_presented_in_multiple_rooms=len(dry_in_multiple_rooms),
         active=int(sum(active.values())),
         presented_rirs=len({meta[i][2] for i in count}),
         active_rirs=len(rir_to_utterance),

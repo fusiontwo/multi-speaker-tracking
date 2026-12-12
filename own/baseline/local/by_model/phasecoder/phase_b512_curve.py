@@ -62,6 +62,8 @@ def run(roots, output, font, end):
     ax.plot(*zip(*val), color="#AE4B1F", lw=0.95, label="Unseen rooms")
     if end > 10000:
         ax.axvline(10, color="black", ls=":", lw=0.8, label="Sampler change")
+    if end > 50000:
+        ax.axvline(50, color="black", ls="--", lw=0.8, label="Nyquist phase change")
     ax.set(
         xlabel="Optimizer updates (thousands)",
         ylabel="Weighted cross-entropy",

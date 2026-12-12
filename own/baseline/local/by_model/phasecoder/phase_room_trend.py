@@ -12,14 +12,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from phase_room_continue import R, digest
 
 
-def run(prior, fresh, folder, out):
+def run(prior, fresh, folder, out, canonical=False):
     bank = R.load_shard(R.VALBANK)
     scores = {}
     clusters = []
-    for path, tags in (
-        (prior, ["scratch2560"]),
-        (fresh, ["step5000", "step10000", "step25000", "step50000"]),
-    ):
+    if canonical:
+        inputs = [(prior, ["step50000"]), (fresh, ["step60000", "step75000"])]
+        parents = ("step50000", "step60000")
+        end_step = 75000
+    else:
+        inputs = [
+            (prior, ["scratch2560"]),
+            (fresh, ["step5000", "step10000", "step25000", "step50000"]),
+        ]
+        parents = ("scratch2560", "step10000", "step25000")
+        end_step = 50000
+    for path, tags in inputs:
         with np.load(path) as z:
             for tag in tags:
                 groups = []
@@ -56,8 +64,8 @@ def run(prior, fresh, folder, out):
     samples = rng.integers(len(ids), size=(10000, len(ids)))
     n = np.array([(group == i).sum() for i in ids])
     comparisons = {}
-    for parent in ("scratch2560", "step10000", "step25000"):
-        delta = scores["step50000"]["hits"] - scores[parent]["hits"]
+    for parent in parents:
+        delta = scores[f"step{end_step}"]["hits"] - scores[parent]["hits"]
         sums = np.array([delta[group == i].sum() for i in ids])
         boot = sums[samples].sum(1) / n[samples].sum(1)
         comparisons[parent] = dict(
@@ -94,7 +102,6 @@ def run(prior, fresh, folder, out):
             )
             for k, v in scores.items()
         },
-        paired_change_to_50000=comparisons,
         rolling_groups={
             k: dict(
                 records=len(v),
@@ -106,6 +113,7 @@ def run(prior, fresh, folder, out):
             for k, v in sorted(chunks.items())
         },
     )
+    data[f"paired_change_to_{end_step}"] = comparisons
     out.write_text(json.dumps(data, indent=2) + "\n")
 
 
@@ -113,4 +121,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("prior", "fresh", "folder", "out"):
         p.add_argument(k, type=Path)
+    p.add_argument("--canonical", action="store_true")
     run(**vars(p.parse_args()))

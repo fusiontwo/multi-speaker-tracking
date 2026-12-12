@@ -53,7 +53,7 @@ def run(root, baseline, output):
                 elapsed_session_s=receipt["training_session_s"],
                 room_active=sum(v["active"] for v in held),
                 room_forced_hits=sum(v["hits"] for v in held),
-                room_emitted_hits=sum(v["all_active_hits"] for v in held),
+                room_emitted_hits=sum(round(v["all_active_hits"] * v["active"]) for v in held),
                 array_hits=panel["array"]["hits"],
                 array_active=panel["array"]["active"],
                 room_ce=sum(
