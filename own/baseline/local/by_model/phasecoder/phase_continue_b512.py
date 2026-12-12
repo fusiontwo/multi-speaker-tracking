@@ -44,7 +44,7 @@ from phase_shuffle_train import (
     resources,
 )
 
-MILESTONES = (5000, 10000, 25000, 50000)
+MILESTONES = (5000, 10000, 25000, 50000, 60000, 75000)
 
 
 def exact_null_features(x, labels, blank):
@@ -64,6 +64,7 @@ def run(
     workers=4,
     crossed_start=None,
     exact_null_from=None,
+    canonical_nyquist_from=None,
 ):
     resources("gpu", start=True)
     if (
@@ -77,7 +78,16 @@ def run(
     hp, g, w, r, u = ctx = public(712)
     pred, grad, apply, tx = functions(ctx, "reference")
     render = R.make_fns(g, r, hp, u)["wave"]
-    feature = jax.jit(lambda v: u.get_mag_phase_features(v, hparams=hp))
+
+    def prepare_feature(wave):
+        x = u.get_mag_phase_features(wave, hparams=hp)
+        if canonical_nyquist_from is not None:
+            from phase_nyquist import canonical
+
+            x = canonical(x)
+        return x
+
+    feature = jax.jit(prepare_feature)
     empty = jnp.zeros((MICRO, 1))
     plus = jax.jit(lambda a, b: jax.tree.map(jnp.add, a, b))
     avg = jax.jit(lambda a: jax.tree.map(lambda v: v * (MICRO / 512), a))
@@ -149,6 +159,12 @@ def run(
                 out / "crossed-parent.json",
                 dict(step=step, state_sha256=digest(state), config=saved),
             )
+    if canonical_nyquist_from is not None and (
+        exact_null_from is None or step < canonical_nyquist_from
+    ):
+        raise ValueError(
+            "Canonical Nyquist features require the saved exact-support checkpoint"
+        )
     if exact_null_from is not None:
         if crossed_start is None or step < exact_null_from:
             raise ValueError(
@@ -163,7 +179,31 @@ def run(
             config,
             code="142f08967af6f3ae1ce230acc64118e57000836a589c90b4de6137c541288975",
         )
-        if saved == preceding and saved != config:
+        if canonical_nyquist_from is not None:
+            old_config = dict(config, code=saved.get("code"))
+            config["canonical_nyquist_from"] = canonical_nyquist_from
+            config["canonical_nyquist_code"] = digest(
+                Path(__file__).with_name("phase_nyquist.py")
+            )
+            if saved != config:
+                if (
+                    step != canonical_nyquist_from
+                    or saved != old_config
+                    or int(mom[0].count) != step
+                    or saved["code"]
+                    not in (
+                        preceding["code"],
+                        "680621db2d9d8e00b0b70a1553fc49c44dbd5eb0b18c4a5ad96dc6764a2cc38e",
+                    )
+                ):
+                    raise ValueError(
+                        "Expected the recorded native checkpoint for the Nyquist transition"
+                    )
+                R.write_json(
+                    out / "nyquist-parent.json",
+                    dict(step=step, state_sha256=digest(state), config=saved),
+                )
+        elif saved == preceding and saved != config:
             R.write_json(
                 out / f"resource-parent-{step}.json",
                 dict(step=step, state_sha256=digest(state), config=saved),
@@ -478,6 +518,7 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--crossed-start", type=int)
     p.add_argument("--exact-null-from", type=int)
+    p.add_argument("--canonical-nyquist-from", type=int)
     a = p.parse_args()
     if a.workers < 1:
         p.error("workers must be positive")
@@ -491,4 +532,5 @@ if __name__ == "__main__":
         a.workers,
         a.crossed_start,
         a.exact_null_from,
+        a.canonical_nyquist_from,
     )

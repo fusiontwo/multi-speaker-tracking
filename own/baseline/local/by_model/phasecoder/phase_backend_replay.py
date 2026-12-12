@@ -15,10 +15,16 @@ from phase_room_continue import R, digest
 from phase_scratch import functions
 
 
-def run(directory, checkpoints, output):
+def run(directory, checkpoints, output, canonical_nyquist=False):
     jax.config.update("jax_default_matmul_precision", "highest")
     hp, graph, init, rest, utils = ctx = public()
-    features = jax.jit(lambda wave: utils.get_mag_phase_features(wave, hparams=hp))
+    from phase_nyquist import canonical
+
+    def prep(wave):
+        x = utils.get_mag_phase_features(wave, hparams=hp)
+        return canonical(x) if canonical_nyquist else x
+
+    features = jax.jit(prep)
     forward = functions(ctx, "reference")[0]
     bank = independent_rooms(R.make_fns(graph, rest, hp, utils)["wave"])
     directory.mkdir(exist_ok=True, parents=True)
@@ -41,6 +47,8 @@ def run(directory, checkpoints, output):
             for field, value in [("xyz", xyz), ("y", y), ("t", truth), ("m", m)]:
                 np.testing.assert_array_equal(z[field], value)
             other_wave, other_x = z["wave"], z["x"]
+            if canonical_nyquist:
+                other_x = np.asarray(canonical(jax.device_put(other_x)))
         ref_stft = np.asarray(features(other_wave))
         c = xyz.shape[1]
         diff = np.abs(ref_stft[..., c:] - other_x[..., c:])
@@ -103,7 +111,8 @@ if __name__ == "__main__":
     p.add_argument("shared_cpu_inputs", type=Path)
     p.add_argument("--weights", nargs="+", default=[], type=Path)
     p.add_argument("--output", type=Path)
+    p.add_argument("--canonical-nyquist", action="store_true")
     a = p.parse_args()
     if a.output is None and jax.default_backend() != "cpu":
         p.error("Create the common fixture on CPU")
-    run(a.shared_cpu_inputs, a.weights, a.output)
+    run(a.shared_cpu_inputs, a.weights, a.output, a.canonical_nyquist)

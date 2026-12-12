@@ -30,7 +30,12 @@ def prepare(run, cache, start, end, workers, prefill, pipeline=1):
         ThreadPoolExecutor(pipeline) as writers,
     ):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        first = max((int(p.stem[5:]) for p in run.glob("step-*.json")), default=start)
+        from phase_resume_when_available import stored_step
+
+        initial = (
+            stored_step(run / "resume.npz") if (run / "resume.npz").exists() else start
+        )
+        first = max((int(p.stem[5:]) for p in run.glob("step-*.json")), default=initial)
         block = max(0, (first - start) // UPDATES_PER_BLOCK)
         owned = {}
         last = (end - 1 - start) // UPDATES_PER_BLOCK + WINDOW
@@ -47,7 +52,7 @@ def prepare(run, cache, start, end, workers, prefill, pipeline=1):
         pending = {}
         while block < last or pending:
             progress = max(
-                (int(p.stem[5:]) for p in run.glob("step-*.json")), default=start
+                (int(p.stem[5:]) for p in run.glob("step-*.json")), default=initial
             )
             active = max(0, (progress - start) // UPDATES_PER_BLOCK)
             for old in list(owned):

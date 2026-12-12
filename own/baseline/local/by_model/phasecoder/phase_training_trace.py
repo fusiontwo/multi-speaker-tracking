@@ -9,10 +9,19 @@ import time
 
 
 def collect(pid, folder, output, end):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from phase_resume_when_available import stored_step
+
+    initial = stored_step(folder / "resume.npz")
     group = os.getpgid(pid)
     with output.open("a") as out:
         while Path(f"/proc/{pid}").exists():
-            step = max(int(p.stem.split("-")[1]) for p in folder.glob("step-*.json"))
+            step = max(
+                (int(p.stem.split("-")[1]) for p in folder.glob("step-*.json")),
+                default=initial,
+            )
             procs = {}
             for path in Path("/proc").iterdir():
                 if not path.name.isdigit():

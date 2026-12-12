@@ -51,6 +51,8 @@ def run(a):
         "--workers",
         str(a.workers),
     ]
+    if a.canonical_nyquist_from is not None:
+        cmd.extend(["--canonical-nyquist-from", str(a.canonical_nyquist_from)])
     pause = 15
     while (step := stored_step(a.output / "resume.npz")) < a.until:
         with a.log.open("ab") as f:
@@ -145,5 +147,6 @@ if __name__ == "__main__":
         p.add_argument(key, type=Path)
     p.add_argument("--until", required=True, type=int)
     p.add_argument("--trace", type=Path)
+    p.add_argument("--canonical-nyquist-from", type=int)
     p.add_argument("--workers", type=int, default=6)
     run(p.parse_args())
