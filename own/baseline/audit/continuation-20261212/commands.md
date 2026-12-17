@@ -262,3 +262,53 @@ CPU RIR producer는 위의 동일한 target으로 실행한다. 호스트 메모
 cpu "$pc/phase_rir_spatial_distribution.py" "$run/physics-blocks" "$restore/crossed" "$run/rir-spatial.json" \
   1663 1683 1708 3218 3228 3239 3249 3260 --rebuild
 ```
+
+## 50,000회 Nyquist 위상 수정 구간
+
+50000회의 모델과 AdamW 상태에서 이어간다. 실제 16 kHz 신호의 Nyquist coefficient는 실수다. 음의 실수에 대한 +π와 −π를 같은 +π로 표현한다. 기존 크기·나머지 주파수·공식 JAX network·세 head objective·sampler·LR을 유지한다. 공개 upstream의 GPU 출력과 달라질 수 있는 독립 재구성 전처리다. `phase_canonical_eval.py`는 동결된 평가 파일을 그대로 읽어 새 전처리로 실행하며 evaluation 소스·frontend 해시를 기록한다.
+
+```bash
+mkdir "$run/canonical"
+cp "$restore/crossed/"{resume.npz,config.json,crossed-parent.json,exact-null-parent.json} "$run/canonical/"
+target=75000
+cpu "$pc/phase_crossed_cache.py" "$run/canonical" "$cross_cache" \
+  --start 10000 --until "$target" --workers 8 --pipeline 6 > "$run/canonical-cache.log" &
+"$py" -IBu "$pc/phase_resume_when_available.py" "$run/canonical" "$cross_cache" \
+  "$run/canonical.log" "$run/canonical-restarts.jsonl" .artifacts --until "$target" \
+  --canonical-nyquist-from 50000 --workers 6 --trace "$run/canonical-process-samples.jsonl"
+wait
+cpu "$pc/phase_canonical_eval.py" --receipt "$run/held-frontend.json" held "$run/held-75000" \
+  --training-precision --batch-size 32 --weights step75000 "$run/canonical/weights-75000.npz"
+cpu "$pc/phase_canonical_eval.py" --receipt "$run/real-frontend.json" real "$run/canonical/weights-75000.npz" locata test dev \
+  --archive .artifacts/data/rsl2019-archive-20261202/RSL2019.tar.gz \
+  --dev-probes audit/phase-learning-20261211/rsl-cache-verification.json --output "$run/real-75000"
+cpu "$pc/phase_pipeline_compare.py" endpoint --folder "$run/real-75000" --checkpoint "$run/canonical/weights-75000.npz"
+```
+
+`cpu` 함수는 내부에서 JAX backend를 지정한다. supervisor에는 앞 절의 CUDA backend·XLA 옵션·0.15 할당률을 적용한다. 기존 50,000회 가중치에서 같은 파형을 사용한 장치 간 방향 불일치가 150/192→0/192였으며, 각 장치가 별도로 파형을 시뮬레이션한 경우에는 150/192→6/192였다. [전환 상태](canonical/transition.json) · [동일 파형/feature 검산](canonical-comparison-50000.json)
+
+## 75,000회 상태에서 재개
+
+위의 `py`, `pc`, `run`, `cross_cache`와 CUDA 환경 설정을 사용한다. 새 복원 디렉터리를 지정한다. 압축 분할 파일 순서는 파일명의 두 자리 접미사 순서다.
+
+```bash
+d=audit/continuation-20261212
+restore=$(mktemp -d)
+cat "$d"/package/clean-50000-75000.tgz.part* | tar -xz -C "$restore"
+gpu "$pc/phase_continue_b512.py" "$restore/canonical" --until 75000 \
+  --crossed-start 10000 --exact-null-from 19216 --canonical-nyquist-from 50000 \
+  --cache "$cross_cache" --workers 6
+```
+
+이 명령은 저장된 모델·AdamW·설정을 읽고 완료된 step에서 반환한다. 후속 학습에는 실제 목표 optimizer update를 `target`에 지정하고 아래 명령을 실행한다. `target`은 cosine horizon 설정에 영향을 주지 않는다.
+
+```bash
+cpu "$pc/phase_crossed_cache.py" "$restore/canonical" "$cross_cache" \
+  --start 10000 --until "$target" --workers 8 --pipeline 6 > "$restore/producer.log" &
+"$py" -IBu "$pc/phase_resume_when_available.py" "$restore/canonical" "$cross_cache" \
+  "$restore/train.log" "$restore/restarts.jsonl" .artifacts --until "$target" \
+  --canonical-nyquist-from 50000 --workers 6 --trace "$restore/processes.jsonl"
+wait
+```
+
+54,544회에서 사용자 요청으로 GPU를 반환했다. 재개 직후 24회에서 이전과 같은 12,288개 표본, 라벨, microbatch loss를 확인했다. [재생 검증](canonical/pause-replay.json)
