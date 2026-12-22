@@ -1,0 +1,77 @@
+[NeMo W 2026-12-18 03:44:41 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 03:44:41 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:44:41 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:44:41 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 03:44:42 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+Streaming Steps:   0%|          | 0/26 [00:00<?, ?it/s][NeMo W 2026-12-18 03:44:42 nemo_logging:365] /home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/nn/attention/flex_attention.py:2055: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.
+    
+    SOLUTION: Use torch.compile(flex_attention)(...)
+    
+    If you want to debug your score_mod/mask_mod, you can set:
+    torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True
+    
+    This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.
+      _warn_once(
+    
+Streaming Steps:   4%|▍         | 1/26 [00:00<00:06,  4.01it/s]Streaming Steps:   8%|▊         | 2/26 [00:00<00:06,  3.87it/s]Streaming Steps:  12%|█▏        | 3/26 [00:00<00:04,  5.10it/s]Streaming Steps:  15%|█▌        | 4/26 [00:00<00:03,  5.96it/s]Streaming Steps:  19%|█▉        | 5/26 [00:00<00:03,  6.50it/s]Streaming Steps:  23%|██▎       | 6/26 [00:01<00:02,  6.72it/s]Streaming Steps:  27%|██▋       | 7/26 [00:01<00:02,  6.88it/s]Streaming Steps:  31%|███       | 8/26 [00:01<00:02,  6.83it/s]Streaming Steps:  35%|███▍      | 9/26 [00:01<00:02,  6.83it/s]Streaming Steps:  38%|███▊      | 10/26 [00:01<00:02,  6.69it/s]Streaming Steps:  42%|████▏     | 11/26 [00:01<00:02,  6.51it/s]Streaming Steps:  46%|████▌     | 12/26 [00:01<00:02,  6.37it/s]Streaming Steps:  50%|█████     | 13/26 [00:02<00:02,  6.22it/s]Streaming Steps:  54%|█████▍    | 14/26 [00:02<00:01,  6.05it/s]Streaming Steps:  58%|█████▊    | 15/26 [00:02<00:01,  5.90it/s]Streaming Steps:  62%|██████▏   | 16/26 [00:02<00:01,  5.73it/s]Streaming Steps:  65%|██████▌   | 17/26 [00:02<00:01,  5.60it/s]Streaming Steps:  69%|██████▉   | 18/26 [00:03<00:01,  5.49it/s]Streaming Steps:  73%|███████▎  | 19/26 [00:03<00:01,  5.33it/s]Streaming Steps:  77%|███████▋  | 20/26 [00:03<00:01,  5.17it/s]Streaming Steps:  81%|████████  | 21/26 [00:03<00:00,  5.08it/s]Streaming Steps:  85%|████████▍ | 22/26 [00:03<00:00,  4.98it/s]Streaming Steps:  88%|████████▊ | 23/26 [00:04<00:00,  4.88it/s]Streaming Steps:  92%|█████████▏| 24/26 [00:04<00:00,  4.78it/s]Streaming Steps:  96%|█████████▌| 25/26 [00:04<00:00,  4.70it/s]Streaming Steps: 100%|██████████| 26/26 [00:04<00:00,  4.59it/s]Streaming Steps: 100%|██████████| 26/26 [00:04<00:00,  5.48it/s]
+diff 0.32 torch.Size([1, 128, 608]) tensor([600])
+p {'max': 1.7881393432617188e-06, 'mean': 2.0581776283279396e-08, 'before_tail_max': 1.4007091522216797e-06} (np.int64(0), np.int64(592), np.int64(0))
+logits {'max': 2.288818359375e-05, 'mean': 3.101571110164514e-06, 'before_tail_max': 2.288818359375e-05} (np.int64(0), np.int64(328), np.int64(7))
+activity {'max': 1.1086463928222656e-05, 'mean': 1.2595868383868947e-06, 'before_tail_max': 5.245208740234375e-06} (np.int64(0), np.int64(593), np.int64(0))
+Streaming Steps:   0%|          | 0/13 [00:00<?, ?it/s]Streaming Steps:   8%|▊         | 1/13 [00:00<00:01,  6.85it/s]Streaming Steps:  15%|█▌        | 2/13 [00:00<00:01,  7.82it/s]Streaming Steps:  23%|██▎       | 3/13 [00:00<00:01,  7.60it/s]Streaming Steps:  31%|███       | 4/13 [00:00<00:01,  7.49it/s]Streaming Steps:  38%|███▊      | 5/13 [00:00<00:01,  6.99it/s]Streaming Steps:  46%|████▌     | 6/13 [00:00<00:00,  7.04it/s]Streaming Steps:  54%|█████▍    | 7/13 [00:00<00:00,  6.84it/s]Streaming Steps:  62%|██████▏   | 8/13 [00:01<00:00,  6.66it/s]Streaming Steps:  69%|██████▉   | 9/13 [00:01<00:01,  3.67it/s]Streaming Steps:  77%|███████▋  | 10/13 [00:01<00:00,  4.05it/s]Streaming Steps:  85%|████████▍ | 11/13 [00:02<00:00,  4.32it/s]Streaming Steps:  92%|█████████▏| 12/13 [00:02<00:00,  3.33it/s]Streaming Steps: 100%|██████████| 13/13 [00:02<00:00,  3.73it/s]Streaming Steps: 100%|██████████| 13/13 [00:02<00:00,  4.77it/s]
+diff 0.64 torch.Size([1, 128, 608]) tensor([600])
+p {'max': 2.041459083557129e-06, 'mean': 2.4922432118046345e-08, 'before_tail_max': 2.041459083557129e-06} (np.int64(0), np.int64(390), np.int64(1))
+logits {'max': 5.340576171875e-05, 'mean': 4.459681804291904e-06, 'before_tail_max': 5.340576171875e-05} (np.int64(0), np.int64(355), np.int64(7))
+activity {'max': 1.5735626220703125e-05, 'mean': 1.611767515896645e-06, 'before_tail_max': 1.5735626220703125e-05} (np.int64(0), np.int64(359), np.int64(0))
+Streaming Steps:   0%|          | 0/9 [00:00<?, ?it/s]Streaming Steps:  11%|█         | 1/9 [00:00<00:00,  9.33it/s]Streaming Steps:  22%|██▏       | 2/9 [00:00<00:00,  9.10it/s]Streaming Steps:  33%|███▎      | 3/9 [00:00<00:00,  8.62it/s]Streaming Steps:  44%|████▍     | 4/9 [00:00<00:00,  8.16it/s]Streaming Steps:  56%|█████▌    | 5/9 [00:00<00:00,  7.38it/s]Streaming Steps:  67%|██████▋   | 6/9 [00:00<00:00,  6.84it/s]Streaming Steps:  78%|███████▊  | 7/9 [00:00<00:00,  6.42it/s]Streaming Steps:  89%|████████▉ | 8/9 [00:01<00:00,  6.00it/s]Streaming Steps: 100%|██████████| 9/9 [00:01<00:00,  5.83it/s]Streaming Steps: 100%|██████████| 9/9 [00:01<00:00,  6.67it/s]
+diff 1.04 torch.Size([1, 128, 608]) tensor([600])
+p {'max': 2.0265579223632812e-06, 'mean': 1.1400423716168007e-08, 'before_tail_max': 2.0265579223632812e-06} (np.int64(0), np.int64(440), np.int64(0))
+logits {'max': 2.86102294921875e-05, 'mean': 3.4821189274225617e-06, 'before_tail_max': 2.86102294921875e-05} (np.int64(0), np.int64(441), np.int64(7))
+activity {'max': 1.1086463928222656e-05, 'mean': 1.310134962295706e-06, 'before_tail_max': 8.58306884765625e-06} (np.int64(0), np.int64(593), np.int64(0))

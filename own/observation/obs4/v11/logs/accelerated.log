@@ -1,0 +1,55 @@
+[NeMo W 2026-12-18 11:09:54 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 11:09:54 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:09:54 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:09:54 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 11:09:54 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'cpu_threads': 2, 'steps': 180, 'mode': 'route', 'complete': 180, 'audio_s': 43.199999999999996, 'output_s': 43.199999999999996, 'elapsed_s': 43.30454686898156, 'compute_rtf': 0.06185017359206945, 'wall_rtf': 1.0024200664116103, 'queue_ms': [0.01732198870740831, 0.035448990820441395, 0.043365732999518576], 'ingress_ms': [0.22411799000110477, 0.3816395459580235, 0.39924573065945884], 'compute_ms': [13.539005507482216, 16.362993099028245, 17.656821324198972], 'e2e_ms': [231.56925248506016, 335.3637130410061, 345.0921175337862], 'first_ms': [343.83458748750854, 346.57602599152597, 347.9889790774905], 'stages_p50_ms': [10.208321487880312, 1.572081513586454, 1.689163502305746], 'deadline': 0.24, 'late': 0, 'maxqueued': 3, 'dropped_10ms': 0, 'maxrss': 2604351488, 'rss_growth': 110272512, 'spkcache': 264, 'fifo': 264, 'invoked': 180, 'device': 'NVIDIA GeForce RTX 5080', 'allocated': 488232448, 'reserved': 522190848, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}}
+{'cpu_threads': 2, 'steps': 180, 'mode': 'nemo', 'complete': 180, 'audio_s': 43.199999999999996, 'output_s': 43.199999999999996, 'elapsed_s': 43.30052383299335, 'compute_rtf': 0.04461746573792038, 'wall_rtf': 1.0023269405785498, 'queue_ms': [0.015098499716259539, 0.03180860658176241, 0.04768883081851528], 'ingress_ms': [0.1923704840010032, 0.3315644702524878, 0.3782795165898279], 'compute_ms': [9.687285986728966, 12.557160659343936, 13.23701203597011], 'e2e_ms': [225.54789447516671, 331.36124943877803, 341.1904527898878], 'first_ms': [339.9678804836003, 342.77663968212437, 343.5164150761557], 'stages_p50_ms': [9.439435511012562, 0.07989851292222738, 0.1044844975695014], 'deadline': 0.24, 'late': 0, 'maxqueued': 1, 'dropped_10ms': 0, 'maxrss': 2604666880, 'rss_growth': 4096, 'spkcache': 264, 'fifo': 264, 'invoked': 0, 'device': 'NVIDIA GeForce RTX 5080', 'allocated': 488232448, 'reserved': 522190848, 'tests': {}}
+{'cpu_threads': 2, 'steps': 180, 'mode': 'route', 'complete': 180, 'audio_s': 43.199999999999996, 'output_s': 43.199999999999996, 'elapsed_s': 43.30397491200711, 'compute_rtf': 0.05727648053329581, 'wall_rtf': 1.0024068266668313, 'queue_ms': [0.01632499333936721, 0.036949093919247375, 0.04998210177291188], 'ingress_ms': [0.22015800641383976, 0.40183304663514713, 0.4322154368855995], 'compute_ms': [12.724574989988469, 15.444190746347886, 16.56044102594024], 'e2e_ms': [228.8746455049841, 334.30718346091453, 344.04166567052016], 'first_ms': [343.0551180191105, 345.67625485913595, 346.80238225730136], 'stages_p50_ms': [9.077519483980723, 1.5002790023572743, 1.7768535035429522], 'deadline': 0.24, 'late': 0, 'maxqueued': 1, 'dropped_10ms': 0, 'maxrss': 2605694976, 'rss_growth': 20480, 'spkcache': 264, 'fifo': 264, 'invoked': 180, 'device': 'NVIDIA GeForce RTX 5080', 'allocated': 488232448, 'reserved': 522190848, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}}

@@ -1,0 +1,55 @@
+[NeMo W 2026-12-18 11:02:25 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 11:02:25 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:02:25 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:02:25 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 11:02:26 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}
+{'cpu_threads': 2, 'steps': 120, 'mode': 'route', 'complete': 120, 'audio_s': 28.799999999999997, 'output_s': 28.799999999999997, 'elapsed_s': 38.14213395098341, 'compute_rtf': 1.1470254174138166, 'wall_rtf': 1.3243796510758128, 'queue_ms': [125.7133594917832, 7259.367593555361, 8383.944086561387], 'ingress_ms': [0.4332014941610396, 1.2076184881152585, 2.19813270814484], 'compute_ms': [265.798951004399, 487.1804556401912, 539.2125515476802], 'e2e_ms': [613.3695074828574, 8066.252707415196, 9220.230797003396], 'first_ms': [725.676553976955, 8077.752707415201, 9219.473802641442], 'stages_p50_ms': [248.85491249733604, 15.347884502261877, 2.4434474908048287], 'deadline': 0.24, 'late': 68, 'maxqueued': 467, 'dropped_10ms': 0, 'maxrss': 1721638912, 'rss_growth': 13131776, 'spkcache': 222, 'fifo': 264, 'invoked': 120, 'ring_bytes': 358400, 'state_bytes': 29824, 'head_params': 1618, 'router_params': 3845, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}}
+{'cpu_threads': 2, 'steps': 120, 'mode': 'B', 'complete': 116, 'audio_s': 28.799999999999997, 'output_s': 27.84, 'elapsed_s': 37.53390987601597, 'compute_rtf': 1.2114507326667332, 'wall_rtf': 1.3032607595838879, 'queue_ms': [526.9888189941412, 7730.270700500114, 8854.933521010387], 'ingress_ms': [0.5145150207681581, 1.0919497653958388, 2.7043303038226374], 'compute_ms': [288.54030249931384, 477.4365380144445, 496.93975334521383], 'e2e_ms': [1008.9989600132685, 8530.451679979684, 9640.932428008693], 'first_ms': [1137.2534245002316, 8541.162932006118, 9646.609353554666], 'stages_p50_ms': [267.16039949678816, 16.23424599529244, 2.596923499368131], 'deadline': 0.24, 'late': 77, 'maxqueued': 512, 'dropped_10ms': 1, 'maxrss': 1722290176, 'rss_growth': 495616, 'spkcache': 222, 'fifo': 264, 'invoked': 116, 'ring_bytes': 358400, 'state_bytes': 29824, 'head_params': 1618, 'router_params': 3845, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}}

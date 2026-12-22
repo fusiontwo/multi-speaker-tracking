@@ -1,0 +1,113 @@
+[NeMo W 2026-12-18 03:35:36 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 03:35:36 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:35:36 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:35:37 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 03:35:37 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'sample_rate': 16000, 'pil_weight': 0.75, 'ats_weight': 0.25, 'ats_tolerance': 0, 'activity_weight': 0.5, 'activity_loss': {'_target_': 'nemo.collections.asr.losses.aux_diarization_loss.ActivityLoss'}, 'phantom_weight': 0.1, 'phantom_target': 'both', 'phantom_loss': {'_target_': 'nemo.collections.asr.losses.aux_diarization_loss.PhantomLoss', 'threshold': 0.25, 'temperature': 0.5}, 'phantom_threshold': 0.25, 'phantom_temperature': 0.5, 'max_num_of_spks': 8, 'high_resolution': True, 'output_subsampling_factor': 1, 'streaming_mode': True, 'max_causal_tail_len': 222, 'causal_tail_prob': 0.5, 'min_causal_tail_block_size': 1, 'max_causal_tail_block_size': 8, 'model_defaults': {'fc_d_model': 512, 'tf_d_model': 192}, 'train_ds': {'manifest_filepath': None, 'validate_manifest_paths': False, 'sample_rate': 16000, 'num_spks': 8, 'session_len_sec': 105, 'soft_targets': False, 'batch_size': 42, 'shuffle': True, 'num_workers': 18, 'pin_memory': True, 'use_lhotse': False, 'subsegment_mode': True, 'subsegment_single_chunk_min_len_sec': 45, 'subsegment_two_chunks_rate': 0.5, 'subsegment_two_chunk_min_len_sec': 22, 'subsegment_nspk_bias': 1.5, 'subsegment_start_guard_sec': 0.25, 'subsegment_min_first_spk_sec': 0.5, 'subsegment_splice_silence_sec': 0.1}, 'validation_ds': {'manifest_filepath': None, 'sample_rate': 16000, 'num_spks': 8, 'session_len_sec': -1, 'soft_targets': False, 'batch_size': 32, 'shuffle': False, 'num_workers': 18, 'drop_last': False, 'pin_memory': True, 'use_lhotse': False}, 'test_ds': {'manifest_filepath': None, 'sample_rate': 16000, 'num_spks': 8, 'session_len_sec': -1, 'soft_targets': False, 'batch_size': 32, 'shuffle': False, 'num_workers': 18, 'drop_last': False, 'pin_memory': True, 'use_lhotse': False}, 'preprocessor': {'_target_': 'nemo.collections.asr.modules.AudioToMelSpectrogramPreprocessor', 'normalize': 'NA', 'window_size': 0.025, 'sample_rate': 16000, 'window_stride': 0.01, 'window': 'hann', 'features': 128, 'n_fft': 512, 'frame_splicing': 1, 'dither': 1e-05}, 'spec_augment': {'_target_': 'nemo.collections.asr.modules.SpectrogramAugmentation', 'freq_masks': 2, 'time_masks': 0, 'freq_width': 24, 'time_width': 0.02, 'mask_value': -15}, 'sortformer_modules': {'_target_': 'nemo.collections.asr.modules.sortformer_modules.SortformerModules', 'num_spks': 8, 'dropout_rate': 0.5, 'fc_d_model': 512, 'tf_d_model': 192, 'spkcache_len': 264, 'fifo_len': 0, 'chunk_len': 264, 'spkcache_update_period': 264, 'chunk_left_context': 0, 'chunk_right_context': 0, 'spkcache_sil_frames_per_spk': 1, 'scores_add_rnd': 0, 'pred_score_threshold': 0.25, 'max_index': 99999, 'scores_boost_latest': 0.05, 'sil_threshold': 0.2, 'strong_boost_rate': 0.75, 'weak_boost_rate': 1.5, 'min_pos_scores_rate': 0.5, 'causal_attn_rate': 0, 'use_learnable_sil_emb': True}, 'encoder': {'_target_': 'nemo.collections.asr.modules.TransformerEncoder', 'feat_in': 128, 'feat_out': -1, 'n_layers': 31, 'd_model': 512, 'n_heads': 8, 'subsampling': 'feature_stacking', 'subsampling_factor': 8, 'ff_expansion': 4.0, 'self_attention_model': 'rope', 'pos_emb_max_len': 5000, 'xscaling': False, 'qkv_bias': False, 'qk_norm': False, 'pre_block_norm': True, 'attn_mode': 'full', 'drop_rate': 0.1, 'dropout_pre_encoder': 0.1, 'dropout_emb': 0.0, 'sync_max_audio_length': True}, 'loss': {'_target_': 'nemo.collections.asr.losses.bce_loss.BCEWithLogitsLoss', 'reduction': 'mean'}, 'lr': 0.0001, 'optim': {'name': 'adamw', 'lr': 0.0001, 'betas': [0.9, 0.98], 'weight_decay': 0.001, 'sched': {'name': 'InverseSquareRootAnnealing', 'warmup_steps': 2000, 'warmup_ratio': None, 'min_lr': 1e-06}}, 'target': 'nemo.collections.asr.models.sortformer_diar_models.SortformerEncLabelModel', 'nemo_version': '3.0.0'}
+SortformerEncLabelModel(
+  (preprocessor): AudioToMelSpectrogramPreprocessor(
+    (featurizer): FilterbankFeatures()
+  )
+  (spec_augmentation): SpectrogramAugmentation(
+    (spec_augment): SpecAugment()
+  )
+  (encoder): TransformerEncoder(
+    (pre_encode): FeatureStacking(
+      (proj): Linear(in_features=1024, out_features=512, bias=False)
+    )
+    (dropout_pre_encoder): Dropout(p=0.1, inplace=False)
+    (pos_enc): RotaryPositionalEncoding()
+    (embed_norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True, bias=True)
+    (layers): ModuleList(
+      (0-30): 31 x TransformerBlock(
+        (norm1): LayerNorm((512,), eps=1e-05, elementwise_affine=True, bias=True)
+        (attn): MultiHeadAttention(
+          (rope): RotaryPositionalEncoding()
+          (w_qkv): Linear(in_features=512, out_features=1536, bias=False)
+          (out_proj): Linear(in_features=512, out_features=512, bias=True)
+        )
+        (drop): Dropout(p=0.1, inplace=False)
+        (norm2): LayerNorm((512,), eps=1e-05, elementwise_affine=True, bias=True)
+        (ffn): FeedForward(
+          (net): Sequential(
+            (0): Linear(in_features=512, out_features=2048, bias=True)
+            (1): GELU(approximate='none')
+            (2): Dropout(p=0.1, inplace=False)
+            (3): Linear(in_features=2048, out_features=512, bias=True)
+          )
+        )
+      )
+    )
+    (final_norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True, bias=True)
+  )
+  (activity_loss): ActivityLoss()
+  (phantom_loss): PhantomLoss()
+  (sortformer_modules): SortformerModules(
+    (hidden_to_spks): Linear(in_features=384, out_features=8, bias=True)
+    (first_hidden_to_hidden): Linear(in_features=192, out_features=192, bias=True)
+    (single_hidden_to_spks): Linear(in_features=192, out_features=8, bias=True)
+    (activity_head): Sequential(
+      (0): LayerNorm((192,), eps=1e-05, elementwise_affine=True, bias=True)
+      (1): Linear(in_features=192, out_features=3, bias=True)
+    )
+    (dropout): Dropout(p=0.5, inplace=False)
+    (encoder_proj): Linear(in_features=512, out_features=192, bias=True)
+    (subpixel_upsample): Conv1d(192, 1536, kernel_size=(3,), stride=(1,), padding=(1,))
+  )
+  (loss): BCEWithLogitsLoss(
+    (loss_f): BCEWithLogitsLoss()
+  )
+  (_accuracy_test): MultiBinaryAccuracy()
+  (_accuracy_train): MultiBinaryAccuracy()
+  (_accuracy_valid): MultiBinaryAccuracy()
+  (_accuracy_test_ats): MultiBinaryAccuracy()
+  (_accuracy_train_ats): MultiBinaryAccuracy()
+  (_accuracy_valid_ats): MultiBinaryAccuracy()
+)

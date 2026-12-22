@@ -1,0 +1,82 @@
+free 1505361920 total 16574054400
+[NeMo W 2026-12-18 03:37:49 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 03:37:49 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:37:49 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:37:49 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 03:37:50 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+duration 2727.0008125
+1 steps wall=0.63 s, RTF=2.5675 443170304 488636416
+10 steps wall=0.79 s, RTF=0.3258 443698176 488636416
+50 steps wall=1.46 s, RTF=0.1208 446036992 492830720
+100 steps wall=2.40 s, RTF=0.0993 449207808 492830720
+200 steps wall=4.75 s, RTF=0.0987 452642816 499122176
+500 steps wall=12.21 s, RTF=0.1007 457762816 499122176
+1000 steps wall=24.48 s, RTF=0.1015 457762816 499122176
+1500 steps wall=34.77 s, RTF=0.0962 457762816 499122176
+2000 steps wall=47.04 s, RTF=0.0977 457762816 499122176
+2500 steps wall=59.31 s, RTF=0.0986 457762816 499122176
+3000 steps wall=71.63 s, RTF=0.0992 457762816 499122176
+3500 steps wall=84.02 s, RTF=0.0998 457762816 499122176
+4000 steps wall=91.54 s, RTF=0.0951 457762816 499122176
+4500 steps wall=97.35 s, RTF=0.0899 457762816 499122176
+5000 steps wall=103.22 s, RTF=0.0858 457762816 499122176
+5500 steps wall=109.08 s, RTF=0.0824 457762816 499122176
+6000 steps wall=115.46 s, RTF=0.0800 457762816 499122176
+6500 steps wall=121.61 s, RTF=0.0778 457762816 499122176
+7000 steps wall=127.78 s, RTF=0.0759 457762816 499122176
+7500 steps wall=134.16 s, RTF=0.0743 457762816 499122176
+8000 steps wall=140.56 s, RTF=0.0730 457762816 499122176
+8500 steps wall=146.64 s, RTF=0.0717 457762816 499122176
+9000 steps wall=152.80 s, RTF=0.0706 457762816 499122176
+9500 steps wall=158.89 s, RTF=0.0695 457762816 499122176
+10000 steps wall=167.34 s, RTF=0.0696 457762816 499122176
+10500 steps wall=176.83 s, RTF=0.0700 457762816 499122176
+11000 steps wall=186.35 s, RTF=0.0704 457762816 499122176
+{'pcm': '/media/yereum/1897C4D00B061E53/multi-speaker-archive/uma16-data-gen/data/N01_2026-11-25/episodes/A1/unzipped_16channel/A1-mic-01.wav', 'frames': 43632013, 'device': 'cuda', 'buffer': '0.32', 'hop_ms': 240, 'elapsed_s': 193.24450294999406, 'rtf': 0.07086338297524583, 'step_ms': [13.742990005994216, 27.462417210335843, 29.307405819417898], 'params': 99230547, 'cuda_allocated': 457762816, 'cuda_reserved': 499122176, 'sha': '867c53f552998f772e5b5e5c082962ae85ee7ca5669c2bc17d7f615133d4e96d', 'torch': '2.12.0+cu132'}

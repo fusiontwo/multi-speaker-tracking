@@ -1,0 +1,56 @@
+[NeMo W 2026-12-18 03:56:56 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 03:56:56 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:56:56 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:56:56 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 03:56:56 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'cpu_threads': 2, 'steps': 100, 'mode': 'm5', 'complete': 100, 'audio_s': 24.0, 'output_s': 24.0, 'elapsed_s': 24.768526307976572, 'compute_rtf': 0.6616910246593761, 'wall_rtf': 1.0320219294990238, 'queue_ms': [0.02301800122950226, 189.29746544163197, 340.6397948789529], 'ingress_ms': [0.24319198564626276, 0.356206930882763, 0.42129950103117964], 'compute_ms': [155.6122149922885, 275.1507332592155, 286.59535087208496], 'e2e_ms': [374.87743299105205, 696.4664087573758, 880.1075032930455], 'first_ms': [485.9816444932949, 797.0304353858228, 957.4770539114255], 'stages_p50_ms': [143.57761800056323, 10.546425997745246, 1.5437249967362732], 'deadline': 0.24, 'late': 17, 'maxqueued': 53, 'dropped_10ms': 0, 'maxrss': 1715765248, 'rss_growth': 11784192, 'spkcache': 222, 'fifo': 264, 'invoked': 70}
+{'cpu_threads': 2, 'steps': 100, 'mode': 'nemo', 'complete': 100, 'audio_s': 24.0, 'output_s': 24.0, 'elapsed_s': 24.527865617972566, 'compute_rtf': 0.607570612509638, 'wall_rtf': 1.0219944007488568, 'queue_ms': [0.017812999431043863, 52.0361477931146, 138.77334338205415], 'ingress_ms': [0.2797889756038785, 0.3634614709881134, 0.47067413252080026], 'compute_ms': [145.8243419911014, 258.18212543963455, 267.47829377360176], 'e2e_ms': [360.9882409957936, 555.8062675835098, 667.7040486622951], 'first_ms': [476.1876909888815, 640.4596859615414, 736.4556812719095], 'stages_p50_ms': [145.60767450893763, 0.08031399920582771, 0.1032069994835183], 'deadline': 0.24, 'late': 11, 'maxqueued': 37, 'dropped_10ms': 0, 'maxrss': 1715937280, 'rss_growth': 4096, 'spkcache': 222, 'fifo': 264, 'invoked': 0}
+{'cpu_threads': 2, 'steps': 100, 'mode': 'efficient', 'complete': 100, 'audio_s': 24.0, 'output_s': 24.0, 'elapsed_s': 24.586877316993196, 'compute_rtf': 0.6206376466482956, 'wall_rtf': 1.024453221541383, 'queue_ms': [0.023172993678599596, 87.4424029476358, 186.48935567907773], 'ingress_ms': [0.2380079822614789, 0.3739556923392228, 0.41331799206091147], 'compute_ms': [145.465031004278, 261.7402457530261, 273.894328661554], 'e2e_ms': [364.35698848508764, 585.585120951233, 716.7595460529898], 'first_ms': [475.7327090029139, 679.5210008171853, 790.7675199268855], 'stages_p50_ms': [143.89804749225732, 0.08226800127886236, 1.4669325028080493], 'deadline': 0.24, 'late': 15, 'maxqueued': 42, 'dropped_10ms': 0, 'maxrss': 1715793920, 'rss_growth': 4096, 'spkcache': 222, 'fifo': 264, 'invoked': 0}
+{'cpu_threads': 2, 'steps': 100, 'mode': 'full', 'complete': 100, 'audio_s': 24.0, 'output_s': 24.0, 'elapsed_s': 24.800389986980008, 'compute_rtf': 0.6797105996350487, 'wall_rtf': 1.0333495827908337, 'queue_ms': [0.01956149935722351, 220.51160738628812, 377.85337146429833], 'ingress_ms': [0.2691370027605444, 0.3798988414928317, 0.43775174417533025], 'compute_ms': [157.36115699110087, 275.18276432092534, 285.39870199514553], 'e2e_ms': [382.01512899424415, 731.0332696089168, 917.1221832617531], 'first_ms': [487.544774498092, 825.9799339878373, 989.3594784531164], 'stages_p50_ms': [145.18793199385982, 10.69361848931294, 1.52555201202631], 'deadline': 0.24, 'late': 23, 'maxqueued': 57, 'dropped_10ms': 0, 'maxrss': 1715855360, 'rss_growth': 49152, 'spkcache': 222, 'fifo': 264, 'invoked': 0}

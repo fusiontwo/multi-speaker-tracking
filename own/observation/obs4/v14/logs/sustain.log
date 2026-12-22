@@ -1,0 +1,53 @@
+[NeMo W 2026-12-18 11:59:16 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 11:59:16 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:59:16 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:59:16 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 11:59:17 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'cpu_threads': 3, 'steps': 500, 'mode': 'v14', 'complete': 500, 'audio_s': 120.0, 'output_s': 120.0, 'elapsed_s': 120.19049500802066, 'compute_rtf': 0.3587073379535771, 'wall_rtf': 1.0015874584001723, 'queue_ms': [0.019917002646252513, 0.03247801359975709, 0.03839719778625294], 'ingress_ms': [0.24401101109106094, 0.3385843985597603, 0.3875284033711068], 'compute_ms': [88.89934701437596, 123.95229018293318, 128.82346293801675], 'e2e_ms': [300.9287965047406, 418.0376114662503, 442.44372671683084], 'first_ms': [419.1751205199398, 454.2608980013756, 459.1159569125739], 'stages_p50_ms': [77.18659700185526, 9.589359498932026, 1.9654694915516302], 'deadline': 0.24, 'late': 0, 'maxqueued': 13, 'dropped_10ms': 0, 'maxrss': 1724952576, 'rss_growth': 16109568, 'spkcache': 264, 'fifo': 264, 'invoked': 500, 'rss_first_last_diff': 15867904, 'correct_order': True, 'late_per_100': [0, 0, 0, 0, 0], 'dynamic_int8_encoder_linear': True, 'context_bounded': True}

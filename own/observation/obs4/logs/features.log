@@ -1,0 +1,15 @@
+adaptive train synth 12288 284076
+adaptive train real 13054 376559
+adaptive dev synth 3072 74079
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/features.py", line 77, in <module>
+    a=train_data(s,typ,v)
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/features.py", line 64, in train_data
+    rows=[labels(recording(r['id'],variant),annotation(r)[0]) for r in manifest('real',split)]
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/features.py", line 64, in <listcomp>
+    rows=[labels(recording(r['id'],variant),annotation(r)[0]) for r in manifest('real',split)]
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/features.py", line 40, in recording
+    with np.load(RAW/('nemo_N01_0.32.npz' if id=='N01' else f'ac_{id}.npz')) as data:
+  File "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/lseend/lib/python3.10/site-packages/numpy/lib/npyio.py", line 405, in load
+    fid = stack.enter_context(open(os_fspath(file), "rb"))
+FileNotFoundError: [Errno 2] No such file or directory: 'results/raw/ac_MTG_32310.npz'

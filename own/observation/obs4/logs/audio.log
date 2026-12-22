@@ -1,0 +1,27 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/home/yereum/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/data/scenes.py", line 77, in shard
+    batch=stack([render(r) for r in rows])
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/data/scenes.py", line 77, in <listcomp>
+    batch=stack([render(r) for r in rows])
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/data/scenes.py", line 58, in render
+    image=oaconvolve(v[:,None],response(xyz,room,az[k],rng,rt),axes=0)[:n]
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/data/scenes.py", line 25, in response
+    weight=np.r_[gains,rng.normal(size=(64,1))*0.15*np.exp(-6.91*d/rt)]
+  File "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/lseend/lib/python3.10/site-packages/numpy/lib/index_tricks.py", line 412, in __getitem__
+    res = self.concatenate(tuple(objs), axis=axis)
+  File "<__array_function__ internals>", line 180, in concatenate
+ValueError: all the input array dimensions for the concatenation axis must match exactly, but along dimension 1, the array at index 0 has size 8 and the array at index 1 has size 1
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/data/scenes.py", line 95, in <module>
+    for j,_ in enumerate(p.imap_unordered(shard,jobs)): 
+  File "/home/yereum/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/multiprocessing/pool.py", line 873, in next
+    raise value
+ValueError: all the input array dimensions for the concatenation axis must match exactly, but along dimension 1, the array at index 0 has size 8 and the array at index 1 has size 1

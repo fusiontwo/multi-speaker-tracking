@@ -1,0 +1,37 @@
+--- a/data/scenes.py
++++ b/data/scenes.py
+@@ -46,7 +46,8 @@
+     return h
+ 
+ 
+-def render(row, images=False):
++def render(row, images=False, *, fixed_gain=False, reference=0):
++    """V15 opts into fixed source and array gains. Preserve older scene recipes by default."""
+     rng = np.random.default_rng(row["seed"])
+     room = rng.uniform([4, 4, 2.5], [9, 8, 4])
+     xyz = ring(8, row["radius"])
+@@ -77,21 +78,21 @@
+         offsets.append(offset)
+         v, sr = sf.read(p, start=offset, frames=n, dtype="float32")
+         assert sr == 16000 and len(v) == n
+-        v /= max(1e-5, np.std(v))
++        v /= 0.05 if fixed_gain else max(1e-5, np.std(v))
+         v *= np.repeat(masks[:, k], 160)
+         if k:
+             v[32000:] *= 10 ** (-gap / 20)
+         image = oaconvolve(v[:, None], response(xyz, room, az[k], rng, rt), axes=0)[:n]
+         sources.append(image)
+     # direct + reverberant source power, exclude trailing reverberation from labels
+-    power = np.stack([(v[:, 0].reshape(-1, 160) ** 2).mean(1) for v in sources], 1)
++    power = np.stack([(v[:, reference].reshape(-1, 160) ** 2).mean(1) for v in sources], 1)
+     y = masks & (power > np.max(power, axis=0) * 1e-5)
+     x = (
+         sources[0]
+         + sources[1]
+         + rng.standard_normal((n, 8), dtype="f") * np.float32(10 ** (-snr / 20))
+     )
+-    scale = 0.85 / max(abs(x).max(), 0.1)
++    scale = 0.05 if fixed_gain else 0.85 / max(abs(x).max(), 0.1)
+     result = dict(
+         x=x * scale,
+         xyz=xyz,

@@ -1,0 +1,54 @@
+[NeMo W 2026-12-18 11:55:21 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 11:55:21 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:55:21 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 11:55:21 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 11:55:21 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+{'cpu_threads': 3, 'steps': 180, 'mode': 'v14', 'complete': 169, 'audio_s': 43.199999999999996, 'output_s': 40.559999999999995, 'elapsed_s': 48.816996826994, 'compute_rtf': 0.9759518462773131, 'wall_rtf': 1.1300230746989353, 'queue_ms': [79.56877298420295, 7019.578507606638, 7803.250188115053], 'ingress_ms': [0.20693900296464562, 0.33259460469707847, 0.39176923921331763], 'compute_ms': [259.20516200130805, 414.22413119580597, 429.8924747889395], 'e2e_ms': [571.1930940084858, 7742.766096980777, 8328.231303950713], 'first_ms': [675.9511169930921, 7775.311025390401, 8416.158055538544], 'stages_p50_ms': [245.91406201943755, 9.691687009762973, 1.9773239910136908], 'deadline': 0.24, 'late': 90, 'maxqueued': 512, 'dropped_10ms': 1, 'maxrss': 1725399040, 'rss_growth': 16990208, 'spkcache': 264, 'fifo': 264, 'invoked': 169, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}, 'ring': 358400, 'history': 29824, 'reference': 4160, 'params': 10328}
+{'cpu_threads': 3, 'steps': 180, 'mode': 'v14', 'complete': 180, 'audio_s': 43.199999999999996, 'output_s': 43.199999999999996, 'elapsed_s': 43.37138669099659, 'compute_rtf': 0.2669956690570635, 'wall_rtf': 1.00396728451381, 'queue_ms': [0.01830399560276419, 0.03434349346207455, 0.0392214403836988], 'ingress_ms': [0.23052449978422374, 0.32677621784387156, 0.33359717985149473], 'compute_ms': [63.576293003279716, 109.99258580268359, 115.68620417208876], 'e2e_ms': [278.6020520044258, 397.7493801432429, 426.167344201822], 'first_ms': [393.88425749901216, 440.1825125020696, 445.9100996120833], 'stages_p50_ms': [51.93503749615047, 9.598278993507847, 1.953594502992928], 'deadline': 0.24, 'late': 0, 'maxqueued': 11, 'dropped_10ms': 0, 'maxrss': 1729675264, 'rss_growth': 1355776, 'spkcache': 264, 'fifo': 264, 'invoked': 180, 'tests': {'unchanged_frames': 144, 'altered': True, 'truncated': True, 'reset': True, 'ring': 179200, 'history': 29824}, 'ring': 358400, 'history': 29824, 'reference': 4160, 'params': 10328, 'paired': 169, 'base_mae': 0.029830195009708405, 'action_flips': 8, 'activity_flips': 1145}

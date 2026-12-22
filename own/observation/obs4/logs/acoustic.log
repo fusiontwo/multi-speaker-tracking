@@ -1,0 +1,108 @@
+[NeMo W 2026-12-18 03:40:30 modelPT:192] If you intend to do training or fine-tuning, please call the ModelPT.setup_training_data() method and provide a valid configuration file to setup the train data loader.
+    Train config : 
+    manifest_filepath: null
+    validate_manifest_paths: false
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: 105
+    soft_targets: false
+    batch_size: 42
+    shuffle: true
+    num_workers: 18
+    pin_memory: true
+    use_lhotse: false
+    subsegment_mode: true
+    subsegment_single_chunk_min_len_sec: 45
+    subsegment_two_chunks_rate: 0.5
+    subsegment_two_chunk_min_len_sec: 22
+    subsegment_nspk_bias: 1.5
+    subsegment_start_guard_sec: 0.25
+    subsegment_min_first_spk_sec: 0.5
+    subsegment_splice_silence_sec: 0.1
+    
+[NeMo W 2026-12-18 03:40:30 modelPT:199] If you intend to do validation, please call the ModelPT.setup_validation_data() or ModelPT.setup_multiple_validation_data() method and provide a valid configuration file to setup the validation data loader(s). 
+    Validation config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:40:30 modelPT:206] Please call the ModelPT.setup_test_data() or ModelPT.setup_multiple_test_data() method and provide a valid configuration file to setup the test data loader(s).
+    Test config : 
+    manifest_filepath: null
+    sample_rate: 16000
+    num_spks: 8
+    session_len_sec: -1
+    soft_targets: false
+    batch_size: 32
+    shuffle: false
+    num_workers: 18
+    drop_last: false
+    pin_memory: true
+    use_lhotse: false
+    
+[NeMo W 2026-12-18 03:40:30 experimental:27] `<class 'nemo.collections.asr.modules.transformer_encoder.TransformerEncoder'>` is experimental and not ready for production yet. Use at your own risk.
+[NeMo I 2026-12-18 03:40:31 save_restore_connector:309] Model SortformerEncLabelModel was successfully restored from /home/yereum/proj/multi-speaker/own/baseline/.artifacts/models/nemotron/Nemotron-3-Diarization.nemo.
+results/raw/ac_train_0000.npz 2.437143564224243
+results/raw/ac_train_0004.npz 4.907316446304321
+results/raw/ac_train_0008.npz 7.351746559143066
+results/raw/ac_train_0012.npz 9.947850704193115
+results/raw/ac_train_0016.npz 12.702100038528442
+results/raw/ac_train_0020.npz 15.395608901977539
+results/raw/ac_train_0024.npz 18.07158637046814
+results/raw/ac_train_0028.npz 20.80740237236023
+results/raw/ac_dev_0000.npz 23.481911420822144
+results/raw/ac_dev_0004.npz 26.133525133132935
+results/raw/ac_test_0000.npz 28.64463448524475
+results/raw/ac_test_0004.npz 31.333739280700684
+results/raw/ac_test_0008.npz 34.034833669662476
+results/raw/ac_test_0012.npz 35.74154043197632
+results/raw/ac_test_0016.npz 37.58812713623047
+results/raw/ac_test_0020.npz 39.43039608001709
+train 8 0 1921 0.017165966011816636 40.75500416755676 520093696
+train 8 250 1921 0.03908161897561513 50.66223454475403 989855744
+train 8 500 1921 0.09305160198709927 64.47030830383301 989855744
+train 8 750 1921 0.13191401099902578 89.15993118286133 989855744
+train 8 1000 1921 0.08976205400540493 116.36824250221252 989855744
+train 8 1250 1921 0.10349827600293793 139.85918068885803 989855744
+train 8 1500 1921 0.07712877000449225 163.38655614852905 989855744
+train 8 1750 1921 0.07838112898753025 186.56697750091553 989855744
+dev 4 0 1498 0.024525084998458624 202.76436710357666 989855744
+dev 4 250 1498 0.05465737302438356 213.86931848526 989855744
+dev 4 500 1498 0.026996904984116554 221.9856777191162 989855744
+dev 4 750 1498 0.07441670499974862 235.86022806167603 989855744
+dev 4 1000 1498 0.06238491300609894 250.93389105796814 989855744
+dev 4 1250 1498 0.0642453070031479 265.8365638256073 989855744
+test 20 0 9975 0.009972947009373456 320.7098264694214 989855744
+test 20 250 9975 0.08015887002693489 339.24716567993164 4135583744
+test 20 500 9975 0.10302272500121035 364.9324953556061 4135583744
+test 20 750 9975 0.12746136900386773 390.91604256629944 4135583744
+test 20 1000 9975 0.1593941509781871 422.51456785202026 4135583744
+test 20 1250 9975 0.1952142110094428 467.8074836730957 4135583744
+test 20 1500 9975 0.13582781399600208 513.5530557632446 4135583744
+test 20 1750 9975 0.18680878198938444 558.0250051021576 4135583744
+test 20 2000 9975 0.12431181300780736 600.4968483448029 4135583744
+test 20 2250 9975 0.08283491199836135 626.1715190410614 4135583744
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/inference/acoustic.py", line 46, in <module>
+    else:real(m,arg)
+         ~~~~^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/inference/acoustic.py", line 32, in real
+    for i,(_,d,dt) in enumerate(m.stream(audio)):
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/models/nemo.py", line 75, in stream
+    )
+    
+  File "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/nemotron-official-cu13/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/models/nemo.py", line 66, in step
+    x = torch.as_tensor(pcm, dtype=torch.float32, device=self.device)
+                    ^^^^^^^
+KeyboardInterrupt

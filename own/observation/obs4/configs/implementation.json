@@ -1,0 +1,208 @@
+{
+  "allow_experiments": false,
+  "device": "cuda:0",
+  "synthetic_array": {
+    "ref": 0,
+    "held": [
+      5,
+      7
+    ],
+    "phase": [
+      0,
+      2,
+      4,
+      6
+    ]
+  },
+  "n01": "../../../uma16-data-gen/data/N01_2026-11-25/episodes/A1",
+  "asr_python": "../../../motivation_exp/.venv/bin/python",
+  "asr_model": "~/.cache/huggingface/hub/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+  "stream": {
+    "ref": 0,
+    "held": [
+      12,
+      15
+    ],
+    "phase": [
+      1,
+      7,
+      8,
+      14
+    ],
+    "k": 4,
+    "width": 64,
+    "hidden": 96,
+    "deadline_ms": 400,
+    "budget_ms": 80,
+    "threshold": 0.5,
+    "miss_threshold": 0.5,
+    "delay_search": 16,
+    "max_delay_error": 2,
+    "max_level_error_db": 20.0,
+    "max_other_loss_db": 1.0,
+    "max_leakage": 0.5,
+    "policy": "enhanced",
+    "detector": "full",
+    "selector": "dynamic",
+    "verification": "held",
+    "context": "none",
+    "seed": 42
+  },
+  "training": {
+    "epochs": 8,
+    "learning_rate": 0.0005,
+    "positive_weight": 3,
+    "train": 512,
+    "dev": 128,
+    "test": 128
+  },
+  "variants": {
+    "nemotron": {
+      "detector": "probe",
+      "policy": "skip",
+      "debug": true
+    },
+    "threshold": {
+      "detector": "off",
+      "threshold": 0.35,
+      "policy": "skip"
+    },
+    "s0": {
+      "detector": "off",
+      "policy": "skip"
+    },
+    "mvdr": {
+      "detector": "off",
+      "policy": "skip",
+      "baseline": "mvdr"
+    },
+    "activity": {
+      "detector": "activity",
+      "verification": "none"
+    },
+    "simple": {
+      "detector": "simple",
+      "verification": "none"
+    },
+    "acoustic": {
+      "detector": "acoustic"
+    },
+    "traditional": {
+      "detector": "traditional"
+    },
+    "phase": {
+      "detector": "phase"
+    },
+    "residual": {
+      "detector": "residual"
+    },
+    "no_residual": {
+      "detector": "no_residual"
+    },
+    "full": {},
+    "fixed": {
+      "selector": "fixed"
+    },
+    "random": {
+      "selector": "random"
+    },
+    "snr": {
+      "selector": "snr"
+    },
+    "residual_only": {
+      "residual_only": true
+    },
+    "basic": {
+      "policy": "basic"
+    },
+    "no_verify": {
+      "verification": "none"
+    },
+    "same": {
+      "verification": "same"
+    },
+    "past": {
+      "verification": "past"
+    },
+    "all": {
+      "held": [],
+      "selector": "all",
+      "verification": "none"
+    },
+    "turn": {
+      "context": "turn"
+    },
+    "text": {
+      "context": "text"
+    },
+    "shuffle": {
+      "context": "shuffle"
+    },
+    "scheduled": {
+      "policy": "adaptive"
+    },
+    "unbounded": {
+      "policy": "unbounded"
+    },
+    "spend_six": {
+      "held": [],
+      "k": 6,
+      "verification": "none"
+    },
+    "fixed_beam": {
+      "selector": "fixed",
+      "policy": "basic"
+    }
+  },
+  "stages": {
+    "E0": [
+      "nemotron",
+      "s0",
+      "mvdr"
+    ],
+    "E1": [
+      "nemotron",
+      "threshold"
+    ],
+    "E2": [
+      "activity",
+      "simple",
+      "acoustic",
+      "traditional",
+      "phase",
+      "residual",
+      "no_residual",
+      "full",
+      "turn",
+      "text",
+      "shuffle"
+    ],
+    "E3": [
+      "fixed",
+      "random",
+      "snr",
+      "basic",
+      "full",
+      "residual_only",
+      "fixed_beam"
+    ],
+    "E4": [
+      "no_verify",
+      "same",
+      "past",
+      "full",
+      "all",
+      "spend_six"
+    ],
+    "E5": [
+      "scheduled",
+      "unbounded",
+      "full",
+      "s0",
+      "spend_six",
+      "text"
+    ]
+  },
+  "speaker_encoder": null,
+  "neural": null
+}

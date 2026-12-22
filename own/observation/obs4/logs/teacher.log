@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/counterfactual.py", line 64, in <module>
+    d=build(split,typ)
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/counterfactual.py", line 57, in build
+    rows.append(targets(c,ch,y,v))
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/training/counterfactual.py", line 28, in targets
+    hyp,q,loc=intervene(common,ch['ab'[a//2]],a%2)
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/models/policy.py", line 57, in intervene
+    m,t=load_head(head)
+  File "/home/yereum/proj/multi-speaker/own/observation/obs4/models/policy.py", line 14, in load_head
+    c=torch.load('checkpoints/'+name+'.pt',map_location='cpu',weights_only=True)
+  File "/home/yereum/proj/multi-speaker/own/baseline/.artifacts/env/lseend/lib/python3.10/site-packages/torch/serialization.py", line 788, in load
+    raise pickle.UnpicklingError(UNSAFE_MESSAGE + str(e)) from None
+_pickle.UnpicklingError: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution.Do it only if you get the file from a trusted source. WeightsUnpickler error: Unsupported operand 71
