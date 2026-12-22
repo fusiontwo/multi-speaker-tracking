@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Run from the host. 'adsp' and 'mirror' transfer temporary programs.
+set -eu
+
+usage() {
+    echo "Usage: ./board [--connect HOST:PORT | --ssh USER@HOST | --serial SERIAL] {status|wake|mirror|ap [0-7]|mixers [CARD]|adsp ARM64_BINARY}"
+    exit "${1:-2}"
+}
+
+serial=${ANDROID_SERIAL:-}
+host=
+connect=no
+case ${1:-} in
+    --connect)
+        [[ $# -ge 2 && $2 =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*:[1-9][0-9]{0,4}$ ]] || usage
+        (( ${2##*:} <= 65535 )) || usage
+        serial=$2; connect=yes; shift 2 ;;
+    --ssh) [[ $# -ge 3 && $2 != -* && -n $2 ]] || usage; host=$2; shift 2 ;;
+    --serial) [[ $# -ge 3 && -n $2 ]] || usage; serial=$2; shift 2 ;;
+    -h|--help) usage 0 ;;
+esac
+action=${1:-status}
+case "$action" in
+    status) [[ $# -le 1 ]] || usage ;;
+    wake|mirror) [[ $# -eq 1 && -z $host ]] || usage ;;
+    ap) [[ $# -eq 1 || ( $# -eq 2 && $2 =~ ^[0-7]$ ) ]] || usage ;;
+    mixers) [[ $# -eq 1 || ( $# -eq 2 && $2 =~ ^[0-9]+$ ) ]] || usage ;;
+    adsp) [[ $# -eq 2 && -f $2 && -r $2 ]] || usage ;;
+    *) usage ;;
+esac
+
+if [[ -n $host ]]; then
+    remote=(ssh -T -o ConnectTimeout=7 "$host")
+else
+    adb=${ADB:-adb}
+    if ! command -v "$adb" >/dev/null; then
+        adb="$HOME/.cache/qcs8550/adb"
+        [[ -x $adb ]] || { echo 'ADB unavailable. Install platform-tools or use --ssh.' >&2; exit 1; }
+    fi
+    if [[ $connect == yes ]]; then
+        "$adb" connect "$serial"
+        "$adb" -s "$serial" get-state | grep -qx device || {
+            echo "ADB connection to $serial is not ready. Check port and device authorization." >&2
+            exit 1
+        }
+    elif [[ -z $serial ]]; then
+        devices=$("$adb" devices -l)
+        if [[ $(awk 'NR>1 && NF {n++} END {print n+0}' <<<"$devices") != 1 ]] ||
+           ! awk 'NR>1 && $2=="device" {ok=1} END {exit !ok}' <<<"$devices"; then
+            echo "$devices" >&2
+            echo 'Need one authorized ADB device. Check USB debugging, use --serial, or use --ssh.' >&2
+            exit 1
+        fi
+        serial=$(awk '$2=="device" {print $1}' <<<"$devices")
+    fi
+    remote=("$adb" -s "$serial" shell -T)
+fi
+
+case "$action" in
+    wake)
+        "${remote[@]}" 'input keyevent KEYCODE_WAKEUP && sleep 1 && dumpsys power | grep mWakefulness='
+        ;;
+    mirror)
+        export ADB="$adb"
+        mirror="$HOME/.cache/qcs8550/mirror/usr"
+        if [[ -x $mirror/bin/scrcpy && -f $mirror/share/scrcpy/scrcpy-server ]]; then
+            export SCRCPY_SERVER_PATH="$mirror/share/scrcpy/scrcpy-server"
+            client="$mirror/bin/scrcpy"
+        else
+            client=scrcpy
+        fi
+        exec "$client" -s "$serial" --no-clipboard-autosync --window-title="QCS8550 - Android" \
+            --window-width=1024 -m 1280 --max-fps=25
+        ;;
+    status)
+        "${remote[@]}" 'sh -s' <<'PROBE'
+echo '=== AP ==='
+uname -smr
+id
+if command -v getprop >/dev/null; then
+    for k in ro.product.model ro.board.platform ro.soc.model ro.build.version.release ro.build.type; do
+        echo "$k=$(getprop "$k")"
+    done
+    dumpsys power | grep 'mWakefulness='
+    dumpsys display | grep -E 'DisplayDeviceInfo\{|mState=(ON|OFF|DOZE)' | cut -c1-115
+elif [ -r /etc/os-release ]; then
+    grep '^PRETTY_NAME=' /etc/os-release
+fi
+if [ -r /proc/device-tree/model ]; then
+    tr -d '\000' </proc/device-tree/model
+    echo
+fi
+printf 'Online CPU IDs: '
+cat /sys/devices/system/cpu/online
+grep Cpus_allowed_list /proc/$$/status
+if command -v taskset >/dev/null; then taskset -p $$; fi
+echo '=== DSP state and FastRPC (visibility only) ==='
+for dir in /sys/class/remoteproc/remoteproc* /sys/bus/msm_subsys/devices/subsys*; do
+    [ -r "$dir/name" ] || continue
+    echo "$dir $(cat "$dir/name") $(cat "$dir/state" 2>/dev/null || echo unknown)"
+done
+for node in /dev/*dsprpc* /dev/fastrpc* /dev/msm_audio* /dev/snd/control*; do
+    [ -e "$node" ] && ls -l "$node"
+done
+for lib in /vendor/lib64/libadsprpc.so* /usr/lib*/libadsprpc.so* /usr/lib/*/libadsprpc.so*; do
+    [ -e "$lib" ] && echo "$lib"
+done
+echo '=== Audio ==='
+for f in /proc/asound/cards /proc/asound/pcm; do
+    if [ -r "$f" ]; then cat "$f"; else echo "$f unavailable"; fi
+done
+for tool in tinymix amixer tinycap arecord agmcap; do
+    command -v "$tool" || :
+done
+PROBE
+        ;;
+    ap)
+        prefix=
+        if [[ $# -eq 2 ]]; then prefix="taskset $(printf '%x' "$((1 << $2))") "; fi
+        "${remote[@]}" "${prefix}sh -s" <<'AP'
+set -e
+grep Cpus_allowed_list /proc/$$/status
+i=0
+sum=0
+while [ "$i" -lt 1000 ]; do
+    i=$((i + 1))
+    sum=$((sum + i))
+done
+[ "$sum" -eq 500500 ]
+echo "AP PASS: sum(1..1000)=$sum"
+AP
+        ;;
+    mixers)
+        "${remote[@]}" "sh -s -- ${2:-0}" <<'MIXERS'
+if command -v tinymix >/dev/null; then
+    exec tinymix -D "$1"
+elif command -v amixer >/dev/null; then
+    exec amixer -c "$1" controls
+fi
+echo 'No tinymix or amixer in PATH' >&2
+exit 1
+MIXERS
+        ;;
+    adsp)
+        "${remote[@]}" '
+            set -e
+            [ "$(uname -m)" = aarch64 ] || { echo "Expected aarch64" >&2; exit 1; }
+            base=/tmp
+            if command -v getprop >/dev/null; then base=/data/local/tmp; fi
+            tmp=$(mktemp -d "$base/qcs8550.XXXXXX")
+            cleanup() { rm -f "$tmp/probe"; rmdir "$tmp"; }
+            trap cleanup EXIT
+            cat >"$tmp/probe"
+            chmod 700 "$tmp/probe"
+            "$tmp/probe"
+        ' <"$2"
+        ;;
+esac

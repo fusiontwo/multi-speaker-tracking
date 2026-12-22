@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 SAMPLE_DIR = DATA_DIR / "sample"
 SPATIAL_WEIGHTS = ROOT / "models" / "spatial" / "weights.npz"
+CONTEXT_WEIGHTS = ROOT / "models" / "context" / "weights.safetensors"
 DIARIZATION_DIR = ROOT / "models" / "diarization"
 
 MODEL_ID = "nvidia/Nemotron-3-Diarization"

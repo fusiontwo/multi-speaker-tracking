@@ -21,7 +21,10 @@ def download():
         tmp = dest / (name + ".part")
         print(name, flush=True)
         if not target.exists():
-            with urllib.request.urlopen(f"{endpoint}/{name}", timeout=180) as src, tmp.open("wb") as f:
+            with (
+                urllib.request.urlopen(f"{endpoint}/{name}", timeout=180) as src,
+                tmp.open("wb") as f,
+            ):
                 shutil.copyfileobj(src, f)
         fpath = target if target.exists() else tmp
         with fpath.open("rb") as f:

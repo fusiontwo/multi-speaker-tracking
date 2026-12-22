@@ -4,6 +4,7 @@
 """공식 JAX/NNX 객체의 가중치를 그대로 호출하면서 중간 텐서를 보여 준다."""
 
 import hashlib
+from collections import OrderedDict
 
 import jax
 import jax.numpy as jnp
@@ -11,6 +12,7 @@ import numpy as np
 from flax import nnx
 
 from tools.paths import SPATIAL_WEIGHTS
+from tools.trace_io import Trace
 
 from .backbones import (
     SpatialBackbone,
@@ -51,17 +53,21 @@ def patch_features(wave, trace):
     return packed
 
 
-def block_forward(block, x, i, trace):
-    """공식 TransformerSelfAttentionBlock의 각 호출 사이를 관찰한다."""
+def block_forward(block, x, i, trace, ops):
     key = f"spatial.block{i:02d}"
 
     def op(name, a, b):
         return trace(key + "." + name, a, b, "B,L,D", op=True)
 
-    for name in ("query", "key", "value"):
-        label = key + "." + name
-        if trace.enabled(label, op=True):
-            trace(label, x, getattr(block.attention, name)(x), "B,L,heads,head_dim", op=True)
+    if ops:
+        for name in ("query", "key", "value"):
+            trace(
+                key + "." + name,
+                x,
+                getattr(block.attention, name)(x),
+                "B,L,heads,head_dim",
+                op=True,
+            )
     att = op("attention", x, block.attention(x))
     mix = op("residual1", x, x + att)
     h = op("norm1", mix, block.layer_norm_1(mix))
@@ -76,16 +82,32 @@ def block_forward(block, x, i, trace):
 class SpatialEncoder:
     def __init__(self, xyz):
         self.model = load_model()
+        self.forward = jax.jit(self._encode, static_argnames=("ops",))
         self.xyz = xyz
         self.mic_embedding = jnp.asarray(arbitrary_mic_geometry_embeddings(xyz), dtype=jnp.float32)[
             None
         ]
 
-    def step(self, chunk, trace):
-        model = self.model
+    def step(self, chunk, trace=None):
+        trace = trace or Trace(active=False)
         # 250 ms 창 = 직전 10 ms + 새로운 240 ms. 시작 시 왼쪽만 0으로 채운다.
         wave = jnp.asarray(np.concatenate([chunk.past[:, -160:], chunk.x], 1).T[None])
         trace("spatial.wave", chunk.x, wave, "C,S → B,S,C")
+        embedding, layers = self.forward(wave, ops=trace.detail == "ops")
+        for (name, axes), (x, y) in layers.items():
+            trace(name, x, y, axes)
+        return np.asarray(embedding)
+
+    def _encode(self, wave, ops):
+        # JIT 내부에서는 텐서만 모으고 콘솔 출력은 step에서 처리한다.
+        layers = OrderedDict()
+
+        def trace(name, x, y, axes, op=False):
+            if not op or ops:
+                layers[name, axes] = x, y
+            return y
+
+        model = self.model
         packed = patch_features(wave, trace)
         batch, frames, bins, channels_twice = packed.shape
         mics = channels_twice // 2
@@ -105,7 +127,9 @@ class SpatialEncoder:
         # 공식 모델과 같은 순서로 마이크 위치를 반복한다.
         positions = jnp.repeat(self.mic_embedding, frames, axis=1)
         trace("spatial.repeat_mic", self.mic_embedding, positions, "B,C*T,D", op=True)
-        x = trace("spatial.add_mic", x, x.at[:, model.num_cls_tokens :, :].add(positions), "B,L+1,D")
+        x = trace(
+            "spatial.add_mic", x, x.at[:, model.num_cls_tokens :, :].add(positions), "B,L+1,D"
+        )
         x = trace(
             "spatial.add_frame",
             x,
@@ -114,20 +138,17 @@ class SpatialEncoder:
         )
         x = trace("spatial.add_sequence", x, model.sin_embeddings(x), "B,L+1,D")
         for i, block in enumerate(model.transformer_block_list, 1):
-            x = block_forward(block, x, i, trace)
+            x = block_forward(block, x, i, trace, ops)
         summary = trace("spatial.cls", x, x[:, 0], "B,256 · CLS only")
         for i, layer in enumerate([model.dense_1, model.dense_2], 1):
             h = trace(f"spatial.dense{i}", summary, layer(summary), "B,256")
             summary = trace(f"spatial.relu{i}", h, nnx.relu(h), "B,256")
-        out = {}
         for name, layer in [
             ("azimuth", model.dense_azimuth),
             ("distance", model.dense_dist),
             ("elevation", model.dense_elevation),
         ]:
             score = trace("spatial." + name + ".logits", summary, layer(summary), "B,classes")
-            out[name] = trace(
-                "spatial." + name, score, nnx.softmax(score), "softmax · class probability"
-            )
-        out["embedding"] = trace("spatial.embedding", x[:, 0], summary, "B,256 · segment")
-        return out
+            trace("spatial." + name, score, nnx.softmax(score), "softmax · class probability")
+        trace("spatial.embedding", x[:, 0], summary, "B,256 · segment")
+        return summary, layers

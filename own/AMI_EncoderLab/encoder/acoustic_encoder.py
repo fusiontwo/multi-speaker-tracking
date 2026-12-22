@@ -1,7 +1,7 @@
 # Copyright 2026 The HuggingFace Inc. team. Apache-2.0, see licenses/LICENSE-Apache-2.0.txt.
 # Portions adapted from Transformers 5.27.1 NemotronAsrStreamingFeatureExtractor,
 # Nemotron3DiarizationFeatureStacking and Nemotron3DiarizationForAudioFrameClassification.
-# Changes: right-aligned causal frontend, batch=1, hooks, context_encoder.py split.
+# Changes: right-aligned causal frontend, batch=1, hooks, independent chunk pooling.
 """공식 사전학습 모델의 단일 채널 특징 경로. 청크 안 attention은 양방향이다."""
 
 from contextlib import contextmanager
@@ -13,8 +13,7 @@ from transformers.models.nemotron_asr_streaming.feature_extraction_nemotron_asr_
 )
 
 from tools.paths import DIARIZATION_DIR, MODEL_ID, REVISION
-
-from .context_encoder import ContextEncoder
+from tools.trace_io import Trace
 
 
 def frontend(chunk, ref_index, extractor, trace):
@@ -56,11 +55,15 @@ def tap_layers(model, trace):
         if not trace.enabled(name, op):
             return
 
+        calls = 0
+
         def show(_module, args, kwargs, out):
+            nonlocal calls
+            calls += 1
             inp = args[0] if args else kwargs["hidden_states"]
             if isinstance(out, tuple):
                 out = out[0]
-            trace(name, inp, out, axes, op=op)
+            trace(name if calls == 1 else f"{name}_{calls}", inp, out, axes, op=op)
 
         handles.append(module.register_forward_hook(show, with_kwargs=True))
 
@@ -75,12 +78,13 @@ def tap_layers(model, trace):
                     if name:
                         attach(module, prefix + "." + name, op=True)
         attach(tower.layer_norm, "acoustic.final_norm")
-        attach(model.model.proj, "shared.proj_192")
-        attach(model.model.upsampler.conv, "shared.conv", "B,192,T → B,1536,T")
-        attach(model.model.upsampler, "shared.subpixel", "B,T,192 → B,8T,192")
-        attach(model.classifier.act_fn, "shared.head_relu", op=True)
-        attach(model.classifier.dense, "shared.head_dense")
-        attach(model.classifier.out_proj, "shared.all_logits", "B,8T,8")
+        attach(model.model.proj, "acoustic.proj_192")
+        attach(model.model.upsampler.conv, "acoustic.conv", "B,192,T → B,1536,T")
+        attach(model.model.upsampler, "acoustic.subpixel", "B,T,192 → B,8T,192")
+        # 분류 헤드의 동일 ReLU 모듈은 두 번 호출된다.
+        attach(model.classifier.act_fn, "acoustic.head_relu", op=True)
+        attach(model.classifier.dense, "acoustic.head_dense")
+        attach(model.classifier.out_proj, "acoustic.all_logits", "B,8T,8")
         yield
     finally:
         for h in handles:
@@ -97,16 +101,18 @@ class AcousticEncoder:
         if not path:
             options["revision"] = REVISION
         self.ref_index = ref_mic - 1
-        self.extractor = AutoProcessor.from_pretrained(path or MODEL_ID, **options).feature_extractor
+        self.extractor = AutoProcessor.from_pretrained(
+            path or MODEL_ID, **options
+        ).feature_extractor
         self.model = (
             AutoModelForAudioFrameClassification.from_pretrained(path or MODEL_ID, **options)
             .cpu()
             .eval()
         )
-        self.context = ContextEncoder(self.model)
 
     @torch.inference_mode()
-    def step(self, chunk, trace):
+    def step(self, chunk, trace=None):
+        trace = trace or Trace(active=False)
         model = self.model
         backbone = model.model
         features = frontend(chunk, self.ref_index, self.extractor, trace)
@@ -115,17 +121,12 @@ class AcousticEncoder:
         trace("acoustic.stack8", features, stacked, "B,3,1024")
         current = backbone.audio_tower.embedder.projection(stacked)
         trace("acoustic.projection", stacked, current, "B,3,512")
-        merged = self.context.join(current, trace)
-        positions = torch.arange(merged.size(1))[None]
+        # 청크 밖의 토큰이나 화자 캐시는 주입하지 않는다.
         with tap_layers(model, trace):
-            encoded = backbone.audio_tower(
-                inputs_embeds=merged, position_ids=positions
-            ).last_hidden_state
+            encoded = backbone.audio_tower(inputs_embeds=current).last_hidden_state
             h = backbone.proj(encoded)
             logits = model.classifier(backbone.upsampler(h))
-        recent = trace("acoustic.current", encoded, encoded[:, -3:], "current only · B,3,512")
-        logits = self.context.commit(merged, logits, model.silence_embeds, 3, trace)
-        probs = trace(
-            "shared.speaker_probability", logits, logits.sigmoid(), "24 time steps × 8 speaker slots"
-        )
-        return recent, probs
+        trace("acoustic.speaker_probability", logits, logits.sigmoid(), "청크 내 24프레임 × 8슬롯")
+        embedding = encoded.mean(dim=1)
+        trace("acoustic.embedding", encoded, embedding, "3개 토큰 시간 평균 · B,512")
+        return embedding.numpy()

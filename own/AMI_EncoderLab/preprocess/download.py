@@ -1,12 +1,13 @@
 """AMI Array1 8채널 음성을 프로젝트의 data/<회의 ID>/audio/에 저장한다."""
 
-import argparse
 import re
 import shutil
 import time
 import urllib.request
 import wave
 from pathlib import Path
+
+MEETING = "ES2002a"
 
 
 def get_meeting(meeting):
@@ -52,6 +53,4 @@ def get_meeting(meeting):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("meeting")
-    get_meeting(p.parse_args().meeting)
+    get_meeting(MEETING)

@@ -29,17 +29,24 @@ def geometry(csv=None):
 def paths(folder=None, meeting="ES2002a"):
     if folder is None:
         if meeting != "ES2002a":
-            raise ValueError("다른 회의에는 --data-root가 필요합니다.")
+            raise ValueError("다른 회의의 데이터 폴더를 지정하세요.")
         return [SAMPLE_DIR / "ES2002a.Array1.wav"], CLIP_START
     root = Path(folder)
     name = f"{meeting}.Array1"
-    for d in [root / meeting / "audio", root / "amicorpus" / meeting / "audio", root / meeting, root]:
+    for d in [
+        root / meeting / "audio",
+        root / "amicorpus" / meeting / "audio",
+        root / meeting,
+        root,
+    ]:
         if (d / f"{name}.wav").is_file():
             return [d / f"{name}.wav"], 0.0
         files = [d / f"{name}-{i:02d}.wav" for i in range(1, MICS + 1)]
         if all(f.is_file() for f in files):
             return files, 0.0
-    raise FileNotFoundError(f"{meeting} Array1-01..08.wav 또는 Array1.wav(8ch) 세트를 찾지 못했습니다.")
+    raise FileNotFoundError(
+        f"{meeting} Array1-01..08.wav 또는 Array1.wav(8ch) 세트를 찾지 못했습니다."
+    )
 
 
 @dataclass
@@ -62,7 +69,12 @@ def stream(folder=None, meeting="ES2002a", start=66.96, chunks=3):
     with ExitStack() as scope:
         readers = [scope.enter_context(wave.open(str(p), "rb")) for p in files]
         specs = {
-            (reader.getframerate(), reader.getnchannels(), reader.getsampwidth(), reader.getnframes())
+            (
+                reader.getframerate(),
+                reader.getnchannels(),
+                reader.getsampwidth(),
+                reader.getnframes(),
+            )
             for reader in readers
         }
         if len(specs) != 1:
@@ -90,16 +102,3 @@ def stream(folder=None, meeting="ES2002a", start=66.96, chunks=3):
             chunk = Chunk(i, offset + (start_sample + i * STEP) / SR, pcm, x, history)
             history = x[:, -HISTORY:].copy()
             yield chunk
-
-
-def reference(path, meeting, start, end):
-    """출력 대조용. 모델에 넣지 않는다. 구간 경계는 [start,end)."""
-    rows = []
-    for line in Path(path).read_text().splitlines():
-        f = line.split()
-        if len(f) < 8 or f[0] != "SPEAKER" or f[1] != meeting:
-            continue
-        left, right = float(f[3]), float(f[3]) + float(f[4])
-        if min(end, right) - max(start, left) > 1e-6:
-            rows.append(f"{f[7]} {max(start, left):.3f}~{min(end, right):.3f}")
-    return rows

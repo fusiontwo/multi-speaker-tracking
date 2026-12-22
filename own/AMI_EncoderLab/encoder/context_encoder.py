@@ -1,56 +1,70 @@
-# Copyright 2026 The HuggingFace Inc. team. Apache-2.0, see licenses/LICENSE-Apache-2.0.txt.
-# Adapted from transformers 5.27.1 modeling_nemotron3_diarization.py.
-# Changes: a single unpadded streaming step with zero right context and explicit traces.
-"""과거 화자 캐시와 최근 음향 프레임을 현재 청크에 연결한다."""
+# Copyright (c) 2020-present Silero Team. MIT, see licenses/LICENSE-context.txt.
+# Adapted from silero-vad 6.2.1 (16 kHz JIT model and tinygrad_model.py) for PyTorch and chunk-level traces.
+"""기준 마이크에서 발화 활동의 시간 문맥을 추출한다. 스트림마다 한 인스턴스를 쓴다."""
 
 import torch
-from transformers.models.nemotron3_diarization.modeling_nemotron3_diarization import (
-    Nemotron3DiarizationSpeakerCache as SpeakerCache,
-)
+import torch.nn.functional as F
+from safetensors.torch import load_file
+
+from tools.paths import CONTEXT_WEIGHTS
+from tools.trace_io import Trace
+
+FRAME = 512  # 16 kHz에서 32 ms
+OVERLAP = 64
 
 
 class ContextEncoder:
-    def __init__(self, model):
-        self.config = model.config.streaming_config
+    def __init__(self, ref_mic=1):
+        if not 1 <= ref_mic <= 8:
+            raise ValueError("ref_mic=1..8")
+        self.ref_index = ref_mic - 1
+        self.weights = load_file(CONTEXT_WEIGHTS)
+        self.cell = torch.nn.LSTMCell(128, 128).eval()
+        self.cell.load_state_dict(
+            {key: self.weights["lstm_cell." + key] for key in self.cell.state_dict()}
+        )
         self.reset()
 
     def reset(self):
-        self.cache = SpeakerCache(self.config)
+        self.tail = torch.zeros(OVERLAP)
+        self.h = torch.zeros(1, 128)
+        self.c = torch.zeros(1, 128)
 
-    def join(self, current, trace):
-        """공식 get_embeds는 유효한 AOSC와 FIFO만 반환한다. 첫 호출은 길이 0."""
-        cache = self.cache
-        previous = cache.get_embeds(current)
-        memory_len, fifo_len = cache.num_cache_frames, cache.num_fifo_frames
-        trace("context.aosc_read", previous, previous[:, :memory_len], "B,memory,512")
+    @torch.inference_mode()
+    def step(self, chunk, trace=None):
+        trace = trace or Trace(active=False)
+        w = self.weights
+        wave = torch.from_numpy(chunk.x[self.ref_index])
+        trace("context.ref", chunk.x, wave, "기준 채널")
+        # 직전 프레임의 끝 64개와 처리 대기 중인 샘플만 보존한다.
+        audio = torch.cat([self.tail, wave])
+        frames = audio.unfold(0, OVERLAP + FRAME, FRAME)
+        self.tail = audio[len(frames) * FRAME :].clone()
         trace(
-            "context.fifo_read",
-            previous,
-            previous[:, memory_len : memory_len + fifo_len],
-            "B,recent,512",
+            "context.frames", audio, frames, f"64 + 512 samples · 이월 {len(self.tail) - OVERLAP}개"
         )
-        merged = torch.cat([previous, current], dim=1)
-        trace("context.concat", current, merged, "[AOSC | FIFO | 3 current] · B,T,512")
-        return merged
 
-    def commit(self, merged, logits, silence, count, trace):
-        """캐시 입력은 31층을 통과하기 전의 투영 벡터다. 전체 logits는 점수 산출에 쓴다."""
-        cache = self.cache
-        memory_len, fifo_len = cache.num_cache_frames, cache.num_fifo_frames
-        if trace.enabled("context.pooled_scores"):
-            pooled = cache._pool_probs(logits, None)
-            trace("context.pooled_scores", logits, pooled, "sigmoid → average over 8 frames · B,T,8")
-        # 공식 모델의 FIFO 이동, 점수 갱신, 화자별 압축 정책을 그대로 실행한다.
-        cache.update(merged, logits, silence, count, mask=None, num_lookback_frames=0)
-        memory_after, fifo_after = cache.num_cache_frames, cache.num_fifo_frames
-        trace("context.fifo_write", merged, cache.fifo[:, :fifo_after], "B,recent,512")
-        trace("context.aosc_write", merged, cache.embeds[:, :memory_after], "B,memory,512")
-        trace("context.aosc_scores", logits, cache.probs[:, :memory_after], "B,memory,8")
-        if trace.mode in ("context", "all"):
-            trace.say(
-                f"  FIFO {fifo_len} → {fifo_after} / {cache.fifo_length} | AOSC {memory_len} → {memory_after} / "
-                f"{cache.speaker_cache_length} | compressed={cache.is_compressed}"
-            )
-        left = (memory_len + fifo_len) * cache.subsampling_factor
-        right = left + count * cache.subsampling_factor
-        return trace("context.current_logits", logits, logits[:, left:right], "current only · B,24,8")
+        # 각 프레임 내부에서만 반사 패딩한다. 다음 프레임은 참조하지 않는다.
+        padded = F.pad(frames[:, None], (0, OVERLAP), mode="reflect")
+        trace("context.pad", frames, padded, "frames,1,640", op=True)
+        bins = F.conv1d(padded, w["stft_conv.weight"], stride=128)
+        trace("context.stft", padded, bins, "실수부 129 + 허수부 129")
+        real, imag = bins.chunk(2, dim=1)
+        x = torch.sqrt(real.square() + imag.square())
+        trace("context.magnitude", bins, x, "frames,129,4")
+        for i, stride in enumerate((1, 2, 2, 1), 1):
+            name = f"conv{i}"
+            y = F.conv1d(x, w[name + ".weight"], w[name + ".bias"], stride, padding=1)
+            trace("context." + name, x, y, "frames,channels,time")
+            x = trace(f"context.relu{i}", y, y.relu(), "ReLU")
+
+        states = []
+        for i, frame in enumerate(x.squeeze(-1).split(1), 1):
+            prefix = f"context.lstm{i:02d}"
+            inputs = torch.cat([frame, self.h, self.c], dim=1)
+            self.h, self.c = self.cell(frame, (self.h, self.c))
+            trace(prefix + ".hidden", inputs, self.h, "[x, h_prev, c_prev] → h")
+            trace(prefix + ".cell", inputs, self.c, "[x, h_prev, c_prev] → c")
+            states.append(self.h)
+        trace("context.embedding", torch.cat(states), self.h, "마지막 완전한 프레임의 은닉 상태")
+        return self.h.numpy().copy()
