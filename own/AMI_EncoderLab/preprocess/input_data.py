@@ -7,11 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.paths import SAMPLE_DIR
+from tools.paths import SAMPLE_DIR, DATA_DIR
+from preprocess.splits import split_of, partitions
 
 SR, MICS, STEP = 16000, 8, 3840
 HISTORY = 353  # 23*160 + 512 - 3840 + pre-emphasis용 직전 한 샘플
-CLIP_START = 64.8
+CLIPS = {"ES2002a": 64.8, "ES2011a": 72.0}
 
 
 def geometry(csv=None):
@@ -28,12 +29,13 @@ def geometry(csv=None):
 
 def paths(folder=None, meeting="ES2002a"):
     if folder is None:
-        if meeting != "ES2002a":
+        if meeting not in CLIPS:
             raise ValueError("다른 회의의 데이터 폴더를 지정하세요.")
-        return [SAMPLE_DIR / "ES2002a.Array1.wav"], CLIP_START
+        return [SAMPLE_DIR / f"{meeting}.Array1.wav"], CLIPS[meeting]
     root = Path(folder)
     name = f"{meeting}.Array1"
     for d in [
+        root / split_of(meeting) / meeting / "audio",
         root / meeting / "audio",
         root / "amicorpus" / meeting / "audio",
         root / meeting,
@@ -78,7 +80,9 @@ def stream(folder=None, meeting="ES2002a", start=66.96, chunks=3):
             for reader in readers
         }
         if len(specs) != 1:
-            raise ValueError("8개 채널의 길이 또는 형식이 다릅니다. 동기화를 먼저 확인하세요.")
+            raise ValueError(
+                "8개 채널의 길이 또는 형식이 다릅니다. 동기화를 먼저 확인하세요."
+            )
         rate, channels, width, length = specs.pop()
         if rate != SR or channels * len(readers) != MICS or width not in (2, 4):
             raise ValueError("AMI 16 kHz, 8채널 정수 PCM16/32만 지원합니다.")
@@ -91,7 +95,9 @@ def stream(folder=None, meeting="ES2002a", start=66.96, chunks=3):
         history = np.zeros((MICS, HISTORY), np.float32)
         for i in range(chunks):
             raw = [
-                np.frombuffer(reader.readframes(STEP), dtype=f"<i{width}").reshape(-1, channels)
+                np.frombuffer(reader.readframes(STEP), dtype=f"<i{width}").reshape(
+                    -1, channels
+                )
                 for reader in readers
             ]
             if any(len(v) != STEP for v in raw):
@@ -102,3 +108,14 @@ def stream(folder=None, meeting="ES2002a", start=66.96, chunks=3):
             chunk = Chunk(i, offset + (start_sample + i * STEP) / SR, pcm, x, history)
             history = x[:, -HISTORY:].copy()
             yield chunk
+
+
+def split_streams(split):
+    """Yield a fresh generator per recording, in manifest order. No random chunk split."""
+    for meeting, seconds in partitions()[split].items():
+        files, _ = paths(DATA_DIR, meeting)
+        with wave.open(str(files[0]), "rb") as reader:
+            samples = reader.getnframes()
+        if abs(samples / SR - seconds) > 0.24:
+            raise ValueError(f"Check duration of {meeting} against the UEM")
+        yield meeting, stream(DATA_DIR, meeting, 0.0, samples // STEP)

@@ -1,20 +1,22 @@
-"""AMI Array1 8채널 음성을 프로젝트의 data/<회의 ID>/audio/에 저장한다."""
+"""AMI Array1 8채널 음성을 프로젝트의 data/<split>/<회의 ID>/audio/에 저장한다."""
 
 import re
 import shutil
 import time
 import urllib.request
 import wave
-from pathlib import Path
+from tools.paths import DATA_DIR
+from preprocess.splits import partitions, split_of
 
-MEETING = "ES2002a"
+SPLIT = "dev"
+MEETING = "ES2011a"  # None downloads the entire selected split
 
 
 def get_meeting(meeting):
     if re.fullmatch("[A-Z]{2}[0-9]{4}[a-z]?", meeting) is None:
         raise ValueError("AMI meeting ID, e.g. ES2002a")
     base = "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus"
-    dest = Path(__file__).resolve().parents[1] / "data" / meeting / "audio"
+    dest = DATA_DIR / split_of(meeting) / meeting / "audio"
     dest.mkdir(exist_ok=True, parents=True)
     lengths = set()
     for ch in range(1, 9):
@@ -26,7 +28,10 @@ def get_meeting(meeting):
                 print(name, "attempt", i + 1, flush=True)
                 if not f.exists():
                     url = f"{base}/{meeting}/audio/{name}"
-                    with urllib.request.urlopen(url, timeout=120) as src, tmp.open("wb") as out:
+                    with (
+                        urllib.request.urlopen(url, timeout=120) as src,
+                        tmp.open("wb") as out,
+                    ):
                         shutil.copyfileobj(src, out)
                 with wave.open(str(f if f.exists() else tmp)) as wav:
                     if (
@@ -53,4 +58,8 @@ def get_meeting(meeting):
 
 
 if __name__ == "__main__":
-    get_meeting(MEETING)
+    group = partitions()[SPLIT]
+    if MEETING is not None and MEETING not in group:
+        raise ValueError(f"{MEETING} does not belong to {SPLIT}")
+    for name in [MEETING] if MEETING else group:
+        get_meeting(name)

@@ -84,9 +84,9 @@ class SpatialEncoder:
         self.model = load_model()
         self.forward = jax.jit(self._encode, static_argnames=("ops",))
         self.xyz = xyz
-        self.mic_embedding = jnp.asarray(arbitrary_mic_geometry_embeddings(xyz), dtype=jnp.float32)[
-            None
-        ]
+        self.mic_embedding = jnp.asarray(
+            arbitrary_mic_geometry_embeddings(xyz), dtype=jnp.float32
+        )[None]
 
     def step(self, chunk, trace=None):
         trace = trace or Trace(active=False)
@@ -117,10 +117,16 @@ class SpatialEncoder:
             .transpose(0, 1, 3, 2)
             .reshape(batch, frames * mics, 2 * bins)
         )
-        trace("spatial.patches", packed, patches, "B,T*C,258 · [129 magnitudes, 129 angles]")
+        trace(
+            "spatial.patches",
+            packed,
+            patches,
+            "B,T*C,258 · [129 magnitudes, 129 angles]",
+        )
         x = trace("spatial.projection", patches, model.proj_layer(patches), "B,L,256")
         cls = jnp.broadcast_to(
-            model.cls_tokens.get_value(), (batch, model.num_cls_tokens, model.embedding_dim)
+            model.cls_tokens.get_value(),
+            (batch, model.num_cls_tokens, model.embedding_dim),
         )
         x = trace("spatial.prepend_cls", x, jnp.concatenate([cls, x], 1), "B,L+1,D")
         trace("spatial.xyz", self.xyz, self.mic_embedding, "C,3 → B,C,D")
@@ -128,12 +134,17 @@ class SpatialEncoder:
         positions = jnp.repeat(self.mic_embedding, frames, axis=1)
         trace("spatial.repeat_mic", self.mic_embedding, positions, "B,C*T,D", op=True)
         x = trace(
-            "spatial.add_mic", x, x.at[:, model.num_cls_tokens :, :].add(positions), "B,L+1,D"
+            "spatial.add_mic",
+            x,
+            x.at[:, model.num_cls_tokens :, :].add(positions),
+            "B,L+1,D",
         )
         x = trace(
             "spatial.add_frame",
             x,
-            model.sin_embedding_layer_frames(x, mics, frames * mics + model.num_cls_tokens),
+            model.sin_embedding_layer_frames(
+                x, mics, frames * mics + model.num_cls_tokens
+            ),
             "B,L+1,D",
         )
         x = trace("spatial.add_sequence", x, model.sin_embeddings(x), "B,L+1,D")
@@ -148,7 +159,14 @@ class SpatialEncoder:
             ("distance", model.dense_dist),
             ("elevation", model.dense_elevation),
         ]:
-            score = trace("spatial." + name + ".logits", summary, layer(summary), "B,classes")
-            trace("spatial." + name, score, nnx.softmax(score), "softmax · class probability")
+            score = trace(
+                "spatial." + name + ".logits", summary, layer(summary), "B,classes"
+            )
+            trace(
+                "spatial." + name,
+                score,
+                nnx.softmax(score),
+                "softmax · class probability",
+            )
         trace("spatial.embedding", x[:, 0], summary, "B,256 · segment")
         return summary, layers

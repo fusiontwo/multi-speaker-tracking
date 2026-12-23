@@ -1,121 +1,192 @@
-"""실행은 python main.py 한 줄. 필요한 설정만 아래에서 바꾼다."""
+"""Run from the activated Conda environment with python main.py."""
+
+import os
+
+os.environ.setdefault("JAX_PLATFORMS", "cpu")
+os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
+os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import gc
-import os
 import time
-from concurrent.futures import ThreadPoolExecutor
-
+from collections import defaultdict
+from itertools import groupby
 import numpy as np
+import torch
+from transformers import AutoProcessor
 
-from preprocess.input_data import HISTORY, MICS, SR, STEP, Chunk, stream
-from tools.paths import DATA_DIR, ROOT
+from decoder.asr import StreamingASR
+from decoder.speaker import SpatialDecoder, AcousticDecoder, ContextDecoder, Transcript
+from preprocess.features import frontend
+from preprocess.input_data import (
+    Chunk,
+    SR,
+    STEP,
+    MICS,
+    HISTORY,
+    CLIPS,
+    stream,
+    geometry,
+)
+from preprocess.splits import split_of, partitions
+from tools.evaluate import report
+from tools.paths import ASR_DIR, DIARIZATION_DIR, DATA_DIR
 from tools.trace_io import Trace
 
-ENCODER = "all"  # all, spatial, acoustic, context, input
-MEETING = None  # None은 동봉 샘플. 회의 전체를 받았다면 "ES2002a"
-START = 66.96  # 원본 회의 기준 시작 시각(초)
-CHUNKS = 3  # 1개 = 240 ms
-REF_MIC = 1  # 음향 및 문맥 경로의 기준 마이크 (1~8)
+# Run settings. No command-line flags.
+BRANCHES = ("spatial", "acoustic", "context")
+SPLIT = "dev"
+MEETING = "ES2011a"
+SAMPLE = True
+START = 72.0
+CHUNKS = 100
+REF_MIC = 1
+TRACE_EVERY = 0  # 0 prints the first chunk in full, 1 prints every chunk
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-DETAIL = "layers"  # layers 또는 ops (블록 내부까지)
-MATCH = ""  # 전체 출력. 예: ".embedding", "spatial.block01"
-FULL = False  # True이면 모든 원소 출력
-SAVE = None  # 예: "outputs/run1" 지정 시에만 레이어별 NPZ 저장
 
-
-def load_encoders():
-    """선택한 경로의 코드와 가중치만 로드한다."""
-    if ENCODER not in ("all", "input", "spatial", "acoustic", "context"):
-        raise ValueError(f"지원하지 않는 ENCODER: {ENCODER}")
+def build():
     models = {}
-    if ENCODER in ("all", "spatial"):
+    if "spatial" in BRANCHES:
         from encoder.spatial_encoder import SpatialEncoder
-        from preprocess.input_data import geometry
 
-        models["spatial"] = SpatialEncoder(geometry())
-    if ENCODER in ("all", "acoustic"):
+        models["spatial"] = SpatialEncoder(geometry()), SpatialDecoder
+    if "acoustic" in BRANCHES:
         from encoder.acoustic_encoder import AcousticEncoder
 
-        models["acoustic"] = AcousticEncoder(ref_mic=REF_MIC)
-    if ENCODER in ("all", "context"):
+        models["acoustic"] = AcousticEncoder(DEVICE), AcousticDecoder
+    if "context" in BRANCHES:
         from encoder.context_encoder import ContextEncoder
 
-        models["context"] = ContextEncoder(ref_mic=REF_MIC)
+        models["context"] = ContextEncoder(DEVICE), ContextDecoder
+    if set(models) != set(BRANCHES) or not models:
+        raise ValueError("Unknown branch")
     return models
 
 
-def warmup(models):
-    """실제 음성을 읽기 전에 CPU 연산을 준비하고 문맥 상태를 비운다."""
-    silence = np.zeros((MICS, STEP), np.float32)
-    dummy = Chunk(0, 0.0, silence.astype(np.int16), silence, np.zeros((MICS, HISTORY), np.float32))
-    quiet = Trace(active=False, detail=DETAIL)
-    for model in models.values():
-        model.step(dummy, quiet)
-        model.step(dummy, quiet)
-    if "context" in models:
-        models["context"].reset()
+def prepare():
+    from tools.prepare_weights import ensure_weights
+
+    use_dia = any(k in BRANCHES for k in ("acoustic", "context"))
+    ensure_weights(use_dia)
+    torch.set_num_threads(2)
+    fe = AutoProcessor.from_pretrained(ASR_DIR, local_files_only=True).feature_extractor
+    dia = (
+        AutoProcessor.from_pretrained(
+            DIARIZATION_DIR, local_files_only=True
+        ).feature_extractor
+        if use_dia
+        else fe
+    )
+    if (
+        not torch.equal(fe.mel_filters, dia.mel_filters)
+        or fe.preemphasis != dia.preemphasis
+    ):
+        raise ValueError("Frontends differ")
+    models, asr = build(), StreamingASR(DEVICE)
+    silent = np.zeros((MICS, STEP), np.float32)
+    dummy = Chunk(
+        0, 0.0, silent.astype(np.int16), silent, np.zeros((MICS, HISTORY), np.float32)
+    )
+    for _ in range(2):
+        trace = Trace()
+        feat = frontend(dummy, 0, fe, trace).to(DEVICE)
+        for name, (enc, _) in models.items():
+            enc.step(dummy if name == "spatial" else feat, trace)
+        asr.step(feat, trace)
+    asr.reset()
+    for name, (enc, _) in models.items():
+        if name != "spatial":
+            enc.reset()
+    gc.collect()
+    return models, asr, fe
 
 
-def encode(model, chunk):
-    trace = Trace(detail=DETAIL, match=MATCH, full=FULL, save=bool(SAVE))
-    vector = model.step(chunk, trace)
-    return vector, trace
+def active_ids(scores):
+    return (
+        ",".join(f"S{i + 1}" for i in np.flatnonzero((scores >= 0.5).any(axis=0)))
+        or "–"
+    )
 
 
-def process(chunk, models, pool):
-    """세 경로는 같은 PCM 청크만 공유한다. 다른 경로의 결과를 입력으로 받지 않는다."""
-    jobs = {name: pool.submit(encode, model, chunk) for name, model in models.items()}
-    print(f"\n◆ chunk {chunk.index + 1:03d} | {chunk.start:.3f} → {chunk.end:.3f} s")
-    inputs = Trace(match=MATCH, full=FULL, save=bool(SAVE))
-    inputs("input.pcm_to_float", chunk.pcm, chunk.x, "8 channels × 3840 samples")
-    lines, tensors = inputs.lines, inputs.tensors
-    embeddings = {}
-    for name, job in jobs.items():
-        vector, trace = job.result()
-        embeddings[name] = vector
-        lines.extend(trace.lines)
-        tensors.update(trace.tensors)
-    if lines:
-        print("\n".join(lines))
-    for name, vector in embeddings.items():
-        print(f"  {name} embedding {vector.shape} {inputs.values(vector)}")
-    if SAVE:
-        with (ROOT / SAVE / f"chunk_{chunk.index + 1:03d}.npz").open("xb") as f:
-            np.savez(f, **embeddings, **tensors)
-    return embeddings
-
-
+@torch.inference_mode()
 def main():
-    os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    os.environ["JAX_PLATFORMS"] = "cpu"
-    os.environ.setdefault("OMP_NUM_THREADS", "2")
-    os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")
-    os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-    if CHUNKS < 1 or DETAIL not in ("layers", "ops"):
-        raise ValueError("CHUNKS와 DETAIL 설정을 확인하세요.")
-    print(f"AMI {MEETING or 'ES2002a sample'} · 8ch · {SR} Hz · {ENCODER} 준비 중", flush=True)
-    if SAVE:
-        (ROOT / SAVE).mkdir(parents=True, exist_ok=False)
-    models = load_encoders()
-    warmup(models)
-    gc.collect()  # 초기화 중 쌓인 임시 객체는 입력 시작 전에 정리한다.
-    chunks = stream(DATA_DIR if MEETING else None, MEETING or "ES2002a", START, CHUNKS)
-    period = STEP / SR
-    misses = 0
-    worst = 0.0
-    print("240 ms마다 입력 · 미래 청크 0개 · CPU")
-    with ThreadPoolExecutor(max_workers=max(1, len(models))) as pool:
-        arrival = time.perf_counter()
-        for _ in range(CHUNKS):
-            # WAV를 실제 속도로 재생한다. 늦어진 경우에도 청크를 건너뛰지 않는다.
-            arrival += period
-            time.sleep(max(0.0, arrival - time.perf_counter()))
-            process(next(chunks), models, pool)
-            elapsed = time.perf_counter() - arrival
-            worst = max(worst, elapsed)
-            misses += elapsed > period
-            print(f"  응답 {elapsed * 1000:.1f} ms / 240 ms", flush=True)
-    print(f"완료 · {CHUNKS}개 청크 · 최대 {worst * 1000:.1f} ms · 마감 초과 {misses}회")
+    if split_of(MEETING) != SPLIT or not 1 <= REF_MIC <= MICS or CHUNKS <= 0:
+        raise ValueError("Check split, microphone and chunk count")
+    if SAMPLE and MEETING not in CLIPS:
+        raise ValueError("Download this meeting and set SAMPLE=False")
+    counts = "  ".join(f"{k} {len(v)}" for k, v in partitions().items())
+    print(f"AMI Array1   {counts}   {DEVICE}   {MEETING} / {SPLIT}", flush=True)
+    models, asr, extractor = prepare()
+    decoders = {key: cls() for key, (_, cls) in models.items()}
+    transcripts = {key: Transcript() for key in models}
+    activities, times = defaultdict(list), defaultdict(list)
+    chunks = stream(None if SAMPLE else DATA_DIR, MEETING, START, CHUNKS)
+    print(
+        "240 ms input   no future chunks   layer samples show up to three values",
+        flush=True,
+    )
+    print("  Active slots → word ID     ASR Δ = newly emitted wordpieces", flush=True)
+    ready = time.perf_counter()
+    for i in range(CHUNKS):
+        ready += STEP / SR
+        time.sleep(max(0, ready - time.perf_counter()))
+        begin = time.perf_counter()
+        x = next(chunks)
+        trace = Trace(i == 0 or (TRACE_EVERY > 0 and i % TRACE_EVERY == 0))
+        trace("pcm.to_float", x.pcm, x.x)
+        feat = frontend(x, REF_MIC - 1, extractor, trace).to(DEVICE)
+        scores = {}
+        for name, (encoder, _) in models.items():
+            t = time.perf_counter()
+            if name == "spatial":
+                scores[name] = decoders[name].step(encoder.step(x, trace), x, trace)
+            else:
+                scores[name] = decoders[name].step(encoder.step(feat, trace), trace)
+            activities[name].append(scores[name] >= 0.5)
+            times[name].append(1000 * (time.perf_counter() - t))
+        t = time.perf_counter()
+        pieces = asr.step(feat, trace, last=i == CHUNKS - 1)
+        times["asr"].append(1000 * (time.perf_counter() - t))
+        ids = []
+        for name, transcript in transcripts.items():
+            labels = transcript.update(scores[name], pieces, x.start, trace)
+            tag = ",".join(labels) or "–"
+            ids.append(f"{name} {active_ids(scores[name])} → {tag}")
+        if trace.lines:
+            print(
+                "\n  Layer                           IN                                     OUT"
+            )
+            print("\n".join(trace.lines))
+        partial = "".join(token for _, token in pieces).replace("▁", " ").strip()
+        print(
+            f"{i + 1:03} {x.start:7.2f}–{x.end:7.2f}  {'   '.join(ids)}   ASR Δ {partial or '…'}",
+            flush=True,
+        )
+        now = time.perf_counter()
+        times["compute"].append(1000 * (now - begin))
+        times["lag"].append(1000 * (now - ready))
+        if (i + 1) % 10 == 0:
+            print(
+                f"     compute {times['compute'][-1]:.0f} ms    release-to-output {times['lag'][-1]:.0f} ms",
+                flush=True,
+            )
+    for name, transcript in transcripts.items():
+        print(f"\n── {name.upper()}    first token emission / ID / transcript")
+        for who, group in groupby(transcript.words, key=lambda word: word[1]):
+            words = list(group)
+            print(f"  {words[0][0]:7.2f} s   {who:4}  {' '.join(w[2] for w in words)}")
+    report(SPLIT, MEETING, START, transcripts, activities, times)
+    late = sum(ms > 240 for ms in times["lag"])
+    print(
+        f"RTF {np.mean(times['compute']) / 240:.3f}   compute p95 {np.percentile(times['compute'], 95):.1f} ms   "
+        f"max release-to-output {max(times['lag']):.1f} ms   deadlines missed {late}/{CHUNKS}"
+    )
+    print(
+        "REAL-TIME FAIL · accuracy diagnostics only"
+        if late
+        else "REAL-TIME PASS · measured replay only"
+    )
 
 
 if __name__ == "__main__":

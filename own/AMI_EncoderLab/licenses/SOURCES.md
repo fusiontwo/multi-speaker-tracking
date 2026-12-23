@@ -1,14 +1,16 @@
 # 출처 및 변경 내역
 
-## 논문에서 구분할 구현 범위
+## 구현 경계
 
-| 이 프로젝트의 모듈 | 사용한 기존 구성 | 이 프로젝트에서 바꾼 부분 |
+공개 가중치와 공개 모듈을 재사용한 비교용 구현이다. 아래 표의 마지막 열은 원저자들이 검증한 모델의 일부로 인용하면 안 된다.
+
+| 경로 | 공식 구성 | 이 실습에서 추가하거나 변경한 부분 |
 |---|---|---|
-| [공간 표현](../encoder/spatial_encoder.py) | PhaseCoder의 입력 특징, 위치 인코딩, Transformer 5개, 분류 헤드와 사전학습 파라미터 | 과거 10 ms와 현재 240 ms 연결, NPZ 로딩, 중간 출력 기록 |
-| [음향 표현](../encoder/acoustic_encoder.py) | Nemotron 3 Diarization의 Mel 필터, 8프레임 묶음, Transformer 31개, 화자 분류 헤드 | 기준 채널의 현재 토큰 3개만 처리하고 최종 정규화 후 평균. 화자 캐시 비활성화 |
-| [시간 문맥](../encoder/context_encoder.py) | Silero VAD 6.2.1의 16 kHz STFT, CNN, LSTM 가중치 | 240 ms 경계에서 미완성 프레임 이월, LSTM 은닉 상태 추출 |
-
-이 버전은 세 사전학습 모델을 관찰하기 위한 연구 기준선이다. 단일 모델로 융합하거나 화자별 파형을 복원하지 않는다. 기존 모듈을 별도 파일로 분리한 일이나 이름 변경은 새로운 모델 기여로 계산하지 않는다.
+| Spatial | PhaseCoder 위치 임베딩, STFT 패치, Transformer 5층, CLS, dense 2층 | 10 ms 과거 신호 연결, 채널 좌표 가정, 에너지 게이트와 코사인 군집화 |
+| Acoustic | Nemotron 3 Diarization 31층 및 활동 헤드 | 청크마다 캐시 초기화, 현재 3토큰 평균, 화자 활동 기반 군집화 |
+| Context | 같은 체크포인트의 별도 인스턴스, Nemotron3DiarizationSpeakerCache, FIFO, 활동 헤드 | AOSC 64, FIFO 24, 이동 단위 12, 240 ms 청크에 우측 문맥 0 |
+| Shared ASR | NVIDIA Nemotron Speech Streaming, FastConformer 및 RNN-T | 과거 기준 STFT, 인과 마스크하에서 3스텝을 모아서 호출, 단일 스트림 greedy 루프, 첫 단어 조각에 ID 배정 |
+| 측정 | AMI 단어와 RTTM | 10 ms 격자 DER, Levenshtein 기반 cpWER와 기본 정규화, 실시간 마감 보고 |
 
 ### 공간 모델 소스 대응표
 
@@ -24,7 +26,7 @@
 - [AMI Consortium, AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/) · [녹음실과 어레이](https://groups.inf.ed.ac.uk/ami/corpus/meetingrooms.shtml) · [배포 조건](https://groups.inf.ed.ac.uk/ami/corpus/license.shtml) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - J. Carletta et al., The AMI Meeting Corpus: A Pre-announcement, MLMI, 2005.
 - [원본 디렉터리](https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/). ES2002a.Array1-01.wav부터 ES2002a.Array1-08.wav까지의 샘플 [1036800, 1420800)을 채널 순서대로 한 파일에 저장했다. 다른 캠코더나 헤드셋 신호는 포함하지 않았다.
-- [pyannote/AMI-diarization-setup](https://github.com/pyannote/AMI-diarization-setup/tree/67c2d539286e89f68952d5dcf83912bd9f01dfae), only_words/rttms/train/ES2002a.rttm. 동봉한 주석은 위 구간과 교차하는 원래 행 8개를 선택한 것이다. 원본 회의 시간과 화자 ID를 유지했다. 저장소는 Apache-2.0, AMI 원본 자료는 CC BY 4.0이다.
+- [pyannote/AMI-diarization-setup](https://github.com/pyannote/AMI-diarization-setup/tree/67c2d539286e89f68952d5dcf83912bd9f01dfae), only_words/rttms/train/ES2002a.rttm. 동봉한 주석은 전체 회의 기준이다. 원본 회의 시간과 화자 ID를 유지했다. 저장소는 Apache-2.0, AMI 원본 자료는 CC BY 4.0이다.
 
 ## PhaseCoder
 
@@ -37,12 +39,20 @@
 
 - [NVIDIA 모델과 카드](https://huggingface.co/nvidia/Nemotron-3-Diarization/tree/52a432672732425e4c19765b9fec9b5810e6f4ba) · 모델 카드의 OpenMDW-1.1 조건 참고. Nemotron 가중치는 ZIP에 포함하지 않았다.
 - [Transformers 5.27.1 코드](https://github.com/huggingface/transformers/tree/v5.27.1/src/transformers/models/nemotron3_diarization) · [음향 전처리](https://github.com/huggingface/transformers/tree/v5.27.1/src/transformers/models/nemotron_asr_streaming). Copyright 2026 The HuggingFace Inc. team. Apache License 2.0.
-- acoustic_encoder.py는 원본 NemotronAsrStreamingFeatureExtractor와 FeatureStacking의 일부를 관찰용으로 나누고 시간축을 과거 기준으로 바꾸었다. 나머지 연산은 Transformers에서 직접 로드한 레이어를 호출한다. 화자별 캐시와 FIFO를 사용하지 않으므로 청크 간 슬롯의 일관성이나 원본 스트리밍 모델의 성능을 가정하지 않는다. 속성 이름과 내부 메서드는 설치 버전에 의존한다.
-- Apache License 2.0 사본은 [라이선스 파일](LICENSE-Apache-2.0.txt)에 포함했다. 이 실습 자료는 각 원 저자의 공식 배포판이 아니다.
 
-## Silero VAD
+- [공식 지원 Transformers 배포 소스](https://github.com/huggingface/transformers/tree/v5.27.1/src/transformers/models/nemotron3_diarization). encoder/acoustic_encoder.py에서 AutoModelForAudioFrameClassification으로 로드한 Nemotron3DiarizationForAudioFrameClassification.forward를 직접 실행한다. num_lookahead_frames=0, num_lookback_frames=0을 명시한다. 별도 전처리는 preprocess/features.py다.
+- encoder/context_encoder.py에서 같은 모델을 새로 로드하고 Nemotron3DiarizationSpeakerCache를 유지한다. get_embeds, update, _compress는 설치한 Transformers 원본 코드가 실행한다. 캐시의 크기는 이 프로젝트 설정이다.
+- [모델 카드의 Training Datasets](https://huggingface.co/nvidia/Nemotron-3-Diarization#training-datasets)에 AMI train 및 development가 포함되어 있다. 본 프로젝트의 분할과 사전학습 데이터 노출을 구분해야 한다.
 
-- [공식 프로젝트](https://github.com/snakers4/silero-vad) · [배포 파일 6.2.1](https://pypi.org/project/silero-vad/6.2.1/) · [MIT 라이선스](LICENSE-context.txt). Copyright (c) 2020-present Silero Team.
-- 출처는 silero_vad-6.2.1-py3-none-any.whl의 silero_vad/data/silero_vad.jit이다. 이 파일의 SHA-256은 `e1122837f4154c511485fe0b9c64455f7b929c96fbb8d79fbdb336383ebd3720`이다.
-- 16 kHz 경로의 STFT 기저, 합성곱 4층, LSTMCell 파라미터만 추출해 이름을 바꾸고 models/context/weights.safetensors로 저장했다. 추가 학습은 없었다. 공식 JIT와 tinygrad_model.py의 연산 순서를 참고해 PyTorch로 구현했다. 발화 확률 분류 헤드는 사용하지 않는다.
-- 각 완전한 512샘플 프레임에서 상태를 갱신한다. 마지막 은닉 상태를 시간 문맥 벡터로 사용하는 것은 이 프로젝트의 설계 선택이다. 발화 활동에 관한 표현이며 화자 ID, 전사문 또는 발화 의미를 직접 추정하지 않는다.
+## Nemotron Speech Streaming
+
+- [NVIDIA 모델과 설정](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b/tree/ebe59e5a817142986528bbbee5dba8db7b38ed50) 및 모델 카드의 이용 조건을 따른다. NVIDIA 체크포인트 두 개 모두 사용자가 설치할 때 고정 리비전에서 다운로드한다.
+- [Transformers 원본](https://github.com/huggingface/transformers/tree/v5.27.1/src/transformers/models/nemotron_asr_streaming). decoder/asr.py는 NemotronAsrStreamingForRNNT의 get_audio_features, decoder, joint와 NemotronAsrStreamingRNNTDecoderCache를 직접 호출한다. 입력은 80 ms 단위 우측 문맥 0 모드다. 공식 generate 전체를 호출하지 않고 단어 조각과 발생 스텝을 노출했다.
+- 위 구현은 NVIDIA가 공개한 체크포인트를 Transformers에서 실행한다. 원본 NeMo 런타임이나 PhaseCoder의 전체 LLM 파이프라인을 재현한 결과로 해석하면 안 된다.
+- Apache License 2.0 사본은 [라이선스 파일](LICENSE-Apache-2.0.txt)에 포함했다.
+
+## AMI 분할과 가공 내역
+
+- [AMI Full-corpus-ASR](https://groups.inf.ed.ac.uk/ami/corpus/datasets.shtml), [AMI manual annotations 1.6.2](https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip), [AMI-diarization-setup](https://github.com/pyannote/AMI-diarization-setup/tree/67c2d539286e89f68952d5dcf83912bd9f01dfae). AMI Consortium, CC BY 4.0. F. Landini et al., Bayesian HMM clustering of x-vector sequences (VBx) in speaker diarization, 2021.
+- ES2011a.Array1-01.wav부터 -08.wav까지 샘플 [1152000,1536000)을 채널 순서대로 결합했다. [원본](https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2011a/audio/). ES2002a도 같은 배열 순서다.
+- data/splits는 lists/*.meetings.txt의 순서를 유지해 uems의 종료 시간과 corpusResources/meetings.xml의 global_name을 결합했다. data/references.zip 안의 split별 TSV는 words/*.words.xml에서 구두점을 제외한 시간 있는 단어와 global_name을 시간 순으로 정렬한 결과다. RTTM은 only_words/rttms 원본이다.
