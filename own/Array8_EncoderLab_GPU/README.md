@@ -22,6 +22,16 @@ ARRAY8_UNPACED=1 python main.py --data locata
 
 세 경로가 같은 ASR 단어를 사용한다. 파일은 `logs/three_models/<세션>/` 아래의 `{spatial,acoustic,context}_log.csv`, `words.csv`, `activity.npz`, `times.npz`, `run.json`이다. 로그 이름은 [녹음 목록](logs/three_models/analysis/recordings.csv)의 log 열에서 찾는다. 원시 ID와 방출 격자 시각은 words.csv로 확인한다. 활동 행렬의 첫 축은 10 ms 프레임이다. 임베딩은 기본적으로 해시만 기록하며 `ARRAY8_SAVE_FEATURES=1`로 저장할 수 있다. 같은 세션 재실행 시 기존 묶음을 세션 내부 previous 디렉터리로 보관한다. 개별 실시간 실행으로 바뀐 자료를 논문용 비대기 실험에 섞으면 검증이 중단된다.
 
+## WOLF 구간 평가
+
+`wolf_4`는 추론 전용으로 보존한다. 표의 WOLF 행은 별도 세션 `wolf_6`의 수동 MLF 8개를 사용한다. 원본 `WOLF_ROOT/wolf_6/audio`와 `WOLF_ANNOTATION`(기본 `~/Downloads/Annotation.tar.gz`)이 필요하다.
+
+```bash
+bash study/run.sh wolf
+```
+
+기존 세션의 분석 CSV와 그림이 있는 경우 위 명령으로 WOLF를 다시 추론하고 표와 검수본을 갱신한다. 채점만 다시 하려면 `python -m study.mlf`를 실행한다. 추론 로그는 `logs/three_models/wolf_6_reference.log`와 같은 이름의 디렉터리에 저장한다. 기본 실행의 전체 RTTM 진단은 생략하고 보조 채점기가 10 ms 단위로 평가 구간을 잘라 [결과](logs/three_models/analysis/supplement_scores.csv)를 기록한다. 원본 주석·음성·대화 로그는 로컬에만 보관한다.
+
 ## 재현 명령
 
 ```bash

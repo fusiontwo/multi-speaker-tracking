@@ -7,7 +7,9 @@ PY="${AMI_PYTHON:-$HOME/miniconda3/envs/ami-stream/bin/python}"
 PLOT="${FIGURE_PYTHON:-$HOME/miniconda3/envs/invention-docs/bin/python}"
 sha256sum -c study/manifest.sha256
 out=logs/three_models
-case "${1:-cached}" in
+mode="${1:-cached}"
+case "$mode" in
+    wolf) ;;
     full|resume)
         if [[ "$1" == full && -d "$out" ]]; then
             mkdir -p archive/reruns
@@ -26,13 +28,28 @@ case "${1:-cached}" in
         "$PLOT" -m study.render
         exit 0
         ;;
-    *) echo 'Choose full, resume, cached or public' >&2; exit 2;;
+    *) echo 'Choose full, resume, cached, wolf or public' >&2; exit 2;;
 esac
-"$PY" -u -m study.environment "$PLOT" > "$out/environment.txt"
-"$PY" -m study.verify
-"$PY" -m study.analyze
+if [[ "$mode" != wolf ]]; then
+    "$PY" -u -m study.environment "$PLOT" > "$out/environment.txt"
+    "$PY" -m study.verify
+    "$PY" -m study.analyze
+fi
+if [[ "$mode" == wolf ]] || [[ -f "${WOLF_ANNOTATION:-$HOME/Downloads/Annotation.tar.gz}" &&
+    -d "${WOLF_ROOT:-../../wolf-dataset}/wolf_6/audio" ]]; then
+    if [[ "$mode" == wolf || "$mode" == full ||
+          ( "$mode" == resume && ! -f "$out/wolf_6_reference/run.json" ) ]]; then
+        "$PY" -u -m study.mlf --infer > "$out/wolf_6_reference.log" 2>&1
+    elif [[ -f "$out/wolf_6_reference/run.json" ]]; then
+        "$PY" -m study.mlf
+    fi
+fi
 "$PY" -m unittest discover -s tests -v 2>&1 | tee "$out/tests.log"
-"$PLOT" -m study.render
+if [[ "$mode" == wolf ]]; then
+    "$PLOT" -c 'from study.render import tables; tables()'
+else
+    "$PLOT" -m study.render
+fi
 "$PLOT" -m study.proof
 "$PY" -m study.report
 "$PLOT" -m study.validate

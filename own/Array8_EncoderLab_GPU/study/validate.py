@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 import pymupdf as pdf
 from PIL import Image
 from .names import NAMES
+from .tables import table_data
 from .render import F, D, ROOT, read
 
 
@@ -25,10 +26,19 @@ def check(text):
 
 
 def verify_tables():
-    scores = read("scores")
+    rec, scores = table_data(read)
+    with (F / "tables/table1_recordings.csv").open(encoding="utf-8-sig") as f:
+        datasets = list(csv.DictReader(f))
+    assert [q["Recording"] for q in datasets] == [q["session"] for q in rec]
+    for q, row in zip(rec, datasets):
+        assert row["Spk."] == q["ref_ids"]
+        assert row["Ovl. (%)"] == f"{float(q['overlap_pct']):.2f}"
+        if q["role"] == "supplement":
+            assert row["Length"] == "00:48.02" and row["Reference"] == "Manual MLF"
+            assert (q["uem_start"], q["uem_end"]) == ("271.98", "320.0")
+            assert float(q["clock_auc_raw"]) > float(q["clock_auc_plus80"])
     with (F / "tables/table2_performance.csv").open(encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))[1:]
-    rec = read("recordings")
     assert len(rows) == len(scores) == 3 * len(rec)
     tex = (F / "tables/table2_performance.tex").read_text()
     bold = 0
@@ -44,10 +54,7 @@ def verify_tables():
         ]
         for j, key in enumerate(["der", "miss", "fa", "confusion", "jer"], 2):
             col = [q[key] for q in values]
-            assert all(
-                row[j] == (f"{float(v):.2f}" if v else "N/A")
-                for row, v in zip(group, col)
-            )
+            assert all(row[j] == f"{float(v):.2f}" for row, v in zip(group, col))
             if all(col):
                 bold += col.count(min(col, key=float))
     assert len(re.findall(r"\\textbf\{[0-9]", tex)) == bold
@@ -213,7 +220,7 @@ def main():
                 p.relative_to(ROOT),
                 file=f,
             )
-    result = f"PASS   {len(read('recordings'))} runs, 17 scored, 3 models, 5 cases, {bold} minima, 10 PDFs, 10 editable SVGs, 10 PNGs, 15 slides.\n"
+    result = f"PASS   {len(read('recordings'))} original runs, {len(table_data(read)[0])} scored table entries, 3 models, 5 cases, {bold} minima, 10 PDFs, 10 editable SVGs, 10 PNGs, 15 slides.\n"
     (out / "validation.log").write_text(result)
     print(result)
 

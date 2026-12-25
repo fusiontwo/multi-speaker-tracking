@@ -35,7 +35,7 @@ def process(s, c, base):
         role="development"
         if s in M["development"]
         else "unscored"
-        if c == "wolf"
+        if s in M["unscored"]
         else "motion"
         if c == "locata"
         else "evaluation",
@@ -54,7 +54,9 @@ def process(s, c, base):
     info, meta, ctrl, path = metadata(s, c, d, base)
     n = meta["chunks"] * 24
     names, r = raster(path, n)
-    if c != "wolf" and r is None:
+    if s in M["unscored"] and r is not None:
+        raise ValueError(f"Unexpected labels for frozen unscored session {s}")
+    if s not in M["unscored"] and r is None:
         raise ValueError(path)
     ctrl = np.load(ctrl)
     words = read(d / "words.csv")

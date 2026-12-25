@@ -1,7 +1,31 @@
 """Generate booktabs fragments, CSV and typeset assets from identical records."""
 
+from .names import NAMES
 
-def latex(path, header, rows, best, notes):
+
+def table_data(read):
+    """Only scored recordings go in the paper. Preserve the historical run logs."""
+    recordings = [q for q in read("recordings") if q["role"] != "unscored"]
+    sessions = {q["session"] for q in recordings}
+    scores = [q for q in read("scores") if q["session"] in sessions]
+    try:
+        extra = read("supplement_recordings")
+    except FileNotFoundError:
+        return recordings, scores
+    extra_scores = read("supplement_scores")
+    if len(extra) != 1 or extra[0]["session"] != "wolf_6" or "wolf_6" in sessions:
+        raise ValueError("Expected one distinct WOLF supplemental recording")
+    if sorted(q["system"] for q in extra_scores) != sorted(NAMES.values()):
+        raise ValueError("Expected exactly one WOLF result per model")
+    for r in extra_scores:
+        if any(
+            r[k] != extra[0][k] for k in ("session", "uem_start", "uem_end", "ref_ids")
+        ):
+            raise ValueError("Inconsistent WOLF evaluation interval or speaker count")
+    return recordings + extra, scores + extra_scores
+
+
+def latex(path, header, rows, best, notes, breaks):
     def esc(s):
         return (
             s.replace("_", r"\_")
@@ -32,7 +56,7 @@ def latex(path, header, rows, best, notes):
             cols[0] = r"\multirow{3}{*}{" + cols[0] + "}" if i % 3 == 0 else ""
             for j in best[i]:
                 cols[j] = r"\textbf{" + cols[j] + "}"
-        elif i == 7:
+        elif i in breaks:
             body.append(r"\midrule")
         body.append(row(cols))
     body.extend(
@@ -46,8 +70,12 @@ def latex(path, header, rows, best, notes):
 
 
 def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration):
-    recordings = read("recordings")
-    scores = read("scores")
+    recordings, scores = table_data(read)
+    breaks = {
+        i
+        for i in range(1, len(recordings))
+        if recordings[i]["subset"] != recordings[i - 1]["subset"]
+    }
     out = F / "tables"
     out.mkdir(parents=True, exist_ok=True)
     labels = {
@@ -90,9 +118,9 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
                 key,
                 kind,
                 array + " × " + ch,
-                q["ref_ids"] or "N/A",
-                duration(q["end_s"]),
-                f"{float(q['overlap_pct']):.2f}" if q["overlap_pct"] else "N/A",
+                q["ref_ids"],
+                duration(q["duration_s"] if tag == "supplement" else q["end_s"]),
+                f"{float(q['overlap_pct']):.2f}",
                 {
                     "Released RTTM": "RTTM",
                     "Words + 200 ms": "Words",
@@ -102,7 +130,7 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
                     "development": "Dev.",
                     "motion": "Motion",
                     "evaluation": "Eval.",
-                    "unscored": "Unscored",
+                    "supplement": "Suppl.",
                 }[tag],
             ]
         )
@@ -117,7 +145,7 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
                 [
                     display,
                     r["system"],
-                    *[f"{float(r[k]):.2f}" if r[k] else "N/A" for k in metrics],
+                    *[f"{float(r[k]):.2f}" for k in metrics],
                 ]
             )
             best.append(
@@ -128,12 +156,12 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
                 ]
             )
     notes1 = [
-        "Length is processed mm:ss.ss. Overlap is relative to speech time. DICIT uses 8 of 15 channels.",
+        "Length is the scored interval (mm:ss.ss). Overlap is relative to speech time. DICIT uses 8 of 15 channels.",
         "RIR denotes synthesis. Replay denotes loudspeaker re-recording. AMI words are joined across gaps up to 200 ms.",
     ]
     if any(r["dataset"] == "wolf" for r in recordings):
         notes1.append(
-            "The rule separates the seven original recordings from the extension. WOLF has no verified timed labels."
+            "WOLF uses manual labels from 271.98 to 320.00 s of wolf_6. This excerpt is excluded from pooled results."
         )
     notes2 = [
         "All metrics are percentages. Bold indicates the minimum per recording, including ties.",
@@ -142,7 +170,7 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
     ]
     if any(r["dataset"] == "wolf" for r in recordings):
         notes2.append(
-            "WOLF has no verified timed labels. MTSD dis was used for development."
+            "WOLF is scored only from 271.98 to 320.00 s of wolf_6 (manual labels). MTSD dis was used for development."
         )
     for n, head, records, marks, notes, xx in [
         (
@@ -163,7 +191,7 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
         ),
     ]:
         write(out / (n + ".csv"), [head, *records])
-        latex(out / (n + ".tex"), head, records, marks, notes)
+        latex(out / (n + ".tex"), head, records, marks, notes, breaks)
         perf = marks is not None
         dy = 11.4 if perf else 14
         end = 20 + dy * len(records)
@@ -174,7 +202,7 @@ def draw_tables(read, write, canvas, txt, line, export, F, C, LABEL, W, duration
             txt(ax, xx[j], 10, h, 8.65, True, "left" if j < 2 else "center")
         for i, row in enumerate(records):
             y = 20 + (i + 0.5) * dy
-            if i and (i % 3 == 0 if perf else i == 7):
+            if i and (i % 3 == 0 if perf else i in breaks):
                 line(ax, 2, y - dy / 2, W - 2, y - dy / 2, "0.5", lw=0.48)
             for j, val in enumerate(row):
                 if perf and j == 0 and i % 3 != 1:

@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import numpy as np
 from .names import NAMES
+from .tables import table_data
 from .data import D, OUT, ROOT, read
 from .score import pct
 
@@ -49,6 +50,41 @@ def main():
         ),
         max_pp=n(max(abs(float(r["delta_pp"])) for r in load("reproduction")), 6),
     )
+    listed, scores = table_data(load)
+    indexed = {(r["session"], r["system"]): r for r in scores}
+    args["supplement"] = ""
+    if any(q["role"] == "supplement" for q in listed):
+        q = next(q for q in listed if q["role"] == "supplement")
+        alternative = load("supplement_sensitivity")
+        args["supplement"] = (
+            "#### WOLF 보조 평가\n\n"
+            "wolf_6의 중앙 어레이 8채널을 처음부터 320.16초까지 연속 추론했다. "
+            "개인 마이크는 시간축 대조에만 썼다. 기존 자료의 두 시간 후보를 비교한 결과 "
+            f"헤드셋별 상대 에너지와 수동 발화 주석의 평균 AUC는 MLF 원시 시각에서 {n(q['clock_auc_raw'], 4)}, "
+            f"80초 이동 시 {n(q['clock_auc_plus80'], 4)}였다. 두 헤드셋 그룹 모두 원시 시각을 지지했다. "
+            "이는 간접적인 동기화 확인이며 개별 경계의 정확성을 보장하지 않는다.\n\n"
+            "표에는 첫 수동 발화 시작부터 마지막 발화 끝까지 [271.98, 320.00)초를 썼다. "
+            f"8개 주석 채널의 누적 화자 시간은 {q['speaker_s']}초, 동시 발화는 {q['overlap_s']}초, "
+            f"구간 내부 무음은 {q['silence_s']}초다. 이 구간에서만 화자 ID를 대응했다. "
+            "주석에 없는 화자의 발화는 오검출로 집계될 수 있다. "
+            "선두 11.98초까지 무음으로 간주한 60초 조건의 민감도도 아래에 제시한다. "
+            "두 조건 모두 기존 16개 평가 녹음의 요약과 조건별 분석에서 제외했다.\n\n"
+            + table(
+                ["Model", "Pred. IDs", "DER 48.02 s (%)", "DER 60 s (%)"],
+                [
+                    [
+                        k,
+                        indexed["wolf_6", k]["pred_ids"],
+                        n(indexed["wolf_6", k]["der"]),
+                        n(next(v["der"] for v in alternative if v["system"] == k)),
+                    ]
+                    for k in names
+                ],
+            )
+            + "\n\n[평가 구간과 시간축 검증](logs/three_models/analysis/supplement_recordings.csv) · "
+            "[세부 점수](logs/three_models/analysis/supplement_scores.csv) · "
+            "[60초 민감도](logs/three_models/analysis/supplement_sensitivity.csv)"
+        )
     args["scores"] = table(
         ["Group", "Recording", "Ref.", "Speech overlap (%)", "Min. miss (%)", *names],
         [
@@ -58,12 +94,9 @@ def main():
                 r["ref_ids"] or "N/A",
                 n(r["overlap_pct"]),
                 n(r["floor_pct"]),
-                *[
-                    n(one("scores", session=r["session"], system=k)["der"])
-                    for k in names
-                ],
+                *[n(indexed[r["session"], k]["der"]) for k in names],
             ]
-            for r in recordings
+            for r in listed
         ],
     )
     args["summary"] = table(

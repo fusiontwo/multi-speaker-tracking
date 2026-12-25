@@ -1,6 +1,6 @@
 # 스트리밍 화자 구분과 단어 귀속 실험
 
-**결론**  개발용 MTSD dis와 정답이 없는 WOLF를 제외한 16개 파일에서 녹음별 평균 DER은 Spatial Model (PhaseCoder) 44.01%, Acoustic Model (Nemotron) 66.08%, Context Model (Nemotron) 21.57%였다. 파일 길이와 화자 수의 영향을 받는 누적 화자 시간 기준으로는 각각 47.89%, 70.16%, 32.22%였다. 이는 공통 ASR을 쓰는 화자 구분 실험이다. 개별 화자 음원을 복원하거나 텍스트로 화자를 추론하지 않았다.
+**결론**  개발용 MTSD dis와 시간별 정답이 없는 wolf_4를 제외한 16개 파일에서 녹음별 평균 DER은 Spatial Model (PhaseCoder) 44.01%, Acoustic Model (Nemotron) 66.08%, Context Model (Nemotron) 21.57%였다. 파일 길이와 화자 수의 영향을 받는 누적 화자 시간 기준으로는 각각 47.89%, 70.16%, 32.22%였다. 이는 공통 ASR을 쓰는 화자 구분 실험이다. 개별 화자 음원을 복원하거나 텍스트로 화자를 추론하지 않았다.
 
 ## 핵심 관찰 세 가지
 
@@ -47,14 +47,15 @@
 - [NOTSOFAR-1](https://arxiv.org/abs/2401.08887)은 실제 Rockfall 0 7채널 세 건이다. 좌표는 근사했다. MTG_32110의 478.56초 중 발화 경계 기준 중첩은 298.11초였다. 단어 단위로 바꾸면 271.86초이고 Context Model (Nemotron)의 DER은 34.84%에서 31.03%로 달라졌다. [주석 민감도](logs/three_models/analysis/annotation.csv)는 보조 결과이며 원래 주석을 유지했다.
 - [LibriCSS](https://arxiv.org/abs/2001.11482)는 실제 방의 7채널 재생 재수음 일곱 파일이다. session1의 여섯 조건은 서로 연관되어 독립 회의 수로 해석하면 안 된다. meeting_info 발화 경계에 따른 OV20_session0의 중첩률은 11.61%다. 단어별 시각은 제공되지 않는다.
 - [LOCATA](https://www.locata.lms.tf.fau.de/tasks/) task 6 세 건은 이동 화자와 이동 어레이 조건이다. DICIT 15채널 중 8개와 해당 VAD를 사용했다. 각각 약 1분, 2인, 한 쌍인 이동 진단이다. 위치 변화에 따른 인과 효과를 추정하지 않았다.
-- [WOLF](https://zenodo.org/records/4633635)는 실제 8채널 그룹 녹음이다. 좌석과 방향은 근사치다. 검증된 시간별 화자 주석이 없어 참조 지표는 N/A다. 개인 마이크로 가짜 정답을 만들지 않았고 대화 내용은 그림에서 제외했다.
+- [WOLF](https://zenodo.org/records/4633635)는 실제 8채널 그룹 녹음이다. 좌석과 방향은 근사치다. 기존 wolf_4는 시간별 화자 주석이 없어 추론 로그만 보존했다. wolf_6의 수동 주석은 별도 구간 평가에 사용한다.
 
 | Candidate | ≥8 physical channels | ≥9 speakers | ≥60 min | Timed reference |
 |---|---|---|---|---|
 | MTSD | No, synthetic | Yes | No | Released RTTM |
 | AMI and LOCATA | Yes | No | No | Derived |
 | NOTSOFAR-1 and LibriCSS | No | No | No | Derived |
-| WOLF | Yes | Unverified | No | None verified |
+| WOLF wolf_4 | Yes | Unverified | No | None verified |
+| WOLF wolf_6 | Yes | 8 annotated | No | Partial MLF |
 | ICSI local files | No, up to six table channels | Varies | Varies | MRT |
 | Earnings-21 4385388 | No, mono | Yes | Yes | RTTM |
 | UMA16 replay 205142 | Yes | 10 roles | No | Estimated |
@@ -74,7 +75,6 @@
 | base | MTG_32110 | 7 | 64.29 | 51.40 | 62.23 | 82.01 | 34.84 |
 | base | OV20_session0 | 8 | 11.61 | 10.41 | 30.40 | 71.60 | 16.03 |
 | base | task6_recording1 | 2 | 72.48 | 42.02 | 49.99 | 49.73 | 6.11 |
-| base | wolf_4 | N/A | N/A | N/A | N/A | N/A | N/A |
 | extension | task6_recording2 | 2 | 53.67 | 34.93 | 64.66 | 50.68 | 9.65 |
 | extension | task6_recording3 | 2 | 73.08 | 42.22 | 50.48 | 49.33 | 5.39 |
 | extension | MTG_32000 | 4 | 26.83 | 24.49 | 49.46 | 62.42 | 15.56 |
@@ -86,8 +86,23 @@
 | extension | 0L_session1 | 8 | 0.00 | 0.00 | 17.58 | 68.35 | 21.16 |
 | extension | OV10_session1 | 8 | 5.36 | 5.09 | 33.76 | 62.34 | 15.01 |
 | extension | OV30_session1 | 8 | 17.83 | 15.26 | 29.51 | 66.27 | 13.89 |
+| supplement | wolf_6 | 8 | 27.99 | 29.43 | 61.41 | 68.58 | 58.47 |
 
-평가 구간은 [0, 완전한 마지막 청크 끝)이다. 10 ms 프레임 중심에서 collar 0, 중첩 포함, 무음 오검출 포함으로 채점했다. 녹음 단위로 겹치는 시간을 최대화하는 일대일 할당을 한 번 구하고 모든 조건과 단어에 고정한다. 참조·예측 화자 수를 r, h, 대응된 정답 수를 c라 하면 누락, 오검출, 혼동은 각각 max(r−h,0), max(h−r,0), min(r,h)−c다. 누적 참조 화자 시간을 분모로 쓴다. JER은 IoU 합을 최대화하도록 별도로 매핑하고 미대응 참조는 오류 100%로 두어 참조 화자별로 균등 평균한다. 남는 예측에는 별도 JER 항이 없고 DER에서 오검출이나 혼동으로 반영된다.
+기존 녹음의 평가 구간은 [0, 완전한 마지막 청크 끝)이다. 10 ms 프레임 중심에서 collar 0, 중첩 포함, 무음 오검출 포함으로 채점했다. 녹음 단위로 겹치는 시간을 최대화하는 일대일 할당을 한 번 구하고 모든 조건과 단어에 고정한다. 참조·예측 화자 수를 r, h, 대응된 정답 수를 c라 하면 누락, 오검출, 혼동은 각각 max(r−h,0), max(h−r,0), min(r,h)−c다. 누적 참조 화자 시간을 분모로 쓴다. JER은 IoU 합을 최대화하도록 별도로 매핑하고 미대응 참조는 오류 100%로 두어 참조 화자별로 균등 평균한다. 남는 예측에는 별도 JER 항이 없고 DER에서 오검출이나 혼동으로 반영된다.
+
+#### WOLF 보조 평가
+
+wolf_6의 중앙 어레이 8채널을 처음부터 320.16초까지 연속 추론했다. 개인 마이크는 시간축 대조에만 썼다. 기존 자료의 두 시간 후보를 비교한 결과 헤드셋별 상대 에너지와 수동 발화 주석의 평균 AUC는 MLF 원시 시각에서 0.8295, 80초 이동 시 0.4414였다. 두 헤드셋 그룹 모두 원시 시각을 지지했다. 이는 간접적인 동기화 확인이며 개별 경계의 정확성을 보장하지 않는다.
+
+표에는 첫 수동 발화 시작부터 마지막 발화 끝까지 [271.98, 320.00)초를 썼다. 8개 주석 채널의 누적 화자 시간은 57.76초, 동시 발화는 11.41초, 구간 내부 무음은 7.26초다. 이 구간에서만 화자 ID를 대응했다. 주석에 없는 화자의 발화는 오검출로 집계될 수 있다. 선두 11.98초까지 무음으로 간주한 60초 조건의 민감도도 아래에 제시한다. 두 조건 모두 기존 16개 평가 녹음의 요약과 조건별 분석에서 제외했다.
+
+| Model | Pred. IDs | DER 48.02 s (%) | DER 60 s (%) |
+| --- | --- | --- | --- |
+| Spatial Model (PhaseCoder) | 4 | 61.41 | 75.80 |
+| Acoustic Model (Nemotron) | 3 | 68.58 | 81.02 |
+| Context Model (Nemotron) | 4 | 58.47 | 73.25 |
+
+[평가 구간과 시간축 검증](logs/three_models/analysis/supplement_recordings.csv) · [세부 점수](logs/three_models/analysis/supplement_scores.csv) · [60초 민감도](logs/three_models/analysis/supplement_sensitivity.csv)
 
 | Group | Model | n | Macro DER (%) | Micro DER (%) | Corpus mean (%) |
 | --- | --- | --- | --- | --- | --- |
