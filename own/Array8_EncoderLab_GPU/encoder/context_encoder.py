@@ -1,9 +1,4 @@
-"""Separate Nemotron stream. Cache state belongs solely to this branch."""
-
-from copy import deepcopy
-from transformers.models.nemotron3_diarization.modeling_nemotron3_diarization import (
-    Nemotron3DiarizationSpeakerCache,
-)
+"""A recording-local Nemotron stream using the checkpoint's streaming config."""
 
 from encoder.acoustic_encoder import AcousticEncoder
 
@@ -12,21 +7,18 @@ class ContextEncoder(AcousticEncoder):
     name = "context"
 
     def reset(self):
-        # Use the released selection / eviction algorithm with smaller budgets.
-        config = deepcopy(self.model.config.streaming_config)
-        config.speaker_cache_length = 64
-        self.cache = Nemotron3DiarizationSpeakerCache(
-            config, fifo_length=24, speaker_cache_update_period=12
-        )
+        # Called only at construction and after synthetic warmup. The first real
+        # forward creates the official cache and every subsequent call reuses it.
+        self.cache = None
 
-    def step(self, features, trace):
-        c = self.cache
-        before = [c.num_cache_frames, c.num_fifo_frames]
-        tokens, probs = super().step(features, trace)
-        trace(
-            "context.memory",
-            before,
-            [c.num_cache_frames, c.num_fifo_frames],
-            "AOSC, FIFO",
-        )
-        return tokens, probs
+    def stream_config(self):
+        config = self.model.config.streaming_config
+        return {
+            k: int(getattr(config, k))
+            for k in (
+                "speaker_cache_length",
+                "fifo_length",
+                "speaker_cache_update_period",
+                "num_speakers",
+            )
+        }

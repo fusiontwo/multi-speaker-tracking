@@ -48,16 +48,23 @@ def stack(paths):
     return np.column_stack(audio)
 
 
-def source(dataset):
-    session = SAMPLES[dataset]
+def source(dataset, session=None):
+    session = session or SAMPLES[dataset]
     segments = []
     if dataset == "ami":
         src = PROJECT / "ami-test-data/amicorpus"
         paths = [
-            src / session / "audio" / f"{session}.Array1-{i:02}.wav"
+            (
+                src
+                if session == "ES2004a"
+                else PROJECT / "practice/datasets/ami_meeting_corpus/amicorpus"
+            )
+            / session
+            / "audio"
+            / f"{session}.Array1-{i:02}.wav"
             for i in range(1, 9)
         ]
-        # Include positive duration lexical words. Merge gaps <= 200 ms within a turn.
+        # Include positive duration lexical words. Merge gaps <= 200 ms per speaker.
         for letter in "ABCD":
             xml = (
                 src / "ami_public_manual_1.6.2/words" / f"{session}.{letter}.words.xml"
@@ -81,8 +88,12 @@ def source(dataset):
                 else:
                     segments.append([lo, hi, letter])
     elif dataset == "libricss":
-        base = PROJECT / "practice/datasets/libri_css/exp/data-orig/for_release/OV20"
-        (src,) = base.glob("*_session0_actual*")
+        base = (
+            PROJECT
+            / "practice/datasets/libri_css/exp/data-orig/for_release"
+            / session.split("_")[0]
+        )
+        (src,) = base.glob(f"*_{session.split('_')[1]}_actual*")
         paths = [src / "record/raw_recording.wav"]
         with (src / "transcription/meeting_info.txt").open() as f:
             for row in csv.DictReader(f, delimiter="\t"):
@@ -100,7 +111,7 @@ def source(dataset):
             segments.append((row["start_time"], row["end_time"], row["speaker_id"]))
     elif dataset == "locata":
         src = PROJECT / "practice/datasets/locata/dev.zip"
-        base = "dev/task6/recording1/dicit/"
+        base = "dev/" + session.replace("_", "/") + "/dicit/"
         with zipfile.ZipFile(src) as z:
             rate, x = wavfile.read(io.BytesIO(z.read(base + "audio_array_dicit.wav")))
             if rate != 48000 or x.shape[1] != 15:

@@ -25,7 +25,7 @@ class TurnLogs:
                 "representations.npz",
                 "run.json",
                 "words.csv",
-                "native",
+                "times.npz",
             )
         ]
         if any(p.exists() for p in old):

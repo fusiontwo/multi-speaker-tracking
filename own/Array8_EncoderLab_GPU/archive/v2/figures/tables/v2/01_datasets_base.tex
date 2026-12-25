@@ -1,0 +1,22 @@
+% Requires booktabs, multirow and graphicx.
+\begin{table*}[t]
+\centering
+\caption{Dataset and recording characteristics. Overlap is relative to speech time.}
+\label{tab:01-datasets-base}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Corpus & Recording & Acquisition & Array (ch.) & Ref. IDs & Scored mm:ss.ss & Overlap (\%) & Reference & Use \\
+\midrule
+Multi-Talker-SD & 01\_00015\_dis & RIR synthesis & array\_2 linear (8) & 12 & 40:14.16 & 12.10 & Released RTTM & Dev. \\
+Multi-Talker-SD & 01\_00007\_pre & RIR synthesis & array\_2 linear (8) & 12 & 46:01.68 & 1.97 & Released RTTM & Eval. \\
+AMI & ES2004a & Live & Array1 (8) & 4 & 17:29.28 & 15.79 & Words + 200 ms & Eval. \\
+NOTSOFAR-1 & MTG\_32110 & Live & Rockfall 0 (7) & 7 & 07:58.56 & 64.29 & Utterances & Eval. \\
+LibriCSS & OV20\_session0 & Replay & Circular (7) & 8 & 10:03.36 & 11.61 & Meeting info & Eval. \\
+LOCATA & task6\_recording1 & Live, moving & DICIT (8) & 2 & 00:59.76 & 72.48 & Array VAD & Motion \\
+WOLF & wolf\_4 & Live & Central (8) & N/A & 14:00.00 & N/A & None & Output \\
+\bottomrule
+\end{tabular}}
+\par\small WOLF has no verified timed reference. Its duration is processed time.
+\end{table*}

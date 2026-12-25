@@ -20,7 +20,7 @@ import torch
 from transformers import AutoProcessor
 
 from decoder.asr import StreamingASR
-from decoder.speaker import AcousticDecoder, ContextDecoder, SpatialDecoder, Transcript
+from decoder.speaker import AcousticDecoder, SpatialDecoder, Transcript
 from preprocess import wolf
 from preprocess.features import frontend
 from preprocess.input_data import (
@@ -85,7 +85,7 @@ def build(xyz):
     if "context" in BRANCHES:
         from encoder.context_encoder import ContextEncoder
 
-        models["context"] = ContextEncoder(DEVICE), ContextDecoder
+        models["context"] = ContextEncoder(DEVICE), None
     if set(models) != set(BRANCHES) or not models:
         raise ValueError("Unknown branch")
     return models
@@ -142,13 +142,14 @@ def active_ids(scores):
 
 
 @torch.inference_mode()
-def run(dataset, meeting):
-    path = prepare_audio(meeting)
-    xyz = geometry(meeting)
+def run(dataset, meeting, *, prepared=None, target=None):
+    path, xyz = prepared or (prepare_audio(meeting), geometry(meeting))
     channels = len(xyz)
     if not 1 <= REF_MIC <= channels or START < 0:
         raise ValueError("Check reference mic and offset")
-    rttm = DATA_DIR / dataset / f"{meeting}.rttm"
+    rttm = (
+        target if prepared is not None and target is not None else DATA_DIR / dataset
+    ) / f"{meeting}.rttm"
     if not rttm.is_file():
         print(f"{meeting}: no RTTM at {rttm}. Skipping supervised scoring.")
         rttm = None
@@ -180,6 +181,7 @@ def run(dataset, meeting):
     decoders = {
         name: (cls(xyz, DEVICE, directions) if name == "spatial" else cls())
         for name, (_, cls) in models.items()
+        if cls is not None
     }
     if "spatial" in models:
         spatial = decoders["spatial"]
@@ -206,9 +208,13 @@ def run(dataset, meeting):
         "240 ms input | no future chunks | Active slots → word ID | ASR Δ = latest pieces",
         flush=True,
     )
-    logs = TurnLogs(models, ROOT / "logs" / "phase_only" / meeting)
+    logs = TurnLogs(models, target or ROOT / "logs" / "three_models" / meeting)
     capture = Capture(logs.directory, dataset, path, xyz, count, START, REALTIME)
-    print("Spatial ID: PhaseCoder only | GCC-PHAT disabled")
+    if "context" in models:
+        config = models["context"][0].stream_config()
+        capture.meta["streaming_config"] = config
+        print("Context Model (Nemotron)", config, flush=True)
+    print("Spatial Model (PhaseCoder) | Acoustic Model (Nemotron)")
     print(f"CSV output: {logs.directory}", flush=True)
     try:
         ready = time.perf_counter()
@@ -223,23 +229,29 @@ def run(dataset, meeting):
             trace = Trace(i == 0 or (TRACE_EVERY > 0 and i % TRACE_EVERY == 0))
             trace("pcm.to_float", x.pcm, x.x)
             feat = frontend(x, REF_MIC - 1, extractor, trace).to(DEVICE)
+            torch.cuda.synchronize()
+            times["frontend"].append(1000 * (time.perf_counter() - begin))
             scores = {}
             for name, (encoder, _) in models.items():
                 t = time.perf_counter()
                 encoded = encoder.step(x if name == "spatial" else feat, trace)
                 capture.add(name, encoded)
-                if name == "spatial":
+                if name == "context":
+                    scores[name] = encoded[1]
+                    if scores[name].shape != (24, 8):
+                        raise ValueError(
+                            "Expected 24 frames and eight speaker probabilities"
+                        )
+                elif name == "spatial":
                     scores[name] = decoders[name].step(encoded, x, trace)
                 else:
                     scores[name] = decoders[name].step(encoded, trace)
-                if name == "context" and decoders[name].should_reset(scores[name]):
-                    capture.resets.append(i + 1)
-                    encoder.reset()
-                    decoders[name].reset_window()
                 activities[name].append(scores[name] >= 0.5)
+                torch.cuda.synchronize()
                 times[name].append(1000 * (time.perf_counter() - t))
             t = time.perf_counter()
             pieces = asr.step(feat, trace, last=i == count - 1)
+            torch.cuda.synchronize()
             times["asr"].append(1000 * (time.perf_counter() - t))
             print_now = (i + 1) % PRINT_EVERY == 0 or i == count - 1 or i == 0
             ids = []
@@ -296,6 +308,7 @@ def run(dataset, meeting):
     for name, rows in activities.items():
         activities[name] = [torch.cat(rows).cpu().numpy()]
     capture.save(transcripts, activities, rttm)
+    np.savez_compressed(logs.directory / "times.npz", **times)
     report(meeting, START, transcripts, activities, times, rttm=rttm)
     if not REALTIME:
         print(
@@ -357,7 +370,7 @@ class Tee:
 
 def main():
     dataset, meetings = parse_args()
-    directory = ROOT / "logs" / "phase_only"
+    directory = ROOT / "logs" / "three_models"
     directory.mkdir(exist_ok=True, parents=True)
     path = directory / f"{dataset}_{datetime.now():%Y%m%d_%H%M%S_%f}.log"
     with path.open("x", encoding="utf-8", buffering=1) as log:

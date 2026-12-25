@@ -1,0 +1,49 @@
+% Requires booktabs, multirow and graphicx.
+\begin{table*}[t]
+\centering
+\caption{Online diarization performance by recording and system (errors in percent).}
+\label{tab:02-online-der-base}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Recording & System & Ref $\rightarrow$ Pred IDs & DER $\downarrow$ & Miss $\downarrow$ & FA $\downarrow$ & Confusion $\downarrow$ & JER $\downarrow$ & Single-speaker DER $\downarrow$ & Overlap DER $\downarrow$ \\
+\midrule
+\multirow{4}{*}{01\_00015\_dis} & Spatial & 12 $\rightarrow$ 4 & 83.56 & 26.34 & 1.56 & 55.66 & 92.10 & 81.81 & 82.66 \\
+ & Acoustic & 12 $\rightarrow$ 6 & 74.90 & 26.59 & 0.31 & 48.01 & 89.02 & 73.13 & 79.75 \\
+ & Context (windowed tracker) & 12 $\rightarrow$ 24 & 84.36 & 29.52 & 0.28 & 54.55 & 88.07 & 83.49 & 86.69 \\
+ & Context (native 8 slots) & 12 $\rightarrow$ 8 & 41.37 & 29.09 & 0.39 & 11.89 & 56.27 & 37.72 & 53.21 \\
+\midrule
+\multirow{4}{*}{01\_00007\_pre} & Spatial & 12 $\rightarrow$ 5 & 69.15 & 31.36 & 0.65 & 37.15 & 89.06 & 68.00 & 80.26 \\
+ & Acoustic & 12 $\rightarrow$ 6 & 72.09 & 19.21 & 0.17 & 52.71 & 91.20 & 71.21 & 88.66 \\
+ & Context (windowed tracker) & 12 $\rightarrow$ 24 & 78.49 & 20.63 & 0.20 & 57.66 & 84.38 & 78.00 & 89.00 \\
+ & Context (native 8 slots) & 12 $\rightarrow$ 8 & 63.18 & 43.49 & 0.21 & 19.48 & 65.45 & 62.67 & 74.12 \\
+\midrule
+\multirow{4}{*}{ES2004a} & Spatial & 4 $\rightarrow$ 5 & 46.91 & 35.48 & 2.30 & 9.13 & 56.07 & 35.77 & 67.12 \\
+ & Acoustic & 4 $\rightarrow$ 3 & 67.86 & 35.26 & 1.87 & 30.73 & 79.97 & 62.77 & 74.17 \\
+ & Context (windowed tracker) & 4 $\rightarrow$ 24 & 87.05 & 31.91 & 2.14 & 53.00 & 83.60 & 83.31 & 91.43 \\
+ & Context (native 8 slots) & 4 $\rightarrow$ 4 & 39.71 & 29.52 & 2.45 & 7.74 & 45.29 & 33.66 & 49.30 \\
+\midrule
+\multirow{4}{*}{MTG\_32110} & Spatial & 7 $\rightarrow$ 5 & 62.23 & 52.10 & 0.38 & 9.74 & 70.19 & 23.10 & 69.98 \\
+ & Acoustic & 7 $\rightarrow$ 2 & 82.01 & 55.00 & 0.05 & 26.96 & 94.42 & 70.28 & 84.42 \\
+ & Context (windowed tracker) & 7 $\rightarrow$ 24 & 80.90 & 34.85 & 0.47 & 45.58 & 82.94 & 73.68 & 82.41 \\
+ & Context (native 8 slots) & 7 $\rightarrow$ 7 & 34.84 & 28.90 & 0.42 & 5.53 & 39.44 & 10.47 & 39.94 \\
+\midrule
+\multirow{4}{*}{OV20\_session0} & Spatial & 8 $\rightarrow$ 7 & 30.40 & 16.41 & 0.46 & 13.53 & 37.83 & 23.85 & 53.13 \\
+ & Acoustic & 8 $\rightarrow$ 4 & 71.60 & 20.34 & 0.06 & 51.20 & 88.34 & 68.21 & 84.20 \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 72.74 & 16.39 & 0.08 & 56.26 & 76.00 & 72.24 & 74.33 \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 16.03 & 11.92 & 0.21 & 3.89 & 20.78 & 15.26 & 18.37 \\
+\midrule
+\multirow{4}{*}{task6\_recording1} & Spatial & 2 $\rightarrow$ 2 & 49.99 & 42.77 & 1.12 & 6.10 & 53.40 & 42.81 & 50.03 \\
+ & Acoustic & 2 $\rightarrow$ 2 & 49.73 & 43.37 & 1.07 & 5.29 & 53.74 & 40.79 & 50.15 \\
+ & Context (windowed tracker) & 2 $\rightarrow$ 4 & 52.20 & 11.53 & 2.72 & 37.95 & 51.45 & 67.00 & 48.03 \\
+ & Context (native 8 slots) & 2 $\rightarrow$ 3 & 6.11 & 3.90 & 2.21 & 0.00 & 5.97 & 9.27 & 4.19 \\
+\midrule
+\multirow{4}{*}{wolf\_4} & Spatial & N/A $\rightarrow$ 6 & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+ & Acoustic & N/A $\rightarrow$ 6 & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+ & Context (windowed tracker) & N/A $\rightarrow$ 24 & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+ & Context (native 8 slots) & N/A $\rightarrow$ 7 & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+\bottomrule
+\end{tabular}}
+\par\small WOLF has no verified timed reference. Its duration is processed time.
+\end{table*}

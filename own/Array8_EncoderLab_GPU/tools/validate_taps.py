@@ -19,7 +19,7 @@ def main():
     ).feature_extractor
     fe.analysis_window = torch.hann_window(fe.win_length, periodic=False)
     taps = NemotronTaps(model)
-    for file in sorted(Path("logs/phase_only/controls").glob("*.npz")):
+    for file in sorted(Path("logs/three_models/controls").glob("*.npz")):
         s = file.stem
         n = 48
         x = np.load(file)

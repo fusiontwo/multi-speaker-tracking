@@ -10,7 +10,7 @@ from tools.evaluate import reference
 from tools.paths import DATA_DIR, ROOT
 from preprocess.input_data import SESSIONS, geometry
 
-OUT = ROOT / "logs/phase_only/analysis"
+OUT = ROOT / "logs/three_models/analysis"
 
 
 def measure(meeting):

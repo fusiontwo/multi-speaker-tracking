@@ -1,0 +1,79 @@
+% Requires booktabs, graphicx and multirow. Use the manuscript's Times text and math fonts.
+\begingroup\centering\fontsize{8.5}{10}\selectfont\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrr@{}}\toprule
+\textbf{Dataset} & \textbf{Model} & \textbf{DER $\downarrow$} & \textbf{Miss $\downarrow$} & \textbf{FA $\downarrow$} & \textbf{Confusion $\downarrow$} & \textbf{JER $\downarrow$} \\
+\midrule
+\multirow{3}{*}{MTSD  01\_00015\_dis$^{\dagger}$} & Spatial Model (PhaseCoder) & 83.56 & \textbf{26.34} & 1.56 & 55.66 & 92.10 \\
+ & Acoustic Model (Nemotron) & 74.90 & 26.59 & \textbf{0.31} & 48.01 & 89.02 \\
+ & Context Model (Nemotron) & \textbf{41.37} & 29.09 & 0.39 & \textbf{11.89} & \textbf{56.27} \\
+\midrule
+\multirow{3}{*}{MTSD  01\_00007\_pre$^{\dagger}$} & Spatial Model (PhaseCoder) & 69.15 & 31.36 & 0.65 & 37.15 & 89.06 \\
+ & Acoustic Model (Nemotron) & 72.09 & \textbf{19.21} & \textbf{0.17} & 52.71 & 91.20 \\
+ & Context Model (Nemotron) & \textbf{63.18} & 43.49 & 0.21 & \textbf{19.48} & \textbf{65.45} \\
+\midrule
+\multirow{3}{*}{AMI  ES2004a} & Spatial Model (PhaseCoder) & 46.91 & 35.48 & 2.30 & 9.13 & 56.07 \\
+ & Acoustic Model (Nemotron) & 67.86 & 35.26 & \textbf{1.87} & 30.73 & 79.97 \\
+ & Context Model (Nemotron) & \textbf{39.71} & \textbf{29.52} & 2.45 & \textbf{7.74} & \textbf{45.29} \\
+\midrule
+\multirow{3}{*}{NOTSOFAR-1  MTG\_32110} & Spatial Model (PhaseCoder) & 62.23 & 52.10 & 0.38 & 9.74 & 70.19 \\
+ & Acoustic Model (Nemotron) & 82.01 & 55.00 & \textbf{0.05} & 26.96 & 94.42 \\
+ & Context Model (Nemotron) & \textbf{34.84} & \textbf{28.90} & 0.42 & \textbf{5.53} & \textbf{39.44} \\
+\midrule
+\multirow{3}{*}{LibriCSS  OV20\_session0} & Spatial Model (PhaseCoder) & 30.40 & 16.41 & 0.46 & 13.53 & 37.83 \\
+ & Acoustic Model (Nemotron) & 71.60 & 20.34 & \textbf{0.06} & 51.20 & 88.34 \\
+ & Context Model (Nemotron) & \textbf{16.03} & \textbf{11.92} & 0.21 & \textbf{3.89} & \textbf{20.78} \\
+\midrule
+\multirow{3}{*}{LOCATA  task6\_recording1} & Spatial Model (PhaseCoder) & 49.99 & 42.77 & 1.12 & 6.10 & 53.40 \\
+ & Acoustic Model (Nemotron) & 49.73 & 43.37 & \textbf{1.07} & 5.29 & 53.74 \\
+ & Context Model (Nemotron) & \textbf{6.11} & \textbf{3.90} & 2.21 & \textbf{0.00} & \textbf{5.97} \\
+\midrule
+\multirow{3}{*}{WOLF  wolf\_4} & Spatial Model (PhaseCoder) & N/A & N/A & N/A & N/A & N/A \\
+ & Acoustic Model (Nemotron) & N/A & N/A & N/A & N/A & N/A \\
+ & Context Model (Nemotron) & N/A & N/A & N/A & N/A & N/A \\
+\midrule
+\multirow{3}{*}{LOCATA  task6\_recording2} & Spatial Model (PhaseCoder) & 64.66 & 35.85 & 2.44 & 26.37 & 66.94 \\
+ & Acoustic Model (Nemotron) & 50.68 & 37.73 & \textbf{0.61} & 12.33 & 59.80 \\
+ & Context Model (Nemotron) & \textbf{9.65} & \textbf{7.38} & 1.99 & \textbf{0.28} & \textbf{9.69} \\
+\midrule
+\multirow{3}{*}{LOCATA  task6\_recording3} & Spatial Model (PhaseCoder) & 50.48 & 42.70 & 0.75 & 7.04 & 54.46 \\
+ & Acoustic Model (Nemotron) & 49.33 & 43.70 & \textbf{0.16} & 5.47 & 55.37 \\
+ & Context Model (Nemotron) & \textbf{5.39} & \textbf{4.25} & 1.14 & \textbf{0.00} & \textbf{5.11} \\
+\midrule
+\multirow{3}{*}{NOTSOFAR-1  MTG\_32000} & Spatial Model (PhaseCoder) & 49.46 & 30.76 & 2.08 & 16.62 & 54.59 \\
+ & Acoustic Model (Nemotron) & 62.42 & 30.58 & \textbf{0.27} & 31.58 & 80.17 \\
+ & Context Model (Nemotron) & \textbf{15.56} & \textbf{14.83} & 0.40 & \textbf{0.33} & \textbf{15.52} \\
+\midrule
+\multirow{3}{*}{NOTSOFAR-1  MTG\_32100} & Spatial Model (PhaseCoder) & 62.54 & 38.72 & 0.96 & 22.85 & 74.51 \\
+ & Acoustic Model (Nemotron) & 69.69 & 39.86 & \textbf{0.18} & 29.66 & 83.17 \\
+ & Context Model (Nemotron) & \textbf{28.24} & \textbf{23.29} & 0.39 & \textbf{4.56} & \textbf{31.87} \\
+\midrule
+\multirow{3}{*}{LibriCSS  0S\_session1} & Spatial Model (PhaseCoder) & 20.04 & \textbf{6.22} & 1.47 & 12.35 & 33.11 \\
+ & Acoustic Model (Nemotron) & 67.51 & 11.94 & \textbf{0.09} & 55.49 & 86.77 \\
+ & Context Model (Nemotron) & \textbf{16.12} & 11.25 & 0.39 & \textbf{4.47} & \textbf{23.85} \\
+\midrule
+\multirow{3}{*}{LibriCSS  OV20\_session1} & Spatial Model (PhaseCoder) & 36.91 & 15.01 & 0.56 & 21.33 & 48.24 \\
+ & Acoustic Model (Nemotron) & 75.91 & 19.15 & \textbf{0.03} & 56.73 & 93.68 \\
+ & Context Model (Nemotron) & \textbf{14.58} & \textbf{11.60} & 0.37 & \textbf{2.60} & \textbf{17.34} \\
+\midrule
+\multirow{3}{*}{LibriCSS  OV40\_session1} & Spatial Model (PhaseCoder) & 40.49 & 23.89 & 0.37 & 16.22 & 45.24 \\
+ & Acoustic Model (Nemotron) & 78.81 & 27.80 & \textbf{0.03} & 50.98 & 92.63 \\
+ & Context Model (Nemotron) & \textbf{20.41} & \textbf{12.85} & 0.44 & \textbf{7.12} & \textbf{29.57} \\
+\midrule
+\multirow{3}{*}{AMI  ES2008a} & Spatial Model (PhaseCoder) & 40.13 & 28.33 & 2.85 & 8.96 & 45.88 \\
+ & Acoustic Model (Nemotron) & 62.64 & 25.84 & 1.98 & 34.81 & 64.03 \\
+ & Context Model (Nemotron) & \textbf{25.20} & \textbf{22.73} & \textbf{1.52} & \textbf{0.95} & \textbf{25.78} \\
+\midrule
+\multirow{3}{*}{LibriCSS  0L\_session1} & Spatial Model (PhaseCoder) & \textbf{17.58} & \textbf{7.10} & 1.71 & 8.77 & 39.18 \\
+ & Acoustic Model (Nemotron) & 68.35 & 11.82 & \textbf{0.21} & 56.32 & 89.00 \\
+ & Context Model (Nemotron) & 21.16 & 15.16 & 0.74 & \textbf{5.26} & \textbf{34.10} \\
+\midrule
+\multirow{3}{*}{LibriCSS  OV10\_session1} & Spatial Model (PhaseCoder) & 33.76 & \textbf{13.12} & 0.71 & 19.93 & 40.38 \\
+ & Acoustic Model (Nemotron) & 62.34 & 17.07 & \textbf{0.03} & 45.24 & 77.35 \\
+ & Context Model (Nemotron) & \textbf{15.01} & 13.66 & 0.23 & \textbf{1.11} & \textbf{17.68} \\
+\midrule
+\multirow{3}{*}{LibriCSS  OV30\_session1} & Spatial Model (PhaseCoder) & 29.51 & 19.47 & 0.31 & 9.72 & 45.21 \\
+ & Acoustic Model (Nemotron) & 66.27 & 23.13 & \textbf{0.06} & 43.08 & 89.61 \\
+ & Context Model (Nemotron) & \textbf{13.89} & \textbf{9.27} & 0.22 & \textbf{4.39} & \textbf{24.59} \\
+\bottomrule\end{tabular}}\par
+\raggedright All metrics are percentages. Bold indicates the minimum per recording, including ties.\par $^{\dagger}$ More than eight reference speakers. Context Model (Nemotron) supports overlapping speech with eight output slots.\par Spatial Model (PhaseCoder) and Acoustic Model (Nemotron) assign at most one speaker per chunk.\par WOLF has no verified timed labels. MTSD dis was used for development.
+\par\endgroup

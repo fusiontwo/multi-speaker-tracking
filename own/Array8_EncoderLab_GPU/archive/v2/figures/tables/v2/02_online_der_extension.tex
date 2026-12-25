@@ -1,0 +1,68 @@
+% Requires booktabs, multirow and graphicx.
+\begin{table*}[t]
+\centering
+\caption{Additional recordings. Online diarization performance by recording and system (errors in percent).}
+\label{tab:02-online-der-extension}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Recording & System & Ref $\rightarrow$ Pred IDs & DER $\downarrow$ & Miss $\downarrow$ & FA $\downarrow$ & Confusion $\downarrow$ & JER $\downarrow$ & Single-speaker DER $\downarrow$ & Overlap DER $\downarrow$ \\
+\midrule
+\multirow{4}{*}{task6\_recording2} & Spatial & 2 $\rightarrow$ 4 & 64.66 & 35.85 & 2.44 & 26.37 & 66.94 & 62.24 & 62.21 \\
+ & Acoustic & 2 $\rightarrow$ 2 & 50.68 & 37.73 & 0.61 & 12.33 & 59.80 & 49.94 & 50.12 \\
+ & Context (windowed tracker) & 2 $\rightarrow$ 5 & 27.15 & 12.33 & 1.18 & 13.64 & 26.70 & 20.93 & 29.27 \\
+ & Context (native 8 slots) & 2 $\rightarrow$ 2 & 9.65 & 7.38 & 1.99 & 0.28 & 9.69 & 11.42 & 8.06 \\
+\midrule
+\multirow{4}{*}{task6\_recording3} & Spatial & 2 $\rightarrow$ 2 & 50.48 & 42.70 & 0.75 & 7.04 & 54.46 & 48.32 & 50.00 \\
+ & Acoustic & 2 $\rightarrow$ 2 & 49.33 & 43.70 & 0.16 & 5.47 & 55.37 & 41.73 & 50.54 \\
+ & Context (windowed tracker) & 2 $\rightarrow$ 3 & 20.19 & 10.93 & 1.26 & 8.00 & 20.25 & 20.38 & 19.96 \\
+ & Context (native 8 slots) & 2 $\rightarrow$ 3 & 5.39 & 4.25 & 1.14 & 0.00 & 5.11 & 6.77 & 4.86 \\
+\midrule
+\multirow{4}{*}{MTG\_32000} & Spatial & 4 $\rightarrow$ 3 & 49.46 & 30.76 & 2.08 & 16.62 & 54.59 & 35.67 & 61.83 \\
+ & Acoustic & 4 $\rightarrow$ 3 & 62.42 & 30.58 & 0.27 & 31.58 & 80.17 & 59.48 & 65.47 \\
+ & Context (windowed tracker) & 4 $\rightarrow$ 24 & 77.24 & 18.96 & 0.53 & 57.76 & 76.25 & 73.97 & 80.79 \\
+ & Context (native 8 slots) & 4 $\rightarrow$ 4 & 15.56 & 14.83 & 0.40 & 0.33 & 15.52 & 6.76 & 25.97 \\
+\midrule
+\multirow{4}{*}{MTG\_32100} & Spatial & 7 $\rightarrow$ 4 & 62.54 & 38.72 & 0.96 & 22.85 & 74.51 & 45.39 & 72.62 \\
+ & Acoustic & 7 $\rightarrow$ 3 & 69.69 & 39.86 & 0.18 & 29.66 & 83.17 & 62.42 & 74.36 \\
+ & Context (windowed tracker) & 7 $\rightarrow$ 24 & 77.32 & 26.10 & 0.24 & 50.98 & 77.34 & 69.59 & 82.47 \\
+ & Context (native 8 slots) & 7 $\rightarrow$ 7 & 28.24 & 23.29 & 0.39 & 4.56 & 31.87 & 14.23 & 37.74 \\
+\midrule
+\multirow{4}{*}{0S\_session1} & Spatial & 8 $\rightarrow$ 7 & 20.04 & 6.22 & 1.47 & 12.35 & 33.11 & 18.57 & N/A \\
+ & Acoustic & 8 $\rightarrow$ 4 & 67.51 & 11.94 & 0.09 & 55.49 & 86.77 & 67.42 & N/A \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 72.48 & 15.13 & 0.14 & 57.21 & 77.36 & 72.38 & N/A \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 16.12 & 11.25 & 0.39 & 4.47 & 23.85 & 15.76 & N/A \\
+\midrule
+\multirow{4}{*}{OV20\_session1} & Spatial & 8 $\rightarrow$ 7 & 36.91 & 15.01 & 0.56 & 21.33 & 48.24 & 29.81 & 61.61 \\
+ & Acoustic & 8 $\rightarrow$ 3 & 75.91 & 19.15 & 0.03 & 56.73 & 93.68 & 74.84 & 79.91 \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 76.78 & 16.94 & 0.09 & 59.76 & 79.87 & 77.22 & 74.97 \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 14.58 & 11.60 & 0.37 & 2.60 & 17.34 & 13.49 & 18.28 \\
+\midrule
+\multirow{4}{*}{OV40\_session1} & Spatial & 8 $\rightarrow$ 7 & 40.49 & 23.89 & 0.37 & 16.22 & 45.24 & 26.84 & 60.29 \\
+ & Acoustic & 8 $\rightarrow$ 4 & 78.81 & 27.80 & 0.03 & 50.98 & 92.63 & 79.19 & 78.15 \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 78.90 & 17.12 & 0.15 & 61.63 & 80.80 & 76.66 & 82.10 \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 20.41 & 12.85 & 0.44 & 7.12 & 29.57 & 17.95 & 23.82 \\
+\midrule
+\multirow{4}{*}{ES2008a} & Spatial & 4 $\rightarrow$ 5 & 40.13 & 28.33 & 2.85 & 8.96 & 45.88 & 35.08 & 64.89 \\
+ & Acoustic & 4 $\rightarrow$ 6 & 62.64 & 25.84 & 1.98 & 34.81 & 64.03 & 60.01 & 68.69 \\
+ & Context (windowed tracker) & 4 $\rightarrow$ 24 & 82.76 & 26.33 & 1.42 & 55.01 & 79.99 & 80.92 & 89.75 \\
+ & Context (native 8 slots) & 4 $\rightarrow$ 4 & 25.20 & 22.73 & 1.52 & 0.95 & 25.78 & 23.00 & 37.81 \\
+\midrule
+\multirow{4}{*}{0L\_session1} & Spatial & 8 $\rightarrow$ 7 & 17.58 & 7.10 & 1.71 & 8.77 & 39.18 & 15.87 & N/A \\
+ & Acoustic & 8 $\rightarrow$ 4 & 68.35 & 11.82 & 0.21 & 56.32 & 89.00 & 68.14 & N/A \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 16 & 65.51 & 14.80 & 0.06 & 50.64 & 65.33 & 65.45 & N/A \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 7 & 21.16 & 15.16 & 0.74 & 5.26 & 34.10 & 20.94 & N/A \\
+\midrule
+\multirow{4}{*}{OV10\_session1} & Spatial & 8 $\rightarrow$ 7 & 33.76 & 13.12 & 0.71 & 19.93 & 40.38 & 29.85 & 61.24 \\
+ & Acoustic & 8 $\rightarrow$ 5 & 62.34 & 17.07 & 0.03 & 45.24 & 77.35 & 61.98 & 65.22 \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 70.30 & 14.86 & 0.07 & 55.38 & 73.45 & 70.52 & 67.85 \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 15.01 & 13.66 & 0.23 & 1.11 & 17.68 & 13.96 & 22.74 \\
+\midrule
+\multirow{4}{*}{OV30\_session1} & Spatial & 8 $\rightarrow$ 6 & 29.51 & 19.47 & 0.31 & 9.72 & 45.21 & 17.78 & 55.38 \\
+ & Acoustic & 8 $\rightarrow$ 3 & 66.27 & 23.13 & 0.06 & 43.08 & 89.61 & 62.26 & 75.30 \\
+ & Context (windowed tracker) & 8 $\rightarrow$ 24 & 73.83 & 14.03 & 0.11 & 59.69 & 77.04 & 74.53 & 72.05 \\
+ & Context (native 8 slots) & 8 $\rightarrow$ 8 & 13.89 & 9.27 & 0.22 & 4.39 & 24.59 & 12.93 & 15.78 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

@@ -73,6 +73,16 @@ class AcousticEncoder:
             handle.remove()
         tokens = captured[0]
         if self.name == "context":
+            self.cache = result.speaker_cache
+            if self.cache is None:
+                raise RuntimeError("Streaming model returned no speaker cache")
+            if trace.active:
+                trace(
+                    "context.memory",
+                    features,
+                    [self.cache.num_cache_frames, self.cache.num_fifo_frames],
+                    "AOSC, FIFO after update",
+                )
             tokens = tokens[:, -3:]
         logits = result.logits[:, -24:]
         probs = logits.sigmoid()

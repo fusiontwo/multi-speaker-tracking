@@ -1,0 +1,446 @@
+CUDA 0 | NVIDIA GeForce RTX 5080 | torch 2.9.1+cu128
+Dataset: ami | Input: /dev/shm/tmp056kwsn4/ES2008a.wav
+ES2008a | Nemotron cuda | 8 mics | 4347 chunks (1043.28 s) | unpaced
+Verifying Nemotron weights and warming up models...
+PhaseCoder: cuda:0
+Silero VAD: cuda:0
+Beamforming: cuda:0
+acoustic: cuda:0
+context: cuda:0
+ASR: cuda:0
+Mel frontend: cuda:0
+240 ms input | no future chunks | Active slots → word ID | ASR Δ = latest pieces
+Context Model (Nemotron) {'speaker_cache_length': 264, 'fifo_length': 264, 'speaker_cache_update_period': 222, 'num_speakers': 8}
+Spatial Model (PhaseCoder) | Acoustic Model (Nemotron)
+CSV output: /home/yereum/proj/multi-speaker/own/Array8_EncoderLab_GPU/logs/three_models/ES2008a
+
+  Layer                           IN                                     OUT
+  pcm.to_float                    8×3840 [-37 -75 -64]                  → 8×3840 [-0.00113 -0.00229 -0.00195]
+  mel.ref                         8×3840 [-0.00113 -0.00229 -0.00195]   → 3840 [-0.00113 -0.00229 -0.00195]
+  mel.left_history                3840 [-0.00113 -0.00229 -0.00195]     → 1×4193 [0 0 0]
+  mel.preemphasis                 1×4193 [0 0 0]                        → 1×4192 [0 0 0]
+  mel.stft                        1×4192 [0 0 0]                        → 1×257×24 [-0.00062+0j -0.00542+0j 0.0031+0j]
+  mel.power                       1×257×24 [-0.00062+0j -0.00542+0j 0.0031+0j] → 1×257×24 [3.85e-07 2.94e-05 9.61e-06]
+  mel.mel                         1×257×24 [3.85e-07 2.94e-05 9.61e-06] → 1×128×24 [1.03e-08 7.62e-07 8.36e-07]
+  mel.logmel                      1×128×24 [1.03e-08 7.62e-07 8.36e-07] → 1×24×128 [-16.5 -16.5 -16.5]
+  spatial.wave                    8×3840 [-0.00113 -0.00229 -0.00195]   → 1×4000×8 [0 0 0]
+  spatial.stft                    1×8×4000 [0 0 0]                      → 1×8×129×33 [0+0j -0.000154+0j -0.00118+0j]
+  spatial.magnitude               1×8×129×33 [0+0j -0.000154+0j -0.00118+0j] → 1×8×129×33 [0 0.000154 0.00118]
+  spatial.phase_rad               1×8×129×33 [0+0j -0.000154+0j -0.00118+0j] → 1×8×129×33 [0 3.14 3.14]
+  spatial.mag_phase               1×8×129×33 [0+0j -0.000154+0j -0.00118+0j] → 1×33×129×16 [0 0 0]
+  spatial.patches                 1×33×129×16 [0 0 0]                   → 1×264×258 [0 0 0]
+  spatial.projection              1×264×258 [0 0 0]                     → 1×264×256 [0.0486 0.0129 0.102]
+  spatial.prepend_cls             1×264×256 [0.0486 0.0129 0.102]       → 1×265×256 [-0.365 -0.185 -0.31]
+  spatial.xyz                     8×3 [0.1 0 0]                         → 1×8×256 [-3.06e-08 -0.268 -0.495]
+  spatial.add_mic                 1×265×256 [-0.365 -0.185 -0.31]       → 1×265×256 [-0.365 -0.185 -0.31]
+  spatial.add_frame               1×265×256 [-0.365 -0.185 -0.31]       → 1×265×256 [-0.365 0.815 -0.31]
+  spatial.add_sequence            1×265×256 [-0.365 0.815 -0.31]        → 1×265×256 [-0.365 1.81 -0.31]
+  spatial.block01                 1×265×256 [-0.365 1.81 -0.31]         → 1×265×256 [-1.45 0.782 -0.683]
+  spatial.block02                 1×265×256 [-1.45 0.782 -0.683]        → 1×265×256 [0.144 0.953 -0.288]
+  spatial.block03                 1×265×256 [0.144 0.953 -0.288]        → 1×265×256 [-0.386 -0.106 -0.184]
+  spatial.block04                 1×265×256 [-0.386 -0.106 -0.184]      → 1×265×256 [0.344 0.206 -0.0846]
+  spatial.block05                 1×265×256 [0.344 0.206 -0.0846]       → 1×265×256 [-0.149 -0.313 0.0587]
+  spatial.cls                     1×265×256 [-0.149 -0.313 0.0587]      → 1×256 [-0.149 -0.313 0.0587]
+  spatial.dense1                  1×256 [-0.149 -0.313 0.0587]          → 1×256 [-0.285 -0.31 -0.0523]
+  spatial.relu1                   1×256 [-0.285 -0.31 -0.0523]          → 1×256 [0 0 0]
+  spatial.dense2                  1×256 [0 0 0]                         → 1×256 [0.147 -0.197 -0.0146]
+  spatial.relu2                   1×256 [0.147 -0.197 -0.0146]          → 1×256 [0.147 0 0]
+  spatial.azimuth.logits          1×256 [0.147 0 0]                     → 1×38 [-5.79 -4.92 -5.1]
+  spatial.azimuth                 1×38 [-5.79 -4.92 -5.1]               → 1×38 [0.00173 0.0041 0.00346]
+  spatial.distance.logits         1×256 [0.147 0 0]                     → 1×13 [-6.67 -7.23 -7.14]
+  spatial.distance                1×13 [-6.67 -7.23 -7.14]              → 1×13 [0.00189 0.00108 0.00118]
+  spatial.elevation.logits        1×256 [0.147 0 0]                     → 1×18 [-5.03 -3.77 -3.47]
+  spatial.elevation               1×18 [-5.03 -3.77 -3.47]              → 1×18 [0.00348 0.0123 0.0165]
+  spatial.embedding               1×256 [-0.149 -0.313 0.0587]          → 1×256 [0.147 0 0]
+  spatial.vad_beams               8×3840 [-0.00113 -0.00229 -0.00195]   → 12×3840 [-0.000107 -0.00021 -0.000401]
+  spatial.silero                  12×3840 [-0.000107 -0.00021 -0.000401] → 24×12 [0 0 0]
+  spatial.speech_mask             24 [0 0 0]                            → 24 [0 0 0]
+  spatial.phase_only              256 [0.147 0 0]                       → 256 [0.0246 0 0]
+  acoustic.trailing_input         1×24×128 [-16.5 -16.5 -16.5]          → 1×24×128 [-16.5 -16.5 -16.5]
+  acoustic.projection             1×3×1024 [-16.5 -16.5 -16.5]          → 1×3×512 [0.737 -24.1 -1.12]
+  acoustic.stack8                 1×24×128 [-16.5 -16.5 -16.5]          → 1×3×512 [0.737 -24.1 -1.12]
+  acoustic.input_norm             1×3×512 [0.737 -24.1 -1.12]           → 1×3×512 [0.0756 -5.42 -0.295]
+  acoustic.block01                1×3×512 [0.0756 -5.42 -0.295]         → 1×3×512 [0.327 -3.13 -0.157]
+  acoustic.block02                1×3×512 [0.327 -3.13 -0.157]          → 1×3×512 [0.446 0.0438 -0.314]
+  acoustic.block03                1×3×512 [0.446 0.0438 -0.314]         → 1×3×512 [-0.646 1.32 -1.71]
+  acoustic.block04                1×3×512 [-0.646 1.32 -1.71]           → 1×3×512 [-1.75 0.632 -1.57]
+  acoustic.block05                1×3×512 [-1.75 0.632 -1.57]           → 1×3×512 [-1.47 1.21 -0.439]
+  acoustic.block06                1×3×512 [-1.47 1.21 -0.439]           → 1×3×512 [-0.772 -0.55 -0.119]
+  acoustic.block07                1×3×512 [-0.772 -0.55 -0.119]         → 1×3×512 [-0.269 -0.581 0.161]
+  acoustic.block08                1×3×512 [-0.269 -0.581 0.161]         → 1×3×512 [0.753 0.242 -0.574]
+  acoustic.block09                1×3×512 [0.753 0.242 -0.574]          → 1×3×512 [0.919 -1.06 -0.397]
+  acoustic.block10                1×3×512 [0.919 -1.06 -0.397]          → 1×3×512 [2.4 -1.65 0.487]
+  acoustic.block11                1×3×512 [2.4 -1.65 0.487]             → 1×3×512 [1.78 -1.62 0.0788]
+  acoustic.block12                1×3×512 [1.78 -1.62 0.0788]           → 1×3×512 [1.06 0.0819 -1.1]
+  acoustic.block13                1×3×512 [1.06 0.0819 -1.1]            → 1×3×512 [1.5 2.2 0.52]
+  acoustic.block14                1×3×512 [1.5 2.2 0.52]                → 1×3×512 [-0.623 1.44 -0.00397]
+  acoustic.block15                1×3×512 [-0.623 1.44 -0.00397]        → 1×3×512 [-3.31 3.27 0.0265]
+  acoustic.block16                1×3×512 [-3.31 3.27 0.0265]           → 1×3×512 [-4.32 3.85 0.46]
+  acoustic.block17                1×3×512 [-4.32 3.85 0.46]             → 1×3×512 [-2.08 3.55 0.452]
+  acoustic.block18                1×3×512 [-2.08 3.55 0.452]            → 1×3×512 [-0.388 3.74 -0.601]
+  acoustic.block19                1×3×512 [-0.388 3.74 -0.601]          → 1×3×512 [-1.8 3.9 1.28]
+  acoustic.block20                1×3×512 [-1.8 3.9 1.28]               → 1×3×512 [-2.83 3.8 3.16]
+  acoustic.block21                1×3×512 [-2.83 3.8 3.16]              → 1×3×512 [-0.425 3.36 0.781]
+  acoustic.block22                1×3×512 [-0.425 3.36 0.781]           → 1×3×512 [-1.95 1.78 -2.15]
+  acoustic.block23                1×3×512 [-1.95 1.78 -2.15]            → 1×3×512 [-2.86 3.9 -1.82]
+  acoustic.block24                1×3×512 [-2.86 3.9 -1.82]             → 1×3×512 [0.284 5.05 -6.13]
+  acoustic.block25                1×3×512 [0.284 5.05 -6.13]            → 1×3×512 [-0.734 6.44 -7.3]
+  acoustic.block26                1×3×512 [-0.734 6.44 -7.3]            → 1×3×512 [6.36 8.21 -12.6]
+  acoustic.block27                1×3×512 [6.36 8.21 -12.6]             → 1×3×512 [-2.15 8.99 -12.5]
+  acoustic.block28                1×3×512 [-2.15 8.99 -12.5]            → 1×3×512 [-3.58 7.93 -4.24]
+  acoustic.block29                1×3×512 [-3.58 7.93 -4.24]            → 1×3×512 [-16 7.21 -0.029]
+  acoustic.block30                1×3×512 [-16 7.21 -0.029]             → 1×3×512 [-26.3 7.13 4.71]
+  acoustic.block31                1×3×512 [-26.3 7.13 4.71]             → 1×3×512 [-24.3 6.6 23.6]
+  acoustic.final_norm             1×3×512 [-24.3 6.6 23.6]              → 1×3×512 [-0.529 0.0498 0.454]
+  acoustic.proj_192               1×3×512 [-0.529 0.0498 0.454]         → 1×3×192 [0.649 0.697 -0.589]
+  acoustic.conv                   1×192×3 [0.649 0.637 0.663]           → 1×1536×3 [0.934 1.16 0.589]
+  acoustic.subpixel               1×3×192 [0.649 0.697 -0.589]          → 1×24×192 [0.934 1.01 -0.42]
+  acoustic.head_relu              1×24×192 [0.934 1.01 -0.42]           → 1×24×192 [0.934 1.01 0]
+  acoustic.head_dense             1×24×192 [0.934 1.01 0]               → 1×24×192 [0.809 -9.7 -11.4]
+  acoustic.head_relu              1×24×192 [0.809 -9.7 -11.4]           → 1×24×192 [0.809 0 0]
+  acoustic.logits                 1×24×192 [0.809 0 0]                  → 1×24×8 [-5.77 -7.55 -8.41]
+  acoustic.activity               1×24×8 [-5.77 -7.55 -8.41]            → 1×24×8 [0.00311 0.000527 0.000222]
+  acoustic.embedding              1×3×512 [-3.31 3.27 0.0265]           → 1×512 [-3.67 4.47 0.266]
+  context.projection              1×3×1024 [-16.5 -16.5 -16.5]          → 1×3×512 [0.737 -24.1 -1.12]
+  context.stack8                  1×24×128 [-16.5 -16.5 -16.5]          → 1×3×512 [0.737 -24.1 -1.12]
+  context.input_norm              1×3×512 [0.737 -24.1 -1.12]           → 1×3×512 [0.0756 -5.42 -0.295]
+  context.block01                 1×3×512 [0.0756 -5.42 -0.295]         → 1×3×512 [0.327 -3.13 -0.157]
+  context.block02                 1×3×512 [0.327 -3.13 -0.157]          → 1×3×512 [0.446 0.0438 -0.314]
+  context.block03                 1×3×512 [0.446 0.0438 -0.314]         → 1×3×512 [-0.646 1.32 -1.71]
+  context.block04                 1×3×512 [-0.646 1.32 -1.71]           → 1×3×512 [-1.75 0.632 -1.57]
+  context.block05                 1×3×512 [-1.75 0.632 -1.57]           → 1×3×512 [-1.47 1.21 -0.439]
+  context.block06                 1×3×512 [-1.47 1.21 -0.439]           → 1×3×512 [-0.772 -0.55 -0.119]
+  context.block07                 1×3×512 [-0.772 -0.55 -0.119]         → 1×3×512 [-0.269 -0.581 0.161]
+  context.block08                 1×3×512 [-0.269 -0.581 0.161]         → 1×3×512 [0.753 0.242 -0.574]
+  context.block09                 1×3×512 [0.753 0.242 -0.574]          → 1×3×512 [0.919 -1.06 -0.397]
+  context.block10                 1×3×512 [0.919 -1.06 -0.397]          → 1×3×512 [2.4 -1.65 0.487]
+  context.block11                 1×3×512 [2.4 -1.65 0.487]             → 1×3×512 [1.78 -1.62 0.0788]
+  context.block12                 1×3×512 [1.78 -1.62 0.0788]           → 1×3×512 [1.06 0.0819 -1.1]
+  context.block13                 1×3×512 [1.06 0.0819 -1.1]            → 1×3×512 [1.5 2.2 0.52]
+  context.block14                 1×3×512 [1.5 2.2 0.52]                → 1×3×512 [-0.623 1.44 -0.00397]
+  context.block15                 1×3×512 [-0.623 1.44 -0.00397]        → 1×3×512 [-3.31 3.27 0.0265]
+  context.block16                 1×3×512 [-3.31 3.27 0.0265]           → 1×3×512 [-4.32 3.85 0.46]
+  context.block17                 1×3×512 [-4.32 3.85 0.46]             → 1×3×512 [-2.08 3.55 0.452]
+  context.block18                 1×3×512 [-2.08 3.55 0.452]            → 1×3×512 [-0.388 3.74 -0.601]
+  context.block19                 1×3×512 [-0.388 3.74 -0.601]          → 1×3×512 [-1.8 3.9 1.28]
+  context.block20                 1×3×512 [-1.8 3.9 1.28]               → 1×3×512 [-2.83 3.8 3.16]
+  context.block21                 1×3×512 [-2.83 3.8 3.16]              → 1×3×512 [-0.425 3.36 0.781]
+  context.block22                 1×3×512 [-0.425 3.36 0.781]           → 1×3×512 [-1.95 1.78 -2.15]
+  context.block23                 1×3×512 [-1.95 1.78 -2.15]            → 1×3×512 [-2.86 3.9 -1.82]
+  context.block24                 1×3×512 [-2.86 3.9 -1.82]             → 1×3×512 [0.284 5.05 -6.13]
+  context.block25                 1×3×512 [0.284 5.05 -6.13]            → 1×3×512 [-0.734 6.44 -7.3]
+  context.block26                 1×3×512 [-0.734 6.44 -7.3]            → 1×3×512 [6.36 8.21 -12.6]
+  context.block27                 1×3×512 [6.36 8.21 -12.6]             → 1×3×512 [-2.15 8.99 -12.5]
+  context.block28                 1×3×512 [-2.15 8.99 -12.5]            → 1×3×512 [-3.58 7.93 -4.24]
+  context.block29                 1×3×512 [-3.58 7.93 -4.24]            → 1×3×512 [-16 7.21 -0.029]
+  context.block30                 1×3×512 [-16 7.21 -0.029]             → 1×3×512 [-26.3 7.13 4.71]
+  context.block31                 1×3×512 [-26.3 7.13 4.71]             → 1×3×512 [-24.3 6.6 23.6]
+  context.final_norm              1×3×512 [-24.3 6.6 23.6]              → 1×3×512 [-0.529 0.0498 0.454]
+  context.proj_192                1×3×512 [-0.529 0.0498 0.454]         → 1×3×192 [0.649 0.697 -0.589]
+  context.conv                    1×192×3 [0.649 0.637 0.663]           → 1×1536×3 [0.934 1.16 0.589]
+  context.subpixel                1×3×192 [0.649 0.697 -0.589]          → 1×24×192 [0.934 1.01 -0.42]
+  context.head_relu               1×24×192 [0.934 1.01 -0.42]           → 1×24×192 [0.934 1.01 0]
+  context.head_dense              1×24×192 [0.934 1.01 0]               → 1×24×192 [0.809 -9.7 -11.4]
+  context.head_relu               1×24×192 [0.809 -9.7 -11.4]           → 1×24×192 [0.809 0 0]
+  context.logits                  1×24×192 [0.809 0 0]                  → 1×24×8 [-5.77 -7.55 -8.41]
+  context.memory                  1×24×128 [-16.5 -16.5 -16.5]          → 2 [0 3]
+  context.activity                1×24×8 [-5.77 -7.55 -8.41]            → 1×24×8 [0.00311 0.000527 0.000222]
+  context.embedding               1×3×512 [-0.529 0.0498 0.454]         → 1×512 [-0.543 0.0659 0.451]
+  asr.causal_frames               1×24×128 [-16.5 -16.5 -16.5]          → 1×17×128 [-16.5 -16.5 -16.5]
+  asr.subsample.conv              1×1×17×128 [-16.5 -16.5 -16.5]        → 1×256×9×65 [-0.311 -0.824 -0.826]
+  asr.subsample.block1            1×256×9×65 [0 0 0]                    → 1×256×5×33 [4.34 -18.1 -20.4]
+  asr.subsample.block2            1×256×5×33 [4.34 0 0]                 → 1×256×3×17 [-0.0289 12.1 11.6]
+  asr.subsample.linear            1×3×4352 [0 12.1 11.6]                → 1×3×1024 [-12.5 65.9 -25.2]
+  asr.conformer01                 1×3×1024 [-12.5 65.9 -25.2]           → 1×3×1024 [0.387 -0.26 -0.323]
+  asr.conformer02                 1×3×1024 [0.387 -0.26 -0.323]         → 1×3×1024 [-0.649 -0.733 -0.308]
+  asr.conformer03                 1×3×1024 [-0.649 -0.733 -0.308]       → 1×3×1024 [-0.288 -0.714 0.0782]
+  asr.conformer04                 1×3×1024 [-0.288 -0.714 0.0782]       → 1×3×1024 [0.458 0.0388 0.126]
+  asr.conformer05                 1×3×1024 [0.458 0.0388 0.126]         → 1×3×1024 [1.42 1.51 -0.312]
+  asr.conformer06                 1×3×1024 [1.42 1.51 -0.312]           → 1×3×1024 [0.331 2.39 -0.448]
+  asr.conformer07                 1×3×1024 [0.331 2.39 -0.448]          → 1×3×1024 [-0.782 1.52 -0.191]
+  asr.conformer08                 1×3×1024 [-0.782 1.52 -0.191]         → 1×3×1024 [-0.76 0.729 -0.949]
+  asr.conformer09                 1×3×1024 [-0.76 0.729 -0.949]         → 1×3×1024 [-0.47 0.871 -0.466]
+  asr.conformer10                 1×3×1024 [-0.47 0.871 -0.466]         → 1×3×1024 [-0.712 1.16 -0.411]
+  asr.conformer11                 1×3×1024 [-0.712 1.16 -0.411]         → 1×3×1024 [-0.421 1.17 -0.141]
+  asr.conformer12                 1×3×1024 [-0.421 1.17 -0.141]         → 1×3×1024 [0.0158 1.06 -0.234]
+  asr.conformer13                 1×3×1024 [0.0158 1.06 -0.234]         → 1×3×1024 [0.168 1.15 -0.448]
+  asr.conformer14                 1×3×1024 [0.168 1.15 -0.448]          → 1×3×1024 [-0.609 0.829 -0.763]
+  asr.conformer15                 1×3×1024 [-0.609 0.829 -0.763]        → 1×3×1024 [-1.38 0.969 -0.809]
+  asr.conformer16                 1×3×1024 [-1.38 0.969 -0.809]         → 1×3×1024 [-1.42 2.55 0.524]
+  asr.conformer17                 1×3×1024 [-1.42 2.55 0.524]           → 1×3×1024 [-1.43 0.0164 -0.53]
+  asr.conformer18                 1×3×1024 [-1.43 0.0164 -0.53]         → 1×3×1024 [-3.09 -0.398 0.862]
+  asr.conformer19                 1×3×1024 [-3.09 -0.398 0.862]         → 1×3×1024 [-5.31 -0.106 -0.286]
+  asr.conformer20                 1×3×1024 [-5.31 -0.106 -0.286]        → 1×3×1024 [-4.83 1.64 1.01]
+  asr.conformer21                 1×3×1024 [-4.83 1.64 1.01]            → 1×3×1024 [-3.28 3.03 -0.196]
+  asr.conformer22                 1×3×1024 [-3.28 3.03 -0.196]          → 1×3×1024 [-9.81 9.45 0.339]
+  asr.conformer23                 1×3×1024 [-9.81 9.45 0.339]           → 1×3×1024 [-7 5.49 5.23]
+  asr.conformer24                 1×3×1024 [-7 5.49 5.23]               → 1×3×1024 [-0.0245 -0.00123 0.0277]
+  asr.encoder_projector           1×3×1024 [-0.0245 -0.00123 0.0277]    → 1×3×640 [0.0519 -0.011 0.0259]
+  asr.token_embedding             1×1 [1.02e+03]                        → 1×1×640 [0 0 0]
+  asr.lstm_2layer                 1×1×640 [0 0 0]                       → 1×1×640 [6.88e-05 -0.00698 0.0151]
+  asr.prediction                  1×1×640 [6.88e-05 -0.00698 0.0151]    → 1×1×640 [0.152 -0.0594 0.221]
+  asr.joint_relu                  1×1×640 [0.204 -0.0704 0.247]         → 1×1×640 [0.204 0 0.247]
+  asr.vocabulary                  1×1×640 [0.204 0 0.247]               → 1×1×1025 [-56.6 -48 -46.4]
+  asr.joint_relu                  1×1×640 [0.229 -0.0537 0.239]         → 1×1×640 [0.229 0 0.239]
+  asr.vocabulary                  1×1×640 [0.229 0 0.239]               → 1×1×1025 [-55.8 -46.6 -45.3]
+  asr.joint_relu                  1×1×640 [0.247 -0.0307 0.262]         → 1×1×640 [0.247 0 0.262]
+  asr.vocabulary                  1×1×640 [0.247 0 0.262]               → 1×1×1025 [-57.3 -47.5 -45.9]
+Speaker ID clustering: cuda:0
+001    0.00–   0.24  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+025    5.76–   6.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+050   11.76–  12.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+075   17.76–  18.00  spatial – → –   acoustic S1 → –   context – → –   ASR Δ …
+100   23.76–  24.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+125   29.76–  30.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+150   35.76–  36.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ . I'm
+175   41.76–  42.00  spatial S2 → –   acoustic – → –   context – → –   ASR Δ …
+200   47.76–  48.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ is we're
+225   53.76–  54.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ a little
+250   59.76–  60.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+     spatial: last 60s IDs {'S1': 1, 'S2': 91} UNK=3
+     acoustic: last 60s IDs {'S2': 94} UNK=1
+     context: last 60s IDs {'S2': 94} UNK=1
+     compute 28 ms    release-to-output 28 ms
+275   65.76–  66.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+300   71.76–  72.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ er
+325   77.76–  78.00  spatial S2 → –   acoustic – → –   context – → –   ASR Δ …
+350   83.76–  84.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ which
+375   89.76–  90.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+400   95.76–  96.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ doing
+425  101.76– 102.00  spatial S2 → S2   acoustic S2 → S1   context S2 → S2   ASR Δ we're
+450  107.76– 108.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+475  113.76– 114.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ a little
+500  119.76– 120.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 156} UNK=11
+     CHECK spatial: <=1 word ID in last minute. Check speech content, VAD and ID tracking.
+     acoustic: last 60s IDs {'S2': 131, 'S1': 25} UNK=11
+     context: last 60s IDs {'S2': 157} UNK=10
+     CHECK context: <=1 word ID in last minute. Check speech content, VAD and ID tracking.
+     compute 30 ms    release-to-output 30 ms
+525  125.76– 126.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+550  131.76– 132.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+575  137.76– 138.00  spatial S3 → S3   acoustic – → S2   context – → S3   ASR Δ soever
+600  143.76– 144.00  spatial S3 → –   acoustic S1 → –   context S3 → –   ASR Δ …
+625  149.76– 150.00  spatial – → UNK   acoustic S1 → S1   context S3 → S3   ASR Δ blah blah
+650  155.76– 156.00  spatial – → –   acoustic S1 → –   context S4 → –   ASR Δ …
+675  161.76– 162.00  spatial S3 → S3   acoustic S2 → S1   context S3 → S3   ASR Δ can
+700  167.76– 168.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+725  173.76– 174.00  spatial – → –   acoustic S2 → –   context S3 → –   ASR Δ …
+750  179.76– 180.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 22, 'S1': 3, 'S3': 48} UNK=50
+     acoustic: last 60s IDs {'S2': 68, 'S1': 46, 'S3': 1} UNK=8
+     context: last 60s IDs {'S2': 24, 'S3': 81, 'S4': 9} UNK=9
+     compute 31 ms    release-to-output 31 ms
+775  185.76– 186.00  spatial – → –   acoustic S1 → –   context S3 → –   ASR Δ …
+800  191.76– 192.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+825  197.76– 198.00  spatial S2 → –   acoustic S2 → –   context S3 → –   ASR Δ …
+850  203.76– 204.00  spatial S3 → S3   acoustic S2 → S1   context S3 → S3   ASR Δ home
+875  209.76– 210.00  spatial S3 → –   acoustic S1 → –   context S3 → –   ASR Δ …
+900  215.76– 216.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+925  221.76– 222.00  spatial S1 → –   acoustic S4 → –   context S1 → –   ASR Δ …
+950  227.76– 228.00  spatial – → UNK   acoustic S4 → S4   context S4 → S4   ASR Δ the
+975  233.76– 234.00  spatial – → UNK   acoustic – → S4   context – → S4   ASR Δ anim
+1000  239.76– 240.00  spatial – → –   acoustic S4 → –   context S4 → –   ASR Δ …
+     spatial: last 60s IDs {'S3': 39, 'S2': 11, 'S1': 7} UNK=29
+     acoustic: last 60s IDs {'S1': 41, 'S2': 28, 'S4': 12} UNK=5
+     context: last 60s IDs {'S3': 49, 'S2': 14, 'S1': 3, 'S4': 15} UNK=5
+     compute 29 ms    release-to-output 29 ms
+1025  245.76– 246.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1050  251.76– 252.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1075  257.76– 258.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1100  263.76– 264.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1125  269.76– 270.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1150  275.76– 276.00  spatial S3 → UNK   acoustic S4 → S5   context S4 → S4   ASR Δ that
+1175  281.76– 282.00  spatial S3 → –   acoustic S1 → –   context S1,S3 → –   ASR Δ …
+1200  287.76– 288.00  spatial – → –   acoustic S4 → –   context S4 → –   ASR Δ …
+1225  293.76– 294.00  spatial – → –   acoustic – → –   context S4 → –   ASR Δ …
+1250  299.76– 300.00  spatial – → –   acoustic – → –   context S4 → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 4, 'S3': 23} UNK=25
+     acoustic: last 60s IDs {'S4': 35, 'S2': 4, 'S1': 8, 'S5': 2} UNK=3
+     context: last 60s IDs {'S3': 2, 'S2': 8, 'S4': 39} UNK=3
+     compute 31 ms    release-to-output 31 ms
+1275  305.76– 306.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1300  311.76– 312.00  spatial – → –   acoustic S5 → –   context – → –   ASR Δ …
+1325  317.76– 318.00  spatial S1 → UNK   acoustic S1 → S1   context S1,S3 → S3   ASR Δ in
+1350  323.76– 324.00  spatial S3 → –   acoustic S3 → –   context S1 → –   ASR Δ …
+1375  329.76– 330.00  spatial S3 → –   acoustic S3 → –   context S1 → –   ASR Δ …
+1400  335.76– 336.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1425  341.76– 342.00  spatial – → –   acoustic S1 → –   context S1 → –   ASR Δ …
+1450  347.76– 348.00  spatial – → UNK   acoustic S3 → S3   context S1 → S1   ASR Δ how
+1475  353.76– 354.00  spatial S3 → –   acoustic S1 → –   context S1 → –   ASR Δ …
+1500  359.76– 360.00  spatial S3 → –   acoustic S3 → –   context S1 → –   ASR Δ …
+     spatial: last 60s IDs {'S3': 38, 'S1': 6} UNK=18
+     acoustic: last 60s IDs {'S1': 23, 'S3': 25, 'S2': 11} UNK=3
+     context: last 60s IDs {'S1': 59, 'S3': 2} UNK=1
+     compute 28 ms    release-to-output 28 ms
+1525  365.76– 366.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1550  371.76– 372.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1575  377.76– 378.00  spatial – → –   acoustic – → –   context S2 → –   ASR Δ …
+1600  383.76– 384.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1625  389.76– 390.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1650  395.76– 396.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1675  401.76– 402.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1700  407.76– 408.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1725  413.76– 414.00  spatial S4 → S4   acoustic S2 → S2   context S1 → S1   ASR Δ once
+1750  419.76– 420.00  spatial S3 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+     spatial: last 60s IDs {'S3': 23, 'S2': 4, 'S4': 9} UNK=9
+     acoustic: last 60s IDs {'S3': 22, 'S5': 5, 'S1': 7, 'S2': 10} UNK=1
+     context: last 60s IDs {'S1': 33, 'S2': 10, 'S3': 1} UNK=1
+     compute 28 ms    release-to-output 28 ms
+1775  425.76– 426.00  spatial S3 → –   acoustic – → –   context – → –   ASR Δ …
+1800  431.76– 432.00  spatial S1 → S1   acoustic S3 → S3   context S2 → S2   ASR Δ from
+1825  437.76– 438.00  spatial S2 → –   acoustic S1 → –   context S2 → –   ASR Δ …
+1850  443.76– 444.00  spatial S2 → –   acoustic S1 → –   context S2 → –   ASR Δ …
+1875  449.76– 450.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+1900  455.76– 456.00  spatial S2 → S2   acoustic S1 → S1   context S2 → S2   ASR Δ we
+1925  461.76– 462.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+1950  467.76– 468.00  spatial S2 → S2   acoustic S3 → S3   context S2 → S2   ASR Δ Intern
+1975  473.76– 474.00  spatial S2 → S2   acoustic S1 → S1   context S2 → S2   ASR Δ make
+2000  479.76– 480.00  spatial S2 → S2   acoustic S3 → UNK   context S2 → S2   ASR Δ fif
+     spatial: last 60s IDs {'S3': 7, 'S1': 2, 'S5': 3, 'S2': 108} UNK=8
+     acoustic: last 60s IDs {'S1': 37, 'S3': 81, 'S5': 4} UNK=6
+     context: last 60s IDs {'S2': 125} UNK=3
+     CHECK context: <=1 word ID in last minute. Check speech content, VAD and ID tracking.
+     compute 31 ms    release-to-output 31 ms
+2025  485.76– 486.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+2050  491.76– 492.00  spatial S2 → –   acoustic S1 → –   context S2 → –   ASR Δ …
+2075  497.76– 498.00  spatial S2 → S2   acoustic S3 → S3   context S2 → S2   ASR Δ about
+2100  503.76– 504.00  spatial S2 → S2   acoustic S3 → S3   context S2 → S2   ASR Δ rem
+2125  509.76– 510.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+2150  515.76– 516.00  spatial S4 → –   acoustic S1 → –   context S1 → –   ASR Δ …
+2175  521.76– 522.00  spatial S4 → S4   acoustic S1 → UNK   context S1 → UNK   ASR Δ another
+2200  527.76– 528.00  spatial S4 → –   acoustic – → –   context – → –   ASR Δ …
+2225  533.76– 534.00  spatial S4 → –   acoustic S1 → –   context S1 → –   ASR Δ …
+2250  539.76– 540.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 73, 'S4': 81} UNK=4
+     acoustic: last 60s IDs {'S3': 50, 'S5': 6, 'S1': 93, 'S2': 1} UNK=8
+     context: last 60s IDs {'S2': 72, 'S1': 77} UNK=9
+     compute 28 ms    release-to-output 28 ms
+2275  545.76– 546.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ it
+2300  551.76– 552.00  spatial S5 → S5   acoustic S4 → S5   context S4 → S4   ASR Δ ab
+2325  557.76– 558.00  spatial S5 → UNK   acoustic S4 → S4   context S4 → S4   ASR Δ video
+2350  563.76– 564.00  spatial S5 → UNK   acoustic S4 → S4   context S4 → S4   ASR Δ you don't
+2375  569.76– 570.00  spatial S5 → –   acoustic S4 → –   context S4 → –   ASR Δ …
+2400  575.76– 576.00  spatial S5 → S5   acoustic S4 → S4   context S4 → S4   ASR Δ ally
+2425  581.76– 582.00  spatial S1 → S5   acoustic S4 → S4   context S4 → S4   ASR Δ you kn
+2450  587.76– 588.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+2475  593.76– 594.00  spatial – → S1   acoustic S5 → S4   context S4 → S4   ASR Δ uh
+2500  599.76– 600.00  spatial S5 → –   acoustic S4 → –   context S4 → –   ASR Δ …
+     spatial: last 60s IDs {'S4': 11, 'S5': 103, 'S1': 7} UNK=32
+     acoustic: last 60s IDs {'S5': 13, 'S1': 8, 'S4': 123} UNK=9
+     context: last 60s IDs {'S1': 12, 'S4': 131, 'S2': 2} UNK=8
+     compute 29 ms    release-to-output 29 ms
+2525  605.76– 606.00  spatial – → –   acoustic S5 → –   context S3 → –   ASR Δ …
+2550  611.76– 612.00  spatial – → UNK   acoustic S2 → S2   context S3 → S3   ASR Δ rem
+2575  617.76– 618.00  spatial S3 → UNK   acoustic S5 → S5   context S3 → S3   ASR Δ what
+2600  623.76– 624.00  spatial S3 → S3   acoustic S2 → S2   context S3 → S3   ASR Δ not
+2625  629.76– 630.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+2650  635.76– 636.00  spatial S3 → S3   acoustic S2 → S2   context S3 → S3   ASR Δ around
+2675  641.76– 642.00  spatial S3 → S3   acoustic S2 → S2   context S3 → S3   ASR Δ in
+2700  647.76– 648.00  spatial S3 → S3   acoustic S2 → S2   context S3 → S3   ASR Δ so
+2725  653.76– 654.00  spatial S3 → S3   acoustic S2 → S2   context S3 → S3   ASR Δ contro
+2750  659.76– 660.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ that
+     spatial: last 60s IDs {'S5': 5, 'S3': 120, 'S1': 8, 'S4': 5} UNK=29
+     acoustic: last 60s IDs {'S4': 5, 'S5': 14, 'S2': 134, 'S1': 5} UNK=9
+     context: last 60s IDs {'S4': 5, 'S3': 147, 'S1': 6} UNK=9
+     compute 33 ms    release-to-output 33 ms
+2775  665.76– 666.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ otes require
+2800  671.76– 672.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+2825  677.76– 678.00  spatial S2 → S2   acoustic S3 → S3   context S2 → S2   ASR Δ of
+2850  683.76– 684.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+2875  689.76– 690.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ over
+2900  695.76– 696.00  spatial – → –   acoustic S2 → –   context S2 → –   ASR Δ …
+2925  701.76– 702.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+2950  707.76– 708.00  spatial S3 → UNK   acoustic S5 → S5   context S3 → S3   ASR Δ could
+2975  713.76– 714.00  spatial S3 → S3   acoustic S1 → S1   context S3 → S3   ASR Δ need
+3000  719.76– 720.00  spatial S3 → –   acoustic S1 → –   context S3 → –   ASR Δ …
+     spatial: last 60s IDs {'S4': 16, 'S2': 106, 'S3': 22} UNK=13
+     acoustic: last 60s IDs {'S1': 31, 'S5': 33, 'S2': 43, 'S3': 40} UNK=10
+     context: last 60s IDs {'S1': 17, 'S2': 100, 'S3': 30} UNK=10
+     compute 28 ms    release-to-output 28 ms
+3025  725.76– 726.00  spatial S3 → –   acoustic S1 → –   context S3 → –   ASR Δ …
+3050  731.76– 732.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ spat
+3075  737.76– 738.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ would be
+3100  743.76– 744.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ R
+3125  749.76– 750.00  spatial S4 → S4   acoustic S1 → S1   context S1 → S1   ASR Δ tons
+3150  755.76– 756.00  spatial S3 → S3   acoustic S5 → S5   context S3 → S3   ASR Δ funct
+3175  761.76– 762.00  spatial S2 → S1   acoustic S5 → UNK,S5   context S2 → S2   ASR Δ so maybe
+3200  767.76– 768.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ with all
+3225  773.76– 774.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ as well
+3250  779.76– 780.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S3': 39, 'S1': 7, 'S4': 101, 'S2': 59} UNK=3
+     acoustic: last 60s IDs {'S1': 115, 'S5': 34, 'S3': 1, 'S2': 48} UNK=11
+     context: last 60s IDs {'S3': 45, 'S2': 57, 'S1': 97} UNK=10
+     compute 30 ms    release-to-output 30 ms
+3275  785.76– 786.00  spatial S5 → UNK   acoustic S4 → UNK   context S4 → UNK   ASR Δ des
+3300  791.76– 792.00  spatial S5 → –   acoustic S4 → –   context S4 → –   ASR Δ …
+3325  797.76– 798.00  spatial S5 → –   acoustic S4 → –   context S4 → –   ASR Δ …
+3350  803.76– 804.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3375  809.76– 810.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3400  815.76– 816.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3425  821.76– 822.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3450  827.76– 828.00  spatial S1 → –   acoustic – → –   context – → –   ASR Δ …
+3475  833.76– 834.00  spatial S5 → –   acoustic S4 → –   context S4 → –   ASR Δ …
+3500  839.76– 840.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 19, 'S5': 59, 'S4': 35} UNK=15
+     acoustic: last 60s IDs {'S3': 18, 'S4': 50, 'S5': 38, 'S1': 9} UNK=13
+     context: last 60s IDs {'S2': 18, 'S4': 63, 'S1': 33} UNK=14
+     compute 28 ms    release-to-output 28 ms
+3525  845.76– 846.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3550  851.76– 852.00  spatial S3 → –   acoustic S5 → –   context S3 → –   ASR Δ …
+3575  857.76– 858.00  spatial S3 → S3   acoustic S5 → S5   context S3 → S3   ASR Δ code
+3600  863.76– 864.00  spatial S4 → –   acoustic – → –   context S1 → –   ASR Δ …
+3625  869.76– 870.00  spatial S3 → UNK   acoustic S5 → UNK   context S3 → UNK   ASR Δ it's really
+3650  875.76– 876.00  spatial S1 → S1   acoustic – → S5   context – → S3   ASR Δ it
+3675  881.76– 882.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ our first
+3700  887.76– 888.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+3725  893.76– 894.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+3750  899.76– 900.00  spatial S2 → –   acoustic S5 → –   context S2 → –   ASR Δ …
+     spatial: last 60s IDs {'S5': 23, 'S3': 46, 'S4': 7, 'S1': 11, 'S2': 50} UNK=26
+     acoustic: last 60s IDs {'S4': 24, 'S5': 72, 'S1': 4, 'S3': 38, 'S2': 12} UNK=13
+     context: last 60s IDs {'S4': 26, 'S3': 64, 'S1': 10, 'S2': 51} UNK=12
+     compute 28 ms    release-to-output 28 ms
+3775  905.76– 906.00  spatial S2 → –   acoustic S3 → –   context S2,S3 → –   ASR Δ …
+3800  911.76– 912.00  spatial S2 → S2   acoustic S2 → S3   context S2 → S2   ASR Δ igner
+3825  917.76– 918.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+3850  923.76– 924.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ about
+3875  929.76– 930.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+3900  935.76– 936.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+3925  941.76– 942.00  spatial S2 → S2   acoustic – → S2   context – → S2   ASR Δ to
+3950  947.76– 948.00  spatial S2 → UNK,S2   acoustic S3 → UNK,S3   context S2 → UNK,S2   ASR Δ very excited
+3975  953.76– 954.00  spatial S1 → –   acoustic – → –   context – → –   ASR Δ …
+4000  959.76– 960.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S2': 118, 'S1': 9} UNK=6
+     acoustic: last 60s IDs {'S5': 1, 'S3': 75, 'S2': 48} UNK=9
+     context: last 60s IDs {'S2': 125} UNK=8
+     CHECK context: <=1 word ID in last minute. Check speech content, VAD and ID tracking.
+     compute 30 ms    release-to-output 30 ms
+4025  965.76– 966.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4050  971.76– 972.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4075  977.76– 978.00  spatial S2 → S2   acoustic S2 → S2   context S2 → S2   ASR Δ um
+4100  983.76– 984.00  spatial S2 → –   acoustic S2 → –   context S2 → –   ASR Δ …
+4125  989.76– 990.00  spatial S2 → S1,S2   acoustic S3 → S3   context S2 → S2   ASR Δ all have more
+4150  995.76– 996.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4175 1001.76–1002.00  spatial S2 → S2   acoustic S3 → S3   context S2 → S2   ASR Δ after
+4200 1007.76–1008.00  spatial S5 → –   acoustic – → –   context – → –   ASR Δ …
+4225 1013.76–1014.00  spatial S2 → –   acoustic S3 → –   context S2 → –   ASR Δ …
+4250 1019.76–1020.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+     spatial: last 60s IDs {'S5': 7, 'S2': 87, 'S1': 12, 'S3': 3} UNK=17
+     acoustic: last 60s IDs {'S4': 24, 'S3': 41, 'S2': 35, 'S5': 14} UNK=12
+     context: last 60s IDs {'S4': 18, 'S2': 90, 'S1': 4, 'S3': 4} UNK=10
+     compute 29 ms    release-to-output 29 ms
+4275 1025.76–1026.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4300 1031.76–1032.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4325 1037.76–1038.00  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+4347 1043.04–1043.28  spatial – → –   acoustic – → –   context – → –   ASR Δ …
+Saved CSVs: /home/yereum/proj/multi-speaker/own/Array8_EncoderLab_GPU/logs/three_models/ES2008a
+Session ES2008a | RTTM diagnostic, overlap included, zero collar
+Reference IDs in this interval: 4
+spatial | active IDs 5 | word IDs 5 | top share 49.3% | UNK 299/2166 | active 57.6% | p95 3.4 ms
+DER 40.1% | Miss 28.3% | FA 2.9% | Conf 9.0%
+acoustic | active IDs 6 | word IDs 5 | top share 33.0% | UNK 133/2166 | active 58.9% | p95 5.6 ms
+DER 62.6% | Miss 25.8% | FA 2.0% | Conf 34.8%
+context | active IDs 4 | word IDs 4 | top share 47.0% | UNK 123/2166 | active 59.5% | p95 14.1 ms
+DER 25.2% | Miss 22.7% | FA 1.5% | Conf 0.9%
+Shared ASR p95 10.1 ms
+UNPACED | RTF 0.124 | compute p95 32.4 ms | no deadline verdict

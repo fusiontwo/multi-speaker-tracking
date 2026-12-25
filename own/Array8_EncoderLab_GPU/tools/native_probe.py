@@ -23,18 +23,19 @@ from tools.trace_io import Trace
 from tools.paths import DIARIZATION_DIR, ROOT
 from types import SimpleNamespace
 
-DEST = ROOT / "logs/phase_only/controls"
+DEST = ROOT / "logs/three_models/controls"
 
 
 @torch.inference_mode()
-def run(name, model, fe):
+def run(name, model, fe, prepared=None, output=None):
     started = time.monotonic()
     trace = Trace()
-    sr, x = wavfile.read(prepare_audio(name), mmap=True)
+    path, xyz = prepared or (prepare_audio(name), geometry(name))
+    sr, x = wavfile.read(path, mmap=True)
     assert sr == 16000 and x.dtype == np.int16
     n = len(x) // STEP
     print(name, n, x.shape, flush=True)
-    spatial = SpatialEncoder(geometry(name), "cuda")
+    spatial = SpatialEncoder(xyz, "cuda")
     original = spatial.positions
     aligned = spatial.mic_embedding.repeat(1, 33, 1)
     taps = NemotronTaps(model)
@@ -75,8 +76,8 @@ def run(name, model, fe):
             slots.append(probabilities)
         if lo % 960 == 0:
             print(name, hi, round(time.monotonic() - started, 2), flush=True)
-    np.savez(
-        DEST / f"{name}.npz",
+    np.savez_compressed(
+        output or DEST / f"{name}.npz",
         original_first=first,
         aligned=torch.cat(batches).numpy(),
         acoustic=torch.cat(layer15).numpy(),

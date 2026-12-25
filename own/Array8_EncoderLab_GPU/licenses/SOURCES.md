@@ -6,9 +6,9 @@
 
 | 경로 | 공식 구성 | 이 실습에서 추가하거나 변경한 부분 |
 |---|---|---|
-| Spatial | PhaseCoder 위치 임베딩, STFT 패치, Transformer 5층, CLS, dense 2층 | 직전 10 ms 연결, 7·8채널 배열, 빔별 Silero VAD, 온라인 군집화 |
-| Acoustic | Nemotron 3 Diarization 31층 및 활동 헤드 | 화자 캐시 없이 최근 최대 1.44초 재계산, 15층 토큰 평균, 새 청크 활동 기반 군집화 |
-| Context | 같은 체크포인트의 별도 인스턴스, Nemotron3DiarizationSpeakerCache, FIFO, 활동 헤드 | AOSC 64, FIFO 24, 이동 단위 12, 240 ms 청크에 우측 문맥 0 |
+| Spatial Model (PhaseCoder) | PhaseCoder 위치 임베딩, STFT 패치, Transformer 5층, CLS, dense 2층 | 직전 10 ms 연결, 7·8채널 배열, 빔별 Silero VAD, 온라인 군집화 |
+| Acoustic Model (Nemotron) | Nemotron 3 Diarization 31층 및 활동 헤드 | 화자 캐시 없이 최근 최대 1.44초 재계산, 15층 토큰 평균, 새 청크 활동 기반 군집화 |
+| Context Model (Nemotron) | 같은 체크포인트의 별도 인스턴스, Nemotron3DiarizationSpeakerCache, FIFO, 활동 헤드 | 공식 streaming_config 유지 (AOSC 264, FIFO 264, 이동 단위 222). 240 ms 청크와 우측 문맥 0, 8개 출력에 직접 ID 부여 |
 | Shared ASR | NVIDIA Nemotron Speech Streaming, FastConformer 및 RNN-T | 과거 기준 STFT, 인과 마스크하에서 3스텝을 모아서 호출, 단일 스트림 greedy 루프, 첫 단어 조각에 ID 배정 |
 | 측정 | Multi-Talker-SD RTTM | 10 ms 격자 DER, ID 분포, 지연 진단 |
 
