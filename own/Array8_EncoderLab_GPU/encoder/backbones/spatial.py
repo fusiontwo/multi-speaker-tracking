@@ -1,0 +1,267 @@
+# Copyright 2026 Google LLC
+# Adapted for AMI Encoder Lab. Local names and imports changed. See licenses/SOURCES.md.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ==============================================================================
+
+"""Microphone invariant transformer model."""
+
+from flax import nnx
+import jax.numpy as jnp
+import numpy as np
+from . import attention
+
+
+def _generate_sinusoidal_encoding(
+    embedding_dim: int, max_len: int
+) -> np.ndarray:
+  """Generates a sinusoidal positional encoding."""
+  pe_np = np.zeros((max_len, embedding_dim))
+  position_np = np.arange(0, max_len, dtype=np.float32)[:, np.newaxis]
+
+  # Calculate the sinusoidal positional encodings:
+  # PE(pos, 2i) = sin(pos / 10000^(2i/d_model))
+  div_term_np = np.exp(
+      np.arange(0, embedding_dim, 2) * (-np.log(10000.0) / embedding_dim)
+  )
+  pe_np[:, 0::2] = np.sin(position_np * div_term_np)
+  pe_np[:, 1::2] = np.cos(position_np * div_term_np)
+  pe_np = pe_np[np.newaxis, :]
+
+  return pe_np
+
+
+class SinusoidalPositionalEncoding(nnx.Module):
+  """Adds sinusoidal positional embeddings to the input.
+
+  It is not a learned encoding, so can extend to arbitrary sequences.
+  It is based on the original implementation of sinusoidal positional
+  embeddings in the Transformer paper: https://arxiv.org/abs/1706.03762
+  This class simply adds positional encodings to the input, without changing
+  shape. Input and output shapes are: (batch_size, seq_len, embedding_dim)
+
+  Attributes:
+    embedding_dim: The dimension of the embedding.
+    max_len: The maximum length of the sequence.
+  """
+
+  def __init__(self, embedding_dim: int, max_len: int = 5000):
+    self.embedding_dim = embedding_dim
+    self.max_len = max_len
+
+    # Create matrix of [1, MaxLen, HiddenDim] representing the positional
+    # encoding. This computation is done once during initialization.
+    pe_np = _generate_sinusoidal_encoding(self.embedding_dim, self.max_len)
+
+    # Store as a JAX array, which is not learnable.
+    self.pe = nnx.Variable(pe_np, collection="buffers")
+
+  def __call__(self, x: jnp.ndarray) -> jnp.ndarray:
+    seq_len = x.shape[1]
+
+    return x + self.pe.value[:, :seq_len, :]
+
+
+class SinusoidalPositionalEncodingFrames(nnx.Module):
+  """Creates sinusoidal positional embeddings for each frame of microphones.
+
+  For example, if we have 3 cls tokens, 6 microphones and 2 frames (seq_len =
+  3+6*2=15), the embeddings indexes will be as follows:
+  [0, 1, 2, 3,3,3,3,3,3, 4,4,4,4,4,4].
+  Each CLS token will get unique embedding, while consecutive microphones in a
+  frame will share the same embedding. The idea is to help the model to
+  differentiate between frames.
+
+  This class simply adds positional encodings to the input, without changing
+  shape. Input and output shapes are: (batch_size, seq_len, embedding_dim)
+
+  Attributes:
+    embedding_dim: The dimension of the embedding.
+    max_len: The maximum length of the sequence.
+    num_cls_tokens: The number of CLS tokens.
+  """
+
+  def __init__(
+      self,
+      embedding_dim: int = 256,
+      max_len: int = 5000,
+      num_cls_tokens: int = 3,
+  ):
+    self.embedding_dim = embedding_dim
+    self.max_len = max_len
+    self.num_cls_tokens = num_cls_tokens
+
+    pe_np = _generate_sinusoidal_encoding(self.embedding_dim, self.max_len)
+
+    # Store as a JAX array, which is not learnable.
+    self.pe = nnx.Variable(jnp.asarray(pe_np), collection="buffers")
+
+  def __call__(
+      self, x: jnp.ndarray, num_mics: int, seq_len: int
+  ) -> jnp.ndarray:
+    consecutive_elements = num_mics
+    unique_indices = jnp.arange(seq_len)
+    grouped_input_indices = unique_indices - self.num_cls_tokens
+    grouped_indices = self.num_cls_tokens + (
+        grouped_input_indices // consecutive_elements
+    )
+    is_unique = unique_indices < self.num_cls_tokens
+    effective_pos_indices = jnp.where(
+        is_unique, unique_indices, grouped_indices
+    )
+    encodings_to_add = self.pe[:, effective_pos_indices, :]
+
+    return x + encodings_to_add
+
+
+class SpatialBackbone(nnx.Module, pytree=False):
+  """Spatial encoder with microphone position embeddings.
+
+  This model adds additional positional embeddings for each mic. This should
+  allow the model to be mic geometry agnostic, given the coordinates of the
+  mics.
+
+  Input shape: (batch_size, num_frames, num_features, num_channels), where
+      num_features = 2 * (window_size // 2 + 1) and num_channels = 2 * num_mics.
+  Output shape - 4 tensors: [azimuth, dist, elevation, x]
+      azimuth: (batch_size, num_output_azimuths)
+      dist: (batch_size, num_output_distance)
+      elevation: (batch_size, num_output_elevation)
+      x: (batch_size, embedding_dim)
+
+  Attributes:
+    embedding_dim: The dimension of the embedding.
+    num_transformer_blocks: The number of transformer blocks.
+    comb_size_single_mic: The size of the combined features for a single mic.
+    num_heads: The number of heads in the transformer.
+    ff_dim: The dimension of the feed-forward layer.
+  """
+
+  def __init__(self, rngs: nnx.Rngs, hparams):
+    self.hparams = hparams
+    self.embedding_dim = self.hparams.transformer_embed_dim
+    self.num_transformer_blocks = self.hparams.transformer_num_blocks
+    self.num_cls_tokens = self.hparams.transformer_num_cls_tokens
+    self.comb_size_single_mic = 2 * (self.hparams.window_size // 2 + 1)
+    self.num_heads = self.hparams.transformer_num_heads
+    self.ff_dim = self.hparams.transformer_ff_dim
+
+    # 2. Linear Projection of each embedding to embedding_dim
+    self.proj_layer = nnx.Linear(
+        self.comb_size_single_mic, self.embedding_dim, rngs=rngs
+    )
+
+    self.sin_embedding_layer_frames = SinusoidalPositionalEncodingFrames(
+        embedding_dim=self.embedding_dim,
+        num_cls_tokens=self.num_cls_tokens,
+    )
+    self.sin_embeddings = SinusoidalPositionalEncoding(
+        embedding_dim=self.embedding_dim,
+    )
+
+    self.transformer_block_list = [
+        attention.TransformerSelfAttentionBlock(
+            embed_dim=self.embedding_dim,
+            num_heads=self.num_heads,
+            ff_dim=self.ff_dim,
+            rngs=rngs,
+        )
+        for _ in range(self.num_transformer_blocks)
+    ]
+
+    self.dense_azimuth = nnx.Linear(
+        in_features=self.embedding_dim,
+        out_features=self.hparams.num_output_azimuths,
+        rngs=rngs,
+    )
+    self.dense_dist = nnx.Linear(
+        in_features=self.embedding_dim,
+        out_features=self.hparams.num_output_distance,
+        rngs=rngs,
+    )
+
+    self.dense_elevation = nnx.Linear(
+        in_features=self.embedding_dim,
+        out_features=self.hparams.num_output_elevation,
+        rngs=rngs,
+    )
+
+    self.cls_tokens = nnx.Param(
+        nnx.initializers.glorot_uniform()(
+            rngs.params(),
+            (1, self.num_cls_tokens, self.embedding_dim),
+            jnp.float32,
+        )
+    )
+    self.dense_1 = nnx.Linear(
+        in_features=self.embedding_dim,
+        out_features=self.embedding_dim,
+        rngs=rngs,
+    )
+
+    self.dense_2 = nnx.Linear(
+        in_features=self.embedding_dim,
+        out_features=self.embedding_dim,
+        rngs=rngs,
+    )
+
+  def __call__(self, x, mic_positional_embedding, train):
+    # x is input with shape (batch, frames, features, channels)
+    batch_size = x.shape[0]
+    num_mics = x.shape[3] // 2
+    num_frames = x.shape[1]
+
+    # Repeat the mic positional embedding num_frames times.
+    mic_positional_embedding = mic_positional_embedding[:, :num_mics, :]
+    mic_positional_embedding = jnp.repeat(
+        mic_positional_embedding, num_frames, axis=1
+    )
+
+    # We want each patch to have mag and phase components from one mic.
+    mags, phases = jnp.split(x, 2, axis=3)
+    x = jnp.concatenate([mags, phases], axis=2)
+    # Transpose to (batch, frames, mics, [phase, mag])
+    x = jnp.transpose(x, (0, 1, 3, 2))
+    # Reshape to patches as (batch, frames*mics, [mag,phase])
+    x = jnp.reshape(
+        x,
+        (batch_size, num_frames * num_mics, -1),
+    )
+    x = self.proj_layer(x)
+
+    # Prepend the CLS tokens to the patch embeddings.
+    cls_tokens_broadcasted = jnp.broadcast_to(
+        self.cls_tokens.value,
+        (batch_size, self.num_cls_tokens, self.embedding_dim),
+    )
+    x = jnp.concatenate([cls_tokens_broadcasted, x], axis=1)
+
+    # Add the mic positional embedding after the CLS tokens.
+    x = x.at[:, self.num_cls_tokens :, :].add(mic_positional_embedding)
+    x = self.sin_embedding_layer_frames(
+        x, num_mics, num_frames * num_mics + self.num_cls_tokens
+    )
+    x = self.sin_embeddings(x)
+
+    for block in self.transformer_block_list:
+      x = block(x)
+
+    # Use the CLS token for the DOA, distance and elevation predictions.
+    x = self.dense_1(x[:, 0])
+    x = nnx.relu(x)
+    x = self.dense_2(x)
+    x = nnx.relu(x)
+    azimuth = self.dense_azimuth(x)
+    dist = self.dense_dist(x)
+    elevation = self.dense_elevation(x)
+    return [nnx.softmax(azimuth), nnx.softmax(dist), nnx.softmax(elevation), x]

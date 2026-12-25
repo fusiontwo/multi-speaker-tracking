@@ -1,0 +1,119 @@
+{
+  "dataset": "Idiap WOLF",
+  "recording": "wolf_4",
+  "source": "https://zenodo.org/records/4633635",
+  "paper": "https://publications.idiap.ch/attachments/papers/2010/Hung_ACMMM2010_2010.pdf",
+  "recording_setup": "Real group discussion recorded on a central array. Only the eight array channels are used for inference.",
+  "source_channels_in_order": [
+    {
+      "file": "wolf_4_array1.wav",
+      "sha256": "95f0c889594e783357e555731c31143c051b486e1a881815b54dfe493faa6f82",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array2.wav",
+      "sha256": "cda01084147d719c80ccc91fa746696c121f83322ccf22e0db332ebb8a372d4c",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array3.wav",
+      "sha256": "1ac0949c0bf17326e5fe3c12a9df4615b05b100721dda9de6750efc4165e86f2",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array4.wav",
+      "sha256": "07b10a87b94e38a9526ac0032941790c30dfe76a9c8968b9a8185017f3040e1c",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array5.wav",
+      "sha256": "cd0037b8ddffd0919c30b2a92356e2a5b92d720c79467424b4c1b3a056cd8cf2",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array6.wav",
+      "sha256": "f0549c0d003c6518da0d0dcadf975b957c36581cde5b021aba52400e5a8bd9a4",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array7.wav",
+      "sha256": "d8202649c6aab91d57d1e5e6b436fd75b243608e946d9c2d5bb5dd46aad14c98",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    },
+    {
+      "file": "wolf_4_array8.wav",
+      "sha256": "0c30815c1c0bbd888ee418132db341aa2d16ba3c7fabd3f76264704cea9c8141",
+      "channels": 1,
+      "rate_hz": 48000,
+      "frames": 40321024,
+      "sample_bits": 16
+    }
+  ],
+  "prepared_audio": {
+    "file": "wolf_4_array.wav",
+    "sha256": "d5a7ae3883e41459a42cffe27872385d06e680f0c73578200bbfd59be1174986",
+    "channels": 8,
+    "rate_hz": 16000,
+    "frames": 13440342,
+    "sample_bits": 16
+  },
+  "conversion": "scipy.signal.resample_poly, 1:3, time axis, round and saturate to PCM16. Verified against whole-channel conversion, zero different samples across all eight channels.",
+  "geometry": "Approximate circular array: radius 0.10 m in channel order. No surveyed coordinates. Absolute orientation unknown.",
+  "geometry_check": {
+    "method": "GCC-PHAT, 48 kHz, 50 ms Hann windows every 500 ms, 250 Hz to 10 kHz, max lag +/-75 samples, strongest half of peak correlations for each pair. 99th percentile of absolute peak lag in samples.",
+    "adjacent_pairs_12_23_34_45_56_67_78_81": [
+      10,
+      10,
+      11,
+      10,
+      10,
+      10,
+      11,
+      11
+    ],
+    "opposite_pairs_15_26_37_48": [
+      27,
+      28,
+      28,
+      28
+    ]
+  },
+  "headset_check": {
+    "method": "Diagnostic only. Per-channel 16 kHz Silero VAD > 0.8 in 32 ms frames, power > 15 dB above channel median and > 4 dB above each other median-normalized channel, including radiomic. This is not a reference annotation or a count of distinct speakers.",
+    "dominant_voiced_seconds": {
+      "A": 6.976,
+      "B": 6.784,
+      "C": 7.68,
+      "D": 51.808,
+      "E": 28.704,
+      "F": 85.504,
+      "G": 28.8,
+      "H": 15.104,
+      "I": 85.664,
+      "J": 62.944,
+      "radiomic": 23.776
+    }
+  },
+  "reference_rttm": null
+}
